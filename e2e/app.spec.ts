@@ -149,9 +149,8 @@ test("Live Draw has a music toggle and fills the Admin workspace", async ({
   ).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".admin-music, iframe")).toHaveCount(0);
-  await expect(
-    page.locator(".event-setup").getByRole("heading", { name: "สิทธิ์คงเหลือ" }),
-  ).toBeVisible();
+  // Remaining counts sit on the group buttons, not in a section of their own.
+  await expect(page.getByText("สิทธิ์คงเหลือ")).toHaveCount(0);
   expect(
     (await page.locator(".live-draw-layout").boundingBox())!.width,
   ).toBeCloseTo((await page.locator(".event-setup").boundingBox())!.width);
@@ -184,7 +183,7 @@ test("All settings save a custom split and reset to 70:30 with a one-second anim
   await page.reload();
   await expect(guests).toHaveValue("85");
   await expect(page.getByText("Members 15%", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await page.getByRole("button", { name: /^Members\s*\(/ }).click();
   await expect(guests).toHaveCount(0);
   await timingToggle.click();
   await seconds.fill("2");
@@ -224,20 +223,20 @@ test("all modes, equal numbers across colors, no duplicates, cancellation, CSV a
     page.getByRole("button", { name: "จับรางวัล", exact: true }),
   ).toBeDisabled();
   await participants(page, 2, 1);
-  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await page.getByRole("button", { name: /^Members\s*\(/ }).click();
   await draw(page);
   await expect(page.getByTestId("winning-number")).toHaveAttribute(
     "data-band",
     "red",
   );
-  await page.getByRole("button", { name: "Guests", exact: true }).click();
+  await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
   await draw(page);
   await expect(page.getByTestId("winning-number")).toHaveAttribute(
     "data-band",
     "blue",
   );
   await expect(page.getByTestId("winning-number")).toHaveText("001");
-  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("button", { name: /^All\s*\(/ }).click();
   await draw(page);
   const stored = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("noel-church-lucky-draw-v1")!),
@@ -364,7 +363,8 @@ test("history filters, prize labels, invalid counts and participant page", async
 }) => {
   await participants(page, 2, 1);
   await draw(page);
-  await expect(page.locator(".winner-prize")).toHaveText("ของขวัญคริสต์มาส");
+  // The prize is listed in the history, not under the number in the Live Draw preview.
+  await expect(page.locator(".winner-prize")).toHaveCount(0);
   await page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" }).click();
   await page.getByLabel("ค้นหาประวัติ").fill("not-found");
   await expect(page.getByText("ไม่พบประวัติที่ค้นหา")).toBeVisible();
@@ -448,7 +448,7 @@ test("captures the Christmas dashboard and presentation", async ({
     fullPage: true,
     animations: "disabled",
   });
-  await page.getByRole("button", { name: "Guests", exact: true }).click();
+  await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
   await draw(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
@@ -472,12 +472,12 @@ test("mode can change during animation while the original result stays intact", 
   await timing.fill("4.2");
   await timing.press("Enter");
   await expect(page.getByText("บันทึกระยะเวลา 4.2 วินาทีแล้ว")).toBeVisible();
-  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await page.getByRole("button", { name: /^Members\s*\(/ }).click();
   await page.getByRole("button", { name: "จับรางวัล", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Guests", exact: true }).click();
+  await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
   await expect(page.getByText("Congratulations!")).toBeVisible({
     timeout: 10000,
   });
@@ -486,7 +486,7 @@ test("mode can change during animation while the original result stays intact", 
     "red",
   );
   await expect(
-    page.getByRole("button", { name: "Guests", exact: true }),
+    page.getByRole("button", { name: /^Guests\s*\(/ }),
   ).toHaveAttribute("aria-pressed", "true");
   await draw(page);
   await expect(page.getByTestId("winning-number")).toHaveAttribute(
@@ -608,7 +608,9 @@ test("participant form is first and Presentation uses configured colors and live
   await expect(
     setup.getByRole("heading", { name: "จัดการผู้เข้าร่วม" }),
   ).toBeVisible();
-  await expect(setup.getByRole("heading", { name: "สิทธิ์คงเหลือ" })).toBeVisible();
+  await expect(setup.getByRole("heading", { name: "สิทธิ์คงเหลือ" })).toHaveCount(
+    0,
+  );
   const [setupBox, liveBox] = await Promise.all([
     setup.boundingBox(),
     page.locator(".draw-card").boundingBox(),
@@ -625,7 +627,7 @@ test("participant form is first and Presentation uses configured colors and live
   await membersColor.selectOption("purple");
   await guestsColor.selectOption("orange");
   await page.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
-  await expect(page.locator(".pool-card").first()).toContainText("สีม่วง");
+  await expect(membersColor).toHaveValue("purple");
   const popup = page.waitForEvent("popup");
   await page
     .getByRole("link", { name: "เปิด Presentation จาก Live Draw" })
@@ -697,7 +699,7 @@ test("participant form is first and Presentation uses configured colors and live
   await expect(membersColor).toHaveValue("purple");
   await expect(guestsColor).toHaveValue("orange");
 
-  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await page.getByRole("button", { name: /^Members\s*\(/ }).click();
   await page.getByRole("button", { name: "จับรางวัล", exact: true }).click();
   await expect
     .poll(() =>
@@ -731,10 +733,10 @@ test("participant form is first and Presentation uses configured colors and live
   await expect(screen.locator(".display-center .wristband")).toHaveCount(0);
   await membersColor.selectOption("green");
   await page.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
-  await expect(page.locator(".pool-card").first()).toContainText("สีเขียว");
+  await expect(membersColor).toHaveValue("green");
   await expect(winnerNumber).toHaveAttribute("data-band", "purple");
 
-  await page.getByRole("button", { name: "Guests", exact: true }).click();
+  await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
   await draw(page);
   await expect(history.getByRole("listitem")).toHaveCount(2);
   await expect(screen.getByText("ของขวัญคริสต์มาส")).toHaveCount(0);

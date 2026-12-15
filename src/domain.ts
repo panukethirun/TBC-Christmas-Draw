@@ -36,7 +36,8 @@ export interface DrawState {
   drawDurationMs: number;
   allGuestWeight: number;
   awards: Award[];
-  pending: { award: Award; revealAt: number } | null;
+  // animation: the draw show both screens play for this award (see src/drawShow).
+  pending: { award: Award; revealAt: number; animation?: number } | null;
 }
 export const STORAGE_KEY = "noel-church-lucky-draw-v1";
 export const DEFAULT_PRIZE = "ของขวัญคริสต์มาส";
@@ -266,7 +267,18 @@ export function parseState(raw: string): DrawState {
     allGuestWeight: isAllGuestWeight(s.allGuestWeight)
       ? s.allGuestWeight
       : DEFAULT_ALL_GUEST_WEIGHT,
+    // A bad animation choice is dropped, not fatal: the screens pick one themselves.
+    pending:
+      s.pending && !isAnimationIndex(s.pending.animation)
+        ? { award: s.pending.award, revealAt: s.pending.revealAt }
+        : s.pending,
   };
+}
+function isAnimationIndex(value: unknown): value is number | undefined {
+  return (
+    value === undefined ||
+    (Number.isSafeInteger(value) && (value as number) >= 0)
+  );
 }
 export function exportCSV(s: DrawState): string {
   const cell = (value: string | number) => {

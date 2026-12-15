@@ -45,7 +45,7 @@ test("native Admin and Presentation share persisted results and resume after an 
   await timing.fill("4.2");
   await timing.press("Enter");
   await expect(page.getByText("บันทึกระยะเวลา 4.2 วินาทีแล้ว")).toBeVisible();
-  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await page.getByRole("button", { name: /^Members\s*\(/ }).click();
   const windowPromise = app.waitForEvent("window");
   await page
     .getByRole("link", { name: "เปิด Presentation จาก Live Draw" })
@@ -73,7 +73,7 @@ test("native Admin and Presentation share persisted results and resume after an 
     "red",
   );
   await expect(page.locator(".live-draw-layout li")).toHaveCount(1);
-  await page.getByRole("button", { name: "Guests", exact: true }).click();
+  await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
   await page.getByRole("button", { name: "จับรางวัล", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),

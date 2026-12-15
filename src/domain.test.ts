@@ -351,3 +351,22 @@ describe("CSV export", () => {
   it("exports a header when no winners exist", () =>
     expect(exportCSV(initialState()).split("\r\n")).toHaveLength(1));
 });
+
+describe("shared draw animation", () => {
+  it("keeps the animation chosen for a pending draw and drops a bad one", () => {
+    const started = beginDraw(populated(), 1000, () => 0);
+    const pending = started.pending!;
+    const withChoice = { ...started, pending: { ...pending, animation: 7 } };
+    expect(parseState(JSON.stringify(withChoice)).pending?.animation).toBe(7);
+    for (const animation of [-1, 2.5, "7", null]) {
+      const saved = parseState(
+        JSON.stringify({ ...started, pending: { ...pending, animation } }),
+      );
+      expect(saved.pending).toEqual({
+        award: pending.award,
+        revealAt: pending.revealAt,
+      });
+    }
+    expect(parseState(JSON.stringify(started)).pending).toEqual(pending);
+  });
+});

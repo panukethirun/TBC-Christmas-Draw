@@ -19,6 +19,10 @@
   overflow: hidden;
   pointer-events: none;
 }
+.draw-fx > .fx-run {
+  position: absolute;
+  inset: 0;
+}
 .draw-fx.fade-out {
   transition: opacity 0.35s;
   opacity: 0;
@@ -203,7 +207,7 @@
   right: 9%;
   bottom: 0;
   height: 60%;
-  background: linear-gradient(90deg, #8c2638, #b8394e 40%, #8c2638);
+  background: linear-gradient(90deg, #5e4326, #8a6a3e 40%, #5e4326);
   border-radius: 6px;
   z-index: 2;
   box-shadow: 0 18px 40px #0007;
@@ -214,7 +218,7 @@
   right: 4%;
   top: 28%;
   height: 15%;
-  background: linear-gradient(#cf4b60, #9c2c40);
+  background: linear-gradient(#9a7a4a, #6a4e2c);
   border-radius: 6px;
   z-index: 3;
   box-shadow: 0 6px 10px #0005;
@@ -283,10 +287,10 @@
   border-radius: 50%;
   background: radial-gradient(
     circle at 35% 30%,
-    #ff8fa0,
-    #c3344c 35%,
-    #7a1628 75%,
-    #4a0a17
+    #f3d9a0,
+    #b8893f 35%,
+    #6e4f1f 75%,
+    #3b2a10
   );
   box-shadow:
     inset -0.4em -0.5em 1em #0006,
@@ -335,7 +339,7 @@
 }
 .draw-fx .shard {
   position: absolute;
-  background: radial-gradient(circle at 30% 30%, #ff9eae, #b72d45 60%, #6d1224);
+  background: radial-gradient(circle at 30% 30%, #f3d9a0, #b8893f 60%, #5b4124);
 }
 .draw-fx .flash {
   position: absolute;
@@ -649,7 +653,7 @@
 .draw-fx .gbox i {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #8c2638, #b8394e, #8c2638);
+  background: linear-gradient(90deg, #5e4326, #8a6a3e, #5e4326);
   border-radius: 4px;
 }
 .draw-fx .gbox i::before {
@@ -707,7 +711,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffb1bd, #c3344c 45%, #6d1224);
+  background: radial-gradient(circle at 35% 30%, #fff0c2, #c9a24f 45%, #6e4f1f);
   box-shadow: 0 8px 18px #0008;
   z-index: -1;
 }
@@ -767,7 +771,7 @@
   backface-visibility: hidden;
 }
 .draw-fx .adoor.r {
-  background: linear-gradient(135deg, #b8394e, #7f2133);
+  background: linear-gradient(135deg, #8a6a3e, #5b4124);
 }
 .draw-fx .adoor.g {
   background: linear-gradient(135deg, #246b52, #163f32);
@@ -786,7 +790,7 @@
   top: 0;
   bottom: 0;
   width: 50%;
-  background: linear-gradient(135deg, #b8394e, #7f2133);
+  background: linear-gradient(135deg, #8a6a3e, #5b4124);
   box-shadow:
     inset 0 0 0 3px #d8bc83,
     0 20px 40px #0008;
@@ -944,7 +948,7 @@
   position: relative;
 }
 .draw-fx .cand:nth-child(even) .cbody {
-  background: linear-gradient(90deg, #8c2638, #c4475c 40%, #7f2133);
+  background: linear-gradient(90deg, #a8864a, #d8bc83 40%, #96753c);
 }
 .draw-fx .cbody::before {
   content: "";
@@ -1004,7 +1008,7 @@
   top: 0;
   width: 1.45em;
   height: 1.1em;
-  border: 0.28em solid #c3344c;
+  border: 0.28em solid #f1e4c3;
   border-radius: 50%;
 }
 .draw-fx .bbow b:first-child {
@@ -1022,7 +1026,7 @@
   width: 0.6em;
   height: 0.6em;
   translate: -50% 0;
-  background: #a82a40;
+  background: #d8bc83;
   border-radius: 0.15em;
 }
 .draw-fx .bban {
@@ -1127,7 +1131,7 @@
   z-index: 5;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #e0566a, #a82a40 60%, #6d1224);
+  background: radial-gradient(circle at 35% 30%, #f0d48a, #b8913f 60%, #6e5320);
   color: #f6dea0;
   display: grid;
   place-items: center;
@@ -1227,9 +1231,9 @@
   box-shadow: inset -18px 0 30px -18px #0004;
 }
 .draw-fx .lf.cover {
-  background: linear-gradient(135deg, #a82a40, #6d1224);
+  background: linear-gradient(135deg, #6b4a2b, #3b2a10);
   box-shadow:
-    inset 0 0 0 0.35em #6d1224,
+    inset 0 0 0 0.35em #3b2a10,
     inset 0 0 0 0.45em #d8bc83;
   border-radius: 4px 10px 10px 4px;
 }
@@ -1280,7 +1284,7 @@
   font:
     600 1.8em "Dancing Script",
     cursive;
-  color: #8c2638;
+  color: #6b4a2b;
 }
 .draw-fx .pg-cap {
   font: 400 0.9em "Noto Sans Thai";
@@ -1378,7 +1382,7 @@
   bottom: 3.17em;
   width: 1.3em;
   height: 0.24em;
-  background: #c3344c;
+  background: #8a6a3e;
   border-radius: 0.1em;
 }
 .draw-fx .scarf::after {
@@ -1388,7 +1392,7 @@
   top: 0.15em;
   width: 0.24em;
   height: 0.65em;
-  background: #a82a40;
+  background: #6f5430;
   border-radius: 0.06em;
 }
 .draw-fx .hat {
@@ -1407,7 +1411,7 @@
   right: 0;
   bottom: 0.08em;
   height: 0.14em;
-  background: #c3344c;
+  background: #8a6a3e;
 }
 .draw-fx .hat::after {
   content: "";

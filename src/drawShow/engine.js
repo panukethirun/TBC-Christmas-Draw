@@ -16,14 +16,18 @@ const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3),
 /* ================= animation context ================= */
 function makeCtx(text, band, D) {
   const my = ++runId;
-  const W = fx.clientWidth,
-    H = fx.clientHeight;
+  // Each run draws into its own stage, so code from a cancelled run that is still
+  // finishing (after an await) cannot add pieces to the next draw.
+  const root = fx;
+  const W = root.clientWidth,
+    H = root.clientHeight;
   const digits = [...text],
     len = digits.length;
   const fs = clamp(0.2 * W, 64, 230) * Math.min(1, 3 / len),
     SH = H * 0.76;
   const alive = () => my === runId;
   const c = {
+    root,
     W,
     H,
     SH,
@@ -53,7 +57,7 @@ function makeCtx(text, band, D) {
       const e = document.createElement(tag);
       if (cls) e.className = cls;
       if (html != null) e.innerHTML = html;
-      (parent || fx).append(e);
+      (parent || root).append(e);
       return e;
     },
     center() {
@@ -90,7 +94,7 @@ function makeCtx(text, band, D) {
     },
     rel(e) {
       const a = e.getBoundingClientRect(),
-        b = fx.getBoundingClientRect();
+        b = root.getBoundingClientRect();
       return {
         x: a.left - b.left + a.width / 2,
         y: a.top - b.top + a.height / 2,
@@ -706,9 +710,9 @@ def(
       P = [];
     const pal = [
       ["#ffe39a", "#f1d79a", "#fff"],
-      ["#ff7a8a", "#ffd0d6", "#fff"],
-      ["#86e0b4", "#d6ffe9", "#fff"],
-      ["#9cc6ff", "#e2efff", "#fff"],
+      ["#ffd9a8", "#fff1dc", "#fff"],
+      ["#e9e4d8", "#ffffff", "#fff"],
+      ["#ffcf7a", "#ffe9c2", "#fff"],
     ];
     const launch = (x, ty, big) =>
       R.push({
@@ -866,7 +870,7 @@ const SLEIGH = `<svg viewBox="0 0 380 90" width="100%" fill="#e6c98c">
  <g><path d="M8 22 C2 46 16 58 36 58 L96 58 C108 58 116 46 120 34 L108 34 C104 42 98 46 88 46 L40 46 C28 46 24 36 28 22Z"/>
  <path d="M4 70 L104 70 C118 70 124 60 114 52" fill="none" stroke="#e6c98c" stroke-width="4" stroke-linecap="round"/>
  <path d="M30 58 L26 70 M90 58 L94 70" stroke="#e6c98c" stroke-width="4"/>
- <circle cx="60" cy="22" r="9" fill="#c3344c"/><path d="M48 46 L50 28 Q60 20 70 28 L74 46Z" fill="#c3344c"/><circle cx="60" cy="14" r="5" fill="#f4e7d0"/></g>
+ <circle cx="60" cy="22" r="9" fill="#8a6a3e"/><path d="M48 46 L50 28 Q60 20 70 28 L74 46Z" fill="#8a6a3e"/><circle cx="60" cy="14" r="5" fill="#f4e7d0"/></g>
  <path d="M118 36 L160 40 M118 36 L270 40" stroke="#e6c98c" stroke-width="1.5" opacity=".8"/>
  <g id="rd"><ellipse cx="190" cy="44" rx="24" ry="10"/><path d="M208 40 L218 26 L226 24 L230 28 L222 32 L214 44Z"/><path d="M222 24 L218 12 M220 17 L212 12 M222 24 L228 12 M226 17 L232 10" stroke="#e6c98c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
  <path d="M174 50 L164 64 M180 52 L186 66 M200 52 L192 66 M206 50 L216 62" stroke="#e6c98c" stroke-width="3.4" stroke-linecap="round"/><path d="M167 40 L160 36" stroke="#e6c98c" stroke-width="3"/></g>
@@ -888,7 +892,7 @@ def(
     const fw = fl.offsetWidth,
       fh = fl.offsetHeight;
     const spark = (x, y) => {
-      const s = c.el("span", "spark", fx, Math.random() < 0.5 ? "✦" : "·");
+      const s = c.el("span", "spark", c.root, Math.random() < 0.5 ? "✦" : "·");
       s.style.left = x + "px";
       s.style.top = y + "px";
       s.animate(
@@ -918,7 +922,7 @@ def(
       return p < 1;
     });
     fl.remove();
-    const s2 = c.el("div", "flyer", fx, SLEIGH);
+    const s2 = c.el("div", "flyer", c.root, SLEIGH);
     const sw2 = sw * 0.55;
     s2.firstElementChild.setAttribute("width", sw2);
     s2.style.width = sw2 + "px";
@@ -942,7 +946,7 @@ def(
       return p < 1;
     });
     async function drop(x, y) {
-      const gb = c.el("div", "gbox", fx, "<i></i>");
+      const gb = c.el("div", "gbox", c.root, "<i></i>");
       gb.style.width = gb.style.height = gs + "px";
       await gb.animate(
         [
@@ -991,7 +995,7 @@ def(
       [150, 95, 45, 222, 255, 222],
       [150, 170, 22, 305, 278, 305],
     ];
-    const cols = ["#ffd36e", "#ff6b7d", "#7fe0b0", "#9cc6ff", "#ffffff"];
+    const cols = ["#ffd36e", "#ffe9b8", "#fff4d6", "#f2c46b", "#ffffff"];
     let li = 0;
     tiers.forEach(([ax, ay, lx, ly, rx, ry], j) => {
       for (let k = 0; k < 3; k++) {
@@ -1010,7 +1014,7 @@ def(
     ${tiers.map(([ax, ay, lx, ly, rx, ry]) => `<path d="M${ax} ${ay} L${lx} ${ly} Q150 ${ly + 10} ${rx} ${ry}Z" fill="#1c5a44" stroke="#2f7a5c" stroke-width="2"/>`).join("")}
     <rect x="137" y="305" width="26" height="34" fill="#5c3b1c"/><g filter="url(#gl)" opacity=".9">${lights}</g>${lights}
     <path class="tstar" d="M150 10 L156 28 L175 28 L160 39 L166 57 L150 46 L134 57 L140 39 L125 28 L144 28Z" fill="#f1d79a" style="transform-box:fill-box;transform-origin:center"/></svg>`;
-    fx.append(w);
+    c.root.append(w);
     const lt = [...w.querySelectorAll(".lt")],
       star = w.querySelector(".tstar");
     const tb = c.el("div", "tbaubles", w);
@@ -1333,7 +1337,7 @@ def(
       p: rand(0, 6),
     }));
     const S = Math.min(c.H * 0.16, c.W * 0.1),
-      st = c.el("div", "bstar", fx, STAR4);
+      st = c.el("div", "bstar", c.root, STAR4);
     st.style.width = st.style.height = S + "px";
     const beam = c.el("div", "sbeam");
     const row = c.el("div", "srow", c.center());
@@ -1510,7 +1514,7 @@ def(
         ).finished.then(() => w.remove());
       }
       for (let k = 0; k < 3; k++) {
-        const n = c.el("span", "note", fx, "♪♫♬"[k]);
+        const n = c.el("span", "note", c.root, "♪♫♬"[k]);
         n.style.left = r.x + "px";
         n.style.top = r.y + "px";
         n.style.fontSize = B * 0.22 + "px";
@@ -1963,7 +1967,7 @@ def(
       return c.el("b", "", e, c.rd(i));
     });
     const BW = K * 0.42,
-      bag = c.el("div", "gbag", fx, PIPE);
+      bag = c.el("div", "gbag", c.root, PIPE);
     bag.style.width = BW + "px";
     bag.style.height = BW * 1.75 + "px";
     let cur = { x: c.W + BW, y: c.H * 0.1 };
@@ -2644,22 +2648,27 @@ const EFFECT = {
   popup: "unwrap",
   chimney: "dissolve",
 };
-const BRUSH = `<svg viewBox="0 0 40 120"><rect x="16" y="46" width="8" height="70" rx="4" fill="#8c2638"/><rect x="14" y="34" width="12" height="16" rx="2" fill="#c9a24f"/><path d="M14 36 C12 20 16 6 20 0 C24 6 28 20 26 36Z" fill="var(--band)" stroke="#3b2a10" stroke-width="1.5"/></svg>`;
+const BRUSH = `<svg viewBox="0 0 40 120"><rect x="16" y="46" width="8" height="70" rx="4" fill="#7a5530"/><rect x="14" y="34" width="12" height="16" rx="2" fill="#c9a24f"/><path d="M14 36 C12 20 16 6 20 0 C24 6 28 20 26 36Z" fill="var(--band)" stroke="#3b2a10" stroke-width="1.5"/></svg>`;
+let colorId = 0;
 async function colorize(card, text, band, kind) {
+  const my = ++colorId;
+  // A stopped colour change keeps running to its end but adds nothing more to the card.
+  const add = (e) => {
+    if (my === colorId) card.append(e);
+    return e;
+  };
   card.style.setProperty("--band", band);
   const layer = () => {
     const l = document.createElement("div");
     l.className = "cl";
     l.textContent = text;
-    card.append(l);
-    return l;
+    return add(l);
   };
   const cx = (cls, html = "") => {
     const e = document.createElement("div");
     e.className = "cx " + cls;
     e.innerHTML = html;
-    card.append(e);
-    return e;
+    return add(e);
   };
   const finish = () => {};
   const run = (ms, fn) =>
@@ -3055,6 +3064,8 @@ async function colorize(card, text, band, kind) {
 
 /* ================= celebration after the colour change (each ≤ 2 s) ================= */
 let celebId = 0;
+// The canvas the latest celebration draws on, so stopping it can wipe its last frame.
+let celebCanvas = null;
 const CELEB_NAMES = {
   confetti: "กระดาษสีโปรย",
   snow: "เกล็ดหิมะฟุ้ง",
@@ -3111,6 +3122,7 @@ function shade(hex, f) {
 }
 function celebrate(cf, card, kind, band) {
   const cg = cf.getContext("2d");
+  celebCanvas = cf;
   const my = ++celebId,
     R = cf.getBoundingClientRect(),
     dpr = devicePixelRatio || 1,
@@ -3273,7 +3285,7 @@ function celebrate(cf, card, kind, band) {
       }
       break;
     case "streamers": {
-      const cols = [band, gold, "#c3344c", "#3f9a72", cream, bandL];
+      const cols = [band, gold, "#e6c98c", "#3f9a72", cream, bandL];
       for (let i = 0; i < 16; i++) {
         const left = i % 2 === 0,
           x = left ? 0 : W,
@@ -3432,7 +3444,7 @@ function celebrate(cf, card, kind, band) {
         h = ch + 2 * pad,
         per = 2 * (w + h),
         n = Math.round(per / 30),
-        cols = ["#ff6b7d", "#ffd36e", "#7fe0b0", "#9cc6ff", bandL];
+        cols = ["#fff3d6", "#ffd36e", "#7fe0b0", "#9cc6ff", bandL];
       for (let i = 0; i < n; i++) {
         let d = (i / n) * per,
           x,
@@ -3695,8 +3707,10 @@ export async function playDraw(
   host,
   { index, text, durationMs, maxNumber: max },
 ) {
-  fx = host;
-  host.innerHTML = "";
+  host.classList.remove("fade-out");
+  fx = document.createElement("div");
+  fx.className = "fx-run";
+  host.replaceChildren(fx);
   maxNumber = max;
   const c = makeCtx(text, "#305f9c", durationMs);
   const my = runId;
@@ -3711,7 +3725,14 @@ export async function playDraw(
 export function stopDraw() {
   runId++;
 }
+export function stopColor() {
+  colorId++;
+}
 export { colorize, celebrate };
 export function stopCelebration() {
   celebId++;
+  // A stopped celebration leaves its last frame behind: clear it before the next draw.
+  celebCanvas
+    ?.getContext("2d")
+    .clearRect(0, 0, celebCanvas.width, celebCanvas.height);
 }

@@ -59,6 +59,15 @@ import {
 import type { Award, BandColor, Color, DrawState, Mode } from "./domain";
 import { transact, useDrawState } from "./store";
 import { useDrawShow } from "./drawShow/useDrawShow";
+import { ANIMATIONS, supportsDrawShow } from "./drawShow/engine";
+import { animationForAward } from "./drawShow/sequence";
+
+// Pick the draw animation once, with the draw, so every screen plays the same one.
+function withAnimation(s: DrawState): DrawState {
+  if (!s.pending) return s;
+  const animation = animationForAward(s.pending.award.id, ANIMATIONS.length);
+  return { ...s, pending: { ...s.pending, animation } };
+}
 
 type Page = "draw" | "participants" | "history";
 const pageFromHash = (): Page =>
@@ -166,7 +175,7 @@ function DrawDisplay({
   presentation?: boolean;
 }) {
   const winner = latestAward(state);
-  const { show, fxRef, cardRef, canvasRef } = useDrawShow(state, presentation);
+  const { show, fxRef, cardRef, canvasRef } = useDrawShow(state, true);
   const [rolling, setRolling] = useState({ color: "red" as Color, number: 1 });
   const spinning = Boolean(state.pending);
   useEffect(() => {
@@ -190,7 +199,7 @@ function DrawDisplay({
     const timer = window.setInterval(tick, 75);
     return () => window.clearInterval(timer);
   }, [state.pending, state.counts]);
-  // The presentation plays its own draw show for the award until it ends in the band colour.
+  // Admin preview and Presentation play the same draw show until it ends in the band colour.
   const showing =
     show && (show.phase !== "done" || state.pending?.award.id === show.award.id)
       ? show
@@ -222,16 +231,8 @@ function DrawDisplay({
       <div className="display-grain" />
       <Snowfall contained />
       <FestiveArt />
-      {presentation && (
-        <>
-          <div ref={fxRef} className="draw-fx" aria-hidden="true" />
-          <canvas
-            ref={canvasRef}
-            className="draw-confetti"
-            aria-hidden="true"
-          />
-        </>
-      )}
+      <div ref={fxRef} className="draw-fx" aria-hidden="true" />
+      <canvas ref={canvasRef} className="draw-confetti" aria-hidden="true" />
       <div className="display-topline">
         {(drawing || !winner) && (
           <span className="live-label">
@@ -277,12 +278,6 @@ function DrawDisplay({
                 {numberLabel(result.number)}
               </div>
             </div>
-            {!spinning && !presentation && (
-              <div className="winner-prize">
-                <Gift size={17} />
-                {winner?.prize}
-              </div>
-            )}
           </>
         ) : (
           <>
@@ -806,6 +801,13 @@ export default function App() {
   const toastTimer = useRef<number | undefined>(undefined);
   const left = remaining(state);
   const totalLeft = left.red + left.blue;
+  // Remaining / total for each group button, e.g. Members (25/50).
+  const modeCount = (mode: Mode) =>
+    mode === "all"
+      ? { left: totalLeft, total: state.counts.red + state.counts.blue }
+      : mode === "members"
+        ? { left: left.red, total: state.counts.red }
+        : { left: left.blue, total: state.counts.blue };
   const selectedLeft =
     state.mode === "members"
       ? left.red
@@ -903,8 +905,9 @@ export default function App() {
     previousAwardCount.current = state.awards.length;
     if (!newAward || !winner || winner.id === lastCelebrated.current) return;
     lastCelebrated.current = winner.id;
-    // The presentation celebrates at the end of its own draw show.
-    if (presentation) return;
+    // Both screens celebrate at the end of their draw show; this confetti is only the
+    // fallback where that show cannot run.
+    if (presentation || supportsDrawShow()) return;
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       void confetti({
         particleCount: 95,
@@ -920,13 +923,17 @@ export default function App() {
     setBusy(true);
     await run(() =>
       transact((s) =>
-        beginDraw({
-          ...s,
-          prize: DEFAULT_PRIZE,
-          allGuestWeight: pendingGuestWeight ?? s.allGuestWeight,
-          drawDurationMs:
-            durationMs === state.drawDurationMs ? s.drawDurationMs : durationMs,
-        }),
+        withAnimation(
+          beginDraw({
+            ...s,
+            prize: DEFAULT_PRIZE,
+            allGuestWeight: pendingGuestWeight ?? s.allGuestWeight,
+            drawDurationMs:
+              durationMs === state.drawDurationMs
+                ? s.drawDurationMs
+                : durationMs,
+          }),
+        ),
       ),
     );
     setBusy(false);
@@ -999,11 +1006,13 @@ export default function App() {
         await transact((s) => {
           const next = cancelAward(s, action.award.id);
           return action.redraw
-            ? beginDraw({
-                ...next,
-                prize: action.award.prize,
-                allGuestWeight: pendingGuestWeight ?? next.allGuestWeight,
-              })
+            ? withAnimation(
+                beginDraw({
+                  ...next,
+                  prize: action.award.prize,
+                  allGuestWeight: pendingGuestWeight ?? next.allGuestWeight,
+                }),
+              )
             : next;
         });
       }
@@ -1192,9 +1201,7 @@ export default function App() {
             </span>
           )}
           {page !== "history" && (
-            <div
-              className={`event-setup card${page === "draw" ? " with-pools" : ""}`}
-            >
+            <div className="event-setup card">
               <Participants
                 key={resetCount}
                 state={state}
@@ -1204,19 +1211,6 @@ export default function App() {
                 firstCountInput={firstCountInput}
                 compact={page === "draw"}
               />
-              {page === "draw" && (
-                <aside
-                  className="remaining-pools"
-                  aria-labelledby="remaining-title"
-                >
-                  <div className="remaining-heading">
-                    <h2 id="remaining-title">สิทธิ์คงเหลือ</h2>
-                    <span>{totalLeft.toLocaleString()} คน</span>
-                  </div>
-                  <PoolCard color="red" state={state} />
-                  <PoolCard color="blue" state={state} />
-                </aside>
-              )}
             </div>
           )}
           <div className="workspace-body">
@@ -1302,7 +1296,11 @@ export default function App() {
                                   )}
                                 />
                               )}
-                              {m.id === "all" ? "All" : m.name}
+                              {m.id === "all" ? "All" : m.name}{" "}
+                              <span className="mode-count">
+                                ({modeCount(m.id).left.toLocaleString()}/
+                                {modeCount(m.id).total.toLocaleString()})
+                              </span>
                             </button>
                           ))}
                         </div>

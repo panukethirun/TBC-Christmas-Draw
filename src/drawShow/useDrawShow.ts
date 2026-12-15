@@ -9,6 +9,7 @@ import {
   colorize,
   playDraw,
   stopCelebration,
+  stopColor,
   stopDraw,
   supportsDrawShow,
 } from "./engine";
@@ -46,6 +47,21 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
   const pending = state.pending;
   const maxNumber = Math.max(state.counts.red, state.counts.blue, 1);
 
+  // Wipe everything the previous show left: its animation, colour layers and
+  // celebration. Draws started in quick succession must not stack up on screen.
+  const clearStage = () => {
+    stopDraw();
+    stopColor();
+    stopCelebration();
+    const host = fxRef.current;
+    host?.replaceChildren();
+    host?.classList.remove("fade-out");
+    const card = cardRef.current;
+    card?.querySelectorAll(".cl, .cx").forEach((e) => e.remove());
+    card?.style.removeProperty("font-size");
+    card?.style.removeProperty("border-radius");
+  };
+
   const advance = (id: string, from: DrawShowPhase, phase: DrawShowPhase) =>
     setShow((s) =>
       s && s.award.id === id && s.phase === from ? { ...s, phase } : s,
@@ -65,9 +81,14 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
       Math.max(MIN_DRAW_MS, remainingMs),
     );
     const startIn = Math.max(0, remainingMs - durationMs);
-    const index = animationForAward(award.id, ANIMATIONS.length);
+    // Admin picks the animation when the draw starts, so the preview and the
+    // Presentation play the same one; an older save without it picks its own.
+    const index =
+      pending.animation !== undefined && pending.animation < ANIMATIONS.length
+        ? pending.animation
+        : animationForAward(award.id, ANIMATIONS.length);
     let cancelled = false;
-    stopCelebration();
+    clearStage();
     setShow({ award, index, phase: startIn > 0 ? "wait" : "draw" });
     const timer = window.setTimeout(() => {
       if (cancelled) return;

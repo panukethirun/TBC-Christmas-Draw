@@ -15,6 +15,7 @@ export function playDraw(
     maxNumber: number;
   },
 ): Promise<void>;
+export function stopColor(): void;
 export function stopDraw(): void;
 export function colorize(
   card: HTMLElement,
