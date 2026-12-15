@@ -1,0 +1,38 @@
+appId: org.church.happychristmas
+productName: Happy Christmas
+copyright: Copyright © 2026 Church Christmas Team
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist-desktop/**/*
+  - desktop/**/*.cjs
+  - build/icon.png
+  - package.json
+asar: true
+extraFiles:
+  - from: WINDOWS-README.txt
+    to: เริ่มใช้งาน.txt
+npmRebuild: false
+electronLanguages:
+  - en-US
+  - th
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  executableName: Happy Christmas
+  artifactName: Happy-Christmas-${version}-${arch}.${ext}
+  signExecutable: false
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: แฮปปี้คริสต์มาส
+  deleteAppDataOnUninstall: false
+  artifactName: Happy-Christmas-${version}-${arch}-Setup.${ext}
+portable:
+  artifactName: Happy-Christmas-${version}-${arch}-Portable.${ext}

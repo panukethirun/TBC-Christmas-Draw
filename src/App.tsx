@@ -1,0 +1,1576 @@
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, FormEvent, Ref } from "react";
+import {
+  ArrowDownToLine,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  CircleHelp,
+  Clock3,
+  Expand,
+  Gift,
+  History,
+  LayoutDashboard,
+  ListFilter,
+  Monitor,
+  RotateCcw,
+  Search,
+  Settings2,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Users,
+  Volume2,
+  VolumeX,
+  WifiOff,
+  X,
+} from "lucide-react";
+import confetti from "canvas-confetti";
+import presentationStar from "./assets/presentation-christmas-star.png";
+import presentationRecent from "./assets/presentation-recent.png";
+import Snowfall from "./Snowfall";
+import { useAdminMusic } from "./Music";
+import {
+  activeAwards,
+  awardBand,
+  bandPalette,
+  beginDraw,
+  cancelAward,
+  DEFAULT_PRIZE,
+  DRAW_SECONDS_STEP,
+  exportCSV,
+  finishDraw,
+  groups,
+  initialState,
+  isAllGuestWeight,
+  isDrawDuration,
+  latestAward,
+  MAX_DRAW_SECONDS,
+  MAX_PARTICIPANTS,
+  MIN_DRAW_SECONDS,
+  modes,
+  numberLabel,
+  remaining,
+  setBandColors,
+  setCounts,
+  STORAGE_KEY,
+} from "./domain";
+import type { Award, BandColor, Color, DrawState, Mode } from "./domain";
+import { transact, useDrawState } from "./store";
+import { useDrawShow } from "./drawShow/useDrawShow";
+
+type Page = "draw" | "participants" | "history";
+const pageFromHash = (): Page =>
+  window.location.hash === "#participants"
+    ? "participants"
+    : window.location.hash === "#history"
+      ? "history"
+      : "draw";
+type Confirmation =
+  { type: "reset" } | { type: "cancel"; award: Award; redraw: boolean };
+const dateTime = (date: string) =>
+  new Intl.DateTimeFormat("th-TH", {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(date));
+const bandStyle = (band: BandColor) =>
+  ({ "--band-color": bandPalette[band].hex }) as CSSProperties;
+
+function ChristmasStar({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="m32 0 7.5 24.5L64 32l-24.5 7.5L32 64l-7.5-24.5L0 32l24.5-7.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+function FestiveArt() {
+  return (
+    <div className="festive-art" aria-hidden="true">
+      <div className="ornament-line line-one" />
+      <div className="ornament ornament-one">
+        <span />
+      </div>
+      <div className="ornament-line line-two" />
+      <div className="ornament ornament-two">
+        <span />
+      </div>
+      <ChristmasStar className="art-star star-one" />
+      <ChristmasStar className="art-star star-two" />
+      <ChristmasStar className="art-star star-three" />
+      <div className="art-snow snow-one">✧</div>
+      <div className="art-snow snow-two">✧</div>
+      <div className="pine-branch">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+    </div>
+  );
+}
+function download(content: string, name: string, mime: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: mime }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function PoolCard({ color, state }: { color: Color; state: DrawState }) {
+  const left = remaining(state)[color];
+  const total = state.counts[color];
+  const band = state.bandColors[color];
+  return (
+    <div className="pool-card" style={bandStyle(band)}>
+      <div className="pool-icon">
+        <Users size={18} />
+      </div>
+      <div className="pool-heading">
+        <strong>{groups[color].en}</strong>
+        <span>{groups[color].name}</span>
+      </div>
+      <div className="pool-numbers">
+        <strong>{left.toLocaleString()}</strong>
+        <span>/ {total.toLocaleString()}</span>
+      </div>
+      <div className="pool-meter">
+        <span style={{ width: `${total ? (left / total) * 100 : 0}%` }} />
+      </div>
+      <div className="pool-caption">
+        <span>
+          <i className="color-dot" />
+          Wristband {bandPalette[band].label}
+        </span>
+        <span>สิทธิ์คงเหลือ</span>
+      </div>
+    </div>
+  );
+}
+function DrawDisplay({
+  state,
+  presentation = false,
+}: {
+  state: DrawState;
+  presentation?: boolean;
+}) {
+  const winner = latestAward(state);
+  const { show, fxRef, cardRef, canvasRef } = useDrawShow(state, presentation);
+  const [rolling, setRolling] = useState({ color: "red" as Color, number: 1 });
+  const spinning = Boolean(state.pending);
+  useEffect(() => {
+    if (!state.pending) return;
+    const mode = state.pending.award.mode;
+    const colors: Color[] =
+      mode === "members"
+        ? ["red"]
+        : mode === "guests"
+          ? ["blue"]
+          : (["red", "blue"] as Color[]).filter((c) => state.counts[c] > 0);
+    const tick = () => {
+      const color = colors[Math.floor(Math.random() * colors.length)] ?? "red";
+      setRolling({
+        color,
+        number:
+          1 + Math.floor(Math.random() * Math.max(1, state.counts[color])),
+      });
+    };
+    tick();
+    const timer = window.setInterval(tick, 75);
+    return () => window.clearInterval(timer);
+  }, [state.pending, state.counts]);
+  // The presentation plays its own draw show for the award until it ends in the band colour.
+  const showing =
+    show && (show.phase !== "done" || state.pending?.award.id === show.award.id)
+      ? show
+      : null;
+  const animating = showing?.phase === "draw";
+  const revealed =
+    !!showing && showing.phase !== "wait" && showing.phase !== "draw";
+  const drawing = (spinning && !revealed) || animating;
+  const result = revealed ? showing.award : spinning ? rolling : winner;
+  const resultBand = revealed
+    ? awardBand(showing.award)
+    : !spinning && winner
+      ? awardBand(winner)
+      : state.bandColors[rolling.color];
+  const showNumberColor = revealed
+    ? showing.phase === "done"
+    : !spinning && !!winner;
+  const announced = revealed
+    ? showing.phase === "done"
+      ? showing.award
+      : null
+    : !spinning
+      ? winner
+      : null;
+  return (
+    <div
+      className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${drawing ? "is-spinning" : ""} ${animating ? "is-animating" : ""} ${result ? "has-result" : ""}`}
+    >
+      <div className="display-grain" />
+      <Snowfall contained />
+      <FestiveArt />
+      {presentation && (
+        <>
+          <div ref={fxRef} className="draw-fx" aria-hidden="true" />
+          <canvas
+            ref={canvasRef}
+            className="draw-confetti"
+            aria-hidden="true"
+          />
+        </>
+      )}
+      <div className="display-topline">
+        {(drawing || !winner) && (
+          <span className="live-label">
+            <i />
+            {drawing ? "SHARING A LITTLE CHRISTMAS JOY" : "LET THE JOY BEGIN"}
+          </span>
+        )}
+        <span className="round-label">
+          {drawing
+            ? "กำลังสุ่ม"
+            : `รอบที่ ${activeAwards(state).length + (winner ? 0 : 1)}`}
+        </span>
+      </div>
+      {animating && (
+        <span className="winner-eyebrow draw-ask">
+          ใครจะเป็นผู้ได้รับรางวัลคนต่อไป?
+        </span>
+      )}
+      <div className="display-center" aria-busy={drawing}>
+        {animating ? null : result ? (
+          <>
+            <span className="winner-eyebrow" lang={drawing ? undefined : "en"}>
+              {drawing ? "ใครจะเป็นผู้ได้รับรางวัลคนต่อไป?" : "Congratulations!"}
+            </span>
+            <div
+              ref={cardRef}
+              className={`result-card ${revealed ? "is-new" : ""}`}
+              style={
+                {
+                  "--digit-scale": Math.min(
+                    1,
+                    3 / String(result.number).length,
+                  ),
+                } as CSSProperties
+              }
+            >
+              <div
+                className={`winning-number award-number ${revealed && !showNumberColor ? "is-neutral" : ""}`}
+                data-testid="winning-number"
+                data-band={showNumberColor ? resultBand : undefined}
+                style={showNumberColor ? bandStyle(resultBand) : undefined}
+              >
+                {numberLabel(result.number)}
+              </div>
+            </div>
+            {!spinning && !presentation && (
+              <div className="winner-prize">
+                <Gift size={17} />
+                {winner?.prize}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="waiting-quote">
+              <span>A season of giving.</span> <span>A moment of joy.</span>
+            </p>
+            <div className="tiny-stars">
+              ✧ <span>✦</span> ✧
+            </div>
+          </>
+        )}
+      </div>
+      <div className="display-footer">
+        <span>CHRISTMAS CELEBRATION</span>
+        <span>
+          WITH LOVE & CHRISTMAS JOY <Star size={11} />
+        </span>
+      </div>
+      <span className="sr-only" role="status">
+        {announced
+          ? `ผู้ได้รับรางวัล ${groups[announced.color].name} ${bandPalette[awardBand(announced)].label} หมายเลข ${announced.number} ได้รับ ${announced.prize}`
+          : drawing || revealed
+            ? "กำลังจับรางวัล"
+            : "พร้อมเริ่มจับรางวัล"}
+      </span>
+    </div>
+  );
+}
+function RecentAwards({ state }: { state: DrawState }) {
+  const awards = activeAwards(state).reverse();
+  return (
+    <aside
+      className="presentation-history"
+      aria-labelledby="recent-awards-title"
+    >
+      <h2 id="recent-awards-title">
+        <img
+          className="presentation-recent-icon"
+          src={presentationRecent}
+          alt=""
+          width={20}
+          height={20}
+        />
+        รางวัลที่ประกาศแล้ว
+      </h2>
+      {awards.length ? (
+        <ol
+          className="presentation-history-list"
+          tabIndex={0}
+          aria-label="รางวัลที่ประกาศแล้ว ล่าสุดก่อน"
+        >
+          {awards.map((award, index) => {
+            const band = awardBand(award);
+            return (
+              <li key={award.id}>
+                <span className="presentation-history-round">
+                  รอบที่ {awards.length - index}
+                </span>
+                <span
+                  className="presentation-history-number award-number"
+                  style={bandStyle(band)}
+                  data-band={band}
+                >
+                  <span className="sr-only">{bandPalette[band].label} </span>
+                  {numberLabel(award.number)}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p>ยังไม่มีรางวัลที่ประกาศ</p>
+      )}
+    </aside>
+  );
+}
+
+function Participants({
+  state,
+  run,
+  onReset,
+  setupRequired,
+  firstCountInput,
+  compact = false,
+}: {
+  state: DrawState;
+  run: (fn: () => Promise<void>, message?: string) => Promise<void>;
+  onReset: () => void;
+  setupRequired: boolean;
+  firstCountInput: Ref<HTMLInputElement>;
+  compact?: boolean;
+}) {
+  const { red: redCount, blue: blueCount } = state.counts;
+  const { red: redBand, blue: blueBand } = state.bandColors;
+  const [counts, setDraftCounts] = useState({
+    red: String(redCount),
+    blue: String(blueCount),
+  });
+  const [bands, setDraftBands] = useState({ red: redBand, blue: blueBand });
+  useEffect(() => {
+    setDraftCounts({ red: String(redCount), blue: String(blueCount) });
+  }, [redCount, blueCount]);
+  useEffect(() => {
+    setDraftBands({ red: redBand, blue: blueBand });
+  }, [redBand, blueBand]);
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    void run(async () => {
+      if (!/^\d+$/.test(counts.red) || !/^\d+$/.test(counts.blue))
+        throw new Error("กรุณาระบุจำนวนเต็มตั้งแต่ 0 ขึ้นไปทั้งสองกลุ่ม");
+      await transact((s) =>
+        setCounts(setBandColors(s, bands), {
+          red: Number(counts.red),
+          blue: Number(counts.blue),
+        }),
+      );
+    }, "บันทึกจำนวนผู้เข้าร่วมและสีเรียบร้อยแล้ว");
+  };
+  return (
+    <section className="participants-card" id="participant-settings">
+      <div className="section-heading">
+        <div>
+          <span className="eyebrow">THE MORE, THE MERRIER</span>
+          <h2>
+            จัดการผู้เข้าร่วม <Users size={18} />
+          </h2>
+        </div>
+        <button
+          className="button button-sm reset-button"
+          type="button"
+          onClick={onReset}
+        >
+          <RotateCcw size={14} />
+          เริ่มใหม่ทั้งหมด
+        </button>
+      </div>
+      {setupRequired && (
+        <p className="participant-setup-hint" id="participant-setup-hint">
+          บันทึกผู้เข้าร่วมอย่างน้อย 1 คนเพื่อเริ่มจับรางวัล
+        </p>
+      )}
+      <form onSubmit={save}>
+        <div className="participant-inputs">
+          {(["red", "blue"] as const).map((color) => (
+            <div
+              className="participant-field"
+              key={color}
+              style={bandStyle(bands[color])}
+            >
+              <label className="participant-group" htmlFor={`count-${color}`}>
+                <i className="color-dot" />
+                {groups[color].name}
+                <small>{groups[color].en}</small>
+              </label>
+              <div className="participant-controls">
+                <div className="number-input-wrap">
+                  <input
+                    id={`count-${color}`}
+                    ref={color === "red" ? firstCountInput : undefined}
+                    aria-label={`จำนวน${groups[color].name}`}
+                    aria-describedby={
+                      setupRequired && color === "red"
+                        ? "participant-setup-hint"
+                        : undefined
+                    }
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    max={MAX_PARTICIPANTS}
+                    step="1"
+                    required
+                    value={counts[color]}
+                    onChange={(e) =>
+                      setDraftCounts({ ...counts, [color]: e.target.value })
+                    }
+                  />
+                  <span>คน</span>
+                </div>
+                <div className="participant-band">
+                  <span
+                    className="participant-color-preview"
+                    aria-hidden="true"
+                    title="ตัวอย่างสีบนจอประกาศ"
+                  >
+                    <span className="award-number">001</span>
+                  </span>
+                  <select
+                    aria-label={`สี Wristband ${groups[color].name}`}
+                    value={bands[color]}
+                    onChange={(e) =>
+                      setDraftBands({
+                        ...bands,
+                        [color]: e.target.value as BandColor,
+                      })
+                    }
+                  >
+                    {Object.entries(bandPalette).map(([key, band]) => (
+                      <option value={key} key={key}>
+                        {band.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <small>
+                หมายเลข{" "}
+                {Number(counts[color]) > 0
+                  ? `001 – ${numberLabel(Number(counts[color]))}`
+                  : "เริ่มจาก 001"}
+              </small>
+            </div>
+          ))}
+        </div>
+        <div className="participants-footer">
+          <span>
+            <ShieldCheck size={15} />
+            แต่ละกลุ่มเริ่มที่ 001 · สีใหม่ใช้กับรอบถัดไป
+          </span>
+          <button className="button button-green button-sm" type="submit">
+            <Check size={15} />
+            บันทึกจำนวนและสี
+          </button>
+        </div>
+      </form>
+      {!compact && (
+        <div className="participant-guide">
+          <CircleHelp size={19} />
+          <div>
+            <strong>เพิ่มผู้ร่วมงานระหว่างงานได้เลย</strong>
+            <p>
+              ใส่จำนวนรวมใหม่ของแต่ละกลุ่ม เช่น จาก 50 เป็น 60 ระบบจะเพิ่มหมายเลข 051–060
+              ให้อัตโนมัติ ผู้ได้รับรางวัลแล้วจะไม่กลับเข้ากลุ่มสุ่ม
+              และลดจำนวนได้เฉพาะเมื่อไม่กระทบหมายเลขที่ได้รับรางวัล
+            </p>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+function AwardHistory({
+  state,
+  onCancel,
+  onExport,
+}: {
+  state: DrawState;
+  onCancel: (award: Award) => void;
+  onExport: () => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
+  const rows = [...state.awards]
+    .reverse()
+    .filter(
+      (a) =>
+        (filter === "all" ||
+          filter === a.color ||
+          (filter === "voided" && a.voidedAt)) &&
+        `${a.number} ${numberLabel(a.number)} ${groups[a.color].name} ${a.prize}`
+          .toLowerCase()
+          .includes(search.toLowerCase()),
+    );
+  return (
+    <section className="card history-card">
+      <div className="section-heading">
+        <div>
+          <span className="eyebrow">MOMENTS OF JOY</span>
+          <h2>
+            ประวัติผู้ได้รับรางวัล{" "}
+            <span className="count-tag">{activeAwards(state).length}</span>
+          </h2>
+        </div>
+        <button
+          className="button button-quiet button-sm"
+          disabled={!state.awards.length}
+          onClick={onExport}
+        >
+          <ArrowDownToLine size={15} />
+          Export CSV
+        </button>
+      </div>
+      <div className="history-filters">
+        <label className="search-input">
+          <Search size={17} />
+          <input
+            aria-label="ค้นหาประวัติ"
+            placeholder="ค้นหาหมายเลขหรือรางวัล..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        <label className="filter-select">
+          <ListFilter size={16} />
+          <select
+            aria-label="กรองประวัติ"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="all">ทุกกลุ่ม</option>
+            <option value="red">Members</option>
+            <option value="blue">Guests</option>
+            <option value="voided">ผลที่ยกเลิก</option>
+          </select>
+        </label>
+      </div>
+      {rows.length ? (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ผู้ได้รับรางวัล</th>
+                <th>ของรางวัล</th>
+                <th>เวลาประกาศ</th>
+                <th>สถานะ</th>
+                <th>
+                  <span className="sr-only">จัดการ</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((a) => (
+                <tr key={a.id} className={a.voidedAt ? "voided-row" : ""}>
+                  <td>
+                    <div className="table-person">
+                      <span
+                        className="number-chip"
+                        style={bandStyle(awardBand(a))}
+                      >
+                        {numberLabel(a.number)}
+                      </span>
+                      <div>
+                        <strong>{groups[a.color].en}</strong>
+                        <small>
+                          Wristband {bandPalette[awardBand(a)].label}
+                        </small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span className="table-prize">
+                      <Gift size={15} />
+                      {a.prize}
+                    </span>
+                  </td>
+                  <td className="time-cell">{dateTime(a.drawnAt)}</td>
+                  <td>
+                    <span
+                      className={`award-status ${a.voidedAt ? "voided" : ""}`}
+                    >
+                      {a.voidedAt ? (
+                        <RotateCcw size={12} />
+                      ) : (
+                        <CheckCircle2 size={12} />
+                      )}
+                      {a.voidedAt ? "ยกเลิกผล" : "ได้รับรางวัล"}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      className="icon-button"
+                      disabled={!!a.voidedAt || !!state.pending}
+                      onClick={() => onCancel(a)}
+                      aria-label={`ยกเลิกผล ${groups[a.color].en} ${numberLabel(a.number)}`}
+                      title="ยกเลิกผลรางวัล"
+                    >
+                      <RotateCcw size={15} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="empty-history">
+          <div>
+            <Gift size={23} strokeWidth={1.3} />
+          </div>
+          <strong>
+            {state.awards.length ? "ไม่พบประวัติที่ค้นหา" : "เรื่องราวดี ๆ กำลังจะเริ่มขึ้น"}
+          </strong>
+          <p>
+            {state.awards.length
+              ? "ลองเปลี่ยนคำค้นหาหรือกลุ่มผู้เข้าร่วม"
+              : "เมื่อจับรางวัล ผู้ได้รับรางวัลจะปรากฏที่นี่โดยอัตโนมัติ"}
+          </p>
+        </div>
+      )}
+      <div className="history-footnote">
+        <ShieldCheck size={13} />
+        บันทึกทุกผลอัตโนมัติ · ผู้ชนะไม่ซ้ำในทุกโหมด
+      </div>
+    </section>
+  );
+}
+function ConfirmDialog({
+  confirmation,
+  close,
+  confirm,
+  busy,
+}: {
+  confirmation: Confirmation;
+  close: () => void;
+  confirm: () => void;
+  busy: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  const reset = confirmation.type === "reset";
+  return (
+    <dialog
+      ref={ref}
+      className="confirm-dialog"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) close();
+      }}
+      aria-labelledby="dialog-title"
+    >
+      <div className="dialog-top">
+        <div className={`dialog-icon ${reset ? "danger" : ""}`}>
+          <RotateCcw size={25} />
+        </div>
+        <button
+          className="icon-button"
+          onClick={close}
+          disabled={busy}
+          aria-label="ปิดหน้าต่าง"
+        >
+          <X size={20} />
+        </button>
+      </div>
+      <h2 id="dialog-title">
+        {reset
+          ? "เริ่มต้นงานใหม่?"
+          : confirmation.redraw
+            ? "ยกเลิกผลและสุ่มใหม่?"
+            : "ยกเลิกผลรางวัลนี้?"}
+      </h2>
+      <p>
+        {reset ? (
+          "ระบบจะล้างจำนวนผู้เข้าร่วม ผลรางวัล และประวัติทั้งหมด แล้วคืนสี Wristband โหมดจับรางวัล และระยะเวลาแอนิเมชันเป็นค่าเริ่มต้น"
+        ) : (
+          <>
+            {groups[confirmation.award.color].name} หมายเลข{" "}
+            <strong>{numberLabel(confirmation.award.number)}</strong>{" "}
+            จะได้รับสิทธิ์กลับเข้าสู่การสุ่ม และผลเดิมจะเก็บไว้ในประวัติพร้อมสถานะยกเลิก
+            {confirmation.redraw
+              ? " จากนั้นสุ่มรอบใหม่ด้วยโหมดที่เลือกอยู่ ซึ่งอาจได้หมายเลขเดิมอีกครั้ง"
+              : ""}
+          </>
+        )}
+      </p>
+      <div className="dialog-actions">
+        <button
+          className="button button-outline"
+          disabled={busy}
+          onClick={close}
+          autoFocus={reset}
+        >
+          กลับไป
+        </button>
+        <button
+          className={`button ${reset ? "button-danger" : "button-green"}`}
+          disabled={busy}
+          onClick={confirm}
+        >
+          {busy
+            ? "กำลังบันทึก..."
+            : reset
+              ? "ยืนยันรีเซ็ตทั้งหมด"
+              : confirmation.redraw
+                ? "ยกเลิกและสุ่มใหม่"
+                : "ยืนยันยกเลิกผล"}
+        </button>
+      </div>
+    </dialog>
+  );
+}
+export default function App() {
+  const { state, storageError } = useDrawState();
+  const presentation =
+    window.location.pathname.replace(/\/$/, "") === "/presentation";
+  const adminMusic = useAdminMusic(!presentation);
+  const setupRequired =
+    state.counts.red === 0 &&
+    state.counts.blue === 0 &&
+    state.awards.length === 0;
+  const [requestedPage, setPage] = useState<Page>(pageFromHash);
+  const page = setupRequired ? "draw" : requestedPage;
+  const [resetCount, setResetCount] = useState(0);
+  const firstCountInput = useRef<HTMLInputElement>(null);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [fullscreenBusy, setFullscreenBusy] = useState(false);
+  const [toast, setToast] = useState<{ text: string; error: boolean } | null>(
+    null,
+  );
+  const [drawSeconds, setDrawSeconds] = useState(
+    String(state.drawDurationMs / 1000),
+  );
+  const [showDrawTiming, setShowDrawTiming] = useState(false);
+  const drawTimingButton = useRef<HTMLButtonElement>(null);
+  const [guestWeightDraft, setGuestWeightDraft] = useState<string | null>(null);
+  const guestWeightText = guestWeightDraft ?? String(state.allGuestWeight);
+  const guestWeight = Number(guestWeightText);
+  const guestWeightValid =
+    guestWeightText.trim() !== "" && isAllGuestWeight(guestWeight);
+  const canDrawWithWeight = state.mode !== "all" || guestWeightValid;
+  const pendingGuestWeight =
+    state.mode === "all" && guestWeightDraft !== null && guestWeightValid
+      ? guestWeight
+      : undefined;
+  const durationMs = Math.round(Number(drawSeconds) * 1000);
+  const durationValid =
+    isDrawDuration(durationMs) && Number(drawSeconds) === durationMs / 1000;
+  const lastCelebrated = useRef(latestAward(state)?.id);
+  const previousAwardCount = useRef(state.awards.length);
+  const toastTimer = useRef<number | undefined>(undefined);
+  const left = remaining(state);
+  const totalLeft = left.red + left.blue;
+  const selectedLeft =
+    state.mode === "members"
+      ? left.red
+      : state.mode === "guests"
+        ? left.blue
+        : totalLeft;
+  const winner = latestAward(state);
+  const effectiveMode =
+    state.mode === "all" && totalLeft > 0 && (!left.red || !left.blue)
+      ? left.blue > 0
+        ? "guests"
+        : "members"
+      : state.mode;
+  const currentMode = modes.find((m) => m.id === effectiveMode)!;
+
+  useEffect(() => {
+    if (presentation) return;
+    const syncPage = () => {
+      const nextPage = pageFromHash();
+      if (setupRequired && nextPage !== "draw") {
+        window.history.replaceState(null, "", "#draw");
+        setPage("draw");
+        return;
+      }
+      setPage(nextPage);
+    };
+    syncPage();
+    window.addEventListener("hashchange", syncPage);
+    return () => window.removeEventListener("hashchange", syncPage);
+  }, [presentation, setupRequired]);
+  useEffect(() => {
+    if (!presentation && setupRequired && !confirmation) {
+      firstCountInput.current?.focus();
+    }
+  }, [presentation, setupRequired, resetCount, confirmation]);
+  useEffect(() => {
+    setDrawSeconds(String(state.drawDurationMs / 1000));
+  }, [state.drawDurationMs]);
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  const announce = (text: string, error = false) => {
+    window.clearTimeout(toastTimer.current);
+    setToast({ text, error });
+    toastTimer.current = window.setTimeout(
+      () => setToast(null),
+      error ? 8000 : 4000,
+    );
+  };
+  const run = async (fn: () => Promise<void>, message?: string) => {
+    try {
+      await fn();
+      if (message) announce(message);
+    } catch (e) {
+      announce(
+        e instanceof Error ? e.message : "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง",
+        true,
+      );
+    }
+  };
+  useEffect(() => {
+    if (!state.pending) return;
+    const { revealAt, award } = state.pending;
+    let timer: number;
+    let finishing = false;
+    // A suspended tab may resume long after its original timer was due.
+    const checkReveal = () => {
+      if (finishing) return;
+      window.clearTimeout(timer);
+      const remainingMs = revealAt - Date.now();
+      if (remainingMs > 0) {
+        timer = window.setTimeout(checkReveal, remainingMs);
+        return;
+      }
+      finishing = true;
+      void run(() =>
+        transact((s) => (s.pending?.award.id === award.id ? finishDraw(s) : s)),
+      ).finally(() => {
+        finishing = false;
+      });
+    };
+    timer = window.setTimeout(checkReveal, Math.max(0, revealAt - Date.now()));
+    document.addEventListener("visibilitychange", checkReveal);
+    window.addEventListener("pageshow", checkReveal);
+    window.addEventListener("focus", checkReveal);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", checkReveal);
+      window.removeEventListener("pageshow", checkReveal);
+      window.removeEventListener("focus", checkReveal);
+    };
+    // A pending draw is persisted before animation; reopening either screen resumes it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.pending]);
+  useEffect(() => {
+    const newAward = state.awards.length > previousAwardCount.current;
+    previousAwardCount.current = state.awards.length;
+    if (!newAward || !winner || winner.id === lastCelebrated.current) return;
+    lastCelebrated.current = winner.id;
+    // The presentation celebrates at the end of its own draw show.
+    if (presentation) return;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      void confetti({
+        particleCount: 95,
+        spread: 90,
+        origin: { x: 0.47, y: 0.48 },
+        colors: ["#b74945", "#e3c58c", "#f9f5e9", "#4c8370"],
+        disableForReducedMotion: true,
+      });
+    }
+  }, [winner, presentation, state.awards.length]);
+  const startDraw = async () => {
+    if (busy || state.pending || !durationValid || !canDrawWithWeight) return;
+    setBusy(true);
+    await run(() =>
+      transact((s) =>
+        beginDraw({
+          ...s,
+          prize: DEFAULT_PRIZE,
+          allGuestWeight: pendingGuestWeight ?? s.allGuestWeight,
+          drawDurationMs:
+            durationMs === state.drawDurationMs ? s.drawDurationMs : durationMs,
+        }),
+      ),
+    );
+    setBusy(false);
+  };
+  const changeMode = (mode: Mode) => {
+    void run(() => transact((s) => ({ ...s, mode })));
+  };
+  const saveDuration = () => {
+    if (durationValid && durationMs !== state.drawDurationMs) {
+      void run(
+        () => transact((s) => ({ ...s, drawDurationMs: durationMs })),
+        `บันทึกระยะเวลา ${durationMs / 1000} วินาทีแล้ว`,
+      );
+    }
+  };
+  const closeDrawTiming = () => {
+    if (!durationValid) setDrawSeconds(String(state.drawDurationMs / 1000));
+    setShowDrawTiming(false);
+  };
+  const saveGuestWeight = () => {
+    if (guestWeightDraft === null || !guestWeightValid) return;
+    if (guestWeight === state.allGuestWeight) {
+      setGuestWeightDraft(null);
+      return;
+    }
+    void run(
+      async () => {
+        await transact((s) => ({ ...s, allGuestWeight: guestWeight }));
+        setGuestWeightDraft((draft) =>
+          draft === guestWeightDraft ? null : draft,
+        );
+      },
+      `บันทึกสัดส่วนแล้ว · Guests ${guestWeight}% / Members ${100 - guestWeight}%`,
+    );
+  };
+  const fullscreen = () => {
+    if (fullscreenBusy) return;
+    setFullscreenBusy(true);
+    void run(async () => {
+      if (window.churchDesktop) await window.churchDesktop.toggleFullscreen();
+      else if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen)
+        await document.documentElement.requestFullscreen();
+      else
+        throw new Error(
+          "เบราว์เซอร์นี้ไม่รองรับ Fullscreen กรุณาใช้โหมดเต็มจอของเบราว์เซอร์",
+        );
+    }).finally(() => setFullscreenBusy(false));
+  };
+  const onExport = () =>
+    download(
+      exportCSV(state),
+      `noel-winners-${new Date().toISOString().slice(0, 10)}.csv`,
+      "text/csv;charset=utf-8;",
+    );
+  const confirm = async () => {
+    if (!confirmation || busy) return;
+    setBusy(true);
+    try {
+      if (confirmation.type === "reset") {
+        const freshState = initialState();
+        await transact(() => freshState, true);
+        setDrawSeconds(String(freshState.drawDurationMs / 1000));
+        setShowDrawTiming(false);
+        setGuestWeightDraft(null);
+        setResetCount((count) => count + 1);
+        lastCelebrated.current = undefined;
+      } else {
+        const action = confirmation;
+        await transact((s) => {
+          const next = cancelAward(s, action.award.id);
+          return action.redraw
+            ? beginDraw({
+                ...next,
+                prize: action.award.prize,
+                allGuestWeight: pendingGuestWeight ?? next.allGuestWeight,
+              })
+            : next;
+        });
+      }
+      announce(
+        confirmation.type === "reset"
+          ? "รีเซ็ตข้อมูลเรียบร้อยแล้ว"
+          : "ยกเลิกผลแล้ว คืนสิทธิ์ให้ผู้เข้าร่วมเรียบร้อย",
+      );
+      setConfirmation(null);
+    } catch (e) {
+      announce(e instanceof Error ? e.message : "ไม่สามารถบันทึกข้อมูลได้", true);
+    }
+    setBusy(false);
+  };
+
+  const errorBanner = storageError && (
+    <div className="storage-error" role="alert">
+      <strong>{storageError}</strong>
+      <button
+        className="button button-outline button-sm"
+        onClick={() => {
+          try {
+            download(
+              localStorage.getItem(STORAGE_KEY) ?? "",
+              "noel-backup.json",
+              "application/json",
+            );
+          } catch {
+            announce("ไม่สามารถเข้าถึงพื้นที่จัดเก็บได้", true);
+          }
+        }}
+      >
+        สำรองข้อมูลเดิม
+      </button>
+      {!presentation && (
+        <button
+          className="button button-danger button-sm"
+          onClick={() => setConfirmation({ type: "reset" })}
+        >
+          รีเซ็ตข้อมูล
+        </button>
+      )}
+    </div>
+  );
+  const toastElement = toast && (
+    <div
+      className={`toast ${toast.error ? "toast-error" : ""}`}
+      role={toast.error ? "alert" : "status"}
+    >
+      {toast.error ? <CircleHelp size={19} /> : <CheckCircle2 size={19} />}
+      <span>{toast.text}</span>
+      <button aria-label="ปิดการแจ้งเตือน" onClick={() => setToast(null)}>
+        <X size={17} />
+      </button>
+    </div>
+  );
+
+  if (presentation)
+    return (
+      <div className="presentation-shell">
+        <Snowfall />
+        {errorBanner}
+        <main>
+          <div className="presentation-heading">
+            <h1 lang="en">
+              Happy Christmas
+              <img
+                className="presentation-star"
+                src={presentationStar}
+                alt=""
+                width={192}
+                height={192}
+              />
+            </h1>
+          </div>
+          <div className="presentation-layout">
+            <DrawDisplay state={state} presentation />
+            <RecentAwards state={state} />
+          </div>
+        </main>
+        <footer className="presentation-footer">
+          <a
+            href="/"
+            className="icon-button light"
+            target="_blank"
+            rel="noreferrer"
+            title="เปิด Admin Control"
+            aria-label="เปิด Admin Control"
+          >
+            <Settings2 size={18} />
+          </a>
+          <button
+            className="icon-button light"
+            onClick={fullscreen}
+            disabled={fullscreenBusy}
+            title="สลับเต็มจอ"
+            aria-label="สลับเต็มจอ"
+          >
+            <Expand size={21} />
+          </button>
+        </footer>
+        {toastElement}
+      </div>
+    );
+
+  const titles = {
+    draw: "Draw console.",
+    participants: "ผู้เข้าร่วมงาน",
+    history: "ประวัติผู้ได้รับรางวัล",
+  };
+  return (
+    <div
+      className="app-shell"
+      data-theme="dark"
+      data-setup-required={setupRequired}
+    >
+      <Snowfall />
+      <aside className="sidebar">
+        <a
+          className="sidebar-brand"
+          href="#draw"
+          aria-label="Thonburi Baptist Church · หน้าจับรางวัล"
+        >
+          <span className="sidebar-brand-title">Happy Christmas</span>
+          <strong>Thonburi Baptist Church</strong>
+          <span className="sidebar-brand-year">2026</span>
+        </a>
+        <div className="nav-label">WORKSPACE</div>
+        <nav aria-label="เมนูหลัก">
+          {(
+            [
+              {
+                id: "draw",
+                icon: LayoutDashboard,
+                label: "จับรางวัล",
+              },
+              {
+                id: "history",
+                icon: History,
+                label: "ประวัติผู้ได้รับรางวัล",
+              },
+            ] as const
+          ).map((item) => {
+            const disabled = setupRequired && item.id === "history";
+            return (
+              <a
+                key={item.id}
+                href={disabled ? undefined : `#${item.id}`}
+                role="link"
+                className={`nav-item ${page === item.id ? "active" : ""}`}
+                aria-label={item.label}
+                aria-disabled={disabled || undefined}
+                aria-current={page === item.id ? "page" : undefined}
+              >
+                <item.icon size={19} />
+                <span>{item.label}</span>
+                {item.id === "history" && (
+                  <span className="nav-count">
+                    {activeAwards(state).length}
+                  </span>
+                )}
+              </a>
+            );
+          })}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="sidebar-christmas">
+            <ChristmasStar />
+            <span>
+              A little wonder.
+              <br />
+              <strong>A lot of Christmas.</strong>
+            </span>
+            <span className="side-spark">✧</span>
+          </div>
+        </div>
+      </aside>
+      <div className="main-shell">
+        <main className="main-content">
+          {errorBanner}
+          <h1 className="sr-only">{titles[page]}</h1>
+          {adminMusic.audio}
+          {adminMusic.warning && (
+            <span className="sr-only" role="status">
+              {adminMusic.warning}
+            </span>
+          )}
+          {page !== "history" && (
+            <div
+              className={`event-setup card${page === "draw" ? " with-pools" : ""}`}
+            >
+              <Participants
+                key={resetCount}
+                state={state}
+                run={run}
+                onReset={() => setConfirmation({ type: "reset" })}
+                setupRequired={setupRequired}
+                firstCountInput={firstCountInput}
+                compact={page === "draw"}
+              />
+              {page === "draw" && (
+                <aside
+                  className="remaining-pools"
+                  aria-labelledby="remaining-title"
+                >
+                  <div className="remaining-heading">
+                    <h2 id="remaining-title">สิทธิ์คงเหลือ</h2>
+                    <span>{totalLeft.toLocaleString()} คน</span>
+                  </div>
+                  <PoolCard color="red" state={state} />
+                  <PoolCard color="blue" state={state} />
+                </aside>
+              )}
+            </div>
+          )}
+          <div className="workspace-body">
+            {page === "draw" && (
+              <div className="live-draw-layout">
+                <section
+                  className="draw-card card"
+                  aria-labelledby="live-draw-title"
+                >
+                  <fieldset className="draw-controls" disabled={setupRequired}>
+                    <div className="draw-card-header">
+                      <h2 className="draw-card-label" id="live-draw-title">
+                        <span className="live-dot" aria-hidden="true" />
+                        LIVE DRAW
+                      </h2>
+                      <div className="live-draw-actions">
+                        <a
+                          href={setupRequired ? undefined : "/presentation"}
+                          onClick={
+                            setupRequired
+                              ? undefined
+                              : adminMusic.startPresentation
+                          }
+                          target="_blank"
+                          rel="noopener"
+                          role="link"
+                          className="button live-presentation-link"
+                          aria-label="เปิด Presentation จาก Live Draw"
+                          aria-disabled={setupRequired || undefined}
+                        >
+                          <Monitor size={16} />
+                          เปิด Presentation
+                          <ArrowUpRight size={13} />
+                        </a>
+                        <button
+                          className="button live-music-toggle"
+                          type="button"
+                          aria-label="เพลงพื้นหลัง"
+                          aria-pressed={adminMusic.enabled}
+                          title={
+                            adminMusic.warning ??
+                            (adminMusic.enabled
+                              ? "ปิดเพลงพื้นหลัง"
+                              : "เปิดเพลงพื้นหลัง")
+                          }
+                          onClick={adminMusic.toggle}
+                        >
+                          {adminMusic.enabled ? (
+                            <Volume2 size={16} aria-hidden="true" />
+                          ) : (
+                            <VolumeX size={16} aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <DrawDisplay state={state} />
+                    <div className="draw-action-area">
+                      <div className="draw-mode-settings">
+                        <p className="field-label" id="mode-label">
+                          เลือกกลุ่มผู้ได้รับรางวัล
+                        </p>
+                        <div
+                          className="mode-selector"
+                          role="group"
+                          aria-labelledby="mode-label"
+                        >
+                          {modes.map((m) => (
+                            <button
+                              key={m.id}
+                              className={state.mode === m.id ? "selected" : ""}
+                              onClick={() => changeMode(m.id)}
+                              aria-pressed={state.mode === m.id}
+                            >
+                              {m.id === "all" ? (
+                                <Users size={15} />
+                              ) : (
+                                <i
+                                  className="color-dot"
+                                  style={bandStyle(
+                                    state.bandColors[
+                                      m.id === "members" ? "red" : "blue"
+                                    ],
+                                  )}
+                                />
+                              )}
+                              {m.id === "all" ? "All" : m.name}
+                            </button>
+                          ))}
+                        </div>
+                        {state.mode === "all" && (
+                          <>
+                            <div className="draw-rate-settings">
+                              <label htmlFor="all-guest-weight">
+                                โอกาสออก Guests
+                              </label>
+                              <div className="draw-value-input draw-rate-input">
+                                <input
+                                  id="all-guest-weight"
+                                  type="number"
+                                  inputMode="numeric"
+                                  min={0}
+                                  max={100}
+                                  step={1}
+                                  value={guestWeightText}
+                                  aria-invalid={!guestWeightValid}
+                                  aria-describedby={
+                                    guestWeightValid
+                                      ? undefined
+                                      : "all-guest-weight-error"
+                                  }
+                                  onChange={(e) =>
+                                    setGuestWeightDraft(e.target.value)
+                                  }
+                                  onBlur={saveGuestWeight}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter")
+                                      e.currentTarget.blur();
+                                  }}
+                                />
+                                <span>%</span>
+                              </div>
+                              <output htmlFor="all-guest-weight">
+                                Members{" "}
+                                {guestWeightValid
+                                  ? `${100 - guestWeight}%`
+                                  : "–"}
+                              </output>
+                            </div>
+                            {!guestWeightValid && (
+                              <p
+                                className="field-hint field-error"
+                                id="all-guest-weight-error"
+                              >
+                                กรอกเปอร์เซ็นต์ Guests เป็นจำนวนเต็ม 0–100
+                              </p>
+                            )}
+                          </>
+                        )}
+                        {effectiveMode !== "all" && (
+                          <p className="mode-description">
+                            <CheckCircle2 size={13} />
+                            {currentMode.description}
+                          </p>
+                        )}
+                      </div>
+                      <div className="draw-submit-row">
+                        <button
+                          className="button draw-button"
+                          onClick={() => {
+                            void startDraw();
+                          }}
+                          disabled={
+                            busy ||
+                            !!state.pending ||
+                            selectedLeft === 0 ||
+                            !durationValid ||
+                            !canDrawWithWeight ||
+                            !!storageError
+                          }
+                        >
+                          <Sparkles size={20} />
+                          <span>
+                            {state.pending ? "กำลังส่งต่อความสุข..." : "จับรางวัล"}
+                          </span>
+                          {!state.pending && <ArrowRight size={21} />}
+                        </button>
+                        <button
+                          ref={drawTimingButton}
+                          className="button draw-timing-toggle"
+                          type="button"
+                          aria-label="ตั้งเวลาแอนิเมชัน"
+                          aria-expanded={showDrawTiming}
+                          aria-controls="draw-timing-panel"
+                          title="ตั้งเวลาแอนิเมชัน"
+                          onClick={() => {
+                            if (showDrawTiming) closeDrawTiming();
+                            else setShowDrawTiming(true);
+                          }}
+                        >
+                          <Clock3 size={16} aria-hidden="true" />
+                          {(durationValid ? durationMs : state.drawDurationMs) /
+                            1000}{" "}
+                          วิ
+                        </button>
+                        <div
+                          className="draw-timing-panel"
+                          id="draw-timing-panel"
+                          hidden={!showDrawTiming}
+                        >
+                          <label
+                            className="field-label"
+                            htmlFor="draw-duration"
+                          >
+                            ระยะเวลาแอนิเมชัน<span>รอบถัดไป</span>
+                          </label>
+                          <div className="draw-value-input">
+                            <input
+                              id="draw-duration"
+                              type="number"
+                              inputMode="decimal"
+                              required
+                              min={MIN_DRAW_SECONDS}
+                              max={MAX_DRAW_SECONDS}
+                              step={DRAW_SECONDS_STEP}
+                              value={drawSeconds}
+                              aria-invalid={!durationValid}
+                              aria-describedby="draw-duration-hint"
+                              onChange={(e) => setDrawSeconds(e.target.value)}
+                              onBlur={saveDuration}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") e.currentTarget.blur();
+                                if (e.key === "Escape") {
+                                  drawTimingButton.current?.focus();
+                                  closeDrawTiming();
+                                }
+                              }}
+                            />
+                            <span>วินาที</span>
+                          </div>
+                          <p
+                            className={`field-hint${durationValid ? "" : " field-error"}`}
+                            id="draw-duration-hint"
+                          >
+                            {durationValid
+                              ? `ตั้งได้ ${MIN_DRAW_SECONDS}–${MAX_DRAW_SECONDS} วินาที · ทศนิยมได้ 3 ตำแหน่ง`
+                              : `กรอกเวลา ${MIN_DRAW_SECONDS}–${MAX_DRAW_SECONDS} วินาที ทศนิยมได้ไม่เกิน 3 ตำแหน่ง`}
+                          </p>
+                        </div>
+                      </div>
+                      {!setupRequired &&
+                        selectedLeft === 0 &&
+                        !state.pending && (
+                          <div className="draw-helper">
+                            <CheckCircle2 size={13} />
+                            กลุ่มนี้ได้รับรางวัลครบแล้ว เปลี่ยนโหมดหรือเพิ่มผู้เข้าร่วม
+                          </div>
+                        )}
+                      {winner && !state.pending && (
+                        <button
+                          className="redraw-link"
+                          disabled={!durationValid || !canDrawWithWeight}
+                          onClick={() =>
+                            setConfirmation({
+                              type: "cancel",
+                              award: winner,
+                              redraw: true,
+                            })
+                          }
+                        >
+                          <RotateCcw size={13} />
+                          ยกเลิกผลล่าสุดและสุ่มใหม่
+                        </button>
+                      )}
+                    </div>
+                  </fieldset>
+                </section>
+                <RecentAwards state={state} />
+              </div>
+            )}
+            {page === "participants" && (
+              <>
+                <div className="stats-grid">
+                  <div className="card total-participants">
+                    <span className="eyebrow">EVERYONE IS WELCOME</span>
+                    <Users size={27} />
+                    <strong>
+                      {(state.counts.red + state.counts.blue).toLocaleString()}
+                    </strong>
+                    <span>ผู้เข้าร่วมงานทั้งหมด</span>
+                  </div>
+                  <PoolCard color="red" state={state} />
+                  <PoolCard color="blue" state={state} />
+                </div>
+                <div className="info-card">
+                  <ShieldCheck size={22} />
+                  <div>
+                    <h3>คนละสี หมายเลขเดียวกัน ถือเป็นคนละสิทธิ์</h3>
+                    <p>
+                      สมาชิกหมายเลข 001 และแขกหมายเลข 001 สามารถได้รับรางวัลทั้งคู่ได้
+                      แต่แต่ละคนจะรับรางวัลได้เพียงครั้งเดียวในทุกโหมด เว้นแต่มีการยกเลิกผล
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+            {page === "history" && (
+              <>
+                <div className="history-summary">
+                  <div>
+                    <Gift size={24} />
+                    <strong>{activeAwards(state).length}</strong>
+                    <span>ผู้ได้รับรางวัล</span>
+                  </div>
+                  <div>
+                    <RotateCcw size={22} />
+                    <strong>
+                      {state.awards.filter((a) => a.voidedAt).length}
+                    </strong>
+                    <span>ผลที่ยกเลิก</span>
+                  </div>
+                  <div>
+                    <Users size={23} />
+                    <strong>{totalLeft.toLocaleString()}</strong>
+                    <span>สิทธิ์ที่ยังเหลือ</span>
+                  </div>
+                </div>
+                <AwardHistory
+                  state={state}
+                  onCancel={(award) =>
+                    setConfirmation({
+                      type: "cancel",
+                      award,
+                      redraw: false,
+                    })
+                  }
+                  onExport={onExport}
+                />
+                <div className="info-card">
+                  <ArrowDownToLine size={22} />
+                  <div>
+                    <h3>เก็บทุกช่วงเวลาดี ๆ ไว้ในไฟล์เดียว</h3>
+                    <p>
+                      Export CSV รองรับภาษาไทย พร้อมหมายเลข สี Wristband ของรางวัล
+                      เวลา และประวัติการยกเลิก เปิดใน Excel หรือ Google Sheets ได้
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+          <footer className="app-footer">
+            <span>Made for moments of joy.</span>
+            <span>
+              <ChristmasStar />
+              MERRY CHRISTMAS, EVERYONE
+            </span>
+            <span>
+              <WifiOff size={12} />
+              ข้อมูลอยู่บนเบราว์เซอร์เครื่องนี้
+            </span>
+          </footer>
+        </main>
+      </div>
+      {confirmation && (
+        <ConfirmDialog
+          confirmation={confirmation}
+          close={() => setConfirmation(null)}
+          confirm={() => {
+            void confirm();
+          }}
+          busy={busy}
+        />
+      )}
+      {toastElement}
+    </div>
+  );
+}

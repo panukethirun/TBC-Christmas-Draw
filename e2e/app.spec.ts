@@ -1,0 +1,777 @@
+import { expect, test } from "@playwright/test";
+test("the Admin auto-starts and loops the bundled track offline with a clean Presentation", async ({
+  page,
+  context,
+}) => {
+  await participants(page, 1, 0);
+  await expect
+    .poll(() =>
+      page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+    )
+    .toBe(true);
+  await context.setOffline(true);
+  const player = page.locator("audio");
+  await expect(player).toHaveAttribute("src", /^blob:/);
+  await expect(player).toHaveJSProperty("paused", true);
+  const popup = page.waitForEvent("popup");
+  await page
+    .getByRole("link", { name: "เปิด Presentation จาก Live Draw" })
+    .click();
+  const presentation = await popup;
+  await expect(
+    presentation.getByRole("heading", { name: "Happy Christmas" }),
+  ).toBeVisible();
+  await expect(presentation.locator("audio, iframe")).toHaveCount(0);
+  await expect(player).toHaveJSProperty("loop", true);
+  await expect(player).toHaveJSProperty("paused", false);
+  await expect
+    .poll(() => player.evaluate((audio: HTMLAudioElement) => audio.currentTime))
+    .toBeGreaterThan(0);
+  const music = page.getByRole("button", { name: "เพลงพื้นหลัง" });
+  await music.click();
+  await expect(player).toHaveJSProperty("paused", true);
+  await music.click();
+  await expect(player).toHaveJSProperty("paused", false);
+  await player.evaluate(async (audio: HTMLAudioElement) => {
+    const seeked = new Promise<void>((resolve) =>
+      audio.addEventListener("seeked", () => resolve(), { once: true }),
+    );
+    audio.currentTime = audio.duration - 0.25;
+    await seeked;
+  });
+  await expect
+    .poll(() => player.evaluate((audio: HTMLAudioElement) => audio.currentTime))
+    .toBeLessThan(3);
+});
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.clear();
+  });
+  await page.reload();
+});
+
+test("a new event focuses participant setup and unlocks the workspace after saving", async ({
+  page,
+}) => {
+  const members = page.getByRole("spinbutton", { name: "จำนวนสมาชิกคริสตจักร" });
+  const guests = page.getByRole("spinbutton", { name: "จำนวนแขกผู้ร่วมงาน" });
+  const timing = page.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" });
+  const presentation = page.getByRole("link", {
+    name: "เปิด Presentation จาก Live Draw",
+  });
+  const history = page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" });
+  await expect(members).toBeFocused();
+  await expect(timing).toBeDisabled();
+  await expect(presentation).toBeDisabled();
+  await expect(history).toBeDisabled();
+  await page.goto("/#history");
+  await expect(page).toHaveURL(/#draw$/);
+  await page.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
+  await expect(timing).toBeDisabled();
+  await guests.fill("1");
+  await expect(timing).toBeDisabled();
+  await page.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
+  await expect(timing).toBeEnabled();
+  await expect(presentation).toBeEnabled();
+  await history.click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Export CSV" })).toBeVisible();
+  await page.getByRole("link", { name: "จับรางวัล", exact: true }).click();
+  await expect(guests).toHaveValue("1");
+  await page.getByRole("button", { name: "เริ่มใหม่ทั้งหมด" }).click();
+  await page.getByRole("button", { name: "ยืนยันรีเซ็ตทั้งหมด" }).click();
+  await expect(members).toBeFocused();
+  await expect(timing).toBeDisabled();
+});
+
+test("Admin always uses dark theme, including with a saved light preference", async ({
+  page,
+  context,
+}) => {
+  const admin = page.locator(".app-shell");
+  await expect(admin).toHaveAttribute("data-theme", "dark");
+  await expect(admin).toHaveCSS("color-scheme", "dark");
+  const documentRoot = page.locator("html");
+  await expect(documentRoot).toHaveCSS("background-color", "rgb(16, 30, 25)");
+  await expect(documentRoot).toHaveCSS("overscroll-behavior-y", "none");
+  await expect(page.getByRole("button", { name: "ธีมมืด" })).toHaveCount(0);
+  await expect(page.locator(".event-setup")).toHaveCSS(
+    "background-color",
+    "rgb(24, 43, 36)",
+  );
+  await participants(page, 1, 0);
+  await page.evaluate(() => localStorage.setItem("noel-admin-theme", "light"));
+  await page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" }).click();
+  await page.reload();
+  await expect(admin).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator(".history-summary")).toHaveCSS(
+    "background-color",
+    "rgb(24, 43, 36)",
+  );
+  const screen = await context.newPage();
+  await screen.goto("/presentation");
+  await expect(screen.locator("html")).toHaveCSS(
+    "background-color",
+    "rgb(17, 58, 48)",
+  );
+  await expect(screen.locator(".presentation-shell")).toHaveCSS(
+    "background-color",
+    "rgb(17, 58, 48)",
+  );
+  await expect(screen.getByRole("button", { name: "ธีมมืด" })).toHaveCount(0);
+});
+
+test("Live Draw has a music toggle and fills the Admin workspace", async ({
+  page,
+}) => {
+  await participants(page, 1, 0);
+  const draw = page.locator(".draw-card");
+  const actions = draw.locator(".live-draw-actions");
+  const toggle = actions.getByRole("button", { name: "เพลงพื้นหลัง" });
+  const liveDot = draw.locator(".live-dot");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(liveDot).toHaveCSS("background-color", "rgb(255, 84, 93)");
+  await expect(liveDot).toHaveCSS("animation-name", "live-blink");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(liveDot).toHaveCSS("animation-name", "none");
+  await expect(
+    page.getByRole("navigation", { name: "เมนูหลัก" }).getByRole("link"),
+  ).toHaveCount(2);
+  await expect(page.getByText("ON THE BIG SCREEN")).toHaveCount(0);
+  await expect(page.getByText("ทุกหมายเลขในกลุ่มเดียวกันมีโอกาสเท่ากัน")).toHaveCount(
+    0,
+  );
+  await expect(page.getByText("ผู้ได้รับรางวัลจะถูกนำออกจากทุกโหมด")).toHaveCount(0);
+  await expect(
+    actions.getByRole("link", { name: "เปิด Presentation จาก Live Draw" }),
+  ).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".admin-music, iframe")).toHaveCount(0);
+  await expect(
+    page.locator(".event-setup").getByRole("heading", { name: "สิทธิ์คงเหลือ" }),
+  ).toBeVisible();
+  expect(
+    (await page.locator(".live-draw-layout").boundingBox())!.width,
+  ).toBeCloseTo((await page.locator(".event-setup").boundingBox())!.width);
+  const audio = page.locator("audio");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(audio).toHaveJSProperty("paused", false);
+  await toggle.click();
+  await expect(audio).toHaveJSProperty("paused", true);
+});
+
+test("All settings save a custom split and reset to 70:30 with a one-second animation", async ({
+  page,
+}) => {
+  await participants(page, 1, 0);
+  const guests = page.getByRole("spinbutton", { name: "โอกาสออก Guests" });
+  const seconds = page.getByRole("spinbutton", { name: "ระยะเวลาแอนิเมชัน" });
+  const timingToggle = page.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" });
+  await expect(guests).toHaveValue("70");
+  await expect(timingToggle).toHaveText("1 วิ");
+  await expect(seconds).toBeHidden();
+  await timingToggle.click();
+  await expect(seconds).toHaveValue("1");
+  await guests.fill("85");
+  await guests.press("Enter");
+  await expect(
+    page.getByText("บันทึกสัดส่วนแล้ว · Guests 85% / Members 15%"),
+  ).toBeVisible();
+  await page.reload();
+  await expect(guests).toHaveValue("85");
+  await expect(page.getByText("Members 15%", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await expect(guests).toHaveCount(0);
+  await timingToggle.click();
+  await seconds.fill("2");
+  await seconds.press("Enter");
+  await page.getByRole("button", { name: "เริ่มใหม่ทั้งหมด" }).click();
+  await page.getByRole("button", { name: "ยืนยันรีเซ็ตทั้งหมด" }).click();
+  await expect(guests).toHaveValue("70");
+  await expect(timingToggle).toHaveText("1 วิ");
+  await expect(timingToggle).toBeDisabled();
+});
+
+async function participants(
+  page: import("@playwright/test").Page,
+  red: number,
+  blue: number,
+) {
+  await page.getByLabel("จำนวนสมาชิกคริสตจักร").fill(String(red));
+  await page.getByLabel("จำนวนแขกผู้ร่วมงาน").fill(String(blue));
+  await page.getByRole("button", { name: "บันทึกจำนวน" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "บันทึกจำนวนผู้เข้าร่วม" }),
+  ).toBeVisible();
+}
+async function draw(page: import("@playwright/test").Page) {
+  await page.getByRole("button", { name: "จับรางวัล", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
+  ).toBeVisible();
+  await expect(page.getByText("Congratulations!")).toBeVisible({
+    timeout: 10000,
+  });
+}
+test("all modes, equal numbers across colors, no duplicates, cancellation, CSV and reset", async ({
+  page,
+}) => {
+  await expect(
+    page.getByRole("button", { name: "จับรางวัล", exact: true }),
+  ).toBeDisabled();
+  await participants(page, 2, 1);
+  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await draw(page);
+  await expect(page.getByTestId("winning-number")).toHaveAttribute(
+    "data-band",
+    "red",
+  );
+  await page.getByRole("button", { name: "Guests", exact: true }).click();
+  await draw(page);
+  await expect(page.getByTestId("winning-number")).toHaveAttribute(
+    "data-band",
+    "blue",
+  );
+  await expect(page.getByTestId("winning-number")).toHaveText("001");
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await draw(page);
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("noel-church-lucky-draw-v1")!),
+  );
+  expect(
+    new Set(
+      stored.awards.map(
+        (a: { color: string; number: number }) => `${a.color}:${a.number}`,
+      ),
+    ).size,
+  ).toBe(3);
+  await expect(
+    page.getByRole("button", { name: "จับรางวัล", exact: true }),
+  ).toBeDisabled();
+  await page.reload();
+  const historyLink = page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" });
+  const drawLink = page.getByRole("link", { name: "จับรางวัล", exact: true });
+  await historyLink.click();
+  await expect(page.locator("tbody tr")).toHaveCount(3);
+  await page.locator("tbody tr").first().getByRole("button").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "ยืนยันยกเลิกผล", exact: true }).click();
+  await expect(page.locator("tbody tr.voided-row")).toHaveCount(1);
+  await drawLink.click();
+  await expect(
+    page.getByRole("button", { name: "จับรางวัล", exact: true }),
+  ).toBeEnabled();
+  await draw(page);
+  await historyLink.click();
+  await expect(page.locator("tbody tr")).toHaveCount(4);
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  expect((await downloadPromise).suggestedFilename()).toMatch(
+    /noel-winners-.*\.csv/,
+  );
+  await drawLink.click();
+  const recentAwards = page.locator(".live-draw-layout").getByRole("listitem");
+  await page
+    .locator("#participant-settings")
+    .getByRole("button", { name: "เริ่มใหม่ทั้งหมด" })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "เริ่มต้นงานใหม่?" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "กลับไป", exact: true }).click();
+  await expect(recentAwards).toHaveCount(3);
+  await page
+    .locator("#participant-settings")
+    .getByRole("button", { name: "เริ่มใหม่ทั้งหมด" })
+    .click();
+  await page.getByRole("button", { name: "ยืนยันรีเซ็ตทั้งหมด" }).click();
+  await expect(recentAwards).toHaveCount(0);
+  await expect(page.getByLabel("จำนวนสมาชิกคริสตจักร")).toHaveValue("0");
+  await expect(page.getByLabel("จำนวนแขกผู้ร่วมงาน")).toHaveValue("0");
+  await expect(
+    page.getByRole("button", { name: "จับรางวัล", exact: true }),
+  ).toBeDisabled();
+});
+test("presentation sync, reload during draw, add participants and concurrent admins", async ({
+  page,
+  context,
+}) => {
+  await participants(page, 1, 1);
+  await page.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" }).click();
+  const timing = page.getByLabel("ระยะเวลาแอนิเมชัน");
+  await timing.fill("4.2");
+  await timing.press("Enter");
+  await expect(page.getByText("บันทึกระยะเวลา 4.2 วินาทีแล้ว")).toBeVisible();
+  const presentation = await context.newPage();
+  await presentation.goto("/presentation");
+  const secondAdmin = await context.newPage();
+  await secondAdmin.goto("/");
+  await Promise.all([
+    page.evaluate(() =>
+      document.querySelector<HTMLButtonElement>(".draw-button")!.click(),
+    ),
+    secondAdmin.evaluate(() =>
+      document.querySelector<HTMLButtonElement>(".draw-button")!.click(),
+    ),
+  ]);
+  await expect(
+    presentation.getByText("ใครจะเป็นผู้ได้รับรางวัลคนต่อไป?"),
+  ).toBeVisible();
+  await page.reload();
+  await expect(presentation.getByText("Congratulations!")).toBeVisible({
+    timeout: 12000,
+  });
+  await expect(page.locator(".live-draw-layout li")).toHaveCount(1);
+  await expect(secondAdmin.locator(".live-draw-layout li")).toHaveCount(1);
+  await expect(page.getByTestId("winning-number")).toHaveText(
+    await presentation.getByTestId("winning-number").innerText(),
+  );
+  await participants(page, 3, 2);
+  await expect(secondAdmin.getByLabel("จำนวนสมาชิกคริสตจักร")).toHaveValue("3");
+  await draw(page);
+  await expect(presentation.getByTestId("winning-number")).toHaveText(
+    await page.getByTestId("winning-number").innerText(),
+  );
+  await expect(secondAdmin.locator(".live-draw-layout li")).toHaveCount(2);
+});
+test("cancel and redraw restores eligibility and retains audit", async ({
+  page,
+}) => {
+  await participants(page, 1, 0);
+  await draw(page);
+  await page.getByRole("button", { name: "ยกเลิกผลล่าสุดและสุ่มใหม่" }).click();
+  await page
+    .getByRole("button", { name: "ยกเลิกและสุ่มใหม่", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
+  ).toBeVisible();
+  await expect(page.getByText("Congratulations!")).toBeVisible({
+    timeout: 10000,
+  });
+  await expect(page.getByTestId("winning-number")).toHaveText("001");
+  await expect(page.locator(".live-draw-layout li")).toHaveCount(1);
+  await page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(2);
+  await expect(page.locator("tbody tr.voided-row")).toHaveCount(1);
+});
+test("history filters, prize labels, invalid counts and participant page", async ({
+  page,
+}) => {
+  await participants(page, 2, 1);
+  await draw(page);
+  await expect(page.locator(".winner-prize")).toHaveText("ของขวัญคริสต์มาส");
+  await page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" }).click();
+  await page.getByLabel("ค้นหาประวัติ").fill("not-found");
+  await expect(page.getByText("ไม่พบประวัติที่ค้นหา")).toBeVisible();
+  await page.getByLabel("ค้นหาประวัติ").fill("คริสต์มาส");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await page.goto("/#participants");
+  await expect(
+    page.getByText("คนละสี หมายเลขเดียวกัน ถือเป็นคนละสิทธิ์"),
+  ).toBeVisible();
+  await page.getByLabel("จำนวนสมาชิกคริสตจักร").fill("-1");
+  await page.getByRole("button", { name: "บันทึกจำนวน" }).click();
+  expect(
+    await page
+      .getByLabel("จำนวนสมาชิกคริสตจักร")
+      .evaluate((el: HTMLInputElement) => el.validity.valid),
+  ).toBe(false);
+});
+test("cached production application works after going offline, including reload and presentation", async ({
+  page,
+  context,
+}) => {
+  await participants(page, 2, 1);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller)
+      await new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener(
+          "controllerchange",
+          () => resolve(),
+          { once: true },
+        ),
+      );
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Draw console." }),
+  ).toBeVisible();
+  await draw(page);
+  const screen = await context.newPage();
+  await screen.goto("/presentation");
+  await expect(screen.getByText("Congratulations!")).toBeVisible();
+  await context.setOffline(false);
+});
+test("mobile layout has no horizontal overflow and remains operable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await participants(page, 10, 8);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({
+    path: "test-results/mobile.png",
+    fullPage: true,
+    animations: "disabled",
+  });
+  await page
+    .getByRole("button", { name: "จับรางวัล", exact: true })
+    .scrollIntoViewIfNeeded();
+  await draw(page);
+  await page.goto("/presentation");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+});
+test("captures the Christmas dashboard and presentation", async ({
+  page,
+  context,
+}) => {
+  await participants(page, 120, 80);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole("button", { name: "ปิดการแจ้งเตือน" }).click();
+  await page.screenshot({
+    path: "test-results/dashboard.png",
+    fullPage: true,
+    animations: "disabled",
+  });
+  await page.getByRole("button", { name: "Guests", exact: true }).click();
+  await draw(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({
+    path: "test-results/winner.png",
+    fullPage: true,
+    animations: "disabled",
+  });
+  const screen = await context.newPage();
+  await screen.goto("/presentation");
+  await screen.screenshot({
+    path: "test-results/presentation.png",
+    fullPage: true,
+  });
+});
+test("mode can change during animation while the original result stays intact", async ({
+  page,
+}) => {
+  await participants(page, 1, 1);
+  await page.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" }).click();
+  const timing = page.getByLabel("ระยะเวลาแอนิเมชัน");
+  await timing.fill("4.2");
+  await timing.press("Enter");
+  await expect(page.getByText("บันทึกระยะเวลา 4.2 วินาทีแล้ว")).toBeVisible();
+  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await page.getByRole("button", { name: "จับรางวัล", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Guests", exact: true }).click();
+  await expect(page.getByText("Congratulations!")).toBeVisible({
+    timeout: 10000,
+  });
+  await expect(page.getByTestId("winning-number")).toHaveAttribute(
+    "data-band",
+    "red",
+  );
+  await expect(
+    page.getByRole("button", { name: "Guests", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await draw(page);
+  await expect(page.getByTestId("winning-number")).toHaveAttribute(
+    "data-band",
+    "blue",
+  );
+});
+test("fullscreen and large wristband numbers fit a mobile presentation", async ({
+  page,
+}) => {
+  await page.goto("/presentation");
+  await page.getByRole("button", { name: "สลับเต็มจอ" }).click();
+  await expect
+    .poll(() => page.evaluate(() => Boolean(document.fullscreenElement)))
+    .toBe(true);
+  await page.getByRole("button", { name: "สลับเต็มจอ" }).click();
+  await expect
+    .poll(() => page.evaluate(() => Boolean(document.fullscreenElement)))
+    .toBe(false);
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "noel-church-lucky-draw-v1",
+      JSON.stringify({
+        version: 1,
+        counts: { red: 100000, blue: 0 },
+        mode: "members",
+        prize: "Christmas Gift",
+        pending: null,
+        awards: [
+          {
+            id: "large-number",
+            color: "red",
+            number: 100000,
+            prize: "Christmas Gift",
+            mode: "members",
+            drawnAt: new Date().toISOString(),
+          },
+        ],
+      }),
+    ),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/presentation");
+  await expect(page.getByTestId("winning-number")).toHaveText("100000");
+  const number = await page.getByTestId("winning-number").boundingBox();
+  const display = await page.locator(".draw-display").boundingBox();
+  expect(number!.width).toBeLessThan(display!.width);
+});
+test("corrupt storage is preserved with backup and explicit reset recovery", async ({
+  page,
+}) => {
+  await page.evaluate(() =>
+    localStorage.setItem("noel-church-lucky-draw-v1", "{broken"),
+  );
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText(
+    "ไม่สามารถอ่านข้อมูลในเครื่องได้",
+  );
+  await expect(
+    page.getByRole("button", { name: "จับรางวัล", exact: true }),
+  ).toBeDisabled();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "สำรองข้อมูลเดิม" }).click();
+  expect((await downloadPromise).suggestedFilename()).toBe("noel-backup.json");
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("noel-church-lucky-draw-v1"),
+    ),
+  ).toBe("{broken");
+  await page.getByRole("button", { name: "รีเซ็ตข้อมูล", exact: true }).click();
+  await page.getByRole("button", { name: "ยืนยันรีเซ็ตทั้งหมด" }).click();
+  await expect(page.locator(".storage-error")).toHaveCount(0);
+});
+test("storage failure does not start an unpersisted draw", async ({ page }) => {
+  await participants(page, 1, 1);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage full", "QuotaExceededError");
+    };
+  });
+  await page.getByRole("button", { name: "จับรางวัล", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("บันทึกข้อมูลไม่ได้");
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("noel-church-lucky-draw-v1")!).pending,
+    ),
+  ).toBeNull();
+  await expect(page.getByTestId("winning-number")).toHaveCount(0);
+});
+
+test("snowflakes animate in Admin and Presentation and respect reduced motion", async ({
+  page,
+}) => {
+  for (const route of ["/", "/presentation"]) {
+    await page.goto(route);
+    const flake = page.locator(".draw-display .snow-crystal").first();
+    await expect(flake).toBeAttached();
+    await expect(flake).toHaveCSS("width", "24px");
+    expect(
+      await flake.evaluate((el) => getComputedStyle(el).animationName),
+    ).toBe("snowfall");
+    const initial = await flake.evaluate(
+      (el) => getComputedStyle(el).transform,
+    );
+    await expect
+      .poll(() => flake.evaluate((el) => getComputedStyle(el).transform))
+      .not.toBe(initial);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".draw-display .snow-layer")).toBeHidden();
+});
+
+test("participant form is first and Presentation uses configured colors and live award history", async ({
+  page,
+}) => {
+  await expect(page.getByRole("banner")).toHaveCount(0);
+  const setup = page.locator(".event-setup");
+  await expect(
+    setup.getByRole("heading", { name: "จัดการผู้เข้าร่วม" }),
+  ).toBeVisible();
+  await expect(setup.getByRole("heading", { name: "สิทธิ์คงเหลือ" })).toBeVisible();
+  const [setupBox, liveBox] = await Promise.all([
+    setup.boundingBox(),
+    page.locator(".draw-card").boundingBox(),
+  ]);
+  expect(setupBox!.y + setupBox!.height).toBeLessThan(liveBox!.y);
+  await expect(page.locator(".draw-action-area")).not.toContainText(
+    "ของรางวัลรอบถัดไป",
+  );
+
+  await expect(page.locator("main").getByText("แฮปปี้คริสต์มาส")).toHaveCount(0);
+  await participants(page, 1, 1);
+  const membersColor = page.getByLabel("สี Wristband สมาชิกคริสตจักร");
+  const guestsColor = page.getByLabel("สี Wristband แขกผู้ร่วมงาน");
+  await membersColor.selectOption("purple");
+  await guestsColor.selectOption("orange");
+  await page.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
+  await expect(page.locator(".pool-card").first()).toContainText("สีม่วง");
+  const popup = page.waitForEvent("popup");
+  await page
+    .getByRole("link", { name: "เปิด Presentation จาก Live Draw" })
+    .click();
+  const screen = await popup;
+  await expect(screen.getByRole("banner")).toHaveCount(0);
+  await expect(screen.getByText("สิทธิ์คงเหลือ")).toHaveCount(0);
+  const history = screen.getByRole("complementary", {
+    name: "รางวัลที่ประกาศแล้ว",
+  });
+  const previewHistory = page.getByRole("complementary", {
+    name: "รางวัลที่ประกาศแล้ว",
+  });
+  await expect(history.getByText("ยังไม่มีรางวัลที่ประกาศ")).toBeVisible();
+  await expect(previewHistory.getByText("ยังไม่มีรางวัลที่ประกาศ")).toBeVisible();
+  await expect(page.locator(".history-card")).toHaveCount(0);
+  await expect(page.locator(".draw-card .presentation-history")).toHaveCount(0);
+  const [stageBox, historyBox, previewBox, drawBox, previewHistoryBox] =
+    await Promise.all([
+      screen.locator(".draw-display").boundingBox(),
+      history.boundingBox(),
+      page.locator(".admin-preview").boundingBox(),
+      page.locator(".draw-card").boundingBox(),
+      previewHistory.boundingBox(),
+    ]);
+  expect(historyBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width);
+  expect(historyBox!.height).toBeCloseTo(stageBox!.height);
+  expect(previewBox!.height).toBeLessThan(stageBox!.height);
+  expect(previewHistoryBox!.x).toBeGreaterThan(drawBox!.x + drawBox!.width);
+  expect(previewHistoryBox!.y).toBeCloseTo(drawBox!.y);
+  expect(previewHistoryBox!.height).toBeCloseTo(drawBox!.height);
+  expect(
+    drawBox!.width / (drawBox!.width + previewHistoryBox!.width),
+  ).toBeCloseTo(0.7, 3);
+
+  await expect(page.getByLabel("ชื่อของรางวัล")).toHaveCount(0);
+  const submitRow = page.locator(".draw-submit-row");
+  const duration = submitRow.getByRole("spinbutton", {
+    name: "ระยะเวลาแอนิเมชัน",
+  });
+  const timingToggle = submitRow.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" });
+  await expect(
+    submitRow.getByRole("button", { name: "จับรางวัล", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("สุ่มจากผู้ที่ยังไม่ได้รับรางวัล", { exact: true }),
+  ).toHaveCount(0);
+  await timingToggle.click();
+  await duration.fill("0");
+  await expect(
+    page.getByRole("button", { name: "จับรางวัล", exact: true }),
+  ).toBeDisabled();
+  await duration.press("Escape");
+  await expect(duration).toBeHidden();
+  await expect(timingToggle).toBeFocused();
+  await expect(
+    submitRow.getByRole("button", { name: "จับรางวัล", exact: true }),
+  ).toBeEnabled();
+  await timingToggle.click();
+  await duration.fill("0.5");
+  await expect(duration).toHaveAttribute("aria-invalid", "false");
+  await duration.fill("2.125");
+  await duration.press("Enter");
+  await expect(page.getByText("บันทึกระยะเวลา 2.125 วินาทีแล้ว")).toBeVisible();
+  await page.reload();
+  await expect(timingToggle).toHaveText("2.125 วิ");
+  await timingToggle.click();
+  await expect(duration).toHaveValue("2.125");
+  await expect(membersColor).toHaveValue("purple");
+  await expect(guestsColor).toHaveValue("orange");
+
+  await page.getByRole("button", { name: "Members", exact: true }).click();
+  await page.getByRole("button", { name: "จับรางวัล", exact: true }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const { pending } = JSON.parse(
+          localStorage.getItem("noel-church-lucky-draw-v1")!,
+        );
+        return pending && pending.revealAt - Date.parse(pending.award.drawnAt);
+      }),
+    )
+    .toBe(2125);
+  await expect(history.getByRole("listitem")).toHaveCount(1);
+  const winnerNumber = screen.getByTestId("winning-number");
+  await expect(winnerNumber).toHaveAttribute("data-band", "purple");
+  await expect(winnerNumber).toBeVisible();
+  await expect(winnerNumber).toHaveText("001");
+  await expect(screen.getByText("A LITTLE CHRISTMAS MIRACLE")).toHaveCount(0);
+  await expect(winnerNumber).toHaveCSS("color", "rgb(255, 255, 255)");
+  const purple = "rgb(117, 79, 147)";
+  await expect(winnerNumber).toHaveCSS("background-color", purple);
+  const adminNumber = page.getByTestId("winning-number");
+  await expect(adminNumber).toHaveCSS("background-color", purple);
+  await expect(adminNumber).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(adminNumber).toHaveText(await winnerNumber.innerText());
+  await expect(
+    page.locator(".participant-color-preview .award-number").first(),
+  ).toHaveCSS("background-color", purple);
+  await expect(
+    screen.locator(".winner-color-bar, .winner-color-label"),
+  ).toHaveCount(0);
+  await expect(screen.locator(".display-center .wristband")).toHaveCount(0);
+  await membersColor.selectOption("green");
+  await page.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
+  await expect(page.locator(".pool-card").first()).toContainText("สีเขียว");
+  await expect(winnerNumber).toHaveAttribute("data-band", "purple");
+
+  await page.getByRole("button", { name: "Guests", exact: true }).click();
+  await draw(page);
+  await expect(history.getByRole("listitem")).toHaveCount(2);
+  await expect(screen.getByText("ของขวัญคริสต์มาส")).toHaveCount(0);
+  await expect(history.locator(".presentation-history-round")).toHaveText([
+    "รอบที่ 2",
+    "รอบที่ 1",
+  ]);
+  await expect(
+    previewHistory.locator(".presentation-history-round"),
+  ).toHaveText(["รอบที่ 2", "รอบที่ 1"]);
+  await expect(previewHistory.locator(".award-number").first()).toHaveAttribute(
+    "data-band",
+    "orange",
+  );
+  const [latestRow, earlierRow] = await Promise.all([
+    history.getByRole("listitem").nth(0).boundingBox(),
+    history.getByRole("listitem").nth(1).boundingBox(),
+  ]);
+  expect(latestRow!.x).toBe(earlierRow!.x);
+  expect(latestRow!.y + latestRow!.height).toBeLessThanOrEqual(earlierRow!.y);
+  await expect(
+    history.getByRole("listitem").first().locator(".award-number"),
+  ).toHaveAttribute("data-band", "orange");
+  await expect(winnerNumber).toHaveAttribute("data-band", "orange");
+  await screen.screenshot({ path: "test-results/presentation-rounds.png" });
+  await page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" }).click();
+  await page.locator("tbody tr").first().getByRole("button").click();
+  await page.getByRole("button", { name: "ยืนยันยกเลิกผล", exact: true }).click();
+  await expect(history.getByRole("listitem")).toHaveCount(1);
+  await expect(history.locator(".presentation-history-round")).toHaveText(
+    "รอบที่ 1",
+  );
+  await expect(history.getByText("Red gift")).toHaveCount(0);
+  await expect(
+    history.getByRole("listitem").first().locator(".award-number"),
+  ).toHaveAttribute("data-band", "purple");
+  await expect(winnerNumber).toHaveAttribute("data-band", "purple");
+  await page.getByRole("link", { name: "จับรางวัล", exact: true }).click();
+  await expect(previewHistory.getByRole("listitem")).toHaveCount(1);
+});

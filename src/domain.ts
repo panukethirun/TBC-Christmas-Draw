@@ -1,0 +1,302 @@
+export type Color = "red" | "blue";
+export type Mode = "all" | "members" | "guests";
+export type Counts = Record<Color, number>;
+export const bandPalette = {
+  red: { label: "สีแดง", hex: "#a83a50" },
+  blue: { label: "สีน้ำเงิน", hex: "#305f9c" },
+  green: { label: "สีเขียว", hex: "#327452" },
+  purple: { label: "สีม่วง", hex: "#754f93" },
+  orange: { label: "สีส้ม", hex: "#a55632" },
+  pink: { label: "สีชมพู", hex: "#a04471" },
+  yellow: { label: "สีเหลือง", hex: "#8a661d" },
+  teal: { label: "สีฟ้าอมเขียว", hex: "#206f77" },
+} as const;
+export type BandColor = keyof typeof bandPalette;
+export type BandColors = Record<Color, BandColor>;
+const defaultBandColors: BandColors = { red: "red", blue: "blue" };
+const isBandColor = (value: unknown): value is BandColor =>
+  typeof value === "string" && Object.hasOwn(bandPalette, value);
+export interface Award {
+  id: string;
+  // The stable group key is independent of the displayed wristband color.
+  color: Color;
+  bandColor?: BandColor;
+  number: number;
+  prize: string;
+  mode: Mode;
+  drawnAt: string;
+  voidedAt?: string;
+}
+export interface DrawState {
+  version: 1;
+  counts: Counts;
+  bandColors: BandColors;
+  mode: Mode;
+  prize: string;
+  drawDurationMs: number;
+  allGuestWeight: number;
+  awards: Award[];
+  pending: { award: Award; revealAt: number } | null;
+}
+export const STORAGE_KEY = "noel-church-lucky-draw-v1";
+export const DEFAULT_PRIZE = "ของขวัญคริสต์มาส";
+const DEFAULT_ALL_GUEST_WEIGHT = 70;
+export const DRAW_DURATION = 1000;
+export const MIN_DRAW_SECONDS = 0.1;
+export const MAX_DRAW_SECONDS = 60;
+export const DRAW_SECONDS_STEP = 0.001;
+export const MAX_PARTICIPANTS = 100_000;
+export const groups = {
+  red: { name: "สมาชิกคริสตจักร", en: "Members" },
+  blue: { name: "แขกผู้ร่วมงาน", en: "Guests" },
+} as const;
+export const modes: { id: Mode; name: string; description: string }[] = [
+  {
+    id: "all",
+    name: "All together",
+    description: "สุ่มจากสมาชิกและแขก",
+  },
+  { id: "members", name: "Members", description: "เฉพาะสมาชิกคริสตจักร" },
+  { id: "guests", name: "Guests", description: "เฉพาะแขกผู้ร่วมงาน" },
+];
+export const initialState = (): DrawState => ({
+  version: 1,
+  counts: { red: 0, blue: 0 },
+  bandColors: { ...defaultBandColors },
+  mode: "all",
+  prize: DEFAULT_PRIZE,
+  drawDurationMs: DRAW_DURATION,
+  allGuestWeight: DEFAULT_ALL_GUEST_WEIGHT,
+  awards: [],
+  pending: null,
+});
+export const identity = (p: Pick<Award, "color" | "number">) =>
+  `${p.color}:${p.number}`;
+export const numberLabel = (n: number) => String(n).padStart(3, "0");
+export const awardBand = (award: Award): BandColor =>
+  isBandColor(award.bandColor) ? award.bandColor : award.color;
+
+export function setBandColors(s: DrawState, bandColors: BandColors): DrawState {
+  if (
+    !isBandColor(bandColors.red) ||
+    !isBandColor(bandColors.blue) ||
+    bandColors.red === bandColors.blue
+  )
+    throw new Error("กรุณาเลือกสี Wristband ให้ต่างกันทั้งสองกลุ่ม");
+  return { ...s, bandColors };
+}
+export function isDrawDuration(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= MIN_DRAW_SECONDS * 1000 &&
+    value <= MAX_DRAW_SECONDS * 1000
+  );
+}
+export function isAllGuestWeight(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= 100
+  );
+}
+export const activeAwards = (s: DrawState) =>
+  s.awards.filter((a) => !a.voidedAt);
+export const latestAward = (s: DrawState) => activeAwards(s).at(-1);
+export function remaining(s: DrawState): Counts {
+  const left = { ...s.counts };
+  for (const a of activeAwards(s)) left[a.color]--;
+  if (s.pending) left[s.pending.award.color]--;
+  return left;
+}
+export function eligible(s: DrawState, mode: Mode = s.mode) {
+  const used = new Set(activeAwards(s).map(identity));
+  if (s.pending) used.add(identity(s.pending.award));
+  const pool: { color: Color; number: number }[] = [];
+  for (const color of ["red", "blue"] as const) {
+    if (
+      (mode === "members" && color !== "red") ||
+      (mode === "guests" && color !== "blue")
+    )
+      continue;
+    for (let number = 1; number <= s.counts[color]; number++) {
+      if (!used.has(identity({ color, number }))) pool.push({ color, number });
+    }
+  }
+  return pool;
+}
+// Rejection sampling gives each index the same probability within its range.
+export function randomIndex(length: number): number {
+  if (!Number.isSafeInteger(length) || length < 1 || length > 0xffffffff)
+    throw new Error("จำนวนสิทธิ์ไม่ถูกต้อง");
+  const limit = 0x100000000 - (0x100000000 % length);
+  const buffer = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(buffer);
+  } while (buffer[0] >= limit);
+  return buffer[0] % length;
+}
+export function beginDraw(
+  s: DrawState,
+  now = Date.now(),
+  rng = randomIndex,
+): DrawState {
+  if (s.pending) throw new Error("กำลังสุ่มรางวัล กรุณารอสักครู่");
+  let mode = s.mode;
+  if (mode === "all") {
+    const left = remaining(s);
+    if (left.red > 0 && left.blue > 0) {
+      mode = rng(100) < s.allGuestWeight ? "guests" : "members";
+    }
+  }
+  const pool = eligible(s, mode);
+  if (!pool.length)
+    throw new Error("ไม่มีสิทธิ์คงเหลือในกลุ่มนี้ กรุณาเพิ่มผู้เข้าร่วมหรือเปลี่ยนโหมด");
+  const participant = pool[rng(pool.length)];
+  const award: Award = {
+    ...participant,
+    bandColor: s.bandColors[participant.color],
+    id: crypto.randomUUID(),
+    prize: s.prize.trim() || DEFAULT_PRIZE,
+    mode: s.mode,
+    drawnAt: new Date(now).toISOString(),
+  };
+  return { ...s, pending: { award, revealAt: now + s.drawDurationMs } };
+}
+export function finishDraw(s: DrawState, now = Date.now()): DrawState {
+  if (!s.pending || now < s.pending.revealAt) return s;
+  return { ...s, pending: null, awards: [...s.awards, s.pending.award] };
+}
+export function cancelAward(
+  s: DrawState,
+  id: string,
+  now = Date.now(),
+): DrawState {
+  if (s.pending) throw new Error("กรุณารอให้การสุ่มเสร็จก่อน");
+  if (!s.awards.some((a) => a.id === id && !a.voidedAt))
+    throw new Error("ผลรางวัลนี้ถูกยกเลิกแล้ว");
+  return {
+    ...s,
+    awards: s.awards.map((a) =>
+      a.id === id ? { ...a, voidedAt: new Date(now).toISOString() } : a,
+    ),
+  };
+}
+export function setCounts(s: DrawState, counts: Counts): DrawState {
+  for (const color of ["red", "blue"] as const) {
+    if (
+      !Number.isSafeInteger(counts[color]) ||
+      counts[color] < 0 ||
+      counts[color] > MAX_PARTICIPANTS
+    )
+      throw new Error("จำนวนผู้เข้าร่วมต้องเป็นจำนวนเต็ม 0–100,000");
+    const assigned = [
+      ...activeAwards(s),
+      ...(s.pending ? [s.pending.award] : []),
+    ].filter((a) => a.color === color);
+    if (assigned.some((a) => a.number > counts[color]))
+      throw new Error(
+        `ลดจำนวน${groups[color].name}ไม่ได้ เพราะมีหมายเลขที่ได้รับรางวัลเกินจำนวนนี้`,
+      );
+  }
+  return { ...s, counts };
+}
+export function parseState(raw: string): DrawState {
+  const s = JSON.parse(raw) as DrawState;
+  if (
+    !s ||
+    s.version !== 1 ||
+    !s.counts ||
+    !["all", "members", "guests"].includes(s.mode) ||
+    typeof s.prize !== "string" ||
+    !Array.isArray(s.awards)
+  )
+    throw new Error("รูปแบบข้อมูลที่บันทึกไว้ไม่ถูกต้อง");
+  for (const n of Object.values(s.counts))
+    if (!Number.isSafeInteger(n) || n < 0 || n > MAX_PARTICIPANTS)
+      throw new Error("ข้อมูลจำนวนผู้เข้าร่วมไม่ถูกต้อง");
+  if (typeof s.counts.red !== "number" || typeof s.counts.blue !== "number")
+    throw new Error("ไม่พบข้อมูลกลุ่มผู้เข้าร่วม");
+  const ids = new Set<string>();
+  const people = new Set<string>();
+  const validate = (a: Award, pending = false) => {
+    if (
+      !a ||
+      !["red", "blue"].includes(a.color) ||
+      !Number.isSafeInteger(a.number) ||
+      a.number < 1 ||
+      typeof a.id !== "string" ||
+      ids.has(a.id) ||
+      typeof a.prize !== "string" ||
+      !["all", "members", "guests"].includes(a.mode) ||
+      !Number.isFinite(Date.parse(a.drawnAt)) ||
+      (a.voidedAt !== undefined && !Number.isFinite(Date.parse(a.voidedAt)))
+    )
+      throw new Error("ข้อมูลประวัติไม่ถูกต้อง");
+    ids.add(a.id);
+    if (!a.voidedAt) {
+      if (
+        a.number > s.counts[a.color] ||
+        people.has(identity(a)) ||
+        (pending && a.voidedAt)
+      )
+        throw new Error("ข้อมูลสิทธิ์ซ้ำหรือเกินจำนวนผู้เข้าร่วม");
+      people.add(identity(a));
+    }
+  };
+  s.awards.forEach((a) => validate(a));
+  if (s.pending !== null) {
+    if (!s.pending || !Number.isFinite(s.pending.revealAt))
+      throw new Error("ข้อมูลการสุ่มไม่ถูกต้อง");
+    validate(s.pending.award, true);
+  }
+  // Fill in settings missing from older saves without changing a reserved draw.
+  return {
+    ...s,
+    bandColors:
+      isBandColor(s.bandColors?.red) &&
+      isBandColor(s.bandColors?.blue) &&
+      s.bandColors.red !== s.bandColors.blue
+        ? s.bandColors
+        : { ...defaultBandColors },
+    drawDurationMs: isDrawDuration(s.drawDurationMs)
+      ? s.drawDurationMs
+      : DRAW_DURATION,
+    allGuestWeight: isAllGuestWeight(s.allGuestWeight)
+      ? s.allGuestWeight
+      : DEFAULT_ALL_GUEST_WEIGHT,
+  };
+}
+export function exportCSV(s: DrawState): string {
+  const cell = (value: string | number) => {
+    let v = String(value);
+    if (/^[\s]*[=+@-]/.test(v)) v = `'${v}`;
+    return `"${v.replaceAll('"', '""')}"`;
+  };
+  const rows = [
+    [
+      "ลำดับ",
+      "กลุ่ม",
+      "สี Wristband",
+      "หมายเลข",
+      "รางวัล",
+      "โหมด",
+      "เวลาจับรางวัล (ISO)",
+      "สถานะ",
+      "เวลายกเลิก (ISO)",
+    ],
+    ...s.awards.map((a, i) => [
+      i + 1,
+      groups[a.color].name,
+      bandPalette[awardBand(a)].label,
+      a.number,
+      a.prize,
+      a.mode,
+      a.drawnAt,
+      a.voidedAt ? "ยกเลิก" : "ได้รับรางวัล",
+      a.voidedAt ?? "",
+    ]),
+  ];
+  return "\uFEFF" + rows.map((row) => row.map(cell).join(",")).join("\r\n");
+}

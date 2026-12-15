@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-desktop/
+release/
+test-results/
+test-results-desktop/
+playwright-report/
+*.local
+*.tsbuildinfo
+.DS_Store

@@ -1,0 +1,2162 @@
+/* Presentation draw animations (scoped). Generated from mockups/draw-animations.html. */
+.draw-fx .card {
+  display: inline-block;
+  background: var(--band, #305f9c);
+  color: #fff;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.015em;
+  padding: 0.1em 0.36em 0.13em;
+  border-radius: clamp(12px, 2cqi, 26px);
+  box-shadow: 0 12px 28px #061f1a4d;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.draw-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.draw-fx.fade-out {
+  transition: opacity 0.35s;
+  opacity: 0;
+}
+/* ---------- animation styles ---------- */
+/* safe area: below the question line, above the footer */
+.draw-fx .fx-c {
+  position: absolute;
+  inset: 17% 0 7% 0;
+  display: grid;
+  place-items: center;
+}
+.draw-fx .fx-c.full {
+  inset: 0;
+}
+.draw-fx .locked-flash {
+  animation: dfx-lockFlash 0.5s ease-out;
+}
+@keyframes dfx-lockFlash {
+  0% {
+    filter: brightness(2.2);
+    transform: scale(1.18);
+  }
+  100% {
+    filter: none;
+    transform: none;
+  }
+}
+/* 2 split-flap */
+.draw-fx .flap-board {
+  padding: 0.16em 0.2em 0.2em;
+  background: #0d1c17;
+  border-radius: 0.12em;
+  box-shadow:
+    0 0.1em 0.4em #0009,
+    inset 0 0 0 0.02em #d8bc8355;
+}
+.draw-fx .flap-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.12em;
+  letter-spacing: 0.3em;
+  color: #d8bc83;
+  margin: 0 0.3em 0.6em;
+}
+.draw-fx .flap-row {
+  display: flex;
+  gap: 0.08em;
+  perspective: 4em;
+}
+.draw-fx .flap {
+  position: relative;
+  width: 0.82em;
+  height: 1.16em;
+  font-weight: 800;
+  color: #f5ecd2;
+}
+.draw-fx .flap .h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: #1d2f29;
+  backface-visibility: hidden;
+}
+.draw-fx .flap .t {
+  top: 0;
+  border-radius: 0.08em 0.08em 0 0;
+  transform-origin: 50% 100%;
+  background: linear-gradient(#26392f, #1f3029);
+}
+.draw-fx .flap .b {
+  bottom: 0;
+  border-radius: 0 0 0.08em 0.08em;
+  transform-origin: 50% 0;
+  background: linear-gradient(#1a2b25, #16251f);
+}
+.draw-fx .flap .b.f {
+  transform: rotateX(90deg);
+}
+.draw-fx .flap span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.draw-fx .flap .t span {
+  top: 0;
+}
+.draw-fx .flap .b span {
+  bottom: 0;
+}
+.draw-fx .flap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.02em;
+  background: #000a;
+  z-index: 3;
+}
+.draw-fx .flap.locked {
+  filter: drop-shadow(0 0 0.12em #ffd76e88);
+}
+.draw-fx .flap.locked .h {
+  color: #ffe3a1;
+}
+/* 3 odometer */
+.draw-fx .odo {
+  position: relative;
+  display: flex;
+  gap: 0.04em;
+  padding: 0.12em;
+  background: linear-gradient(#b89558, #7d6233);
+  border-radius: 0.14em;
+  box-shadow: 0 0.1em 0.4em #0009;
+}
+.draw-fx .odo-col {
+  height: 1.2em;
+  width: 0.8em;
+  overflow: hidden;
+  background: #141414;
+  border-radius: 0.06em;
+}
+.draw-fx .odo-strip b {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
+  text-align: center;
+  font-weight: 800;
+  color: #f4ecd6;
+}
+.draw-fx .odo-glass {
+  position: absolute;
+  inset: 0.12em;
+  border-radius: 0.06em;
+  background: linear-gradient(
+    #000c,
+    transparent 30%,
+    transparent 62%,
+    #fff1 64%,
+    transparent 70%,
+    #000c
+  );
+  pointer-events: none;
+}
+/* 4 gift */
+.draw-fx .gift {
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+}
+.draw-fx .gift-rays {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 260%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(
+    #ffe7a733 0 8deg,
+    transparent 8deg 22deg
+  );
+  border-radius: 50%;
+  mask: radial-gradient(closest-side, #000 30%, transparent);
+  opacity: 0;
+}
+.draw-fx .gift-body {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+.draw-fx .gift-box {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: 0;
+  height: 60%;
+  background: linear-gradient(90deg, #8c2638, #b8394e 40%, #8c2638);
+  border-radius: 6px;
+  z-index: 2;
+  box-shadow: 0 18px 40px #0007;
+}
+.draw-fx .gift-lid {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 28%;
+  height: 15%;
+  background: linear-gradient(#cf4b60, #9c2c40);
+  border-radius: 6px;
+  z-index: 3;
+  box-shadow: 0 6px 10px #0005;
+}
+.draw-fx .rib {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #b89048, #f1d79a, #b89048);
+}
+.draw-fx .bow {
+  position: absolute;
+  left: 50%;
+  bottom: 92%;
+  width: 56%;
+  height: 62%;
+  transform: translateX(-50%);
+}
+.draw-fx .bow b {
+  position: absolute;
+  bottom: 0;
+  width: 50%;
+  height: 100%;
+  border: 0.6em solid #e2c17a;
+  border-radius: 50% 50% 50% 50%/60% 60% 40% 40%;
+}
+.draw-fx .bow b:first-child {
+  left: 0;
+  transform: rotate(-28deg);
+  transform-origin: 100% 100%;
+}
+.draw-fx .bow b:last-child {
+  right: 0;
+  transform: rotate(28deg);
+  transform-origin: 0 100%;
+}
+.draw-fx .gift-card {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  z-index: 1;
+  translate: -50% -50%;
+}
+/* 5 bauble */
+.draw-fx .pend {
+  position: absolute;
+  left: 50%;
+  top: -2%;
+  transform-origin: 50% 0;
+}
+.draw-fx .pend .str {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  background: linear-gradient(#d8bc8300, #d8bc83);
+  transform: translateX(-50%);
+}
+.draw-fx .ball {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #ff8fa0,
+    #c3344c 35%,
+    #7a1628 75%,
+    #4a0a17
+  );
+  box-shadow:
+    inset -0.4em -0.5em 1em #0006,
+    0 20px 50px #0008;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.draw-fx .ball::before {
+  content: "";
+  position: absolute;
+  left: 43%;
+  top: -1%;
+  width: 14%;
+  height: 8%;
+  background: linear-gradient(90deg, #9c7a3b, #f1d79a, #9c7a3b);
+  border-radius: 3px;
+}
+.draw-fx .ball .bnum {
+  font-weight: 800;
+  color: #ffffff55;
+  letter-spacing: 0.02em;
+  filter: blur(1px);
+}
+.draw-fx .ball .band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46%;
+  height: 10%;
+  background: linear-gradient(#e7c98a, #b89048);
+  opacity: 0.85;
+}
+.draw-fx .ball svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.draw-fx .ball svg path {
+  fill: none;
+  stroke: #fff6;
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.draw-fx .shard {
+  position: absolute;
+  background: radial-gradient(circle at 30% 30%, #ff9eae, #b72d45 60%, #6d1224);
+}
+.draw-fx .flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #fff8 0, #ffe8b000 60%);
+  opacity: 0;
+}
+/* 6 snow globe */
+.draw-fx .globe-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 100%;
+}
+.draw-fx .globe {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #2a6a55, #123b30 70%);
+  box-shadow:
+    inset 0 0 0 3px #d8bc8366,
+    inset 0 -20px 40px #0006,
+    0 20px 40px #0007;
+  display: grid;
+  place-items: center;
+}
+.draw-fx .globe canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.draw-fx .globe .gloss {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 25%, #fff4, transparent 28%),
+    radial-gradient(circle at 70% 85%, #fff1, transparent 30%);
+}
+.draw-fx .globe .hill {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -30%;
+  height: 48%;
+  border-radius: 50%;
+  background: #e9efe7;
+}
+.draw-fx .globe-base {
+  margin-top: -8%;
+  background: linear-gradient(90deg, #5c3b1c, #9b6a36 45%, #5c3b1c);
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+  border-radius: 6px;
+  position: relative;
+  z-index: -1;
+}
+/* 8 vault */
+.draw-fx .vault {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4%;
+}
+.draw-fx .vslots {
+  display: flex;
+  gap: 0.12em;
+}
+.draw-fx .vslot {
+  width: 0.82em;
+  height: 1.2em;
+  line-height: 1.2em;
+  text-align: center;
+  font-weight: 800;
+  background: #0c1d18;
+  border-radius: 0.1em;
+  box-shadow:
+    inset 0 0.06em 0.14em #000c,
+    0 0 0 0.025em #d8bc8366;
+  color: #9fb5a5;
+}
+.draw-fx .vslot.locked {
+  color: #ffe3a1;
+  box-shadow:
+    inset 0 0.06em 0.14em #000c,
+    0 0 0 0.03em #ffd76e,
+    0 0 0.3em #ffd76e66;
+}
+.draw-fx .dial-ring {
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(circle, #3a3f3c, #1d211f 70%);
+  box-shadow:
+    0 0 0 6px #b89558,
+    0 0 0 9px #5e4a26,
+    0 20px 40px #0009;
+  display: grid;
+  place-items: center;
+}
+.draw-fx .dial-ring::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  translate: -50% 0;
+  border: 9px solid transparent;
+  border-top: 14px solid #ffd76e;
+  filter: drop-shadow(0 0 4px #ffd76e);
+}
+.draw-fx .dial {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(#d8bc83 0 0.6deg, transparent 0.6deg 3.6deg),
+    radial-gradient(circle, #2c312e 62%, #232825 63%);
+  mask: radial-gradient(circle, #000 0 100%);
+}
+.draw-fx .dial::after {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #6a706c, #2b302d);
+}
+.draw-fx .dial span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font: 700 11px Manrope;
+  color: #e8dcb8;
+  z-index: 1;
+}
+.draw-fx .dial .knob {
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #f1d79a, #9c7a3b);
+  z-index: 2;
+  box-shadow: 0 4px 10px #0008;
+}
+/* 10 rain */
+.draw-fx .rain-row {
+  display: flex;
+  gap: 0.06em;
+  padding: 0.05em 0.22em;
+  background: #0a1f19cc;
+  border-radius: 0.14em;
+  box-shadow:
+    0 0 0 0.02em #d8bc8355,
+    0 0 0.6em #000a;
+}
+.draw-fx .rain-row span {
+  display: inline-block;
+  width: 0.68em;
+  text-align: center;
+  font-weight: 800;
+  color: #7fb79d;
+  text-shadow: 0 0 0.2em #7fb79d88;
+}
+.draw-fx .rain-row span.locked {
+  color: #ffe3a1;
+  text-shadow: 0 0 0.25em #ffd76e;
+}
+/* 12 spotlight */
+.draw-fx .spot-field {
+  position: absolute;
+  inset: 0;
+}
+.draw-fx .spot-num {
+  position: absolute;
+  translate: -50% -50%;
+  font-weight: 800;
+  color: #f4ecd6;
+  padding: 0.08em 0.32em;
+  border-radius: 0.2em;
+  border: 1px solid #d8bc8355;
+  background: #ffffff0d;
+  white-space: nowrap;
+}
+.draw-fx .spot-num.win {
+  background: #f4ecd6;
+  color: #163e33;
+  border-color: #fff6;
+}
+.draw-fx .spot-ov {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--x) var(--y),
+    transparent 0,
+    transparent var(--r),
+    #030c09f0 calc(var(--r) + 50px)
+  );
+}
+.draw-fx .beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#fff1, #fff0 60%);
+}
+/* 14 decode */
+.draw-fx .dec {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.14em;
+  position: relative;
+}
+.draw-fx .dec-label {
+  font: 700 0.1em Manrope;
+  letter-spacing: 0.4em;
+  color: #d8bc83;
+}
+.draw-fx .dec-row {
+  position: relative;
+  display: flex;
+  gap: 0.03em;
+  padding: 0.04em 0.2em;
+  border-radius: 0.12em;
+  background: #0b211b;
+  box-shadow: inset 0 0 0 0.015em #d8bc8355;
+  overflow: hidden;
+}
+.draw-fx .dec-row span {
+  display: inline-block;
+  width: 0.7em;
+  text-align: center;
+  font-weight: 800;
+  color: #6f9483;
+}
+.draw-fx .dec-row span.locked {
+  color: #fff4d6;
+  text-shadow: 0 0 0.2em #ffd76e;
+}
+.draw-fx .dec-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0.08em;
+  background: linear-gradient(#ffd76e00, #ffd76e88, #ffd76e00);
+  animation: dfx-scan 0.9s linear infinite;
+}
+@keyframes dfx-scan {
+  from {
+    top: -10%;
+  }
+  to {
+    top: 105%;
+  }
+}
+.draw-fx .dec-bar {
+  width: 100%;
+  height: 0.035em;
+  background: #ffffff14;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.draw-fx .dec-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #9c7a3b, #ffd76e);
+}
+.draw-fx .dec-side {
+  position: absolute;
+  top: 18%;
+  bottom: 14%;
+  width: 18%;
+  font:
+    600 12px/1.7 ui-monospace,
+    Menlo,
+    monospace;
+  color: #5f8a76;
+  overflow: hidden;
+  white-space: pre;
+}
+/* 15 sleigh */
+.draw-fx .flyer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  will-change: transform;
+}
+.draw-fx .banner {
+  background: #f6efdc;
+  color: #163e33;
+  font-weight: 800;
+  padding: 0.06em 0.3em;
+  border-radius: 0.1em;
+  box-shadow: 0 6px 16px #0007;
+  white-space: nowrap;
+}
+.draw-fx .rope {
+  width: 40px;
+  height: 2px;
+  background: #d8bc83;
+}
+.draw-fx .spark {
+  position: absolute;
+  color: #ffe3a1;
+  font-size: 12px;
+  text-shadow: 0 0 6px #ffd76e;
+}
+.draw-fx .gbox {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.draw-fx .gbox i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #8c2638, #b8394e, #8c2638);
+  border-radius: 4px;
+}
+.draw-fx .gbox i::before {
+  content: "";
+  position: absolute;
+  left: 42%;
+  width: 16%;
+  top: 0;
+  bottom: 0;
+  background: #f1d79a;
+}
+.draw-fx .gbox i::after {
+  content: "";
+  position: absolute;
+  top: 42%;
+  height: 16%;
+  left: 0;
+  right: 0;
+  background: #f1d79a;
+}
+/* 16 tree */
+.draw-fx .tree-wrap {
+  position: absolute;
+  inset: 0;
+}
+.draw-fx .tree-wrap svg {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  height: 90%;
+  translate: -50% 0;
+  overflow: visible;
+}
+.draw-fx .tbaubles {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  translate: -50% -50%;
+  display: flex;
+  gap: 0.12em;
+}
+.draw-fx .tb {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1em;
+  color: #fff;
+  position: relative;
+}
+.draw-fx .tb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffb1bd, #c3344c 45%, #6d1224);
+  box-shadow: 0 8px 18px #0008;
+  z-index: -1;
+}
+.draw-fx .tb:nth-child(even)::before {
+  background: radial-gradient(circle at 35% 30%, #fff1c4, #c9a24f 45%, #6e5420);
+}
+.draw-fx .tb span {
+  font-size: 0.6em;
+}
+.draw-fx .tb::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -9%;
+  width: 20%;
+  height: 10%;
+  translate: -50% 0;
+  background: #d8bc83;
+  border-radius: 2px;
+}
+.draw-fx .tb.locked {
+  filter: drop-shadow(0 0 0.2em #ffd76e);
+}
+/* 19 advent */
+.draw-fx .adv {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  translate: -50% -50%;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  perspective: 1200px;
+}
+.draw-fx .acell {
+  position: relative;
+  border-radius: 8px;
+  background: #0b1e18;
+  box-shadow: inset 0 2px 8px #000c;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #f4ecd6;
+}
+.draw-fx .adoor {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  transform-origin: 0 50%;
+  display: grid;
+  place-items: center;
+  font:
+    600 1.4em "Dancing Script",
+    cursive;
+  color: #f5e6c7;
+  box-shadow: inset 0 0 0 2px #d8bc8399;
+  backface-visibility: hidden;
+}
+.draw-fx .adoor.r {
+  background: linear-gradient(135deg, #b8394e, #7f2133);
+}
+.draw-fx .adoor.g {
+  background: linear-gradient(135deg, #246b52, #163f32);
+}
+.draw-fx .abig {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  translate: -50% -50%;
+  perspective: 1400px;
+  display: grid;
+  place-items: center;
+}
+.draw-fx .abig .leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(135deg, #b8394e, #7f2133);
+  box-shadow:
+    inset 0 0 0 3px #d8bc83,
+    0 20px 40px #0008;
+  display: grid;
+  place-items: center;
+}
+.draw-fx .abig .leaf.l {
+  left: 0;
+  transform-origin: 0 50%;
+  border-radius: 12px 0 0 12px;
+}
+.draw-fx .abig .leaf.r {
+  right: 0;
+  transform-origin: 100% 50%;
+  border-radius: 0 12px 12px 0;
+}
+.draw-fx .abig .leaf i {
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.5em dotted #3f9a72;
+  box-shadow: 0 0 0 0.2em #1f6b4d;
+}
+.draw-fx .abig .glow {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(circle, #ffe7a755, transparent 60%);
+  opacity: 0;
+}
+/* N1 guiding star */
+.draw-fx .sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0, #123447, #07171a 75%);
+  opacity: 0;
+}
+.draw-fx .bstar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  filter: drop-shadow(0 0 10px #ffd76e) drop-shadow(0 0 26px #ffd76e99);
+}
+.draw-fx .bstar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.draw-fx .sbeam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#ffe9b070, #ffe9b000 85%);
+  opacity: 0;
+}
+.draw-fx .srow {
+  display: flex;
+  gap: 0.04em;
+}
+.draw-fx .srow span {
+  display: inline-block;
+  width: 0.68em;
+  text-align: center;
+  font-weight: 800;
+  color: #f5e6c733;
+  transition:
+    color 0.5s,
+    text-shadow 0.5s;
+}
+.draw-fx .srow span.on {
+  color: #fff7e0;
+  text-shadow:
+    0 0 0.15em #ffd76e,
+    0 0 0.5em #ffd76e88;
+}
+/* N2 candles */
+.draw-fx .dimmer {
+  position: absolute;
+  inset: 0;
+  background: #03100cc4;
+  opacity: 0;
+}
+.draw-fx .candles {
+  display: flex;
+  gap: 0.9em;
+  align-items: flex-end;
+}
+.draw-fx .cand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.draw-fx .cdig {
+  font-weight: 800;
+  font-size: 2.3em;
+  line-height: 1;
+  color: #f5e6c71f;
+  margin-bottom: 0.15em;
+  transition:
+    color 0.5s,
+    text-shadow 0.5s;
+}
+.draw-fx .lit .cdig {
+  color: #fff3d6;
+  text-shadow:
+    0 0 0.15em #ffb347,
+    0 0 0.5em #ffb34799;
+}
+.draw-fx .cflame {
+  position: relative;
+  width: 0.5em;
+  height: 0.9em;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.draw-fx .lit .cflame {
+  opacity: 1;
+}
+.draw-fx .cflame i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 50% 50%/60% 60% 40% 40%;
+  background: radial-gradient(
+    ellipse at 50% 70%,
+    #fff 0,
+    #ffe9a8 25%,
+    #ffb347 55%,
+    #ff7a1a00 72%
+  );
+  animation: dfx-flicker 0.12s infinite alternate;
+  transform-origin: 50% 90%;
+}
+.draw-fx .cflame::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5em;
+  height: 5em;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #ffcf7a3d, transparent 60%);
+  pointer-events: none;
+}
+@keyframes dfx-flicker {
+  from {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  to {
+    transform: scale(0.92, 1.08) rotate(2deg);
+  }
+}
+.draw-fx .cbody {
+  width: 1em;
+  background: linear-gradient(90deg, #d9cfb8, #fff8ea 40%, #cfc3a8);
+  border-radius: 0.12em 0.12em 0.05em 0.05em;
+  position: relative;
+}
+.draw-fx .cand:nth-child(even) .cbody {
+  background: linear-gradient(90deg, #8c2638, #c4475c 40%, #7f2133);
+}
+.draw-fx .cbody::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.22em;
+  width: 0.06em;
+  height: 0.24em;
+  background: #3a2a1a;
+  translate: -50% 0;
+}
+.draw-fx .cbase {
+  width: 1.5em;
+  height: 0.28em;
+  background: linear-gradient(#e7c98a, #9c7a3b);
+  border-radius: 0.14em;
+}
+.draw-fx .cspark {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, #ffd76e 50%, #ffb34700 72%);
+  box-shadow: 0 0 16px #ffd76e;
+  opacity: 0;
+}
+/* N3 bells */
+.draw-fx .bells {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.draw-fx .bell {
+  position: absolute;
+  top: 0;
+  transform-origin: 50% 4%;
+  filter: drop-shadow(0 10px 18px #0008);
+}
+.draw-fx .bell svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.draw-fx .bbow {
+  position: absolute;
+  left: 0;
+  top: -0.9em;
+  width: 3em;
+  height: 1.3em;
+  translate: -50% 0;
+  z-index: 2;
+}
+.draw-fx .bbow b {
+  position: absolute;
+  top: 0;
+  width: 1.45em;
+  height: 1.1em;
+  border: 0.28em solid #c3344c;
+  border-radius: 50%;
+}
+.draw-fx .bbow b:first-child {
+  left: 0;
+  transform: rotate(-14deg);
+}
+.draw-fx .bbow b:nth-child(2) {
+  right: 0;
+  transform: rotate(14deg);
+}
+.draw-fx .bbow i {
+  position: absolute;
+  left: 50%;
+  top: 0.3em;
+  width: 0.6em;
+  height: 0.6em;
+  translate: -50% 0;
+  background: #a82a40;
+  border-radius: 0.15em;
+}
+.draw-fx .bban {
+  display: flex;
+  gap: 0.04em;
+  padding: 0.06em 0.5em;
+  background: linear-gradient(#f6ecd4, #e2cf9f);
+  color: #163e33;
+  box-shadow: 0 10px 24px #0007;
+  clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%);
+}
+.draw-fx .bban span {
+  display: inline-block;
+  width: 0.68em;
+  text-align: center;
+  font-weight: 800;
+  opacity: 0.55;
+}
+.draw-fx .bban span.locked {
+  opacity: 1;
+  text-shadow: 0 0 0.15em #fff;
+}
+.draw-fx .wave {
+  position: absolute;
+  border: 3px solid #ffe7a8;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.draw-fx .note {
+  position: absolute;
+  color: #ffe7a8;
+  text-shadow: 0 0 8px #ffd76e;
+  pointer-events: none;
+}
+/* N4 letter */
+.draw-fx .envw {
+  position: relative;
+  perspective: 1200px;
+}
+.draw-fx .env-back {
+  position: absolute;
+  inset: 0;
+  background: #e3d4b4;
+  border-radius: 6px;
+  z-index: 1;
+  box-shadow: 0 20px 40px #0008;
+}
+.draw-fx .letter {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 6%;
+  height: 90%;
+  z-index: 2;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  background: #fffdf6
+    repeating-linear-gradient(transparent 0 22px, #ece4d1 22px 23px);
+  box-shadow: 0 4px 12px #0003;
+}
+.draw-fx .letter small {
+  font: 700 11px Manrope;
+  letter-spacing: 0.3em;
+  color: #8e6a2b;
+}
+.draw-fx .letter em {
+  font: 400 13px "Noto Sans Thai";
+  color: #5a6b5f;
+  font-style: normal;
+}
+.draw-fx .lnum {
+  font-weight: 800;
+  line-height: 1;
+}
+.draw-fx .env-front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(160deg, #f3e7cc, #e2d2b0);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  border-radius: 6px;
+}
+.draw-fx .env-flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58%;
+  z-index: 4;
+  transform-origin: 50% 0;
+  background: linear-gradient(#efe2c4, #d8c59c);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.draw-fx .seal {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e0566a, #a82a40 60%, #6d1224);
+  color: #f6dea0;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px #0006;
+}
+/* N5 frosted window */
+.draw-fx .fwin {
+  position: relative;
+  padding: 14px;
+  border-radius: 50% 50% 10px 10px/34% 34% 10px 10px;
+  background: linear-gradient(#7a5230, #5c3b1c);
+  box-shadow:
+    0 20px 40px #0008,
+    inset 0 0 0 3px #9b6a36;
+}
+.draw-fx .fglass {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50% 50% 4px 4px/32% 32% 4px 4px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #1f4a5c, #0b1e2a 75%);
+  display: grid;
+  place-items: center;
+}
+.draw-fx .fglass .card {
+  position: relative;
+}
+.draw-fx .fwin::after {
+  content: "";
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -12px;
+  height: 22px;
+  border-radius: 12px;
+  background: linear-gradient(#fff, #dfe8e6);
+  box-shadow: 0 6px 10px #0005;
+}
+/* N6 storybook */
+.draw-fx .book {
+  position: relative;
+  perspective: 2200px;
+}
+.draw-fx .pg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: #fbf6e9;
+}
+.draw-fx .pg.left {
+  left: 0;
+  border-radius: 8px 0 0 8px;
+  box-shadow:
+    inset -18px 0 30px -18px #0004,
+    0 18px 40px #0008;
+  display: grid;
+  place-items: center;
+}
+.draw-fx .pg.right {
+  right: 0;
+  border-radius: 0 8px 8px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  box-shadow:
+    inset 18px 0 30px -18px #0004,
+    0 18px 40px #0008;
+}
+.draw-fx .leaf {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+.draw-fx .lf {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  background: #fbf6e9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 8px 8px 0;
+  box-shadow: inset 18px 0 30px -18px #0004;
+}
+.draw-fx .lf.back {
+  transform: rotateY(180deg);
+  border-radius: 8px 0 0 8px;
+  box-shadow: inset -18px 0 30px -18px #0004;
+}
+.draw-fx .lf.cover {
+  background: linear-gradient(135deg, #a82a40, #6d1224);
+  box-shadow:
+    inset 0 0 0 0.35em #6d1224,
+    inset 0 0 0 0.45em #d8bc83;
+  border-radius: 4px 10px 10px 4px;
+}
+.draw-fx .lf.endpaper {
+  background: repeating-linear-gradient(
+    45deg,
+    #1d5a45 0 10px,
+    #174a39 10px 20px
+  );
+}
+.draw-fx .cov {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font:
+    600 2.3em/1.1 "Dancing Script",
+    cursive;
+  color: #f6dea0;
+  text-align: center;
+}
+.draw-fx .cov i {
+  font-style: normal;
+  margin-top: 0.3em;
+  font-size: 0.7em;
+}
+.draw-fx .pn {
+  font-weight: 800;
+  color: #2b3a3355;
+}
+.draw-fx .lf em {
+  position: absolute;
+  bottom: 0.7em;
+  font: 400 0.7em Manrope;
+  color: #9a8a6a;
+  font-style: normal;
+}
+.draw-fx .pg-deco {
+  font-size: 2em;
+  color: #c9a24f;
+}
+.draw-fx .pg-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.draw-fx .pg-in p {
+  margin: 0.3em 0 0;
+  font:
+    600 1.8em "Dancing Script",
+    cursive;
+  color: #8c2638;
+}
+.draw-fx .pg-cap {
+  font: 400 0.9em "Noto Sans Thai";
+  color: #5a6b5f;
+}
+/* N7 snowman */
+.draw-fx .snowman {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.2em;
+}
+.draw-fx .sm-body {
+  position: relative;
+  width: 3em;
+  height: 4.6em;
+  flex: none;
+}
+.draw-fx .sb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #e8eef0 55%, #b9c8cc);
+  box-shadow:
+    inset -0.1em -0.12em 0.2em #0002,
+    0 0.1em 0.2em #0003;
+}
+.draw-fx .sb.b1 {
+  width: 2.2em;
+  height: 2.2em;
+  left: 0.4em;
+  bottom: 0;
+}
+.draw-fx .sb.b2 {
+  width: 1.6em;
+  height: 1.6em;
+  left: 0.7em;
+  bottom: 1.85em;
+}
+.draw-fx .sb.b3 {
+  width: 1.15em;
+  height: 1.15em;
+  left: 0.925em;
+  bottom: 3.25em;
+}
+.draw-fx .btn {
+  position: absolute;
+  left: 50%;
+  width: 0.14em;
+  height: 0.14em;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: #2a2a2a;
+}
+.draw-fx .btn:first-child {
+  top: 0.45em;
+}
+.draw-fx .btn:nth-child(2) {
+  top: 0.85em;
+}
+.draw-fx .eye {
+  position: absolute;
+  top: 0.38em;
+  width: 0.12em;
+  height: 0.12em;
+  border-radius: 50%;
+  background: #222;
+}
+.draw-fx .eye.l {
+  left: 0.33em;
+}
+.draw-fx .eye.r {
+  right: 0.33em;
+}
+.draw-fx .nose {
+  position: absolute;
+  left: 50%;
+  top: 0.52em;
+  width: 0;
+  height: 0;
+  border-left: 0.42em solid #e8742a;
+  border-top: 0.07em solid transparent;
+  border-bottom: 0.07em solid transparent;
+}
+.draw-fx .smile {
+  position: absolute;
+  left: 30%;
+  width: 40%;
+  top: 0.6em;
+  height: 0.22em;
+  border-bottom: 0.05em dotted #333;
+  border-radius: 50%;
+}
+.draw-fx .scarf {
+  position: absolute;
+  left: 0.85em;
+  bottom: 3.17em;
+  width: 1.3em;
+  height: 0.24em;
+  background: #c3344c;
+  border-radius: 0.1em;
+}
+.draw-fx .scarf::after {
+  content: "";
+  position: absolute;
+  right: 0.15em;
+  top: 0.15em;
+  width: 0.24em;
+  height: 0.65em;
+  background: #a82a40;
+  border-radius: 0.06em;
+}
+.draw-fx .hat {
+  position: absolute;
+  left: 1.05em;
+  bottom: 4.25em;
+  width: 0.9em;
+  height: 0.72em;
+  background: linear-gradient(#2b2b2b, #111);
+  border-radius: 0.05em;
+}
+.draw-fx .hat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.08em;
+  height: 0.14em;
+  background: #c3344c;
+}
+.draw-fx .hat::after {
+  content: "";
+  position: absolute;
+  left: -0.22em;
+  right: -0.22em;
+  bottom: -0.08em;
+  height: 0.12em;
+  background: #111;
+  border-radius: 0.06em;
+}
+.draw-fx .arm {
+  position: absolute;
+  height: 0.07em;
+  background: #5c3b1c;
+  border-radius: 0.04em;
+}
+.draw-fx .arm.l {
+  width: 0.9em;
+  left: -0.25em;
+  bottom: 2.7em;
+  transform-origin: 100% 50%;
+  transform: rotate(25deg);
+}
+.draw-fx .arm.r {
+  width: 2em;
+  left: 2.25em;
+  bottom: 2.85em;
+  transform-origin: 0 50%;
+  transform: rotate(-38deg);
+}
+.draw-fx .sign {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 3.4em;
+  perspective: 600px;
+}
+.draw-fx .sign-board {
+  padding: 0.06em 0.3em;
+  border-radius: 0.1em;
+  background: linear-gradient(#c89a5e, #9b6a36);
+  color: #3b2a10;
+  font-weight: 800;
+  line-height: 1.15;
+  box-shadow: 0 0.08em 0.2em #0006;
+  white-space: nowrap;
+}
+.draw-fx .sign-board.win {
+  background: #f4ecd6;
+  color: #163e33;
+}
+.draw-fx .sign-stick {
+  display: block;
+  width: 0.08em;
+  height: 0.9em;
+  margin-left: 0.7em;
+  background: #6b4423;
+}
+/* colour-change layer */
+.draw-fx .card.neutral {
+  background: #f4ecd6;
+  color: #163e33;
+  box-shadow:
+    0 12px 28px #061f1a4d,
+    inset 0 0 0 0.02em #d8bc83;
+}
+.result-card .cl {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  border-radius: inherit;
+  background: var(--band);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  z-index: 1;
+}
+.result-card .cx {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+.result-card .cx.half {
+  inset: 0;
+  padding: inherit;
+  border-radius: inherit;
+  background: #f4ecd6;
+  color: #163e33;
+  text-align: center;
+  box-shadow: inset 0 0 0 0.02em #d8bc83;
+  background-image: repeating-linear-gradient(
+    45deg,
+    #0000 0 0.18em,
+    #d8bc8326 0.18em 0.36em
+  );
+}
+.result-card .scanline {
+  left: -4%;
+  right: -4%;
+  height: 0.05em;
+  translate: 0 -50%;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  box-shadow:
+    0 0 0.2em #ffd76e,
+    0 0 0.4em #ffd76e;
+}
+.result-card .cstar {
+  top: 50%;
+  font-size: 0.45em;
+  color: #fff3c4;
+  text-shadow:
+    0 0 0.2em #ffd76e,
+    0 0 0.5em #ffd76e;
+}
+.result-card .spk {
+  left: 50%;
+  top: 50%;
+  width: 0.06em;
+  height: 0.06em;
+  border-radius: 50%;
+  background: #ffe7a8;
+  box-shadow: 0 0 0.08em #ffd76e;
+}
+.result-card .cring {
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 100%;
+  border: 0.04em solid var(--band);
+  border-radius: inherit;
+}
+.result-card .cstamp {
+  left: 50%;
+  top: 50%;
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--band) 58%,
+    #fff3 59% 64%,
+    var(--band) 65%
+  );
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0.08em 0.2em #0008;
+}
+.result-card .cstamp i {
+  font-style: normal;
+  font-size: 0.4em;
+  color: #fff6dd;
+}
+.result-card .cstamp::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 92%;
+  width: 0.34em;
+  height: 0.5em;
+  translate: -50% 0;
+  border-radius: 0.17em 0.17em 0.05em 0.05em;
+  background: linear-gradient(90deg, #5c3b1c, #9b6a36, #5c3b1c);
+}
+.result-card .brush {
+  width: 0.32em;
+  height: 0.96em;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 0;
+}
+.result-card .brush svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* N8 cookies */
+.draw-fx .gtray {
+  display: flex;
+  gap: 0.12em;
+  padding: 0.14em 0.2em;
+  background: linear-gradient(#a8b0b4, #737c80);
+  border-radius: 0.06em;
+  box-shadow:
+    0 0.08em 0.2em #0008,
+    inset 0 0 0 0.02em #d6dcdf;
+}
+.draw-fx .gck {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 32%, #d9945a, #b06a33 62%, #8a4c1f);
+  box-shadow: inset 0 -0.04em 0.06em #0004;
+}
+.draw-fx .gck::before {
+  content: "";
+  position: absolute;
+  inset: 0.07em;
+  border-radius: 50%;
+  border: 0.025em dashed #fff6e6;
+}
+.draw-fx .gck b {
+  font:
+    800 0.58em/1 Manrope,
+    sans-serif;
+  color: #fffaf0;
+  text-shadow:
+    0 0.04em 0 #d9c7a8,
+    0 0 0.08em #6b3a1580;
+  opacity: 0.22;
+}
+.draw-fx .gck b.on {
+  opacity: 1;
+}
+.draw-fx .gbag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  filter: drop-shadow(0 4px 6px #0006);
+  pointer-events: none;
+}
+.draw-fx .gbag svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* N9 train */
+.draw-fx .trainw {
+  position: relative;
+  padding-bottom: 0.12em;
+}
+.draw-fx .trainw .rail {
+  position: absolute;
+  left: -60vw;
+  right: -60vw;
+  bottom: 0;
+  height: 0.1em;
+  background:
+    linear-gradient(#a9875a 0 35%, transparent 35%),
+    repeating-linear-gradient(
+      90deg,
+      #6b4a2b 0 0.06em,
+      transparent 0.06em 0.22em
+    );
+}
+.draw-fx .train {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.06em;
+  position: relative;
+}
+.draw-fx .wag {
+  position: relative;
+  width: 1em;
+  height: 0.42em;
+  margin-bottom: 0.1em;
+  background: linear-gradient(#2f6b52, #1f5a44);
+  border-radius: 0.05em;
+  box-shadow:
+    inset 0 -0.04em 0 #d8bc83,
+    inset 0 0.04em 0 #d8bc8380;
+}
+.draw-fx .crate {
+  position: absolute;
+  left: 0.09em;
+  right: 0.09em;
+  bottom: 0.36em;
+  height: 0.74em;
+  background: #f4ecd6;
+  border-radius: 0.05em;
+  box-shadow:
+    0 0.03em 0.06em #0006,
+    inset 0 0 0 0.025em #d8bc83;
+  display: grid;
+  place-items: center;
+}
+.draw-fx .crate b {
+  font:
+    800 0.6em/1 Manrope,
+    sans-serif;
+  color: #163e33;
+  opacity: 0.45;
+}
+.draw-fx .crate b.on {
+  opacity: 1;
+}
+.draw-fx .whl {
+  position: absolute;
+  bottom: -0.12em;
+  width: 0.24em;
+  height: 0.24em;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#d8bc83 0 14deg, #262a28 14deg 90deg);
+  box-shadow: 0 0 0 0.03em #d8bc83;
+}
+.draw-fx .whl.l {
+  left: 0.12em;
+}
+.draw-fx .whl.r {
+  right: 0.12em;
+}
+.draw-fx .whl.m {
+  left: 0.6em;
+}
+.draw-fx .eng {
+  position: relative;
+  width: 1.35em;
+  height: 0.95em;
+  margin-bottom: 0.1em;
+}
+.draw-fx .eng .cab {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0.5em;
+  height: 0.95em;
+  background: linear-gradient(#2f6b52, #1f5a44);
+  border-radius: 0.06em 0.06em 0.02em 0.02em;
+  box-shadow: inset 0 0 0 0.025em #d8bc83;
+}
+.draw-fx .eng .cab b {
+  position: absolute;
+  left: 0.1em;
+  top: 0.12em;
+  width: 0.3em;
+  height: 0.25em;
+  background: #ffe7a8;
+  border-radius: 0.03em;
+}
+.draw-fx .eng .boil {
+  position: absolute;
+  left: 0.46em;
+  bottom: 0;
+  width: 0.86em;
+  height: 0.55em;
+  background: linear-gradient(#3a7d60, #1f5a44);
+  border-radius: 0 0.27em 0.27em 0;
+  box-shadow: inset 0 0 0 0.025em #d8bc83;
+}
+.draw-fx .eng .chim {
+  position: absolute;
+  left: 0.95em;
+  bottom: 0.53em;
+  width: 0.17em;
+  height: 0.28em;
+  background: #163e33;
+  border-radius: 0.04em 0.04em 0 0;
+  box-shadow: 0 -0.03em 0 #d8bc83;
+}
+.draw-fx .eng .lamp {
+  position: absolute;
+  right: -0.05em;
+  bottom: 0.2em;
+  width: 0.12em;
+  height: 0.12em;
+  border-radius: 50%;
+  background: #ffe7a8;
+  box-shadow: 0 0 0.2em #ffe7a8;
+}
+.draw-fx .puff {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: radial-gradient(#ffffffd8, #ffffff00 70%);
+  pointer-events: none;
+}
+/* N10 knit */
+.draw-fx .knit {
+  position: relative;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 2px #d8bc8340,
+    0 10px 24px #0005;
+  background: repeating-linear-gradient(
+    0deg,
+    #ffffff08 0 2px,
+    transparent 2px 6px
+  );
+}
+.draw-fx .kneedle {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: 0;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #9a9a9a, #f2f2f2, #9a9a9a);
+  box-shadow: 0 1px 3px #0008;
+  z-index: 2;
+  transition: opacity 0.2s;
+}
+.draw-fx .kyarn {
+  position: absolute;
+  bottom: 0;
+  border-radius: 50%;
+  background: repeating-linear-gradient(35deg, #f4ecd6 0 3px, #cdbd98 3px 6px);
+  box-shadow:
+    0 4px 8px #0006,
+    inset -3px -3px 6px #0003;
+}
+/* N11 puzzle */
+.draw-fx .pz {
+  position: relative;
+  display: grid;
+}
+.draw-fx .pz-ghost {
+  color: transparent !important;
+  background: #f4ecd61f !important;
+  box-shadow: none !important;
+  outline: 2px dashed #d8bc8399;
+  outline-offset: 3px;
+}
+.draw-fx .pz-p {
+  position: absolute;
+  left: 0;
+  top: 0;
+  filter: drop-shadow(0 0 1px #163e33cc) drop-shadow(0 4px 6px #0005);
+}
+/* N12 typewriter */
+.draw-fx .tw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.draw-fx .tw-paper {
+  position: relative;
+  z-index: 0;
+  background: #fbf6e8;
+  color: #163e33;
+  padding: 0.35em 1.1em 0.7em;
+  margin-bottom: -0.45em;
+  border-radius: 0.05em 0.05em 0 0;
+  box-shadow: 0 0.05em 0.2em #0005;
+  text-align: center;
+  min-width: 6em;
+}
+.draw-fx .tw-paper small {
+  display: block;
+  font:
+    700 0.26em/1.4 Manrope,
+    "Noto Sans Thai",
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: #7a6a45;
+  margin-bottom: 0.3em;
+}
+.draw-fx .tw-num {
+  font-weight: 800;
+  line-height: 1.1;
+  font-family: Manrope, sans-serif;
+  white-space: nowrap;
+}
+.draw-fx .tw-num span {
+  display: inline-block;
+  min-width: 0.62em;
+  text-align: center;
+  border-bottom: 0.035em solid #163e3330;
+  margin: 0 0.02em;
+}
+.draw-fx .tw-num span.ghost {
+  color: #163e3333;
+}
+.draw-fx .tw-body {
+  position: relative;
+  z-index: 1;
+  width: 10em;
+  box-sizing: border-box;
+  padding: 0.55em 0.5em 0.5em;
+  background: linear-gradient(#2f6b52, #1a4c3a);
+  border-radius: 0.35em 0.35em 0.55em 0.55em;
+  box-shadow:
+    0 0.15em 0.35em #0007,
+    inset 0 0 0 0.04em #d8bc83;
+}
+.draw-fx .tw-roller {
+  position: absolute;
+  left: -0.35em;
+  right: -0.35em;
+  top: -0.2em;
+  height: 0.38em;
+  border-radius: 0.2em;
+  background: linear-gradient(#4a4a4a, #151515);
+  box-shadow: 0 0.04em 0.08em #0008;
+}
+.draw-fx .tw-keys {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.16em 0.2em;
+  padding: 0 0.1em;
+}
+.draw-fx .tw-keys i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffaf0, #d9cfb4);
+  box-shadow:
+    0 0.08em 0 #0b2a20,
+    0 0 0 0.04em #d8bc83;
+  transition: transform 40ms;
+}
+.draw-fx .tw-keys i.dn {
+  transform: translateY(0.06em);
+  box-shadow:
+    0 0.02em 0 #0b2a20,
+    0 0 0 0.04em #d8bc83;
+}
+.draw-fx .tw-ding {
+  position: absolute;
+  right: -0.4em;
+  top: -0.3em;
+  font:
+    700 0.9em "Dancing Script",
+    cursive;
+  color: #ffe7a8;
+  text-shadow: 0 0 0.3em #ffd76e;
+  opacity: 0;
+}
+/* N13 stockings */
+.draw-fx .stk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.draw-fx .mantel {
+  width: calc(100% + 1.2em);
+  height: 0.22em;
+  background: linear-gradient(#8a5a33, #5e3b1f);
+  border-radius: 0.04em;
+  box-shadow: 0 0.06em 0.12em #0007;
+  position: relative;
+  z-index: 1;
+}
+.draw-fx .stk-row {
+  display: flex;
+  gap: 0.15em;
+  padding: 0 0.3em;
+}
+.draw-fx .stc {
+  position: relative;
+  width: 1em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.draw-fx .stc .hook {
+  display: block;
+  width: 0.03em;
+  height: 0.12em;
+  background: #d8bc83;
+}
+.draw-fx .sock {
+  width: 1em;
+  height: 1.56em;
+  transform-origin: 45% 0;
+}
+.draw-fx .sock svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0.04em 0.06em #0006);
+}
+.draw-fx .stag {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: 2;
+  opacity: 0;
+  background: #f4ecd6;
+  color: #163e33;
+  font:
+    800 0.62em/1.1 Manrope,
+    sans-serif;
+  padding: 0.05em 0.22em;
+  border-radius: 0.12em;
+  box-shadow:
+    0 0.06em 0.14em #0007,
+    inset 0 0 0 0.03em #d8bc83;
+}
+/* N14 pop-up card */
+.draw-fx .pop {
+  position: relative;
+  perspective: 1400px;
+}
+.draw-fx .pop-in {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #f6efdc 49.6%, #e6dcc2 50%, #f6efdc 50.4%);
+  border-radius: 0.3em;
+  box-shadow:
+    0 0.4em 1em #0006,
+    inset 0 0 0 0.25em #f6efdc,
+    inset 0 0 0 0.32em #d8bc83;
+  perspective: 900px;
+}
+.draw-fx .pop-in::before {
+  content: "Season's Greetings";
+  position: absolute;
+  top: 0.7em;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font:
+    600 1.5em "Dancing Script",
+    cursive;
+  color: #1f5a44;
+}
+.draw-fx .pop-l {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transform: rotateX(88deg);
+}
+.draw-fx .pop-l.hills {
+  background:
+    radial-gradient(40% 34% at 28% 100%, #ffffff 97%, #0000 100%),
+    radial-gradient(45% 28% at 72% 100%, #e9f0ec 97%, #0000 100%);
+}
+.draw-fx .pop-l.trees {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 6% 10%;
+}
+.draw-fx .pop-l.trees i {
+  display: block;
+  width: 2.4em;
+  height: 4.2em;
+  background: linear-gradient(#3a7d60, #1f5a44);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.draw-fx .pop-l.trees i:nth-child(2),
+.draw-fx .pop-l.trees i:nth-child(3) {
+  height: 3.2em;
+  width: 1.9em;
+  margin-bottom: 0.4em;
+}
+.draw-fx .pop-l.psign {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 16%;
+}
+.draw-fx .pop-l.psign .card span {
+  display: inline-block;
+}
+.draw-fx .pop-cover {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  z-index: 5;
+}
+.draw-fx .pop-cover > div {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.draw-fx .pc-f {
+  border-radius: 0 0.3em 0.3em 0;
+  background: linear-gradient(135deg, #2f6b52, #163e33);
+  box-shadow:
+    inset 0 0 0 0.3em #163e33,
+    inset 0 0 0 0.38em #d8bc83;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #f1d79a;
+  font:
+    600 1.9em/1.1 "Dancing Script",
+    cursive;
+}
+.draw-fx .pc-f i {
+  font-style: normal;
+  font-size: 0.8em;
+  margin-top: 0.2em;
+}
+.draw-fx .pc-b {
+  background: #f6efdc;
+  transform: rotateY(180deg);
+  border-radius: 0.3em 0 0 0.3em;
+}
+/* N15 chimney */
+.draw-fx .chw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.draw-fx .chrow {
+  display: flex;
+}
+.draw-fx .cloud {
+  position: relative;
+  width: 2em;
+  height: 1.1em;
+  margin-top: 0.45em;
+  background: #f4ecd6;
+  border-radius: 0.55em;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0.05em 0.08em #0005);
+}
+.draw-fx .cloud::before {
+  content: "";
+  position: absolute;
+  left: 0.25em;
+  top: -0.36em;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: #f4ecd6;
+}
+.draw-fx .cloud::after {
+  content: "";
+  position: absolute;
+  right: 0.3em;
+  top: -0.48em;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #f4ecd6;
+}
+.draw-fx .cloud b {
+  position: relative;
+  z-index: 1;
+  top: -0.08em;
+  font:
+    800 0.95em/1 Manrope,
+    sans-serif;
+  color: #163e33;
+  opacity: 0.35;
+}
+.draw-fx .cloud b.on {
+  opacity: 1;
+}
+.draw-fx .house svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 10px #0006);
+}
