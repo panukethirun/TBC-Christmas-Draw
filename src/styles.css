@@ -503,62 +503,80 @@ p {
   pointer-events: none;
   z-index: -1;
 }
-.ornament-line {
-  height: 76px;
-  width: 1px;
+/* Baubles hang from the top edge on a gold thread and sway gently, each at its own pace.
+   --w is the bauble's width, --drop the thread's length, --x the gap to the right edge. */
+.bauble {
+  --w: 58px;
+  --drop: 70px;
+  --swing: 2.6deg;
+  --period: 3.6s;
   position: absolute;
-  right: 58px;
   top: 0;
-  background: #d0b77e77;
+  right: var(--x, 29px);
+  width: var(--w);
+  height: calc(var(--drop) + var(--w) * 1.18);
+  transform-origin: 50% 0;
+  animation: bauble-sway var(--period) ease-in-out infinite alternate;
+  animation-delay: var(--phase, 0s);
+  opacity: 0.9;
+  filter: drop-shadow(0 4px 8px #04140f40);
 }
-.ornament {
-  width: 58px;
-  height: 62px;
-  position: absolute;
-  top: 76px;
-  right: 29px;
-  background:
-    repeating-linear-gradient(90deg, #b2675500 0, #e4aa8b33 4px, #a6574700 8px),
-    radial-gradient(circle at 30% 30%, #c37a5e, #a3493c 65%, #793d32);
-  border-radius: 50%;
-  box-shadow: inset -8px -6px 14px #3f3a332e;
-  transform: rotate(-12deg);
-}
-.ornament:before {
+.bauble::before {
   content: "";
   position: absolute;
-  width: 11px;
-  height: 7px;
-  background: #bcaa78;
-  left: 24px;
-  top: -6px;
-  border-radius: 2px;
+  left: calc(50% - 0.5px);
+  top: 0;
+  width: 1px;
+  height: calc(var(--drop) + var(--w) * 0.04);
+  background: linear-gradient(#d0b77e22, #e2c98caa);
 }
-.ornament:after {
-  content: "";
+.bauble svg {
   position: absolute;
-  inset: 14px 3px 15px;
-  border-top: 1px solid #f7d2a944;
-  border-bottom: 1px solid #f7d2a944;
-  border-radius: 50%;
+  left: 0;
+  top: var(--drop);
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
-.ornament-two {
-  width: 37px;
-  height: 39px;
-  right: 88px;
-  top: 26px;
-  background:
-    repeating-linear-gradient(90deg, #e4c88d11 0, #e4c88d44 3px, #e4c88d11 6px),
-    radial-gradient(circle at 30% 30%, #d8c292, #9e9268);
-  transform: rotate(9deg);
+.bauble-one {
+  --x: 29px;
 }
-.ornament-two:before {
-  left: 14px;
-  width: 9px;
+.bauble-two {
+  --w: 37px;
+  --drop: 22px;
+  --x: 88px;
+  --swing: 3.4deg;
+  --period: 2.9s;
+  --phase: -1.4s;
 }
-.line-two {
-  right: 107px;
-  height: 27px;
+.bauble-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: bauble-glint 7s ease-in-out infinite;
+}
+.bauble-two .bauble-glint {
+  animation-delay: -2.6s;
+}
+@keyframes bauble-sway {
+  from {
+    transform: rotate(calc(var(--swing) * -1));
+  }
+  to {
+    transform: rotate(var(--swing));
+  }
+}
+@keyframes bauble-glint {
+  0%,
+  72%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  82% {
+    opacity: 0.6;
+    transform: scale(0.85) rotate(45deg);
+  }
 }
 .art-star {
   position: absolute;
@@ -1241,8 +1259,8 @@ td {
 .has-result .display-center {
   padding-top: 0;
 }
-.has-result .ornament {
-  opacity: 0.65;
+.has-result .bauble {
+  opacity: 0.68;
 }
 .is-spinning .winning-number {
   animation: number-flash 0.15s infinite alternate;
@@ -1850,8 +1868,8 @@ td {
   .draw-action-area {
     padding: 17px;
   }
-  .ornament {
-    opacity: 0.7;
+  .bauble {
+    opacity: 0.75;
   }
   .display-topline {
     font-size: 5px;
@@ -1960,18 +1978,12 @@ td {
   .draw-helper {
     font-size: 7px;
   }
-  .ornament-one {
-    right: 9px;
+  .bauble-one {
+    --x: 9px;
     opacity: 0.45;
   }
-  .line-one {
-    right: 38px;
-  }
-  .ornament-two {
-    right: 63px;
-  }
-  .line-two {
-    right: 82px;
+  .bauble-two {
+    --x: 63px;
   }
   .star-one {
     left: 18px;
@@ -2160,19 +2172,13 @@ td {
   .draw-helper {
     font-size: 8px;
   }
-  .ornament-one {
-    right: 25px;
-    opacity: 0.75;
+  .bauble-one {
+    --x: 25px;
+    opacity: 0.7;
   }
-  .line-one {
-    right: 54px;
-  }
-  .ornament-two {
-    right: 82px;
-    opacity: 0.75;
-  }
-  .line-two {
-    right: 101px;
+  .bauble-two {
+    --x: 82px;
+    opacity: 0.7;
   }
   .participants-card {
     padding: 21px 18px;
@@ -2383,25 +2389,16 @@ td {
   .round-label {
     font-size: 10px;
   }
-  .ornament-one {
-    transform: scale(1.6) rotate(-12deg);
-    transform-origin: top center;
-    right: 52px;
-    top: 112px;
+  /* On a wide stage the baubles grow with it, centred where the old ones hung. */
+  .bauble-one {
+    --w: clamp(84px, 6cqi, 104px);
+    --drop: clamp(100px, 7.5cqi, 130px);
+    --x: calc(81px - var(--w) / 2);
   }
-  .line-one {
-    right: 81px;
-    height: 112px;
-  }
-  .ornament-two {
-    transform: scale(1.25) rotate(9deg);
-    transform-origin: top center;
-    right: 124px;
-    top: 35px;
-  }
-  .line-two {
-    right: 142px;
-    height: 35px;
+  .bauble-two {
+    --w: clamp(44px, 3.4cqi, 60px);
+    --drop: clamp(26px, 2.2cqi, 40px);
+    --x: calc(81px + clamp(58px, 4.4cqi, 80px) - var(--w) / 2);
   }
   .star-one {
     width: 38px;

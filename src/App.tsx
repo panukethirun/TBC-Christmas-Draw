@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, FormEvent, Ref } from "react";
 import {
   ArrowDownToLine,
@@ -102,16 +102,103 @@ function ChristmasStar({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+/* A hanging glass bauble: a ruby one with gold bands, or a ribbed gold one with a ruby band.
+   Gradient ids come from useId, so the Admin preview and the stage never share them. */
+function Bauble({ variant }: { variant: "ruby" | "gold" }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const ruby = variant === "ruby";
+  return (
+    <svg viewBox="0 0 100 118" fill="none">
+      <defs>
+        <radialGradient id={`${id}b`} cx="0.36" cy="0.32" r="0.75">
+          {ruby ? (
+            <>
+              <stop offset="0" stopColor="#f29a9b" />
+              <stop offset="0.32" stopColor="#c94858" />
+              <stop offset="0.72" stopColor="#8c283d" />
+              <stop offset="1" stopColor="#521727" />
+            </>
+          ) : (
+            <>
+              <stop offset="0" stopColor="#fdf2d0" />
+              <stop offset="0.3" stopColor="#ebc670" />
+              <stop offset="0.7" stopColor="#b5893a" />
+              <stop offset="1" stopColor="#664a1b" />
+            </>
+          )}
+        </radialGradient>
+        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f8e8b8" />
+          <stop offset="0.45" stopColor="#e0bb64" />
+          <stop offset="1" stopColor="#987234" />
+        </linearGradient>
+        <radialGradient id={`${id}h`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={`${id}c`}>
+          <circle cx="50" cy="68" r="46" />
+        </clipPath>
+      </defs>
+      <circle cx="50" cy="6" r="4" stroke={`url(#${id}g)`} strokeWidth="2" />
+      <rect x="40" y="10" width="20" height="13" rx="2.5" fill={`url(#${id}g)`} />
+      <path d="M43 12v9M47 12v9M51 12v9M55 12v9" stroke="#8a6527" strokeOpacity="0.45" />
+      <circle cx="50" cy="68" r="46" fill={`url(#${id}b)`} />
+      <g clipPath={`url(#${id}c)`}>
+        {ruby ? (
+          <>
+            <path d="M0 58Q50 72 100 58" stroke={`url(#${id}g)`} strokeWidth="3" />
+            <path d="M0 80Q50 94 100 80" stroke={`url(#${id}g)`} strokeWidth="3" />
+            <path
+              d="M2 69Q50 83 98 69"
+              stroke="#f0d28c"
+              strokeOpacity="0.9"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray="0.1 7.4"
+            />
+            <g stroke="#fff" strokeOpacity="0.45" strokeWidth="1.4" strokeLinecap="round">
+              <path d="M50 92v16M43 96l14 8M43 104l14-8" />
+            </g>
+          </>
+        ) : (
+          <>
+            <g stroke="#fff8e0" strokeOpacity="0.28" strokeWidth="1.2">
+              <ellipse cx="50" cy="68" rx="14" ry="46" />
+              <ellipse cx="50" cy="68" rx="30" ry="46" />
+              <ellipse cx="50" cy="68" rx="42" ry="46" />
+            </g>
+            <path d="M0 72Q50 88 100 72" stroke="#b03f55" strokeWidth="10" />
+            <path d="M0 66Q50 82 100 66M0 78Q50 94 100 78" stroke="#f3e6c4" strokeOpacity="0.7" strokeWidth="1.2" />
+          </>
+        )}
+      </g>
+      <circle cx="50" cy="68" r="45.3" stroke="#fff" strokeOpacity="0.18" strokeWidth="1.4" />
+      <ellipse
+        cx="33"
+        cy="46"
+        rx="14"
+        ry="8"
+        transform="rotate(-38 33 46)"
+        fill={`url(#${id}h)`}
+      />
+      <circle cx="44" cy="35" r="2.2" fill="#fff" fillOpacity="0.55" />
+      <path
+        className="bauble-glint"
+        d="M30 30l1.6 6.4L38 38l-6.4 1.6L30 46l-1.6-6.4L22 38l6.4-1.6Z"
+        fill="#fff"
+      />
+    </svg>
+  );
+}
 function FestiveArt() {
   return (
     <div className="festive-art" aria-hidden="true">
-      <div className="ornament-line line-one" />
-      <div className="ornament ornament-one">
-        <span />
+      <div className="bauble bauble-one">
+        <Bauble variant="ruby" />
       </div>
-      <div className="ornament-line line-two" />
-      <div className="ornament ornament-two">
-        <span />
+      <div className="bauble bauble-two">
+        <Bauble variant="gold" />
       </div>
       <ChristmasStar className="art-star star-one" />
       <ChristmasStar className="art-star star-two" />
