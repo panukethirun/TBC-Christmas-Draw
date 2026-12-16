@@ -307,23 +307,37 @@ function DrawDisplay({
     </div>
   );
 }
-function RecentAwards({ state }: { state: DrawState }) {
+function RecentAwards({
+  state,
+  strip = false,
+}: {
+  state: DrawState;
+  /** Presentation: one row under the stage, latest on the left. */
+  strip?: boolean;
+}) {
   const awards = activeAwards(state).reverse();
   return (
     <aside
-      className="presentation-history"
+      className={`presentation-history ${strip ? "winners-strip" : ""}`}
       aria-labelledby="recent-awards-title"
     >
-      <h2 id="recent-awards-title">
-        <img
-          className="presentation-recent-icon"
-          src={presentationRecent}
-          alt=""
-          width={20}
-          height={20}
-        />
-        รางวัลที่ประกาศแล้ว
-      </h2>
+      <div className="presentation-history-head">
+        <h2 id="recent-awards-title">
+          <img
+            className="presentation-recent-icon"
+            src={presentationRecent}
+            alt=""
+            width={20}
+            height={20}
+          />
+          รางวัลที่ประกาศแล้ว
+        </h2>
+        {strip && (
+          <span className="winners-strip-count">
+            <strong>{awards.length}</strong> รางวัล
+          </span>
+        )}
+      </div>
       {awards.length ? (
         <ol
           className="presentation-history-list"
@@ -1096,7 +1110,7 @@ export default function App() {
           </div>
           <div className="presentation-layout">
             <DrawDisplay state={state} presentation />
-            <RecentAwards state={state} />
+            <RecentAwards state={state} strip />
           </div>
         </main>
         <footer className="presentation-footer">

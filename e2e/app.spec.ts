@@ -658,8 +658,9 @@ test("participant form is first and Presentation uses configured colors and live
       page.locator(".draw-card").boundingBox(),
       previewHistory.boundingBox(),
     ]);
-  expect(historyBox!.x).toBeGreaterThan(stageBox!.x + stageBox!.width);
-  expect(historyBox!.height).toBeCloseTo(stageBox!.height);
+  // Presentation: the winners ribbon runs under the stage, as wide as it.
+  expect(historyBox!.y).toBeGreaterThan(stageBox!.y + stageBox!.height);
+  expect(historyBox!.width).toBeCloseTo(stageBox!.width, 0);
   expect(previewBox!.height).toBeLessThan(stageBox!.height);
   expect(previewHistoryBox!.x).toBeGreaterThan(drawBox!.x + drawBox!.width);
   // Winners sit under setup and end level with the draw card.
@@ -760,8 +761,9 @@ test("participant form is first and Presentation uses configured colors and live
     history.getByRole("listitem").nth(0).boundingBox(),
     history.getByRole("listitem").nth(1).boundingBox(),
   ]);
-  expect(latestRow!.x).toBe(earlierRow!.x);
-  expect(latestRow!.y + latestRow!.height).toBeLessThanOrEqual(earlierRow!.y);
+  // One row, latest on the left.
+  expect(latestRow!.y).toBe(earlierRow!.y);
+  expect(latestRow!.x + latestRow!.width).toBeLessThanOrEqual(earlierRow!.x);
   await expect(
     history.getByRole("listitem").first().locator(".award-number"),
   ).toHaveAttribute("data-band", "orange");

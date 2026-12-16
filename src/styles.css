@@ -1512,46 +1512,52 @@ td {
 }
 .presentation-heading {
   text-align: center;
-  margin-bottom: clamp(14px, 2.6vh, 30px);
+  margin-bottom: clamp(12px, 2.2vh, 26px);
 }
 .presentation-heading h1 {
-  font-size: clamp(34px, 5vw, 72px);
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 28px);
+  margin: 0;
+  font-size: clamp(34px, min(5vw, 7.4vh), 76px);
+}
+/* Gold hairlines either side of the title. */
+.presentation-heading h1::before,
+.presentation-heading h1::after {
+  content: "";
+  width: clamp(40px, 9vw, 160px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d8bc83aa);
+}
+.presentation-heading h1::after {
+  order: 1;
+  background: linear-gradient(90deg, #d8bc83aa, transparent);
 }
 .presentation-star {
   display: inline-block;
-  width: clamp(29px, 3.8vw, 57px);
+  width: clamp(29px, min(3.8vw, 5.6vh), 57px);
   height: auto;
-  margin-inline-start: 0.32em;
-  vertical-align: middle;
+  margin-inline-start: -0.18em;
   filter: drop-shadow(0 0 8px #e5b45555);
 }
 .presentation-shell > main {
   flex: 1;
   width: 100%;
-  max-width: 1680px;
+  max-width: 1560px;
   margin-inline: auto;
-  padding: clamp(16px, 3vh, 36px) 4vw;
+  /* The bottom padding keeps the winners ribbon clear of the corner buttons. */
+  padding: clamp(14px, 2.6vh, 34px) 4vw clamp(58px, 7vh, 76px);
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
 }
+/* The stage takes the height that is left; the winners ribbon sits under it. */
 .presentation-layout {
-  --presentation-side: clamp(165px, 14vw, 222px);
+  flex: 1;
   display: grid;
-  /* An empty column mirrors the history panel so the stage sits at the
-     exact horizontal centre of the screen, under the centred heading. */
-  grid-template-columns:
-    var(--presentation-side) minmax(0, 1fr)
-    var(--presentation-side);
-  grid-auto-rows: 1fr;
-  gap: clamp(12px, 1.5vw, 22px);
-}
-.presentation-layout > .draw-display {
-  grid-column: 2;
-}
-.presentation-layout > .presentation-history {
-  grid-column: 3;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(clamp(340px, 52vh, 640px), 1fr) auto;
+  gap: clamp(14px, 2.2vh, 26px);
 }
 .draw-confetti {
   position: absolute;
@@ -1632,11 +1638,178 @@ td {
   gap: 8px;
   padding: 12px 4vw;
 }
-/* Two classes so the wide-screen .draw-display min-height cannot shrink it. */
+/* Winners ribbon on the Presentation: title on the left, rounds in one row,
+   latest first. Older rounds fade out at the right edge instead of wrapping. */
+.presentation-history.winners-strip {
+  contain: none;
+  flex-direction: row;
+  align-items: stretch;
+  gap: clamp(14px, 1.6vw, 26px);
+  min-height: clamp(86px, 11vh, 122px);
+  padding: clamp(10px, 1.4vh, 16px) clamp(14px, 1.4vw, 22px);
+  border: 1px solid #d8bc8340;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #133b31, #0e2c25);
+  box-shadow:
+    inset 0 1px 0 #f5e6c714,
+    0 18px 44px #04140f59;
+}
+.winners-strip .presentation-history-head {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding-inline-end: clamp(14px, 1.6vw, 26px);
+  border-inline-end: 1px solid #d8bc8333;
+}
+.winners-strip h2 {
+  margin: 0;
+  color: #f5e6c7;
+  font-size: clamp(13px, 1.05vw, 18px);
+  letter-spacing: 0.2px;
+}
+.winners-strip .presentation-recent-icon {
+  width: clamp(18px, 1.3vw, 24px);
+  height: auto;
+}
+.winners-strip-count {
+  color: #aeb9a2;
+  font-size: clamp(11px, 0.85vw, 14px);
+}
+.winners-strip-count strong {
+  color: #d8bc83;
+  font-size: 1.35em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-inline-end: 2px;
+}
+.winners-strip > p {
+  align-self: center;
+  margin: 0;
+  font-size: clamp(12px, 0.95vw, 16px);
+  color: #9fae98;
+}
+.winners-strip .presentation-history-list {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 0.8vw, 14px);
+  margin: 0;
+  padding: 2px clamp(28px, 3vw, 56px) 2px 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - clamp(40px, 5vw, 96px)),
+    transparent
+  );
+}
+.winners-strip .presentation-history-list li {
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(4px, 0.6vh, 8px);
+  min-width: clamp(76px, 6.4vw, 112px);
+  padding: clamp(7px, 1vh, 11px) clamp(10px, 0.9vw, 14px);
+  border: 1px solid #8d9f7033;
+  border-radius: 10px;
+  background: #ffffff06;
+}
+.winners-strip .presentation-history-list li + li {
+  border-top: 1px solid #8d9f7033;
+}
+/* The round just announced stands out with a gold edge. */
+.winners-strip .presentation-history-list li:first-child {
+  border-color: #d8bc83a6;
+  background: #d8bc8312;
+  box-shadow: 0 0 0 3px #d8bc8314;
+}
+.winners-strip .presentation-history-round {
+  color: #b9c6b1;
+  font-size: clamp(11px, 0.85vw, 14px);
+  line-height: 1;
+}
+.winners-strip li:first-child .presentation-history-round {
+  color: #e6cf9d;
+}
+.winners-strip .presentation-history-number {
+  min-width: clamp(56px, 4.8vw, 86px);
+  padding: 0.14em 0.5em;
+  border-radius: 8px;
+  font-size: clamp(17px, 1.6vw, 28px);
+  line-height: 1.15;
+  box-shadow: 0 4px 10px #04140f40;
+}
+/* Two classes so the wide-screen .draw-display min-height cannot shrink it.
+   A framed stage: gold hairline, a dark mat, a second hairline, and gold
+   corner brackets inside (drawn by ::after so no markup is added). */
 .draw-display.presentation-display {
   margin: 0;
-  min-height: clamp(440px, 62vh, 760px);
-  box-shadow: 0 20px 80px #061e291a;
+  min-height: 0;
+  border: 1px solid #d8bc8366;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, #24544599, transparent 70%),
+    linear-gradient(180deg, #1a4538, #143a30 60%, #10332a);
+  box-shadow:
+    0 0 0 clamp(5px, 0.5vw, 8px) #0d2a23,
+    0 0 0 calc(clamp(5px, 0.5vw, 8px) + 1px) #d8bc8338,
+    0 28px 80px #03120d8c,
+    inset 0 1px 0 #f5e6c71a,
+    inset 0 0 120px #04140f59;
+}
+.draw-display.presentation-display::after {
+  --corner: #d8bc83c4;
+  --arm: clamp(22px, 2.6vw, 44px);
+  --weight: 2px;
+  content: "";
+  position: absolute;
+  inset: clamp(10px, 1vw, 16px);
+  z-index: 3;
+  pointer-events: none;
+  border: 1px solid #d8bc831f;
+  border-radius: 11px;
+  background:
+    linear-gradient(var(--corner), var(--corner)) top left / var(--arm)
+      var(--weight),
+    linear-gradient(var(--corner), var(--corner)) top left / var(--weight)
+      var(--arm),
+    linear-gradient(var(--corner), var(--corner)) top right / var(--arm)
+      var(--weight),
+    linear-gradient(var(--corner), var(--corner)) top right / var(--weight)
+      var(--arm),
+    linear-gradient(var(--corner), var(--corner)) bottom left / var(--arm)
+      var(--weight),
+    linear-gradient(var(--corner), var(--corner)) bottom left / var(--weight)
+      var(--arm),
+    linear-gradient(var(--corner), var(--corner)) bottom right / var(--arm)
+      var(--weight),
+    linear-gradient(var(--corner), var(--corner)) bottom right / var(--weight)
+      var(--arm);
+  background-repeat: no-repeat;
+}
+/* Labels sit inside the frame, clear of the corner brackets. */
+.presentation-display .display-topline {
+  margin: clamp(22px, 2.4vw, 40px) clamp(30px, 3.4vw, 60px) 0;
+}
+.presentation-display .display-footer {
+  margin: 0 clamp(30px, 3.4vw, 60px) clamp(20px, 2.2vw, 36px);
+}
+/* Centred at the top, clear of the hanging ornaments on the right. */
+.presentation-display .round-label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.45em 1.1em;
+  border-color: #d8bc8359;
+  border-radius: 999px;
+  background: #0d2a2399;
+  color: #f0dfb8;
+  font-size: clamp(11px, 1.1cqi, 17px);
+  font-weight: 500;
 }
 .presentation-shell .toast {
   left: 50%;
@@ -1916,27 +2089,22 @@ td {
     min-height: 430px;
   }
 }
-@media (max-width: 1100px) {
-  .presentation-layout {
-    grid-template-columns: minmax(0, 1fr) var(--presentation-side);
-  }
-  .presentation-layout > .draw-display {
-    grid-column: 1;
-  }
-  .presentation-layout > .presentation-history {
-    grid-column: 2;
-  }
-}
 @media (max-width: 700px) {
   .event-setup .participant-controls {
     grid-template-columns: minmax(0, 1fr);
   }
-  .presentation-layout {
-    grid-template-columns: minmax(0, 1fr);
+  /* Phones: the ribbon title goes above the row of rounds. */
+  .presentation-history.winners-strip {
+    flex-direction: column;
+    gap: 10px;
   }
-  .presentation-layout > .draw-display,
-  .presentation-layout > .presentation-history {
-    grid-column: 1;
+  .winners-strip .presentation-history-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 8px;
+    border-inline-end: 0;
+    border-bottom: 1px solid #d8bc8333;
   }
   .main-content {
     padding: 24px 20px 0;
