@@ -12,6 +12,7 @@ import {
   stopColor,
   stopDraw,
   supportsDrawShow,
+  takeHandoff,
 } from "./engine";
 import { animationForAward } from "./sequence";
 import "./drawShow.css";
@@ -20,9 +21,12 @@ import "./drawShow.css";
 const MAX_DRAW_MS = 2000;
 // Shorter draw settings still get a readable animation; the screen reveals slightly later.
 const MIN_DRAW_MS = 1200;
-const REVEAL_PAUSE_MS = 550;
+// Long enough for the result card to finish gliding into place before the colour change.
+const REVEAL_PAUSE_MS = 700;
 // Colour effects take 0.5–1.3 s; past this the band colour is shown without waiting.
 const COLOR_LIMIT_MS = 2500;
+// The result card takes the animation's place, then glides to the centre.
+const HANDOFF_MS = 650;
 
 /**
  * wait: the draw setting is longer than 2 s, so the number ticker runs first.
@@ -128,6 +132,65 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
 
   const phase = show?.phase;
   const id = show?.award.id;
+
+  // The result card starts where the animation shows the final number, at its size, and
+  // cross-fades with it before gliding to its place: one number, no jump or pop.
+  useLayoutEffect(() => {
+    if (phase !== "reveal") return;
+    const card = cardRef.current;
+    const host = fxRef.current;
+    if (!card) return;
+    const handoff = takeHandoff();
+    // Replace the CSS pop-in, which would start the card from the centre again.
+    card.style.animation = "none";
+    // "Congratulations!" waits for the animation to clear rather than overlap it.
+    card.previousElementSibling?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 300,
+      delay: HANDOFF_MS * 0.5,
+      fill: "backwards",
+    });
+    const to = card.getBoundingClientRect();
+    const from = handoff?.exact ? handoff.rect : null;
+    if (!handoff?.exact) {
+      // The animation ran out of time and may still show rolling digits: hide it now.
+      host?.firstElementChild?.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 80,
+        fill: "forwards",
+      });
+    }
+    if (!from || !to.height) {
+      card.animate(
+        [
+          { transform: "scale(.94)", opacity: 0 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" },
+      );
+      return;
+    }
+    const scale = from.height / to.height;
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const start = `translate(${dx}px, ${dy}px) scale(${scale})`;
+    card.animate(
+      [
+        { transform: start, opacity: 0 },
+        {
+          transform: start,
+          opacity: 1,
+          offset: 0.22,
+          easing: "cubic-bezier(.3,.7,.2,1)",
+        },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: HANDOFF_MS },
+    );
+    for (const e of handoff!.fade)
+      e.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: HANDOFF_MS * 0.22,
+        fill: "forwards",
+      });
+  }, [phase, id]);
 
   // Fade the animation away, then show the number in a neutral card.
   useEffect(() => {

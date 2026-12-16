@@ -3,6 +3,10 @@
    the celebration. Rules: no casino imagery, number first then colour, each phase <= 2 s. */
 let fx = null;
 let runId = 0;
+// What the last draw ended on: its run, whether it finished in time, and the element
+// (or canvas area) showing the final number, so the result card can take its place.
+let lastRun = null;
+let handoff = null;
 let maxNumber = 999;
 const rand = (a, b) => a + Math.random() * (b - a),
   ri = (a, b) => Math.floor(rand(a, b + 1));
@@ -47,6 +51,12 @@ function makeCtx(text, band, D) {
         .slice(-len)
         .padStart(len, "0"),
     fit: (maxW) => Math.min(fs, maxW / (len * 0.66 + 0.72)),
+    // Names what shows the final number at the end: an element, a list of elements
+    // (one per digit), or { rect: {x, y, w, h} in the stage, el } for a canvas drawing.
+    final(target) {
+      if (alive()) handoff = { run: my, target };
+      return target;
+    },
     wait: (ms) =>
       new Promise((res, rej) =>
         setTimeout(() => (alive() ? res() : rej("abort")), ms),
@@ -156,6 +166,7 @@ def(
       "<span>CHRISTMAS GIFT</span><span>✦ NEXT ✦</span>",
     );
     const row = c.el("div", "flap-row", b);
+    c.final(row);
     const tiles = c.digits.map(() => makeFlap(row));
     const stops = c.stops(0.35, 0.97);
     await Promise.all(
@@ -201,6 +212,8 @@ def(
       );
     });
     c.el("div", "odo-glass", o);
+    // The digit windows, not the frame around them.
+    c.final([...o.querySelectorAll(".odo-col")]);
     await c.wait(c.D * 0.95);
     o.classList.add("locked-flash");
     await c.wait(c.D * 0.05);
@@ -474,6 +487,7 @@ def(
   async (c) => {
     const v = c.el("div", "vault", c.center());
     const slots = c.el("div", "vslots", v);
+    c.final(slots);
     slots.style.fontSize = c.fit(c.W * 0.42) * 0.6 + "px";
     const sl = c.digits.map(() => c.el("div", "vslot", slots, "•"));
     const Ds = Math.min(c.SH * 0.6, c.W * 0.3),
@@ -552,6 +566,7 @@ def(
     }));
     const glyph = "0123456789✦❄";
     const row = c.el("div", "rain-row", c.center());
+    c.final(row);
     row.style.fontSize = c.fit(c.W * 0.5) + "px";
     const sp = c.digits.map(() => c.el("span", "", row, "0"));
     const stops = c.stops(0.32, 0.94);
@@ -624,6 +639,7 @@ def(
       e.style.fontSize = fsz + "px";
       if (i === ti) {
         tgt = e;
+        c.final(e);
         e.style.setProperty("--band", c.band);
       }
     });
@@ -666,11 +682,14 @@ def(
     });
     tgt.classList.add("win");
     const sc = c.fit(c.W * 0.6) / fsz;
+    // Grow by font size and start scaled down, rather than scaling small text up, so the
+    // number ends sharp instead of an enlarged blur.
+    tgt.style.fontSize = fsz * sc + "px";
     tgt.animate(
       [
-        { transform: "none" },
+        { transform: `scale(${1 / sc})` },
         {
-          transform: `translate(${c.W / 2 - cells[ti].x}px,${c.H / 2 - cells[ti].y}px) scale(${sc})`,
+          transform: `translate(${c.W / 2 - cells[ti].x}px,${c.H / 2 - cells[ti].y}px)`,
         },
       ],
       {
@@ -814,6 +833,7 @@ def(
     d.style.fontSize = c.fit(c.W * 0.55) + "px";
     c.el("div", "dec-label", d, "DECODING THE NEXT WINNER");
     const row = c.el("div", "dec-row", d);
+    c.final(row);
     const sp = c.digits.map(() => c.el("span", "", row, "#"));
     c.el("div", "dec-scan", row);
     const bar = c.el("div", "dec-bar", d, "<i></i>").firstChild;
@@ -1021,6 +1041,7 @@ def(
     tb.style.fontSize =
       Math.min(c.H * 0.15, (c.W * 0.5) / (c.len * 1.12)) + "px";
     const bs = c.digits.map(() => c.el("div", "tb", tb, "<span>0</span>"));
+    c.final(bs);
     const stops = c.stops(0.3, 0.85);
     stops.forEach((s, i) =>
       c.at(s, () => {
@@ -1065,7 +1086,7 @@ def(
   "วาร์ปตัวเลข",
   "หมายเลขนับร้อยพุ่งเข้าหาผู้ชมแบบวาร์ปอวกาศ เร็วขึ้นแล้วช้าลง จนหมายเลขผู้ได้รับรางวัลลอยมาหยุดกลางจอ",
   async (c) => {
-    const { g } = c.canvas();
+    const { cv, g } = c.canvas();
     const Z = 4,
       f = c.W * 0.35;
     const mk = () => ({
@@ -1137,6 +1158,15 @@ def(
         g.fill();
         g.fillStyle = "#163e33";
         g.fillText(c.text, c.W / 2, c.H / 2 + ph * 0.2);
+        c.final({
+          rect: {
+            x: c.W / 2 - tw / 2 - pw,
+            y: c.H / 2 - sz * 0.62,
+            w: tw + 2 * pw,
+            h: sz * 1.3,
+          },
+          el: cv,
+        });
       }
       g.globalAlpha = 1;
     });
@@ -1237,7 +1267,7 @@ def(
   "หิมะก่อตัวเป็นตัวเลข",
   "หิมะโปรยลงมา ลมหมุนวนรวบเกล็ดหิมะ แล้วเกาะตัวกันเป็นหมายเลขผู้ได้รับรางวัล",
   async (c) => {
-    const { g } = c.canvas();
+    const { cv, g } = c.canvas();
     const off = document.createElement("canvas");
     off.width = c.W;
     off.height = c.H;
@@ -1248,6 +1278,17 @@ def(
     o.textBaseline = "middle";
     o.fillStyle = "#fff";
     o.fillText(c.text, c.W / 2, c.H / 2 + fsz * 0.04);
+    // The snow settles into the number: hand over a card's box around that text.
+    const tw = o.measureText(c.text).width;
+    c.final({
+      rect: {
+        x: c.W / 2 - tw / 2 - fsz * 0.36,
+        y: c.H / 2 + fsz * 0.04 - fsz * 0.665,
+        w: tw + fsz * 0.72,
+        h: fsz * 1.33,
+      },
+      el: cv,
+    });
     const data = o.getImageData(0, 0, c.W, c.H).data,
       step = Math.max(3, Math.round(fsz / 30));
     let T = [];
@@ -1341,6 +1382,7 @@ def(
     st.style.width = st.style.height = S + "px";
     const beam = c.el("div", "sbeam");
     const row = c.el("div", "srow", c.center());
+    c.final(row);
     row.style.fontSize = c.fit(c.W * 0.5) * 0.9 + "px";
     row.style.marginTop = c.H * 0.16 + "px";
     const sp = c.digits.map(() => c.el("span", "", row, "✦"));
@@ -1441,6 +1483,7 @@ def(
       body.style.height = 2.2 + (i % 2) * 0.4 + "em";
       return { dg, fl, col };
     });
+    c.final(cs.map((o) => o.dg));
     const spark = c.el("div", "cspark"),
       stops = c.stops(0.18, 0.9);
     let prev = { x: -20, y: c.H * 0.7 },
@@ -1500,6 +1543,7 @@ def(
     ban.style.fontSize = c.fit(c.W * 0.42) * 0.7 + "px";
     ban.style.marginTop = c.SH * 0.55 + "px";
     const sp = c.digits.map(() => c.el("span", "", ban, "0"));
+    c.final(ban);
     const ding = (b) => {
       const r = c.rel(b);
       for (let k = 0; k < 2; k++) {
@@ -1578,6 +1622,7 @@ def(
       `<small>NORTH POLE · CHRISTMAS POST</small><div class="lnum"></div><em>ถึง ผู้ได้รับรางวัล ✦</em>`,
     );
     const ln = letter.querySelector(".lnum");
+    c.final(ln);
     ln.style.fontSize = c.fit(E * 0.75) * 0.8 + "px";
     ln.style.color = "#163e33";
     ln.textContent = c.label();
@@ -1652,10 +1697,13 @@ def(
     const gw = glass.clientWidth,
       gh = glass.clientHeight,
       { g } = c.canvas(glass, gw, gh);
+    // The frost texture at screen resolution, so it is not soft on high-DPI screens.
+    const dpr = devicePixelRatio || 1;
     const fr = document.createElement("canvas");
-    fr.width = gw;
-    fr.height = gh;
+    fr.width = gw * dpr;
+    fr.height = gh * dpr;
     const f = fr.getContext("2d");
+    f.scale(dpr, dpr);
     const grd = f.createRadialGradient(
       gw / 2,
       gh / 2,
@@ -1708,7 +1756,7 @@ def(
     const draw = (r, soft) => {
       g.clearRect(0, 0, gw, gh);
       g.globalCompositeOperation = "source-over";
-      g.drawImage(fr, 0, 0);
+      g.drawImage(fr, 0, 0, gw, gh);
       if (r <= 0) return;
       g.globalCompositeOperation = "destination-out";
       g.filter = `blur(${soft}px)`;
@@ -1848,6 +1896,7 @@ def(
       board = sign.firstChild;
     board.style.fontSize = Math.min(1.15, 3.4 / (c.len * 0.66 + 0.72)) + "em";
     board.textContent = c.label();
+    c.final(board);
     const D = c.D,
       o = { fill: "both" };
     b1.animate(
@@ -1920,10 +1969,14 @@ def(
     );
     const t0 = performance.now();
     await c.wait(D * 0.54);
-    while (performance.now() - t0 < D * 0.86) {
+    // Flip through numbers while there is still room for this flip and the final one
+    // (220 ms), so the sign settles on the winner within the draw time.
+    for (;;) {
       if (!c.alive()) throw "abort";
-      const p = (performance.now() - t0 - D * 0.54) / (D * 0.32),
+      const el = performance.now() - t0,
+        p = clamp((el - D * 0.54) / (D * 0.32), 0, 1),
         d = 60 + p * 120;
+      if (el + d > D - 230) break;
       await board.animate(
         [{ transform: "rotateX(0)" }, { transform: "rotateX(90deg)" }],
         { duration: d / 2 },
@@ -1966,6 +2019,7 @@ def(
       const e = c.el("div", "gck", tray);
       return c.el("b", "", e, c.rd(i));
     });
+    c.final(ck);
     const BW = K * 0.42,
       bag = c.el("div", "gbag", c.root, PIPE);
     bag.style.width = BW + "px";
@@ -2052,6 +2106,7 @@ def(
       const k = c.el("div", "crate", w);
       return c.el("b", "", k, c.rd(i));
     });
+    c.final(crates);
     const eng = c.el(
       "div",
       "eng",
@@ -2140,6 +2195,7 @@ def(
       w = cols * s,
       h = rows * s;
     const box = c.el("div", "knit", c.center());
+    c.final(box);
     box.style.width = w + "px";
     box.style.height = h + "px";
     const { g } = c.canvas(box, w, h),
@@ -2312,6 +2368,7 @@ def(
       ),
       num = c.el("div", "tw-num", paper);
     num.style.fontSize = c.fit(Bw * 0.62) * 0.85 + "px";
+    c.final(num);
     const sl = c.digits.map(() => c.el("span", "", num, "&nbsp;"));
     const body = c.el("div", "tw-body", tw);
     c.el("i", "tw-roller", body);
@@ -2397,6 +2454,7 @@ def(
         done: false,
       };
     });
+    c.final(S.map((o) => o.tag));
     c.stops(0.35, 0.93).forEach((s, i) =>
       c.at(s, () => {
         const o = S[i];
@@ -2529,6 +2587,7 @@ def(
       e.style.fontSize = CW * 0.5 + "px";
       return { e, b: c.el("b", "", e, c.rd(i)), done: false };
     });
+    c.final(cl.map((o) => o.b));
     const house = c.el("div", "house", wrap, HOUSE);
     house.style.width = Hw + "px";
     house.style.height = Hw * 0.6 + "px";
@@ -3714,13 +3773,57 @@ export async function playDraw(
   maxNumber = max;
   const c = makeCtx(text, "#305f9c", durationMs);
   const my = runId;
+  const run = { my, finished: false };
+  lastRun = run;
   await Promise.race([
-    A[index].run(c).catch((e) => {
-      if (e !== "abort") console.error(e);
-    }),
-    sleep(durationMs),
+    A[index]
+      .run(c)
+      .then(() => {
+        run.finished = true;
+      })
+      .catch((e) => {
+        if (e !== "abort") console.error(e);
+      }),
+    // Animations end on their last frame, a moment after durationMs: allow for that,
+    // so only one that really falls behind is cut short.
+    sleep(durationMs + 300),
   ]);
   if (my === runId) runId++;
+}
+/**
+ * Where the last draw shows its final number, in viewport pixels, and the pieces to fade
+ * as the result card takes over. exact is false when the animation ran out of time and
+ * may still show rolling digits. Null when there is nothing to hand over from.
+ */
+export function takeHandoff() {
+  const run = lastRun;
+  const root = fx;
+  if (!run || !root || !root.isConnected) return null;
+  let target = handoff && handoff.run === run.my ? handoff.target : null;
+  // Animations that end on a number card need not name it: the last one made.
+  if (!target) target = [...root.querySelectorAll(".card")].pop() ?? null;
+  if (!target) return { rect: null, fade: [], exact: run.finished };
+  let rect = null;
+  let fade = [];
+  if (target.rect) {
+    const b = root.getBoundingClientRect(),
+      r = target.rect;
+    rect = { left: b.left + r.x, top: b.top + r.y, width: r.w, height: r.h };
+    fade = target.el ? [target.el] : [];
+  } else {
+    fade = Array.isArray(target) ? target : [target];
+    const rs = fade
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0);
+    if (rs.length) {
+      const left = Math.min(...rs.map((r) => r.left)),
+        top = Math.min(...rs.map((r) => r.top)),
+        right = Math.max(...rs.map((r) => r.right)),
+        bottom = Math.max(...rs.map((r) => r.bottom));
+      rect = { left, top, width: right - left, height: bottom - top };
+    }
+  }
+  return { rect, fade, exact: run.finished };
 }
 export function stopDraw() {
   runId++;

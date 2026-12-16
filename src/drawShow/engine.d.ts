@@ -16,6 +16,12 @@ export function playDraw(
   },
 ): Promise<void>;
 export function stopColor(): void;
+export interface Handoff {
+  rect: { left: number; top: number; width: number; height: number } | null;
+  fade: Element[];
+  exact: boolean;
+}
+export function takeHandoff(): Handoff | null;
 export function stopDraw(): void;
 export function colorize(
   card: HTMLElement,

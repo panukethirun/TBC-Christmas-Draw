@@ -453,7 +453,9 @@ p {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  z-index: 1;
+  /* Above the draw animation (3), so the result card can take the animation's place
+     while it fades; below the celebration (5). Empty while the animation plays. */
+  z-index: 4;
   padding: 3px 20px 23px;
   text-align: center;
 }
