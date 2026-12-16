@@ -481,22 +481,6 @@ p {
 .tiny-stars span {
   font-size: 8px;
 }
-.display-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 22px 17px;
-  position: relative;
-  z-index: 2;
-  font-size: 5.5px;
-  letter-spacing: 1.5px;
-  color: #8fa58d;
-}
-.display-footer > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
 .festive-art {
   position: absolute;
   inset: 0;
@@ -577,6 +561,58 @@ p {
     opacity: 0.6;
     transform: scale(0.85) rotate(45deg);
   }
+}
+/* The tree and its presents stand in the lower-left corner and grow with the stage. Its
+   lights twinkle slowly out of step, and the star on top breathes a soft glow. */
+.christmas-tree {
+  position: absolute;
+  left: clamp(24px, 3.6cqi, 64px);
+  bottom: clamp(22px, 3cqi, 50px);
+  width: clamp(110px, 17cqi, 270px);
+  opacity: 0.95;
+  filter: drop-shadow(0 6px 12px #04140f55);
+}
+.christmas-tree svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.has-result .christmas-tree {
+  opacity: 0.8;
+}
+.tree-light {
+  animation: tree-twinkle 3.2s ease-in-out infinite;
+}
+.tree-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tree-glow 4.5s ease-in-out infinite;
+}
+@keyframes tree-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes tree-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+/* The tree now fills the lower-left corner these two used to dot. */
+.star-two,
+.snow-one {
+  display: none;
 }
 .art-star {
   position: absolute;
@@ -1776,9 +1812,6 @@ td {
 .presentation-display .display-topline {
   margin: clamp(22px, 2.4vw, 40px) clamp(30px, 3.4vw, 60px) 0;
 }
-.presentation-display .display-footer {
-  margin: 0 clamp(30px, 3.4vw, 60px) clamp(20px, 2.2vw, 36px);
-}
 /* Centred at the top, clear of the hanging ornaments on the right. */
 .presentation-display .round-label {
   position: absolute;
@@ -1874,10 +1907,6 @@ td {
   .display-topline {
     font-size: 5px;
     margin: 17px 13px;
-  }
-  .display-footer {
-    font-size: 4.5px;
-    margin: 0 13px 15px;
   }
   .stats-grid {
     gap: 12px;
@@ -2159,10 +2188,6 @@ td {
   .display-topline .round-label {
     font-size: 8px;
   }
-  .display-footer {
-    font-size: 5px;
-    margin: 0 18px 18px;
-  }
   .draw-action-area {
     padding: 20px;
   }
@@ -2381,10 +2406,6 @@ td {
   .display-topline {
     font-size: 9px;
     margin: 20px 26px;
-  }
-  .display-footer {
-    font-size: 8px;
-    margin: 0 26px 22px;
   }
   .round-label {
     font-size: 10px;
@@ -2879,9 +2900,6 @@ td {
 }
 .admin-preview .display-topline {
   margin: 10px 14px;
-}
-.admin-preview .display-footer {
-  margin: 0 14px 9px;
 }
 .admin-preview .display-center {
   padding-block: 2px 10px;
