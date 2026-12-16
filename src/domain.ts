@@ -111,9 +111,10 @@ export function remaining(s: DrawState): Counts {
   if (s.pending) left[s.pending.award.color]--;
   return left;
 }
-export function eligible(s: DrawState, mode: Mode = s.mode) {
+export function eligible(s: DrawState, mode: Mode = s.mode, skip?: string) {
   const used = new Set(activeAwards(s).map(identity));
   if (s.pending) used.add(identity(s.pending.award));
+  if (skip) used.add(skip);
   const pool: { color: Color; number: number }[] = [];
   for (const color of ["red", "blue"] as const) {
     if (
@@ -142,16 +143,29 @@ export function beginDraw(
   s: DrawState,
   now = Date.now(),
   rng = randomIndex,
+  // A redraw passes the winner it just cancelled: they keep their right for later
+  // draws but sit this one out, so the redraw cannot land on them again.
+  skipped?: Pick<Award, "color" | "number">,
 ): DrawState {
   if (s.pending) throw new Error("กำลังสุ่มรางวัล กรุณารอสักครู่");
+  const left = remaining(s);
+  // Skip only someone who could be drawn, and never the last person left.
+  const skip =
+    skipped &&
+    left.red + left.blue > 1 &&
+    eligible(s, "all").some((p) => identity(p) === identity(skipped))
+      ? identity(skipped)
+      : undefined;
+  if (skip) left[skipped!.color]--;
   let mode = s.mode;
   if (mode === "all") {
-    const left = remaining(s);
     if (left.red > 0 && left.blue > 0) {
       mode = rng(100) < s.allGuestWeight ? "guests" : "members";
     }
   }
-  const pool = eligible(s, mode);
+  let pool = eligible(s, mode, skip);
+  // In a one-group mode the cancelled winner may be the only one left in it.
+  if (!pool.length && skip) pool = eligible(s, mode);
   if (!pool.length)
     throw new Error("ไม่มีสิทธิ์คงเหลือในกลุ่มนี้ กรุณาเพิ่มผู้เข้าร่วมหรือเปลี่ยนโหมด");
   const participant = pool[rng(pool.length)];

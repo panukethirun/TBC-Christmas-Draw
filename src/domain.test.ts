@@ -370,3 +370,51 @@ describe("shared draw animation", () => {
     expect(parseState(JSON.stringify(started)).pending).toEqual(pending);
   });
 });
+describe("redraw after cancelling", () => {
+  const drawn = (s: DrawState) => finishDraw(s, Number.MAX_SAFE_INTEGER);
+  const cancelled = () => {
+    let s: DrawState = {
+      ...setCounts(initialState(), { red: 3, blue: 2 }),
+      mode: "members",
+    };
+    s = drawn(beginDraw(s, 0, () => 1));
+    const winner = s.awards[0];
+    return { s: cancelAward(s, winner.id), winner };
+  };
+  it("leaves the cancelled winner out of the redraw", () => {
+    const { s, winner } = cancelled();
+    for (let pick = 0; pick < 2; pick++) {
+      const next = beginDraw(s, 0, () => pick, winner);
+      expect(next.pending!.award.number).not.toBe(winner.number);
+    }
+  });
+  it("gives the cancelled winner their right back for later draws", () => {
+    const { s, winner } = cancelled();
+    const numbers = [0, 1, 2].map(
+      (pick) => beginDraw(s, 0, () => pick).pending!.award.number,
+    );
+    expect(numbers).toContain(winner.number);
+  });
+  it("draws the cancelled winner again when no one else is left", () => {
+    let s: DrawState = {
+      ...setCounts(initialState(), { red: 1, blue: 0 }),
+      mode: "members",
+    };
+    s = drawn(beginDraw(s, 0, () => 0));
+    const winner = s.awards[0];
+    const next = beginDraw(cancelAward(s, winner.id), 0, () => 0, winner);
+    expect(next.pending!.award.number).toBe(winner.number);
+  });
+  it("in All mode, draws from the other group when the cancelled winner was the last of theirs", () => {
+    let s: DrawState = {
+      ...setCounts(initialState(), { red: 2, blue: 1 }),
+      mode: "all",
+    };
+    s = { ...s, allGuestWeight: 100 };
+    s = drawn(beginDraw(s, 0, () => 0));
+    const winner = s.awards[0];
+    expect(winner.color).toBe("blue");
+    const next = beginDraw(cancelAward(s, winner.id), 0, () => 0, winner);
+    expect(next.pending!.award.color).toBe("red");
+  });
+});

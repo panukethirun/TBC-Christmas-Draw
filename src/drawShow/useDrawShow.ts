@@ -21,6 +21,8 @@ const MAX_DRAW_MS = 2000;
 // Shorter draw settings still get a readable animation; the screen reveals slightly later.
 const MIN_DRAW_MS = 1200;
 const REVEAL_PAUSE_MS = 550;
+// Colour effects take 0.5–1.3 s; past this the band colour is shown without waiting.
+const COLOR_LIMIT_MS = 2500;
 
 /**
  * wait: the draw setting is longer than 2 s, so the number ticker runs first.
@@ -158,16 +160,28 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     card.style.borderRadius = cs.borderRadius;
     card.style.setProperty("--card-pad", cs.padding);
     let live = true;
-    void colorize(
-      card,
-      numberLabel(show.award.number),
-      bandPalette[awardBand(show.award)].hex,
-      colorEffectFor(ANIMATIONS[show.index].id),
-    ).then(() => {
-      if (live) advance(show.award.id, "color", "done");
+    let limit = 0;
+    // The colour change always ends: if an effect fails or overruns, show the band
+    // colour anyway rather than leave the number on the neutral card.
+    void Promise.race([
+      colorize(
+        card,
+        numberLabel(show.award.number),
+        bandPalette[awardBand(show.award)].hex,
+        colorEffectFor(ANIMATIONS[show.index].id),
+      ).catch((e: unknown) => console.error(e)),
+      new Promise((done) => {
+        limit = window.setTimeout(done, COLOR_LIMIT_MS);
+      }),
+    ]).then(() => {
+      window.clearTimeout(limit);
+      if (!live) return;
+      stopColor();
+      advance(show.award.id, "color", "done");
     });
     return () => {
       live = false;
+      window.clearTimeout(limit);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, id]);

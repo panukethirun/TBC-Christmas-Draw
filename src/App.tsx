@@ -41,6 +41,7 @@ import {
   DRAW_SECONDS_STEP,
   exportCSV,
   finishDraw,
+  randomIndex,
   groups,
   initialState,
   isAllGuestWeight,
@@ -1007,11 +1008,16 @@ export default function App() {
           const next = cancelAward(s, action.award.id);
           return action.redraw
             ? withAnimation(
-                beginDraw({
-                  ...next,
-                  prize: action.award.prize,
-                  allGuestWeight: pendingGuestWeight ?? next.allGuestWeight,
-                }),
+                beginDraw(
+                  {
+                    ...next,
+                    prize: action.award.prize,
+                    allGuestWeight: pendingGuestWeight ?? next.allGuestWeight,
+                  },
+                  Date.now(),
+                  randomIndex,
+                  action.award,
+                ),
               )
             : next;
         });
@@ -1123,6 +1129,17 @@ export default function App() {
     participants: "ผู้เข้าร่วมงาน",
     history: "ประวัติผู้ได้รับรางวัล",
   };
+  const participantsCard = (
+    <Participants
+      key={resetCount}
+      state={state}
+      run={run}
+      onReset={() => setConfirmation({ type: "reset" })}
+      setupRequired={setupRequired}
+      firstCountInput={firstCountInput}
+      compact={page === "draw"}
+    />
+  );
   return (
     <div
       className="app-shell"
@@ -1200,18 +1217,8 @@ export default function App() {
               {adminMusic.warning}
             </span>
           )}
-          {page !== "history" && (
-            <div className="event-setup card">
-              <Participants
-                key={resetCount}
-                state={state}
-                run={run}
-                onReset={() => setConfirmation({ type: "reset" })}
-                setupRequired={setupRequired}
-                firstCountInput={firstCountInput}
-                compact={page === "draw"}
-              />
-            </div>
+          {page === "participants" && (
+            <div className="event-setup card">{participantsCard}</div>
           )}
           <div className="workspace-body">
             {page === "draw" && (
@@ -1444,34 +1451,44 @@ export default function App() {
                           </p>
                         </div>
                       </div>
-                      {!setupRequired &&
-                        selectedLeft === 0 &&
-                        !state.pending && (
-                          <div className="draw-helper">
-                            <CheckCircle2 size={13} />
-                            กลุ่มนี้ได้รับรางวัลครบแล้ว เปลี่ยนโหมดหรือเพิ่มผู้เข้าร่วม
-                          </div>
+                      {/* One fixed-height line under the button, so the card
+                          does not grow or shrink while a draw runs. */}
+                      <div className="draw-footnote">
+                        {!setupRequired &&
+                          selectedLeft === 0 &&
+                          !state.pending && (
+                            <div className="draw-helper">
+                              <CheckCircle2 size={13} />
+                              กลุ่มนี้ได้รับรางวัลครบแล้ว เปลี่ยนโหมดหรือเพิ่มผู้เข้าร่วม
+                            </div>
+                          )}
+                        {winner && (
+                          <button
+                            className="redraw-link"
+                            hidden={!!state.pending}
+                            disabled={!durationValid || !canDrawWithWeight}
+                            onClick={() =>
+                              setConfirmation({
+                                type: "cancel",
+                                award: winner,
+                                redraw: true,
+                              })
+                            }
+                          >
+                            <RotateCcw size={13} />
+                            ยกเลิกผลล่าสุดและสุ่มใหม่
+                          </button>
                         )}
-                      {winner && !state.pending && (
-                        <button
-                          className="redraw-link"
-                          disabled={!durationValid || !canDrawWithWeight}
-                          onClick={() =>
-                            setConfirmation({
-                              type: "cancel",
-                              award: winner,
-                              redraw: true,
-                            })
-                          }
-                        >
-                          <RotateCcw size={13} />
-                          ยกเลิกผลล่าสุดและสุ่มใหม่
-                        </button>
-                      )}
+                      </div>
                     </div>
                   </fieldset>
                 </section>
-                <RecentAwards state={state} />
+                {/* Setup and winners sit beside the draw, so the draw button
+                    stays on screen without scrolling. */}
+                <div className="draw-side">
+                  <div className="event-setup card">{participantsCard}</div>
+                  <RecentAwards state={state} />
+                </div>
               </div>
             )}
             {page === "participants" && (

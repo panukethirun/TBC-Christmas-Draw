@@ -2501,7 +2501,8 @@ td {
   background: var(--admin-hover);
   color: var(--admin-ink);
 }
-[data-setup-required="true"] .live-draw-layout {
+[data-setup-required="true"]
+  :is(.draw-card, .draw-side > .presentation-history) {
   opacity: 0.65;
 }
 [data-setup-required="true"] .live-dot {
@@ -2614,31 +2615,125 @@ td {
   background: var(--admin-inset);
 }
 
+/* Draw page: the Live Draw on the left, setup and winners stacked beside it. */
 .live-draw-layout {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 27%, 360px);
   gap: 16px;
+  align-items: stretch;
 }
-.live-draw-layout > .presentation-history {
+.draw-card {
+  display: flex;
+  flex-direction: column;
+}
+.draw-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.draw-side > .event-setup {
+  margin-bottom: 0;
+  flex: none;
+}
+/* The winners list takes what is left of the column and scrolls inside it, so a
+   long list never makes the page taller. */
+.draw-side > .presentation-history {
+  flex: 1 1 0;
+  min-height: 150px;
   padding: 15px;
   border-radius: 11px;
 }
-.live-draw-layout > .presentation-history h2 {
+.draw-side > .presentation-history h2 {
   font-size: 14px;
 }
-@media (max-width: 700px) {
+/* A fixed size, so nothing on the page moves while a draw plays. */
+.draw-card .admin-preview {
+  /* No minimum height: with the aspect ratio it would push the width past the card. */
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  max-height: clamp(200px, calc(100vh - 400px), 440px);
+}
+.draw-footnote {
+  /* flow-root keeps the line's top margin inside the slot. */
+  display: flow-root;
+  min-height: 34px;
+}
+.redraw-link[hidden] {
+  display: flex;
+  visibility: hidden;
+}
+/* Setup in the narrow column: the two groups stack, each on one row. */
+.draw-side .participants-card {
+  padding: 16px 16px 14px;
+}
+.draw-side .section-heading {
+  margin-bottom: 14px;
+}
+.draw-side .participant-inputs {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.draw-side .participant-controls {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  margin-top: 7px;
+}
+.draw-side .participant-field > small {
+  margin-top: 5px;
+}
+.draw-side .participants-footer {
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.draw-side .participants-footer > .button {
+  flex: 1;
+}
+@media (max-width: 1100px) {
+  /* Too narrow for two columns: the draw on top, setup and winners side by side
+     below it. */
   .live-draw-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .live-draw-layout > .presentation-history {
-    contain: inline-size;
+  .draw-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .live-draw-layout .presentation-history-list {
+  .draw-side > .presentation-history {
+    contain: inline-size;
+    max-height: 360px;
+  }
+}
+@media (max-width: 700px) {
+  .draw-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .draw-card .admin-preview {
+    aspect-ratio: 4 / 3;
+  }
+  /* Room for the counts: each group button puts its count under its name. */
+  .mode-selector {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mode-selector button {
+    flex-wrap: wrap;
+    row-gap: 1px;
+  }
+  .mode-selector .mode-count {
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .draw-side .presentation-history-list {
     max-height: 190px;
   }
 }
-.admin-preview {
-  min-height: clamp(190px, 23vh, 230px);
+/* Before anyone is registered, setup comes first on narrow screens. */
+[data-setup-required="true"] .draw-side {
+  order: -1;
+}
+@media (min-width: 1101px) {
+  [data-setup-required="true"] .draw-side {
+    order: 0;
+  }
 }
 .admin-preview .display-topline {
   margin: 10px 14px;

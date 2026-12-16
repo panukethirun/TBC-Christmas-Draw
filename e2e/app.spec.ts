@@ -151,9 +151,12 @@ test("Live Draw has a music toggle and fills the Admin workspace", async ({
   await expect(page.locator(".admin-music, iframe")).toHaveCount(0);
   // Remaining counts sit on the group buttons, not in a section of their own.
   await expect(page.getByText("สิทธิ์คงเหลือ")).toHaveCount(0);
-  expect(
-    (await page.locator(".live-draw-layout").boundingBox())!.width,
-  ).toBeCloseTo((await page.locator(".event-setup").boundingBox())!.width);
+  // Setup sits in the column beside the draw, not above it.
+  const [setupSideBox, drawCardBox] = await Promise.all([
+    page.locator(".event-setup").boundingBox(),
+    page.locator(".draw-card").boundingBox(),
+  ]);
+  expect(setupSideBox!.x).toBeGreaterThan(drawCardBox!.x + drawCardBox!.width);
   const audio = page.locator("audio");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -615,7 +618,9 @@ test("participant form is first and Presentation uses configured colors and live
     setup.boundingBox(),
     page.locator(".draw-card").boundingBox(),
   ]);
-  expect(setupBox!.y + setupBox!.height).toBeLessThan(liveBox!.y);
+  // The draw comes first; setup is beside it, level with its top.
+  expect(setupBox!.x).toBeGreaterThan(liveBox!.x + liveBox!.width);
+  expect(setupBox!.y).toBeCloseTo(liveBox!.y, 0);
   await expect(page.locator(".draw-action-area")).not.toContainText(
     "ของรางวัลรอบถัดไป",
   );
@@ -657,11 +662,11 @@ test("participant form is first and Presentation uses configured colors and live
   expect(historyBox!.height).toBeCloseTo(stageBox!.height);
   expect(previewBox!.height).toBeLessThan(stageBox!.height);
   expect(previewHistoryBox!.x).toBeGreaterThan(drawBox!.x + drawBox!.width);
-  expect(previewHistoryBox!.y).toBeCloseTo(drawBox!.y);
-  expect(previewHistoryBox!.height).toBeCloseTo(drawBox!.height);
-  expect(
-    drawBox!.width / (drawBox!.width + previewHistoryBox!.width),
-  ).toBeCloseTo(0.7, 3);
+  // Winners sit under setup and end level with the draw card.
+  expect(previewHistoryBox!.y + previewHistoryBox!.height).toBeCloseTo(
+    drawBox!.y + drawBox!.height,
+    0,
+  );
 
   await expect(page.getByLabel("ชื่อของรางวัล")).toHaveCount(0);
   const submitRow = page.locator(".draw-submit-row");
