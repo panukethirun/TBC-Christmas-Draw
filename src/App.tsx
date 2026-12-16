@@ -312,10 +312,11 @@ function RecentAwards({
   strip = false,
 }: {
   state: DrawState;
-  /** Presentation: one row under the stage, latest on the left. */
+  /** Presentation: one row under the stage, the latest five, newest on the left. */
   strip?: boolean;
 }) {
   const awards = activeAwards(state).reverse();
+  const shown = strip ? awards.slice(0, 5) : awards;
   return (
     <aside
       className={`presentation-history ${strip ? "winners-strip" : ""}`}
@@ -332,23 +333,22 @@ function RecentAwards({
           />
           รางวัลที่ประกาศแล้ว
         </h2>
-        {strip && (
-          <span className="winners-strip-count">
-            <strong>{awards.length}</strong> รางวัล
-          </span>
-        )}
       </div>
       {awards.length ? (
         <ol
           className="presentation-history-list"
-          tabIndex={0}
-          aria-label="รางวัลที่ประกาศแล้ว ล่าสุดก่อน"
+          tabIndex={strip ? undefined : 0}
+          aria-label={strip ? "5 รางวัลล่าสุด ล่าสุดก่อน" : "รางวัลที่ประกาศแล้ว ล่าสุดก่อน"}
         >
-          {awards.map((award, index) => {
+          {shown.map((award, index) => {
             const band = awardBand(award);
             return (
               <li key={award.id}>
-                <span className="presentation-history-round">
+                {/* The Presentation ribbon shows numbers only; the round is
+                    still read out to screen readers. */}
+                <span
+                  className={`presentation-history-round ${strip ? "sr-only" : ""}`}
+                >
                   รอบที่ {awards.length - index}
                 </span>
                 <span
