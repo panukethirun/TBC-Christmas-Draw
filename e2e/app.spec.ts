@@ -215,7 +215,11 @@ async function draw(page: import("@playwright/test").Page) {
   await expect(
     page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
   ).toBeVisible();
-  await expect(page.getByText("Congratulations!")).toBeVisible({
+  await expect(
+    page.locator(
+      ".draw-display:not(.is-spinning) [data-testid='winning-number']",
+    ),
+  ).toBeVisible({
     timeout: 10000,
   });
 }
@@ -324,7 +328,11 @@ test("presentation sync, reload during draw, add participants and concurrent adm
     presentation.getByText("ใครจะเป็นผู้ได้รับรางวัลคนต่อไป?"),
   ).toBeVisible();
   await page.reload();
-  await expect(presentation.getByText("Congratulations!")).toBeVisible({
+  await expect(
+    presentation.locator(
+      ".draw-display:not(.is-spinning) [data-testid='winning-number']",
+    ),
+  ).toBeVisible({
     timeout: 12000,
   });
   await expect(page.locator(".live-draw-layout li")).toHaveCount(1);
@@ -352,7 +360,11 @@ test("cancel and redraw restores eligibility and retains audit", async ({
   await expect(
     page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
   ).toBeVisible();
-  await expect(page.getByText("Congratulations!")).toBeVisible({
+  await expect(
+    page.locator(
+      ".draw-display:not(.is-spinning) [data-testid='winning-number']",
+    ),
+  ).toBeVisible({
     timeout: 10000,
   });
   await expect(page.getByTestId("winning-number")).toHaveText("001");
@@ -409,7 +421,11 @@ test("cached production application works after going offline, including reload 
   await draw(page);
   const screen = await context.newPage();
   await screen.goto("/presentation");
-  await expect(screen.getByText("Congratulations!")).toBeVisible();
+  await expect(
+    screen.locator(
+      ".draw-display:not(.is-spinning) [data-testid='winning-number']",
+    ),
+  ).toBeVisible();
   await context.setOffline(false);
 });
 test("mobile layout has no horizontal overflow and remains operable", async ({
@@ -481,7 +497,11 @@ test("mode can change during animation while the original result stays intact", 
     page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
   ).toBeVisible();
   await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
-  await expect(page.getByText("Congratulations!")).toBeVisible({
+  await expect(
+    page.locator(
+      ".draw-display:not(.is-spinning) [data-testid='winning-number']",
+    ),
+  ).toBeVisible({
     timeout: 10000,
   });
   await expect(page.getByTestId("winning-number")).toHaveAttribute(

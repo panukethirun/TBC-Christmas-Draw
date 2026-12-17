@@ -397,89 +397,56 @@
   position: relative;
   z-index: -1;
 }
-/* 8 vault */
-.draw-fx .vault {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4%;
-}
-.draw-fx .vslots {
-  display: flex;
-  gap: 0.12em;
-}
-.draw-fx .vslot {
-  width: 0.82em;
-  height: 1.2em;
-  line-height: 1.2em;
-  text-align: center;
-  font-weight: 800;
-  background: #0c1d18;
-  border-radius: 0.1em;
-  box-shadow:
-    inset 0 0.06em 0.14em #000c,
-    0 0 0 0.025em #d8bc8366;
-  color: #9fb5a5;
-}
-.draw-fx .vslot.locked {
-  color: #ffe3a1;
-  box-shadow:
-    inset 0 0.06em 0.14em #000c,
-    0 0 0 0.03em #ffd76e,
-    0 0 0.3em #ffd76e66;
-}
-.draw-fx .dial-ring {
-  position: relative;
-  border-radius: 50%;
-  background: radial-gradient(circle, #3a3f3c, #1d211f 70%);
-  box-shadow:
-    0 0 0 6px #b89558,
-    0 0 0 9px #5e4a26,
-    0 20px 40px #0009;
+/* 8 torch */
+.draw-fx .torch-card {
+  position: absolute;
   display: grid;
   place-items: center;
+  background: #f4ecd6;
+  color: #163e33;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-radius: 0.22em;
+  box-shadow:
+    inset 0 0 0 0.07em #f4ecd6,
+    inset 0 0 0 0.1em #c9b48a,
+    0 0.25em 0.6em #0008;
+  transition: box-shadow 0.3s;
 }
-.draw-fx .dial-ring::before {
-  content: "";
+.draw-fx .torch-card::before {
+  content: "❄";
   position: absolute;
-  top: -14px;
-  left: 50%;
-  translate: -50% 0;
-  border: 9px solid transparent;
-  border-top: 14px solid #ffd76e;
-  filter: drop-shadow(0 0 4px #ffd76e);
+  top: 0.3em;
+  font-size: 0.38em;
+  color: #c9b48a;
 }
-.draw-fx .dial {
-  position: absolute;
-  inset: 6%;
-  border-radius: 50%;
-  background:
-    repeating-conic-gradient(#d8bc83 0 0.6deg, transparent 0.6deg 3.6deg),
-    radial-gradient(circle, #2c312e 62%, #232825 63%);
-  mask: radial-gradient(circle, #000 0 100%);
+.draw-fx .torch-card.win {
+  box-shadow:
+    inset 0 0 0 0.07em #f4ecd6,
+    inset 0 0 0 0.1em #c9b48a,
+    0 0 0 0.06em #ffd76e,
+    0 0 0.9em #ffd76e99;
 }
-.draw-fx .dial::after {
-  content: "";
+.draw-fx .torch-dark {
   position: absolute;
-  inset: 16%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #6a706c, #2b302d);
+  inset: 0;
+  /* Dark enough that numbers outside the beam cannot be read. */
+  background: #040e0bf8;
 }
-.draw-fx .dial span {
+.draw-fx .torch-beam {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  font: 700 11px Manrope;
-  color: #e8dcb8;
-  z-index: 1;
+  inset: 0;
+  mix-blend-mode: screen;
 }
-.draw-fx .dial .knob {
+.draw-fx .torch {
   position: absolute;
-  inset: 36%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #f1d79a, #9c7a3b);
-  z-index: 2;
-  box-shadow: 0 4px 10px #0008;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 0 0.4em #ffe8aa55);
+}
+.draw-fx .torch svg {
+  display: block;
+  width: 100%;
 }
 /* 10 rain */
 .draw-fx .rain-row {
@@ -520,10 +487,14 @@
   background: #ffffff0d;
   white-space: nowrap;
 }
+/* The number the light stops on glows on its own, with no card around it. */
 .draw-fx .spot-num.win {
-  background: #f4ecd6;
-  color: #163e33;
-  border-color: #fff6;
+  background: none;
+  border-color: transparent;
+  color: #fff6dd;
+  text-shadow:
+    0 0 0.16em #ffd76e80,
+    0 0.03em 0.08em #0009;
 }
 .draw-fx .spot-ov {
   position: absolute;
@@ -1471,13 +1442,30 @@
   margin-left: 0.7em;
   background: #6b4423;
 }
-/* colour-change layer */
-.draw-fx .card.neutral {
+/* The number in the scene: bare, cream with a soft gold glow, like the number the
+   result card takes over with; no frame, so no card shows before the colour step. */
+.draw-fx .card.bare {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: #fff6dd;
+  text-shadow:
+    0 0 0.16em #ffd76e80,
+    0 0.03em 0.08em #0009;
+}
+/* Where the number is printed on paper: the jigsaw pieces and the pop-up sign. */
+.draw-fx .card.paper {
   background: #f4ecd6;
   color: #163e33;
+  text-shadow: none;
   box-shadow:
     0 12px 28px #061f1a4d,
     inset 0 0 0 0.02em #d8bc83;
+}
+/* On a book page the number is ink. */
+.draw-fx .pg .card.bare {
+  color: #163e33;
+  text-shadow: none;
 }
 .result-card .cl {
   position: absolute;

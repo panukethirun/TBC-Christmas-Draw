@@ -4,6 +4,8 @@ export interface DrawAnimationInfo {
 }
 export const ANIMATIONS: readonly DrawAnimationInfo[];
 export function colorEffectFor(id: string): string;
+export type DrawEnding = "push" | "through" | "lift" | "swirl";
+export function endingFor(id: string): DrawEnding;
 export function celebrationFor(id: string): string;
 export function supportsDrawShow(): boolean;
 export function playDraw(
@@ -22,6 +24,12 @@ export interface Handoff {
   exact: boolean;
 }
 export function takeHandoff(): Handoff | null;
+export function digitsRect(e: Element): {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
 export function stopDraw(): void;
 export function colorize(
   card: HTMLElement,

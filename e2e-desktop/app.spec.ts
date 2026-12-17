@@ -64,7 +64,11 @@ test("native Admin and Presentation share persisted results and resume after an 
   // Close the whole application while a draw is reserved, then reopen with the same data.
   await app.close();
   await launch();
-  await expect(page.getByText("Congratulations!")).toBeVisible({
+  await expect(
+    page.locator(
+      ".draw-display:not(.is-spinning) [data-testid='winning-number']",
+    ),
+  ).toBeVisible({
     timeout: 12000,
   });
   await expect(page.getByTestId("winning-number")).toHaveText("001");
@@ -78,7 +82,11 @@ test("native Admin and Presentation share persisted results and resume after an 
   await expect(
     page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
   ).toBeVisible();
-  await expect(page.getByText("Congratulations!")).toBeVisible({
+  await expect(
+    page.locator(
+      ".draw-display:not(.is-spinning) [data-testid='winning-number']",
+    ),
+  ).toBeVisible({
     timeout: 12000,
   });
   await expect(page.getByTestId("winning-number")).toHaveAttribute(

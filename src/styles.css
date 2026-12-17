@@ -562,58 +562,6 @@ p {
     transform: scale(0.85) rotate(45deg);
   }
 }
-/* The tree and its presents stand in the lower-left corner and grow with the stage. Its
-   lights twinkle slowly out of step, and the star on top breathes a soft glow. */
-.christmas-tree {
-  position: absolute;
-  left: clamp(24px, 3.6cqi, 64px);
-  bottom: clamp(22px, 3cqi, 50px);
-  width: clamp(110px, 17cqi, 270px);
-  opacity: 0.95;
-  filter: drop-shadow(0 6px 12px #04140f55);
-}
-.christmas-tree svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.has-result .christmas-tree {
-  opacity: 0.8;
-}
-.tree-light {
-  animation: tree-twinkle 3.2s ease-in-out infinite;
-}
-.tree-glow {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: tree-glow 4.5s ease-in-out infinite;
-}
-@keyframes tree-twinkle {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-@keyframes tree-glow {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.1);
-  }
-}
-/* The tree now fills the lower-left corner these two used to dot. */
-.star-two,
-.snow-one {
-  display: none;
-}
 .art-star {
   position: absolute;
   color: #cbb77d;
@@ -2930,7 +2878,7 @@ td {
   background: #57342e;
 }
 
-/* Presentation draw show (see src/drawShow): animation, neutral number, then the band colour. */
+/* Presentation draw show (see src/drawShow): animation, the bare number zoomed to the centre, then the card forms in the band colour. */
 .result-card {
   position: relative;
   display: inline-block;
@@ -2945,10 +2893,96 @@ td {
 .result-card.is-new {
   animation: draw-result-in 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
-.winning-number.is-neutral {
-  background: #f4ecd6;
-  color: #163e33;
-  border-color: #d8bc83;
+/* Bare reveal: the number alone, cream on the stage with a warm glow behind it, until the
+   colour effect forms the card around it. The glow fades as the card forms. */
+.result-card.is-bare {
+  isolation: isolate;
+}
+.winning-number.is-bare {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #fff6dd;
+  text-shadow: 0 0.03em 0.08em #0009;
+  transition: text-shadow 0.5s;
+}
+.is-glow > .winning-number.is-bare {
+  text-shadow:
+    0 0 0.16em #ffd76e99,
+    0 0.03em 0.08em #0009;
+}
+.result-card.is-bare::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -45% -30%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    #ffe7a85c,
+    #ffd76e24 55%,
+    #ffd76e00
+  );
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.result-card.is-glow::before {
+  opacity: 1;
+  animation: draw-bare-glow 0.9s ease-out both;
+}
+@keyframes draw-bare-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* The coloured card: the band colour with a faint fall of snow, a fine gold double frame
+   and a sprig of holly on two corners. The colour layers (.cl) get the same look, so the
+   colour step ends without a jump. Sizes are in em, so it scales with the number. */
+.winning-number[data-band] {
+  --g: var(--band-color);
+  position: relative;
+  isolation: isolate;
+}
+.result-card .cl {
+  --g: var(--band);
+  isolation: isolate;
+}
+.result-card :is(.winning-number[data-band], .cl) {
+  box-shadow:
+    0 12px 28px #061f1a4d,
+    inset 0 0 0 0.05em var(--g),
+    inset 0 0 0 0.07em #f1d79acc;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><g fill='white' stroke='white' opacity='0.16'><circle stroke='none' cx='5' cy='6' r='1.6'/><circle stroke='none' cx='18' cy='3' r='0.8'/><circle stroke='none' cx='30' cy='9' r='1.2'/><circle stroke='none' cx='37' cy='20' r='0.7'/><circle stroke='none' cx='11' cy='17' r='0.9'/><circle stroke='none' cx='24' cy='19' r='1.8'/><circle stroke='none' cx='6' cy='30' r='1.1'/><circle stroke='none' cx='17' cy='36' r='0.7'/><circle stroke='none' cx='31' cy='32' r='1.5'/><circle stroke='none' cx='38' cy='38' r='0.6'/></g></svg>")
+      0 0 / 0.5em 0.5em,
+    var(--g);
+}
+.result-card :is(.winning-number[data-band], .cl)::before,
+.result-card :is(.winning-number[data-band], .cl)::after {
+  content: "";
+  position: absolute;
+  width: 0.62em;
+  height: 0.48em;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0.03em 0.04em #0007);
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'><path d='M30 30 C24 20 14 16 3 18 C8 21 6 24 9 26 C6 29 10 31 9 35 C16 33 22 36 30 30Z' fill='%232f7a5c' stroke='%231c5a44' stroke-width='1.5'/><path d='M30 30 C9 26 9 26 9 26' stroke='%23a9d4b8' stroke-width='1'/><path d='M32 28 C36 17 45 10 57 9 C53 13 56 15 53 18 C57 20 54 23 56 27 C48 27 41 31 32 28Z' fill='%23367f60' stroke='%231c5a44' stroke-width='1.5'/><path d='M32 28 L54 17' stroke='%23a9d4b8' stroke-width='1'/><circle cx='30' cy='33' r='5' fill='%23f1d79a' stroke='%239c7a3b' stroke-width='1.5'/><circle cx='38' cy='35' r='4.5' fill='%23e3c278' stroke='%239c7a3b' stroke-width='1.5'/><circle cx='33' cy='41' r='4' fill='%23f1d79a' stroke='%239c7a3b' stroke-width='1.5'/><circle cx='28.5' cy='31.5' r='1.4' fill='white'/></svg>")
+    center / contain no-repeat;
+}
+.result-card :is(.winning-number[data-band], .cl)::before {
+  left: -0.18em;
+  top: -0.2em;
+  rotate: -18deg;
+}
+.result-card :is(.winning-number[data-band], .cl)::after {
+  right: -0.18em;
+  bottom: -0.2em;
+  rotate: 162deg;
 }
 /* Colour layers sit beside the number (not inside it) and match its box. */
 .result-card .cl,

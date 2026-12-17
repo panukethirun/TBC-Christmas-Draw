@@ -140,14 +140,33 @@ function Bauble({ variant }: { variant: "ruby" | "gold" }) {
         </clipPath>
       </defs>
       <circle cx="50" cy="6" r="4" stroke={`url(#${id}g)`} strokeWidth="2" />
-      <rect x="40" y="10" width="20" height="13" rx="2.5" fill={`url(#${id}g)`} />
-      <path d="M43 12v9M47 12v9M51 12v9M55 12v9" stroke="#8a6527" strokeOpacity="0.45" />
+      <rect
+        x="40"
+        y="10"
+        width="20"
+        height="13"
+        rx="2.5"
+        fill={`url(#${id}g)`}
+      />
+      <path
+        d="M43 12v9M47 12v9M51 12v9M55 12v9"
+        stroke="#8a6527"
+        strokeOpacity="0.45"
+      />
       <circle cx="50" cy="68" r="46" fill={`url(#${id}b)`} />
       <g clipPath={`url(#${id}c)`}>
         {ruby ? (
           <>
-            <path d="M0 58Q50 72 100 58" stroke={`url(#${id}g)`} strokeWidth="3" />
-            <path d="M0 80Q50 94 100 80" stroke={`url(#${id}g)`} strokeWidth="3" />
+            <path
+              d="M0 58Q50 72 100 58"
+              stroke={`url(#${id}g)`}
+              strokeWidth="3"
+            />
+            <path
+              d="M0 80Q50 94 100 80"
+              stroke={`url(#${id}g)`}
+              strokeWidth="3"
+            />
             <path
               d="M2 69Q50 83 98 69"
               stroke="#f0d28c"
@@ -156,7 +175,12 @@ function Bauble({ variant }: { variant: "ruby" | "gold" }) {
               strokeLinecap="round"
               strokeDasharray="0.1 7.4"
             />
-            <g stroke="#fff" strokeOpacity="0.45" strokeWidth="1.4" strokeLinecap="round">
+            <g
+              stroke="#fff"
+              strokeOpacity="0.45"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            >
               <path d="M50 92v16M43 96l14 8M43 104l14-8" />
             </g>
           </>
@@ -168,11 +192,23 @@ function Bauble({ variant }: { variant: "ruby" | "gold" }) {
               <ellipse cx="50" cy="68" rx="42" ry="46" />
             </g>
             <path d="M0 72Q50 88 100 72" stroke="#b03f55" strokeWidth="10" />
-            <path d="M0 66Q50 82 100 66M0 78Q50 94 100 78" stroke="#f3e6c4" strokeOpacity="0.7" strokeWidth="1.2" />
+            <path
+              d="M0 66Q50 82 100 66M0 78Q50 94 100 78"
+              stroke="#f3e6c4"
+              strokeOpacity="0.7"
+              strokeWidth="1.2"
+            />
           </>
         )}
       </g>
-      <circle cx="50" cy="68" r="45.3" stroke="#fff" strokeOpacity="0.18" strokeWidth="1.4" />
+      <circle
+        cx="50"
+        cy="68"
+        r="45.3"
+        stroke="#fff"
+        strokeOpacity="0.18"
+        strokeWidth="1.4"
+      />
       <ellipse
         cx="33"
         cy="46"
@@ -190,117 +226,6 @@ function Bauble({ variant }: { variant: "ruby" | "gold" }) {
     </svg>
   );
 }
-/* A small tree with twinkling lights and a glowing star, and three presents at its foot in
-   the band colours. It stands in the lower-left corner, clear of the number. */
-const treeLights: [number, number, string][] = [
-  [50, 53, "#ffd98a"],
-  [62, 56, "#ff7b86"],
-  [71, 50, "#9cc3ff"],
-  [40, 88, "#ff7b86"],
-  [52, 92, "#ffd98a"],
-  [66, 91, "#9cc3ff"],
-  [79, 83, "#ffd98a"],
-  [30, 121, "#9cc3ff"],
-  [44, 126, "#ffd98a"],
-  [60, 128, "#ff7b86"],
-  [76, 124, "#ffd98a"],
-  [90, 116, "#9cc3ff"],
-];
-const treeBaubles: [number, number, string][] = [
-  [48, 72, "#d0475a"],
-  [70, 74, "#e6c470"],
-  [38, 106, "#e6c470"],
-  [74, 104, "#d0475a"],
-  [57, 114, "#4a7fc4"],
-];
-function ChristmasTree() {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const gold = `url(#${id}gold)`;
-  return (
-    <svg viewBox="0 0 170 150" fill="none">
-      <defs>
-        <linearGradient id={`${id}pine`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#4d9a68" />
-          <stop offset="0.55" stopColor="#2d7550" />
-          <stop offset="1" stopColor="#1d5a3d" />
-        </linearGradient>
-        <linearGradient id={`${id}gold`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fbeab8" />
-          <stop offset="0.5" stopColor="#e6c26a" />
-          <stop offset="1" stopColor="#a77d34" />
-        </linearGradient>
-        <linearGradient id={`${id}ruby`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d4566a" />
-          <stop offset="1" stopColor="#8c283d" />
-        </linearGradient>
-        <linearGradient id={`${id}blue`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a7fc4" />
-          <stop offset="1" stopColor="#264d82" />
-        </linearGradient>
-        <radialGradient id={`${id}glow`} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#ffe9a8" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="88" cy="143" rx="82" ry="5" fill="#04140f" fillOpacity="0.45" />
-      <rect x="54" y="126" width="12" height="16" rx="1.5" fill="#6b4529" />
-      <g fill={`url(#${id}pine)`} stroke="#8fc59b" strokeOpacity="0.35" strokeWidth="1">
-        <path d="M60 52 104 128Q82 135 60 131Q38 135 16 128Z" />
-        <path d="M60 30 92 96Q76 102 60 99Q44 102 28 96Z" />
-        <path d="M60 12 80 64Q70 69 60 67Q50 69 40 64Z" />
-      </g>
-      <g stroke={gold} strokeWidth="1.6" strokeOpacity="0.85">
-        <path d="M45 50Q60 59 75 46" />
-        <path d="M34 84Q60 99 86 78" />
-        <path d="M24 118Q60 135 98 110" />
-      </g>
-      {treeBaubles.map(([cx, cy, fill]) => (
-        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="3.4" fill={fill} />
-      ))}
-      {treeLights.map(([cx, cy, fill], i) => (
-        <circle
-          key={`${cx}-${cy}`}
-          className="tree-light"
-          cx={cx}
-          cy={cy}
-          r="2.2"
-          fill={fill}
-          style={{ animationDelay: `${-((i * 0.83) % 3.2)}s` }}
-        />
-      ))}
-      <circle className="tree-glow" cx="60" cy="11" r="14" fill={`url(#${id}glow)`} />
-      <path
-        d="m60 1 2.9 6 6.6.9-4.8 4.6 1.2 6.5L60 15.9l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9Z"
-        fill={gold}
-        stroke="#fff3cf"
-        strokeWidth="0.6"
-      />
-      {/* Presents: a small gold one behind on the left, ruby and blue in front on the right. */}
-      <rect x="14" y="126" width="24" height="16" fill={gold} />
-      <rect x="12" y="121" width="28" height="6" rx="1" fill="#f0d48a" />
-      <rect x="24" y="121" width="4" height="21" fill="#b03f55" />
-      <ellipse cx="22.5" cy="118.5" rx="4.5" ry="2.8" transform="rotate(-25 22.5 118.5)" stroke="#b03f55" strokeWidth="1.6" />
-      <ellipse cx="29.5" cy="118.5" rx="4.5" ry="2.8" transform="rotate(25 29.5 118.5)" stroke="#b03f55" strokeWidth="1.6" />
-      <rect x="92" y="114" width="36" height="28" fill={`url(#${id}ruby)`} />
-      <rect x="89" y="107" width="42" height="9" rx="1.5" fill="#d65c6f" />
-      <rect x="107" y="107" width="6" height="35" fill={gold} />
-      <rect x="92" y="124" width="36" height="4" fill={gold} />
-      <ellipse cx="103.5" cy="102.5" rx="7" ry="4.2" transform="rotate(-25 103.5 102.5)" stroke={gold} strokeWidth="2.4" />
-      <ellipse cx="116.5" cy="102.5" rx="7" ry="4.2" transform="rotate(25 116.5 102.5)" stroke={gold} strokeWidth="2.4" />
-      <circle cx="110" cy="106" r="2.8" fill={gold} />
-      <rect x="132" y="124" width="28" height="18" fill={`url(#${id}blue)`} />
-      <rect x="130" y="119" width="32" height="7" rx="1.2" fill="#5288cc" />
-      <rect x="143.5" y="119" width="5" height="23" fill={gold} />
-      <ellipse cx="141.5" cy="115.5" rx="5" ry="3.2" transform="rotate(-25 141.5 115.5)" stroke={gold} strokeWidth="2" />
-      <ellipse cx="150.5" cy="115.5" rx="5" ry="3.2" transform="rotate(25 150.5 115.5)" stroke={gold} strokeWidth="2" />
-      <circle cx="146" cy="118.5" r="2.2" fill={gold} />
-      <g fill="#fff" fillOpacity="0.22">
-        <rect x="93" y="108" width="3" height="7" />
-        <rect x="133" y="120" width="2.5" height="5" />
-      </g>
-    </svg>
-  );
-}
 function FestiveArt() {
   return (
     <div className="festive-art" aria-hidden="true">
@@ -309,9 +234,6 @@ function FestiveArt() {
       </div>
       <div className="bauble bauble-two">
         <Bauble variant="gold" />
-      </div>
-      <div className="christmas-tree">
-        <ChristmasTree />
       </div>
       <ChristmasStar className="art-star star-one" />
       <ChristmasStar className="art-star star-two" />
@@ -418,6 +340,9 @@ function DrawDisplay({
   const showNumberColor = revealed
     ? showing.phase === "done"
     : !spinning && !!winner;
+  // The draw hands over a bare number, which zooms to the centre and glows on its own;
+  // the colour effect then forms the card around it.
+  const bare = revealed && !showNumberColor;
   const announced = revealed
     ? showing.phase === "done"
       ? showing.award
@@ -455,12 +380,12 @@ function DrawDisplay({
       <div className="display-center" aria-busy={drawing}>
         {animating ? null : result ? (
           <>
-            <span className="winner-eyebrow" lang={drawing ? undefined : "en"}>
-              {drawing ? "ใครจะเป็นผู้ได้รับรางวัลคนต่อไป?" : "Congratulations!"}
-            </span>
+            {drawing && (
+              <span className="winner-eyebrow">ใครจะเป็นผู้ได้รับรางวัลคนต่อไป?</span>
+            )}
             <div
               ref={cardRef}
-              className={`result-card ${revealed ? "is-new" : ""}`}
+              className={`result-card ${revealed ? "is-new" : ""} ${bare ? "is-bare" : ""} ${bare && showing.phase === "reveal" ? "is-glow" : ""}`}
               style={
                 {
                   "--digit-scale": Math.min(
@@ -471,7 +396,7 @@ function DrawDisplay({
               }
             >
               <div
-                className={`winning-number award-number ${revealed && !showNumberColor ? "is-neutral" : ""}`}
+                className={`winning-number award-number ${bare ? "is-bare" : ""}`}
                 data-testid="winning-number"
                 data-band={showNumberColor ? resultBand : undefined}
                 style={showNumberColor ? bandStyle(resultBand) : undefined}

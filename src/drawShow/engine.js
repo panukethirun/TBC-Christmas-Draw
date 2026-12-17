@@ -1,5 +1,5 @@
 // @ts-nocheck -- ported verbatim from mockups/draw-animations.html; typed through engine.d.ts.
-/* Presentation draw animations: 30 draw animations, the neutral-to-band colour change and
+/* Presentation draw animations: 30 draw animations, the zoom of the bare number, the card forming in the band colour and
    the celebration. Rules: no casino imagery, number first then colour, each phase <= 2 s. */
 let fx = null;
 let runId = 0;
@@ -74,7 +74,9 @@ function makeCtx(text, band, D) {
       return c.el("div", "fx-c");
     },
     card(parent, size) {
-      const e = c.el("div", "card neutral", parent, text);
+      // The number on its own, as part of the scene: no card frame, so nothing looks
+      // like the result card before the card forms around the number.
+      const e = c.el("div", "card bare", parent, text);
       e.style.fontSize = size + "px";
       return e;
     },
@@ -479,75 +481,130 @@ def(
   },
 );
 
-/* ===== 8. Safe vault ===== */
+/* ===== 8. Flashlight on cards ===== */
+// A torch pointing up; its lens is at the top of the drawing, where it pivots.
+const TORCH = `<svg viewBox="0 0 40 130"><path d="M4 2 H36 L31 30 H9 Z" fill="#c9a24f" stroke="#7a5a2a" stroke-width="2"/><ellipse cx="20" cy="3" rx="16" ry="3" fill="#fff3cf"/><rect x="9" y="30" width="22" height="96" rx="5" fill="#5b4128" stroke="#3b2a18" stroke-width="2"/><rect x="9" y="44" width="22" height="5" fill="#c9a24f"/><rect x="9" y="108" width="22" height="5" fill="#c9a24f"/><rect x="15" y="60" width="10" height="14" rx="3" fill="#d8bc83"/></svg>`;
 def(
-  "vault",
-  "ตู้เซฟรหัสลับ",
-  "หน้าปัดตู้เซฟหมุนสลับซ้ายขวา ล็อกรหัสทีละหลักจนครบ ตู้เปิดออก",
+  "torch",
+  "ไฟฉายส่องการ์ด",
+  "ห้องมืดลง ไฟฉายเปิดแล้วส่องไล่ดูการ์ดหมายเลขทีละใบ จนแสงหยุดที่การ์ดของผู้ได้รับรางวัล",
   async (c) => {
-    const v = c.el("div", "vault", c.center());
-    const slots = c.el("div", "vslots", v);
-    c.final(slots);
-    slots.style.fontSize = c.fit(c.W * 0.42) * 0.6 + "px";
-    const sl = c.digits.map(() => c.el("div", "vslot", slots, "•"));
-    const Ds = Math.min(c.SH * 0.6, c.W * 0.3),
-      ring = c.el("div", "dial-ring", v);
-    ring.style.width = ring.style.height = Ds + "px";
-    const dial = c.el("div", "dial", ring);
-    for (let i = 0; i < 10; i++) {
-      const sp = c.el("span", "", dial, String(i * 10));
-      sp.style.transform = `translate(-50%,-50%) rotate(${i * 36}deg) translateY(${-Ds * 0.33}px) rotate(${-i * 36}deg)`;
-    }
-    c.el("div", "knob", ring);
-    let ang = 0;
-    const per = (c.D * 0.84) / c.len;
-    for (let i = 0; i < c.len; i++) {
-      const dir = i % 2 ? -1 : 1,
-        to = ang + dir * rand(220, 480);
-      const a = dial.animate(
-        [{ transform: `rotate(${ang}deg)` }, { transform: `rotate(${to}deg)` }],
-        {
-          duration: per * 0.85,
-          easing: "cubic-bezier(.45,.05,.25,1)",
+    const n = c.W / c.H > 1.25 ? 5 : 3,
+      mid = (n - 1) / 2;
+    const cw = Math.min(c.W * (n === 5 ? 0.13 : 0.2), c.H * 0.3),
+      ch = cw * 1.3,
+      gap = cw * 0.5,
+      cy = c.H * 0.36,
+      px = c.W / 2,
+      py = c.H * 0.86;
+    const fsz = c.fit(cw * 0.95);
+    const deg = (r) => (r * 180) / Math.PI;
+    const cards = Array.from({ length: n }, (_, i) => {
+      const x = px + (i - mid) * (cw + gap);
+      const e = c.el("div", "torch-card", c.root, c.label());
+      Object.assign(e.style, {
+        left: x - cw / 2 + "px",
+        top: cy - ch / 2 + "px",
+        width: cw + "px",
+        height: ch + "px",
+        fontSize: fsz + "px",
+      });
+      return {
+        e,
+        a: deg(Math.atan2(x - px, py - cy)),
+        half: deg(Math.atan2(cw / 2, Math.hypot(x - px, py - cy))),
+        rolled: 0,
+      };
+    });
+    const win = cards[mid];
+    c.final(win.e);
+    // The beam is just wide enough to light one card.
+    const h = win.half * 1.05;
+    const dark = c.el("div", "torch-dark"),
+      glow = c.el("div", "torch-beam"),
+      torch = c.el("div", "torch", c.root, TORCH);
+    const fade = `radial-gradient(circle at ${px}px ${py}px, #000 ${py * 0.25}px, transparent ${py * 1.05}px)`;
+    glow.style.maskImage = glow.style.webkitMaskImage = fade;
+    const tw = c.H * 0.07;
+    Object.assign(torch.style, {
+      left: px - tw / 2 + "px",
+      top: py + "px",
+      width: tw + "px",
+    });
+    dark.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: c.D * 0.1,
+      fill: "forwards",
+    });
+    // Look at a few of the other cards, then settle on the middle one.
+    const others = cards
+      .filter((o) => o !== win)
+      .sort(() => Math.random() - 0.5);
+    const visit = (
+      n === 5 ? others.slice(0, 3) : [others[0], others[1], others[0]]
+    ).map((o) => o.a);
+    const way = [visit[0] + Math.sign(visit[0]) * 10, ...visit, win.a],
+      seg = way.slice(1).map((_, i) => (i === way.length - 2 ? 1.5 : 1)),
+      tot = seg.reduce((x, y) => x + y, 0);
+    const T0 = c.D * 0.14,
+      T1 = c.D * 0.8;
+    const beam = (th, w) => {
+      if (w <= 0.5) {
+        dark.style.maskImage = dark.style.webkitMaskImage = "none";
+        glow.style.background = "none";
+      } else {
+        const at = `from ${th - w - 3}deg at ${px}px ${py}px`;
+        dark.style.maskImage =
+          dark.style.webkitMaskImage = `conic-gradient(${at}, #000 0deg, transparent 3deg, transparent ${2 * w + 3}deg, #000 ${2 * w + 6}deg)`;
+        glow.style.background = `conic-gradient(${at}, transparent 0deg, #ffe8aa38 3deg, #ffe8aa38 ${2 * w + 3}deg, transparent ${2 * w + 6}deg)`;
+      }
+      torch.style.transform = `rotate(${th}deg)`;
+    };
+    await c.loop((t) => {
+      const on =
+        t < c.D * 0.08 ? 0 : t < c.D * 0.1 ? 1 : t < c.D * 0.115 ? 0.3 : 1;
+      const sv = clamp((t - T0) / (T1 - T0), 0, 1) * tot;
+      let k = 0,
+        acc = 0;
+      while (k < seg.length - 1 && sv > acc + seg[k]) acc += seg[k++];
+      const th =
+        way[k] +
+        (way[k + 1] - way[k]) * easeInOut(clamp((sv - acc) / seg[k], 0, 1));
+      beam(th, h * on);
+      // Cards change number only while in the dark, so a lit card never changes in view.
+      // The winner goes on the middle card in the dark, during the last move towards it.
+      const last = k === seg.length - 1;
+      for (const o of cards) {
+        if (Math.abs(th - o.a) < h + o.half + 2 && on) continue;
+        if (o === win && last) o.e.textContent = c.text;
+        else if (t - o.rolled > 110) {
+          o.e.textContent = c.label();
+          o.rolled = t;
+        }
+      }
+      return t < T1 + c.D * 0.04;
+    });
+    win.e.textContent = c.text;
+    win.e.classList.add("win");
+    cards.forEach((o) => {
+      if (o !== win)
+        o.e.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 300,
           fill: "forwards",
-        },
-      );
-      ang = to;
-      const iv = setInterval(() => (sl[i].textContent = c.rd(i)), 55);
-      await c.wait(per * 0.85).finally(() => clearInterval(iv));
-      sl[i].textContent = c.digits[i];
-      sl[i].classList.add("locked", "locked-flash");
-      ring.animate(
-        [
-          { boxShadow: "0 0 0 6px #ffd76e,0 0 0 9px #5e4a26,0 0 40px #ffd76e" },
-          {
-            boxShadow: "0 0 0 6px #b89558,0 0 0 9px #5e4a26,0 20px 40px #0009",
-          },
-        ],
-        { duration: 400 },
-      );
-      await c.wait(per * 0.15);
-    }
-    ring.animate(
-      [
-        { transform: "none", opacity: 1 },
-        { transform: "scale(.4) rotate(-90deg)", opacity: 0 },
-      ],
-      { duration: c.D * 0.1, fill: "forwards", easing: "ease-in" },
-    );
-    slots.animate(
-      [
-        { transform: "none" },
-        { transform: `translateY(${Ds * 0.55}px) scale(1.35)` },
-      ],
-      {
-        duration: c.D * 0.11,
+        });
+    });
+    for (const e of [dark, glow])
+      e.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: c.D * 0.14,
         fill: "forwards",
-        easing: "cubic-bezier(.3,1.3,.5,1)",
-        delay: c.D * 0.02,
-      },
+      });
+    torch.animate(
+      [
+        { opacity: 1, translate: "0 0" },
+        { opacity: 0, translate: `0 ${c.H * 0.1}px` },
+      ],
+      { duration: c.D * 0.12, fill: "forwards", easing: "ease-in" },
     );
-    await c.wait(c.D * 0.13);
+    await c.wait(c.D * 0.16);
   },
 );
 
@@ -1143,27 +1200,20 @@ def(
           sz = tW / z;
         g.globalAlpha = clamp((p - 0.5) * 4, 0, 1);
         g.font = `800 ${sz}px Manrope`;
-        const tw = g.measureText(c.text).width,
-          pw = sz * 0.36,
-          ph = sz * 0.12;
-        g.fillStyle = "#f4ecd6";
-        g.beginPath();
-        g.roundRect(
-          c.W / 2 - tw / 2 - pw,
-          c.H / 2 - sz * 0.62,
-          tw + 2 * pw,
-          sz * 1.3,
-          sz * 0.14,
-        );
-        g.fill();
-        g.fillStyle = "#163e33";
-        g.fillText(c.text, c.W / 2, c.H / 2 + ph * 0.2);
+        // The number flies out of the warp on its own, glowing, with no card.
+        const m = g.measureText(c.text),
+          th = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent || sz * 1.37;
+        g.shadowColor = "#ffd76e80";
+        g.shadowBlur = sz * 0.16;
+        g.fillStyle = "#fff6dd";
+        g.fillText(c.text, c.W / 2, c.H / 2);
+        g.shadowBlur = 0;
         c.final({
           rect: {
-            x: c.W / 2 - tw / 2 - pw,
-            y: c.H / 2 - sz * 0.62,
-            w: tw + 2 * pw,
-            h: sz * 1.3,
+            x: c.W / 2 - m.width / 2,
+            y: c.H / 2 - th / 2,
+            w: m.width,
+            h: th,
           },
           el: cv,
         });
@@ -1278,14 +1328,15 @@ def(
     o.textBaseline = "middle";
     o.fillStyle = "#fff";
     o.fillText(c.text, c.W / 2, c.H / 2 + fsz * 0.04);
-    // The snow settles into the number: hand over a card's box around that text.
-    const tw = o.measureText(c.text).width;
+    // The snow settles into the number: hand over the box of that text.
+    const m = o.measureText(c.text),
+      th = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent || fsz * 1.37;
     c.final({
       rect: {
-        x: c.W / 2 - tw / 2 - fsz * 0.36,
-        y: c.H / 2 + fsz * 0.04 - fsz * 0.665,
-        w: tw + fsz * 0.72,
-        h: fsz * 1.33,
+        x: c.W / 2 - m.width / 2,
+        y: c.H / 2 + fsz * 0.04 - th / 2,
+        w: m.width,
+        h: th,
       },
       el: cv,
     });
@@ -2275,7 +2326,8 @@ def(
   async (c) => {
     const holder = c.el("div", "pz", c.center()),
       base = c.card(holder, c.fit(c.W * 0.6));
-    base.classList.add("pz-ghost");
+    // Jigsaw pieces are paper: the pieces are cut from this, so they show.
+    base.classList.add("pz-ghost", "paper");
     await c.wait(16);
     const w = base.offsetWidth,
       h = base.offsetHeight,
@@ -2513,6 +2565,7 @@ def(
       trees = c.el("div", "pop-l trees", inner, "<i></i><i></i><i></i><i></i>"),
       sign = c.el("div", "pop-l psign", inner);
     const card = c.card(sign, c.fit(P * 1.05));
+    card.classList.add("paper");
     card.innerHTML = c.digits.map(() => "<span>0</span>").join("");
     const sp = [...card.children];
     const cov = c.el(
@@ -2659,7 +2712,7 @@ def(
   },
 );
 
-/* ================= colour change: neutral card -> Members / Guests colour ================= */
+/* ================= colour change: the card forms around the bare number in the Members / Guests colour ================= */
 const FX_NAMES = {
   flip: "พลิกการ์ด",
   shutter: "ม่านสีเลื่อนลง",
@@ -2681,7 +2734,7 @@ const EFFECT = {
   gift: "unwrap",
   bauble: "burst",
   globe: "dissolve",
-  vault: "flip",
+  torch: "lightup",
   rain: "drip",
   spotlight: "lightup",
   fireworks: "burst",
@@ -3092,6 +3145,16 @@ async function colorize(card, text, band, kind) {
       const zz = "52% 0,47% 18%,53% 36%,46% 54%,53% 72%,47% 88%,51% 100%";
       const L = mk(`polygon(0 0,${zz},0 100%)`),
         R = mk(`polygon(100% 0,${zz},100% 100%)`);
+      // The number stands bare: wrap it in paper first, then tear the paper away.
+      const wrapIn = (e, from) =>
+        e.animate(
+          [
+            { transform: `translateX(${from}%)`, opacity: 0 },
+            { transform: "none", opacity: 1 },
+          ],
+          { duration: 260, easing: "cubic-bezier(.3,.7,.3,1)", fill: "both" },
+        ).finished;
+      await Promise.all([wrapIn(L, -40), wrapIn(R, 40)]);
       card.animate(
         [
           { transform: "rotate(-1deg)" },
@@ -3144,7 +3207,7 @@ const CELEB = {
   gift: "streamers",
   bauble: "glitter",
   globe: "snow",
-  vault: "pixels",
+  torch: "glitter",
   rain: "goldrain",
   spotlight: "stars",
   fireworks: "fireworks",
@@ -3752,6 +3815,44 @@ function celebrate(cf, card, kind, band) {
   requestAnimationFrame(step);
 }
 
+/* How each animation hands its number to the centre as the draw ends, matched to its scene:
+   push    the camera moves in on the object showing the number (a board, a sign, a row);
+   through the camera moves in through glass, a window or a door, which blurs away;
+   lift    the number rises out of the scene, which sinks away behind it;
+   swirl   the camera moves in with a turn, for scenes that spin or whirl. */
+const ENDING = {
+  flap: "push",
+  odometer: "push",
+  gift: "lift",
+  bauble: "lift",
+  globe: "through",
+  torch: "push",
+  rain: "lift",
+  spotlight: "push",
+  fireworks: "lift",
+  decode: "push",
+  sleigh: "lift",
+  tree: "push",
+  warp: "swirl",
+  advent: "through",
+  snowform: "swirl",
+  star: "lift",
+  candles: "push",
+  bells: "lift",
+  letter: "push",
+  frost: "through",
+  book: "push",
+  snowman: "push",
+  cookies: "push",
+  train: "push",
+  knit: "push",
+  puzzle: "swirl",
+  typewriter: "push",
+  stockings: "lift",
+  popup: "through",
+  chimney: "lift",
+};
+export const endingFor = (id) => ENDING[id] ?? "push";
 export const ANIMATIONS = A.map(({ id, name }) => ({ id, name }));
 export const colorEffectFor = (id) => EFFECT[id] ?? "fade";
 export const celebrationFor = (id) => CELEB[id] ?? "confetti";
@@ -3812,9 +3913,7 @@ export function takeHandoff() {
     fade = target.el ? [target.el] : [];
   } else {
     fade = Array.isArray(target) ? target : [target];
-    const rs = fade
-      .map((e) => e.getBoundingClientRect())
-      .filter((r) => r.width > 0 && r.height > 0);
+    const rs = fade.map(digitsRect).filter((r) => r.width > 0 && r.height > 0);
     if (rs.length) {
       const left = Math.min(...rs.map((r) => r.left)),
         top = Math.min(...rs.map((r) => r.top)),
@@ -3824,6 +3923,31 @@ export function takeHandoff() {
     }
   }
   return { rect, fade, exact: run.finished };
+}
+/**
+ * The box of the digits an element shows, not of its frame (a tag, a tile with padding), so
+ * the camera can bring the digits to the result card's digits. Only for an element whose
+ * text lies in it directly or in spans; other markup (split-flap halves) keeps its own box.
+ */
+export function digitsRect(e) {
+  const box = e.getBoundingClientRect();
+  if (!e.textContent.trim() || e.querySelector(":not(span)")) return box;
+  const range = document.createRange();
+  range.selectNodeContents(e);
+  const rs = [...range.getClientRects()].filter((r) => r.width && r.height);
+  if (!rs.length) return box;
+  const left = Math.min(...rs.map((r) => r.left)),
+    top = Math.min(...rs.map((r) => r.top)),
+    right = Math.max(...rs.map((r) => r.right)),
+    bottom = Math.max(...rs.map((r) => r.bottom));
+  return {
+    left,
+    top,
+    right,
+    bottom,
+    width: right - left,
+    height: bottom - top,
+  };
 }
 export function stopDraw() {
   runId++;

@@ -5,6 +5,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   timeout: 45000,
+  // A draw show runs up to ~5 s (draw 2 s, zoom 1.4 s, card colour up to 1.3 s), so
+  // checks for the result card's colour need more than the default 5 s.
+  expect: { timeout: 8000 },
   use: { baseURL: "http://127.0.0.1:4173", trace: "retain-on-failure" },
   projects: [
     {

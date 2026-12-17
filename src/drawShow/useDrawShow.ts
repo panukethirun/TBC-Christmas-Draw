@@ -7,6 +7,8 @@ import {
   celebrationFor,
   colorEffectFor,
   colorize,
+  digitsRect,
+  endingFor,
   playDraw,
   stopCelebration,
   stopColor,
@@ -21,17 +23,18 @@ import "./drawShow.css";
 const MAX_DRAW_MS = 2000;
 // Shorter draw settings still get a readable animation; the screen reveals slightly later.
 const MIN_DRAW_MS = 1200;
-// Long enough for the result card to finish gliding into place before the colour change.
-const REVEAL_PAUSE_MS = 700;
 // Colour effects take 0.5–1.3 s; past this the band colour is shown without waiting.
 const COLOR_LIMIT_MS = 2500;
-// The result card takes the animation's place, then glides to the centre.
-const HANDOFF_MS = 650;
+// The number zooms to the centre, past its size (PEAK) and back, then holds a moment
+// on its own before the colour effect forms the card around it.
+const ZOOM_MS = 1000;
+const PEAK = 1.22;
+const REVEAL_MS = 1400;
 
 /**
  * wait: the draw setting is longer than 2 s, so the number ticker runs first.
- * draw: the draw animation. reveal: the number in a neutral card.
- * color: the card changes to the band colour. done: band colour and celebration.
+ * draw: the draw animation. reveal: the number zooms to the centre, bare, with no card.
+ * color: the card forms around the number in the band colour. done: band colour and celebration.
  */
 export type DrawShowPhase = "wait" | "draw" | "reveal" | "color" | "done";
 export interface DrawShow {
@@ -66,6 +69,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     card?.querySelectorAll(".cl, .cx").forEach((e) => e.remove());
     card?.style.removeProperty("font-size");
     card?.style.removeProperty("border-radius");
+    card?.style.removeProperty("transform-origin");
   };
 
   const advance = (id: string, from: DrawShowPhase, phase: DrawShowPhase) =>
@@ -95,7 +99,11 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
         : animationForAward(award.id, ANIMATIONS.length);
     let cancelled = false;
     clearStage();
-    setShow({ award, index, phase: startIn > 0 ? "wait" : "draw" });
+    setShow({
+      award,
+      index,
+      phase: startIn > 0 ? "wait" : "draw",
+    });
     const timer = window.setTimeout(() => {
       if (cancelled) return;
       advance(award.id, "wait", "draw");
@@ -132,87 +140,159 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
 
   const phase = show?.phase;
   const id = show?.award.id;
+  const ending = show ? endingFor(ANIMATIONS[show.index].id) : "push";
 
-  // The result card starts where the animation shows the final number, at its size, and
-  // cross-fades with it before gliding to its place: one number, no jump or pop.
+  // The draw ends by bringing its number to the centre, large and on its own, the way its
+  // scene suggests (see ENDING in engine.js). The result card shows the bare number and
+  // moves in step with the number in the scene, so the two stay one number throughout.
   useLayoutEffect(() => {
     if (phase !== "reveal") return;
     const card = cardRef.current;
-    const host = fxRef.current;
+    const scene = fxRef.current?.firstElementChild as HTMLElement | null;
     if (!card) return;
     const handoff = takeHandoff();
     // Replace the CSS pop-in, which would start the card from the centre again.
     card.style.animation = "none";
-    // "Congratulations!" waits for the animation to clear rather than overlap it.
-    card.previousElementSibling?.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 300,
-      delay: HANDOFF_MS * 0.5,
-      fill: "backwards",
-    });
-    const to = card.getBoundingClientRect();
+    // Digits to digits: the result card's number lines up with the number in the scene.
+    const number = card.querySelector(".winning-number");
+    const to = number ? digitsRect(number) : card.getBoundingClientRect();
+    const cb = card.getBoundingClientRect();
+    card.style.transformOrigin = `${to.left + to.width / 2 - cb.left}px ${to.top + to.height / 2 - cb.top}px`;
     const from = handoff?.exact ? handoff.rect : null;
-    if (!handoff?.exact) {
+    if (!from || !from.height || !to.height || !scene) {
       // The animation ran out of time and may still show rolling digits: hide it now.
-      host?.firstElementChild?.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 80,
+      scene?.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 120,
         fill: "forwards",
       });
-    }
-    if (!from || !to.height) {
       card.animate(
         [
-          { transform: "scale(.94)", opacity: 0 },
+          { transform: "scale(.5)", opacity: 0 },
+          { transform: `scale(${PEAK})`, opacity: 1, offset: 0.6 },
           { transform: "none", opacity: 1 },
         ],
-        { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" },
+        { duration: ZOOM_MS, easing: "cubic-bezier(.2,.8,.2,1)" },
       );
       return;
     }
-    const scale = from.height / to.height;
-    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
-    const start = `translate(${dx}px, ${dy}px) scale(${scale})`;
+    // Width and height match separately, so digits spread across tiles, candles or
+    // stockings land on the bare number's digits rather than doubling beside them. A
+    // scene far from the number's shape scales evenly instead of being squashed.
+    const sy = to.height / from.height;
+    const fit = to.width / from.width / sy;
+    const sx = fit > 0.55 && fit < 1.8 ? sy * fit : sy;
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const fade = (e: Element, at: number, until: number, fadeIn: boolean) =>
+      e.animate(
+        [
+          { opacity: fadeIn ? 0 : 1 },
+          { opacity: fadeIn ? 0 : 1, offset: at },
+          { opacity: fadeIn ? 1 : 0, offset: until },
+          { opacity: fadeIn ? 1 : 0 },
+        ],
+        { duration: ZOOM_MS, fill: "forwards" },
+      );
+    const timing = { duration: ZOOM_MS, fill: "forwards" as const };
+    const ease = { offset: 0.62, easing: "cubic-bezier(.4,0,.3,1)" };
+
+    if (ending === "lift") {
+      // The number rises out of the scene and comes to the centre; the scene sinks away.
+      const start = `translate(${-dx}px, ${-dy}px) scale(${1 / sx}, ${1 / sy})`;
+      card.animate(
+        [
+          { transform: start, opacity: 0 },
+          {
+            transform: start,
+            opacity: 1,
+            offset: 0.1,
+            easing: "cubic-bezier(.3,.7,.2,1)",
+          },
+          { transform: `translateY(-6%) scale(${PEAK})`, opacity: 1, ...ease },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: ZOOM_MS },
+      );
+      for (const e of handoff!.fade)
+        e.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: ZOOM_MS * 0.1,
+          fill: "forwards",
+        });
+      scene.animate(
+        [
+          { transform: "none", opacity: 1, filter: "none" },
+          {
+            transform: "translateY(7%) scale(.9)",
+            opacity: 0,
+            filter: "blur(4px)",
+          },
+        ],
+        { duration: ZOOM_MS * 0.7, easing: "ease-in", fill: "forwards" },
+      );
+      return;
+    }
+
+    // The camera moves in on the number: the scene grows around it while the result
+    // card follows the same path, then the scene gives way to the bare number.
+    const sb = scene.getBoundingClientRect();
+    scene.style.transformOrigin = `${from.left + from.width / 2 - sb.left}px ${from.top + from.height / 2 - sb.top}px`;
+    // Every keyframe lists the same functions in the same order (the turn before the
+    // scale), so scene and card interpolate alike and stay on top of each other.
+    const turn = ending === "swirl" ? -14 : 0;
+    const move = (x: number, y: number, deg: number, kx: number, ky: number) =>
+      `translate(${x}px, ${y}px) rotate(${deg}deg) scale(${kx}, ${ky})`;
+    scene.animate(
+      [
+        { transform: move(0, 0, 0, 1, 1) },
+        { transform: move(dx, dy, turn, sx * PEAK, sy * PEAK), ...ease },
+        { transform: move(dx, dy, 0, sx, sy) },
+      ],
+      timing,
+    );
     card.animate(
       [
-        { transform: start, opacity: 0 },
-        {
-          transform: start,
-          opacity: 1,
-          offset: 0.22,
-          easing: "cubic-bezier(.3,.7,.2,1)",
-        },
-        { transform: "none", opacity: 1 },
+        { transform: move(-dx, -dy, 0, 1 / sx, 1 / sy) },
+        { transform: move(0, 0, turn, PEAK, PEAK), ...ease },
+        { transform: move(0, 0, 0, 1, 1) },
       ],
-      { duration: HANDOFF_MS },
+      { duration: ZOOM_MS },
     );
-    for (const e of handoff!.fade)
-      e.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: HANDOFF_MS * 0.22,
-        fill: "forwards",
-      });
-  }, [phase, id]);
+    // The scene blurs as the camera moves, so where its digits are spaced differently
+    // from the bare number (tiles, candles, stockings) they melt away rather than doubling.
+    // Through glass or a doorway it also brightens, as if passing through.
+    const through = ending === "through";
+    scene.animate(
+      [
+        { filter: "none" },
+        {
+          filter: through ? "blur(10px) brightness(1.5)" : "blur(7px)",
+          offset: through ? 0.55 : 0.5,
+        },
+        { filter: through ? "blur(10px) brightness(1.5)" : "blur(7px)" },
+      ],
+      timing,
+    );
+    fade(scene, through ? 0.2 : 0.25, through ? 0.55 : 0.6, false);
+    fade(card, through ? 0.22 : 0.3, through ? 0.5 : 0.58, true);
+  }, [phase, id, ending]);
 
-  // Fade the animation away, then show the number in a neutral card.
+  // Clear the animation once its number has reached the centre, then form the card.
   useEffect(() => {
     if (phase !== "reveal" || !id) return;
     const host = fxRef.current;
-    host?.classList.add("fade-out");
     const clear = window.setTimeout(() => {
-      if (!host) return;
-      host.innerHTML = "";
-      host.classList.remove("fade-out");
-    }, 400);
+      if (host) host.innerHTML = "";
+    }, ZOOM_MS + 50);
     const next = window.setTimeout(
       () => advance(id, "reveal", "color"),
-      REVEAL_PAUSE_MS,
+      REVEAL_MS,
     );
     return () => {
       window.clearTimeout(clear);
       window.clearTimeout(next);
     };
   }, [phase, id]);
-
-  // Change the neutral card to the band colour with the effect matched to the animation.
+  // Form the card around the bare number in the band colour with the effect matched to the animation.
   useEffect(() => {
     if (phase !== "color" || !show) return;
     const card = cardRef.current;
@@ -225,7 +305,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     let live = true;
     let limit = 0;
     // The colour change always ends: if an effect fails or overruns, show the band
-    // colour anyway rather than leave the number on the neutral card.
+    // colour anyway rather than leave the number without its card.
     void Promise.race([
       colorize(
         card,
