@@ -233,7 +233,7 @@ describe("persisted draw lifecycle", () => {
     const legacy = parseState(
       JSON.stringify({ ...pending, drawDurationMs: undefined }),
     );
-    expect(legacy.drawDurationMs).toBe(1000);
+    expect(legacy.drawDurationMs).toBe(DRAW_DURATION);
     expect(legacy.pending?.revealAt).toBe(5200);
   });
   it("uses the saved duration only for draws started with that setting", () => {

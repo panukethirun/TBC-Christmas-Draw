@@ -48,7 +48,7 @@ export interface DrawState {
 export const STORAGE_KEY = "noel-church-lucky-draw-v1";
 export const DEFAULT_PRIZE = "ของขวัญคริสต์มาส";
 const DEFAULT_ALL_GUEST_WEIGHT = 70;
-export const DRAW_DURATION = 1000;
+export const DRAW_DURATION = 1500;
 export const MIN_DRAW_SECONDS = 0.1;
 export const MAX_DRAW_SECONDS = 60;
 export const DRAW_SECONDS_STEP = 0.001;

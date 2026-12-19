@@ -166,7 +166,7 @@ test("Live Draw has a music toggle and fills the Admin workspace", async ({
   await expect(audio).toHaveJSProperty("paused", true);
 });
 
-test("All settings save a custom split and reset to 70:30 with a one-second animation", async ({
+test("All settings save a custom split and reset to 70:30 with a 1.5-second animation", async ({
   page,
 }) => {
   await participants(page, 1, 0);
@@ -174,10 +174,10 @@ test("All settings save a custom split and reset to 70:30 with a one-second anim
   const seconds = page.getByRole("spinbutton", { name: "ระยะเวลาแอนิเมชัน" });
   const timingToggle = page.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" });
   await expect(guests).toHaveValue("70");
-  await expect(timingToggle).toHaveText("1 วิ");
+  await expect(timingToggle).toHaveText("1.5 วิ");
   await expect(seconds).toBeHidden();
   await timingToggle.click();
-  await expect(seconds).toHaveValue("1");
+  await expect(seconds).toHaveValue("1.5");
   await guests.fill("85");
   await guests.press("Enter");
   await expect(
@@ -194,7 +194,7 @@ test("All settings save a custom split and reset to 70:30 with a one-second anim
   await page.getByRole("button", { name: "เริ่มใหม่ทั้งหมด" }).click();
   await page.getByRole("button", { name: "ยืนยันรีเซ็ตทั้งหมด" }).click();
   await expect(guests).toHaveValue("70");
-  await expect(timingToggle).toHaveText("1 วิ");
+  await expect(timingToggle).toHaveText("1.5 วิ");
   await expect(timingToggle).toBeDisabled();
 });
 
