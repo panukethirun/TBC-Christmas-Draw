@@ -96,6 +96,15 @@ Service Worker เปิดใช้งานใน production build เท่�
 
 นำโฟลเดอร์ `dist/` ไปโฮสต์บน static host ได้ โดยตั้งให้ URL ที่ไม่พบไฟล์ เช่น `/presentation` fallback มาที่ `/index.html` ก่อนเปิดครั้งแรก
 
+### Deploy ขึ้น Vercel
+
+`vercel.json` ตั้งค่าไว้แล้ว: build ด้วย `npm run build`, ส่งออก `dist/`, ทุก URL ที่ไม่ใช่ไฟล์ (เช่น `/presentation`) fallback ไป `/index.html`, ไฟล์ Service Worker ไม่ถูก cache ค้าง และข้ามการดาวน์โหลด Electron ตอนติดตั้ง
+
+- ผ่าน Git: push repo ขึ้น GitHub/GitLab แล้ว Import Project ใน Vercel ไม่ต้องแก้ค่าใด ๆ
+- ผ่าน CLI: `npx vercel` (preview) หรือ `npx vercel --prod`
+
+ข้อมูลยังเก็บใน LocalStorage ของแต่ละเบราว์เซอร์เหมือนเดิม — เปิด Admin และ Presentation บนเครื่องและเบราว์เซอร์เดียวกันจึงจะซิงก์กัน การเปลี่ยนโดเมน (เช่นจาก `*.vercel.app` เป็นโดเมนจริง) ถือเป็นคนละ origin ข้อมูลจะไม่ตามไป
+
 ## ทดสอบ
 
 ```bash
