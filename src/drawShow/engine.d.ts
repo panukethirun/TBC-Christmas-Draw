@@ -22,6 +22,17 @@ export interface Handoff {
   rect: { left: number; top: number; width: number; height: number } | null;
   fade: Element[];
   exact: boolean;
+  /** How the number looks in the scene; null when it is drawn on a canvas. */
+  look: NumberLook | null;
+}
+export interface NumberLook {
+  color: string;
+  textShadow: string;
+  bgColor?: string;
+  bgImage?: string;
+  bgSize?: string;
+  bgPosition?: string;
+  bgRepeat?: string;
 }
 export function takeHandoff(): Handoff | null;
 export function digitsRect(e: Element): {

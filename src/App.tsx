@@ -393,7 +393,7 @@ function DrawDisplay({
             )}
             <div
               ref={cardRef}
-              className={`result-card ${revealed ? "is-new" : ""} ${bare ? "is-bare" : ""} ${bare && showing.phase === "reveal" ? "is-glow" : ""}`}
+              className={`result-card ${revealed ? "is-new" : ""} ${bare ? "is-bare" : ""}`}
               style={
                 {
                   "--digit-scale": Math.min(

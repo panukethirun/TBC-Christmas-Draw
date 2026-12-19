@@ -16,6 +16,7 @@ import {
   supportsDrawShow,
   takeHandoff,
 } from "./engine";
+import type { NumberLook } from "./engine";
 import { animationForAward } from "./sequence";
 import "./drawShow.css";
 
@@ -41,6 +42,29 @@ export interface DrawShow {
   award: Award;
   index: number;
   phase: DrawShowPhase;
+}
+
+// The zoomed number keeps the look it had in the scene (ink, shadow, the paper or tile
+// behind it) until the colour effect forms the card; see .winning-number.is-bare.
+const LOOK_VARS: [keyof NumberLook, string][] = [
+  ["color", "--look-color"],
+  ["textShadow", "--look-text-shadow"],
+  ["bgColor", "--look-bg-color"],
+  ["bgImage", "--look-bg-image"],
+  ["bgSize", "--look-bg-size"],
+  ["bgPosition", "--look-bg-position"],
+  ["bgRepeat", "--look-bg-repeat"],
+];
+function applyLook(number: HTMLElement, look: NumberLook | null | undefined) {
+  for (const [key, name] of LOOK_VARS) {
+    const value = look?.[key];
+    if (value) number.style.setProperty(name, value);
+    else number.style.removeProperty(name);
+  }
+  // A number on a backing is a piece of that paper or tile: it casts the card's shadow.
+  if (look?.bgColor || look?.bgImage)
+    number.style.setProperty("--look-box-shadow", "0 12px 28px #061f1a4d");
+  else number.style.removeProperty("--look-box-shadow");
 }
 
 const reducedMotion = () =>
@@ -154,7 +178,8 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     // Replace the CSS pop-in, which would start the card from the centre again.
     card.style.animation = "none";
     // Digits to digits: the result card's number lines up with the number in the scene.
-    const number = card.querySelector(".winning-number");
+    const number = card.querySelector<HTMLElement>(".winning-number");
+    if (number) applyLook(number, handoff?.look);
     const to = number ? digitsRect(number) : card.getBoundingClientRect();
     const cb = card.getBoundingClientRect();
     card.style.transformOrigin = `${to.left + to.width / 2 - cb.left}px ${to.top + to.height / 2 - cb.top}px`;

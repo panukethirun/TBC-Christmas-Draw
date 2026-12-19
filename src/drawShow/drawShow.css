@@ -1442,16 +1442,14 @@
   margin-left: 0.7em;
   background: #6b4423;
 }
-/* The number in the scene: bare, cream with a soft gold glow, like the number the
-   result card takes over with; no frame, so no card shows before the colour step. */
+/* The number in the scene: bare cream with a plain shadow, no frame, so no card shows
+   before the colour step. The result card copies whatever look a scene gives it. */
 .draw-fx .card.bare {
   background: none;
   border-color: transparent;
   box-shadow: none;
   color: #fff6dd;
-  text-shadow:
-    0 0 0.16em #ffd76e80,
-    0 0.03em 0.08em #0009;
+  text-shadow: 0 0.03em 0.08em #0009;
 }
 /* Where the number is printed on paper: the jigsaw pieces and the pop-up sign. */
 .draw-fx .card.paper {
@@ -2151,4 +2149,1195 @@
   height: 100%;
   display: block;
   filter: drop-shadow(0 6px 10px #0006);
+}
+/* N16 hand in a glass jar */
+.draw-fx .jarw,
+.draw-fx .blw,
+.draw-fx .crw {
+  position: relative;
+}
+.draw-fx .jar-glass {
+  position: absolute;
+  left: 3em;
+  top: 5em;
+  width: 8em;
+  height: 9em;
+}
+.draw-fx .jar-glass svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.draw-fx .jar-glass.back svg {
+  filter: drop-shadow(0 0.3em 0.5em #0006);
+}
+.draw-fx .jar-slip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.25em;
+  height: 0.42em;
+  margin: -0.21em 0 0 -0.625em;
+  border-radius: 0.21em;
+  background: linear-gradient(180deg, #fffaf0, #e8dcbc);
+  box-shadow:
+    inset 0 0 0 0.03em #c9b48a,
+    0 0.04em 0.06em #0004;
+}
+.draw-fx .jar-slip.g {
+  background: linear-gradient(180deg, #f7e3a6, #d8bc83);
+}
+.draw-fx .jar-slip::after {
+  content: "";
+  position: absolute;
+  left: 44%;
+  width: 12%;
+  top: 0;
+  bottom: 0;
+  background: #c9a24f;
+}
+.draw-fx .jar-slip.held {
+  left: 50%;
+  top: auto;
+  bottom: 0.1em;
+  margin: 0 0 0 -0.625em;
+  transform: rotate(8deg);
+  opacity: 0;
+}
+.draw-fx .jar-arm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.4em;
+  height: 30em;
+}
+.draw-fx .jar-arm .sleeve {
+  position: absolute;
+  left: 0.3em;
+  right: 0.3em;
+  top: 0;
+  bottom: 3em;
+  background: linear-gradient(90deg, #1f4d3b, #2f6b52 45%, #1f4d3b);
+}
+.draw-fx .jar-arm svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3.36em;
+  display: block;
+}
+.draw-fx .jar-hold,
+.draw-fx .bl-hold,
+.draw-fx .cr-hold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.draw-fx .jar-hold {
+  top: 2.4em;
+}
+.draw-fx .jar-note {
+  position: relative;
+  padding: 0.35em 0.9em 0.45em;
+  background: linear-gradient(180deg, #fffaf0, #efe3c4);
+  border-radius: 0.12em;
+  box-shadow:
+    0 0.25em 0.6em #0007,
+    inset 0 0 0 0.05em #d8bc83;
+}
+.draw-fx .jar-note::before,
+.draw-fx .jar-note::after {
+  content: "";
+  position: absolute;
+  left: 0.3em;
+  right: 0.3em;
+  top: 0.14em;
+  height: 0.12em;
+  background: repeating-linear-gradient(
+    90deg,
+    #c9a24f 0 0.5em,
+    transparent 0.5em 0.7em
+  );
+  opacity: 0.6;
+}
+.draw-fx .jar-note::after {
+  top: auto;
+  bottom: 0.14em;
+}
+.draw-fx .jar-note .card.bare {
+  color: #163e33;
+  text-shadow: none;
+}
+/* N17 balloon shooting */
+.draw-fx .bln {
+  position: absolute;
+  filter: drop-shadow(0 0.15em 0.2em #0005);
+}
+.draw-fx .bln svg,
+.draw-fx .bl-gun svg,
+.draw-fx .bl-aim svg,
+.draw-fx .ex-pencil svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.draw-fx .bl-gun {
+  position: absolute;
+  width: 1.8em;
+  height: 5.4em;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 0.15em 0.25em #0007);
+}
+.draw-fx .bl-aim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2em;
+  height: 2em;
+  filter: drop-shadow(0 0 0.15em #ffd76e);
+}
+.draw-fx .bl-cork {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.4em;
+  height: 0.4em;
+  margin: -0.2em 0 0 -0.2em;
+  border-radius: 50%;
+  background: #e8dcbc;
+  box-shadow: 0 0 0.25em #fff8;
+}
+.draw-fx .bl-shred {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.38em;
+  height: 0.24em;
+  margin: -0.12em 0 0 -0.19em;
+  border-radius: 0.06em;
+}
+.draw-fx .bl-flash {
+  position: absolute;
+  width: 2.8em;
+  height: 2.8em;
+  background: #ffe7a8;
+  clip-path: polygon(
+    50% 0,
+    60% 35%,
+    98% 20%,
+    66% 50%,
+    98% 80%,
+    60% 65%,
+    50% 100%,
+    40% 65%,
+    2% 80%,
+    34% 50%,
+    2% 20%,
+    40% 35%
+  );
+}
+/* N18 claw machine */
+.draw-fx .crw {
+  filter: drop-shadow(0 0.4em 0.8em #0008);
+}
+.draw-fx .cr-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2em;
+  border-radius: 0.7em 0.7em 0.2em 0.2em;
+  background: linear-gradient(180deg, #2f6b52, #163e33);
+  box-shadow: inset 0 0 0 0.12em #c9a24f;
+  display: grid;
+  place-items: center;
+  color: #f1d79a;
+}
+.draw-fx .cr-top span {
+  font:
+    600 1.15em/1 "Dancing Script",
+    cursive;
+}
+.draw-fx .cr-top::before {
+  content: "";
+  position: absolute;
+  inset: 0.28em 0.38em;
+  border: 0.14em dotted #ffe7a8;
+  border-radius: 0.5em 0.5em 0.1em 0.1em;
+  animation: dfx-crBlink 0.32s steps(1) infinite;
+}
+@keyframes dfx-crBlink {
+  50% {
+    border-color: #b08a3e;
+  }
+}
+.draw-fx .cr-glass {
+  position: absolute;
+  isolation: isolate;
+  left: 0.5em;
+  top: 2em;
+  width: 11em;
+  height: 10.6em;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0d1c17ee, #163e33dd);
+  box-shadow:
+    inset 0 0 0 0.2em #5b4128,
+    inset 0 0 1.2em #0009;
+}
+.draw-fx .cr-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    #ffffff14 31% 38%,
+    transparent 39% 60%,
+    #ffffff0d 61% 64%,
+    transparent 65%
+  );
+}
+.draw-fx .cr-rail {
+  position: absolute;
+  left: 0.2em;
+  right: 0.2em;
+  top: 0.2em;
+  height: 0.25em;
+  background: #c9a24f;
+  box-shadow: 0 0.05em 0.1em #0008;
+}
+.draw-fx .cr-ball,
+.draw-fx .cr-half {
+  position: absolute;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #fffa 0, #fff0 35%), var(--c, #d9b45a);
+  box-shadow:
+    inset -0.14em -0.18em 0.3em #0006,
+    0 0.06em 0.1em #0007;
+}
+.draw-fx .cr-claw {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 2.4em;
+  height: 2.56em;
+}
+.draw-fx .cr-claw svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.draw-fx .cr-claw .cable {
+  position: absolute;
+  left: calc(50% - 0.05em);
+  bottom: 100%;
+  width: 0.1em;
+  background: #d8bc83;
+}
+.draw-fx .cr-claw .cable::before {
+  content: "";
+  position: absolute;
+  left: -0.55em;
+  top: -0.15em;
+  width: 1.2em;
+  height: 0.45em;
+  border-radius: 0.1em;
+  background: #8e6a2b;
+  box-shadow: inset 0 0 0 0.06em #c9a24f;
+}
+.draw-fx .cr-claw .cr-ball.held {
+  left: 0.55em;
+  top: 1.03em;
+  opacity: 0;
+}
+.draw-fx .cr-base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12.6em;
+  height: 2.4em;
+  border-radius: 0.2em 0.2em 0.5em 0.5em;
+  background: linear-gradient(180deg, #5b4128, #3b2a18);
+  box-shadow: inset 0 0.12em 0 #c9a24f;
+}
+.draw-fx .cr-base .slot {
+  position: absolute;
+  right: 1.2em;
+  top: 0.55em;
+  width: 2.6em;
+  height: 1.3em;
+  border-radius: 0.2em;
+  background: #0d1c17;
+  box-shadow: inset 0 0 0 0.08em #c9a24f;
+}
+.draw-fx .cr-stick {
+  position: absolute;
+  left: 2.2em;
+  top: 0.55em;
+  width: 0.22em;
+  height: 1.1em;
+  background: #cfd6d4;
+  transform-origin: 50% 100%;
+}
+.draw-fx .cr-stick b {
+  position: absolute;
+  left: -0.29em;
+  top: -0.4em;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #fff8, transparent 45%), #c9a24f;
+}
+.draw-fx .cr-btn {
+  position: absolute;
+  left: 4em;
+  top: 0.75em;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  background: #e6c98c;
+  box-shadow: inset 0 -0.1em 0 #8e6a2b;
+}
+.draw-fx .cr-half {
+  margin: -0.65em 0 0 -0.65em;
+}
+.draw-fx .cr-half.t {
+  clip-path: inset(0 0 50% 0);
+}
+.draw-fx .cr-half.b {
+  clip-path: inset(50% 0 0 0);
+}
+.draw-fx .cr-glow {
+  position: absolute;
+  width: 5em;
+  height: 5em;
+  margin: -2.5em 0 0 -2.5em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe7a8cc, #ffe7a800 65%);
+}
+/* N19 maths quiz */
+.draw-fx .exw {
+  position: relative;
+  width: 20em;
+  box-sizing: border-box;
+  padding: 1em 1.5em 1.3em;
+  color: #163e33;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 1.45em,
+      #c9d8e333 1.45em 1.5em
+    ),
+    #f7f0de;
+  border-radius: 0.25em;
+  box-shadow:
+    0 0.5em 1.2em #0008,
+    inset 0 0 0 0.06em #d8bc83;
+}
+.draw-fx .ex-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.3em;
+  border-bottom: 0.18em double #c9a24f;
+}
+.draw-fx .ex-head b {
+  font:
+    700 0.95em "Noto Sans Thai",
+    sans-serif;
+}
+.draw-fx .ex-head i {
+  font:
+    600 1.25em/1 "Dancing Script",
+    cursive;
+  color: #8e6a2b;
+}
+.draw-fx .ex-q {
+  margin-top: 0.7em;
+  font:
+    800 1.9em/1.25 Manrope,
+    sans-serif;
+  white-space: nowrap;
+}
+.draw-fx .ex-q small {
+  font:
+    700 0.45em "Noto Sans Thai",
+    sans-serif;
+  color: #7a5a2a;
+  margin-right: 0.5em;
+  vertical-align: middle;
+}
+.draw-fx .ex-tip {
+  margin: 0.2em 0 0.8em;
+  font:
+    400 0.78em "Noto Sans Thai",
+    sans-serif;
+  color: #7a5a2a;
+}
+.draw-fx .ex-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55em 1.2em;
+}
+.draw-fx .ex-o {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.15em 0.35em;
+}
+.draw-fx .ex-o b {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  border: 0.11em solid #5b4128;
+  display: grid;
+  place-items: center;
+  font:
+    700 0.85em/1 Manrope,
+    sans-serif;
+  color: #5b4128;
+}
+.draw-fx .ex-o b.on {
+  background: #163e33;
+  border-color: #163e33;
+  color: #f7f0de;
+}
+.draw-fx .ex-o span {
+  font:
+    800 1.75em/1.1 Manrope,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.draw-fx .ex-ink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.draw-fx .ex-ink path {
+  fill: none;
+  stroke: #3b3b3b;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.88;
+}
+.draw-fx .ex-pencil {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  height: 6.25em;
+  transform-origin: 50% 97.3%;
+  filter: drop-shadow(0.15em 0.2em 0.15em #0005);
+}
+/* N20 ice rink */
+.draw-fx .skw,
+.draw-fx .ckw,
+.draw-fx .sfw,
+.draw-fx .crlw,
+.draw-fx .cow {
+  position: relative;
+}
+.draw-fx .sk-ice {
+  position: absolute;
+  inset: 0.6em 0.3em;
+  border-radius: 5em;
+  background:
+    linear-gradient(105deg, transparent 38%, #ffffff1f 44%, transparent 52%),
+    radial-gradient(ellipse at 50% 40%, #6d8388, #3f5459 72%, #2e3f43);
+  box-shadow:
+    inset 0 0 0 0.3em #eef3f2,
+    inset 0 0 1.5em #0006,
+    0 0.4em 1em #0007;
+}
+.draw-fx .sk-hold,
+.draw-fx .ck-hold,
+.draw-fx .sf-hold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.draw-fx .sk-hold {
+  top: 4.9em;
+}
+/* The number carved into the ice: white grooves with a cool rim, no warm glow. */
+.draw-fx .card.bare.ice {
+  color: #f4fbfd;
+  text-shadow:
+    0 0.025em 0 #9fb4ba,
+    0 -0.02em 0 #ffffff,
+    0 0 0.1em #ffffff66;
+}
+.draw-fx .sk-glint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.2em;
+  height: 1.2em;
+  background: #ffffff;
+  clip-path: polygon(
+    50% 0,
+    58% 42%,
+    100% 50%,
+    58% 58%,
+    50% 100%,
+    42% 58%,
+    0 50%,
+    42% 42%
+  );
+  opacity: 0;
+}
+.draw-fx .sk-boot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3.2em;
+  height: 2.8em;
+  transform-origin: 50% 91.4%;
+  filter: drop-shadow(0 0.15em 0.15em #0006);
+}
+.draw-fx .sk-boot svg,
+.draw-fx .ck-crown svg,
+.draw-fx .sf-w svg,
+.draw-fx .sf-sc svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+/* N21 Christmas cracker */
+.draw-fx .ck-half {
+  position: absolute;
+  top: 3.8em;
+  width: 6em;
+  height: 2.4em;
+  filter: drop-shadow(0 0.2em 0.3em #0007);
+}
+.draw-fx .ck-half.l {
+  left: 4em;
+}
+.draw-fx .ck-half.r {
+  left: 10em;
+}
+.draw-fx .ck-in {
+  position: absolute;
+  inset: 0;
+}
+.draw-fx .ck-half.r .ck-in {
+  transform: scaleX(-1);
+}
+.draw-fx .ck-end,
+.draw-fx .ck-tube {
+  position: absolute;
+  background:
+    radial-gradient(circle, #fff8 0 0.1em, transparent 0.12em) 0 0 / 0.8em 0.8em,
+    linear-gradient(180deg, #ecd391, #c9a24f 55%, #a8843c);
+}
+.draw-fx .ck-end {
+  left: 0;
+  top: -0.25em;
+  width: 2.6em;
+  height: 2.9em;
+  clip-path: polygon(
+    0% 0%,
+    10% 6%,
+    0% 12%,
+    10% 18%,
+    0% 24%,
+    10% 30%,
+    0% 36%,
+    10% 42%,
+    0% 48%,
+    10% 54%,
+    0% 60%,
+    10% 66%,
+    0% 72%,
+    10% 78%,
+    0% 84%,
+    10% 90%,
+    0% 100%,
+    35% 100%,
+    52% 66%,
+    62% 66%,
+    82% 92%,
+    100% 92%,
+    100% 8%,
+    82% 8%,
+    62% 34%,
+    52% 34%,
+    35% 0%
+  );
+}
+/* Each half reaches past the middle, so the cracker stretches in one piece until it snaps. */
+.draw-fx .ck-tube {
+  left: 2.5em;
+  right: -0.6em;
+  top: 0;
+  bottom: 0;
+}
+.draw-fx .ck-tube::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0.9em;
+  width: 0.7em;
+  background: #2f6b52;
+  box-shadow:
+    inset 0.08em 0 0 #e6c98c,
+    inset -0.08em 0 0 #e6c98c;
+}
+.draw-fx .ck-hold {
+  top: 5em;
+}
+.draw-fx .ck-crown {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.4em;
+  height: 1.2em;
+}
+/* N22 paper snowflake */
+.draw-fx .sf-flake {
+  position: absolute;
+  inset: 0;
+}
+.draw-fx .sf-w {
+  position: absolute;
+  left: -0.4em;
+  top: -0.4em;
+  width: 16.8em;
+  height: 16.8em;
+}
+.draw-fx .sf-w path {
+  fill: #f7f3e8;
+  stroke: #d8cdb4;
+  stroke-width: 0.8;
+}
+.draw-fx .sf-w:first-child {
+  filter: drop-shadow(0 0.15em 0.3em #0006);
+}
+.draw-fx .sf-hold {
+  top: 8em;
+}
+/* Ink printed on paper (the snowflake). */
+.draw-fx .card.bare.ink {
+  color: #163e33;
+  text-shadow: none;
+}
+.draw-fx .sf-sc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3em;
+  height: 2em;
+  transform-origin: 73% 50%;
+  filter: drop-shadow(0 0.1em 0.15em #0007);
+}
+.draw-fx .sf-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.6em;
+  height: 0.5em;
+  margin: -0.25em 0 0 -0.3em;
+  background: #f7f3e8;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+/* N23 carol sheet music */
+.draw-fx .crl-sheet {
+  position: absolute;
+  left: 0.2em;
+  right: 0.2em;
+  top: 1em;
+  height: 6em;
+  border-radius: 0.25em;
+  background:
+    repeating-linear-gradient(
+        180deg,
+        transparent 0 0.62em,
+        #8e6a2b99 0.62em 0.68em
+      )
+      0 1.05em / 100% 3.4em no-repeat,
+    #f6efdc;
+  box-shadow:
+    0 0.4em 1em #0008,
+    inset 0 0 0 0.06em #d8bc83;
+  perspective: 30em;
+}
+.draw-fx .crl-note {
+  position: absolute;
+  font:
+    700 2.4em/1 "Segoe UI Symbol",
+    "Noto Sans Symbols 2",
+    serif;
+  color: #2f6b52;
+  transition: color 0.2s;
+}
+.draw-fx .crl-note.lit {
+  color: #a8843c;
+}
+.draw-fx .crl-head {
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+  bottom: 0.4em;
+  width: 0.14em;
+  border-radius: 0.07em;
+  background: #c9a24f;
+  opacity: 0;
+}
+.draw-fx .crl-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2.75em;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 800;
+  font-family: Manrope, sans-serif;
+  line-height: 1.1;
+  color: #163e33;
+}
+.draw-fx .crl-row span {
+  opacity: 0;
+}
+.draw-fx .crl-row span.on {
+  opacity: 1;
+}
+.draw-fx .crl-ring {
+  position: absolute;
+  width: 3em;
+  height: 3em;
+  border-radius: 50%;
+  border: 0.15em solid #c9a24f;
+}
+/* N24 hot cocoa */
+.draw-fx .co-handle {
+  position: absolute;
+  left: 13.2em;
+  top: 5em;
+  width: 3.6em;
+  height: 3em;
+  border: 0.7em solid #ece2c8;
+  border-left: none;
+  border-radius: 0 1.5em 1.5em 0;
+  filter: drop-shadow(0 0.2em 0.3em #0007);
+}
+.draw-fx .co-mug {
+  position: absolute;
+  left: 2em;
+  top: 0.5em;
+  width: 12em;
+  height: 12em;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    #5b3a22 0 85%,
+    #f4ecd6 86% 95%,
+    #d8cdb4 100%
+  );
+  box-shadow: 0 0.4em 1em #0008;
+}
+.draw-fx .co-foam {
+  position: absolute;
+  inset: 1.25em;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 45% 40%, #f7ead0, #ead3aa 62%, #c89c6a);
+}
+.draw-fx .co-swirl {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    #ffffff00 0 22deg,
+    #ffffff40 26deg,
+    #ffffff00 30deg 60deg
+  );
+  mask: radial-gradient(circle, transparent 18%, #000 60%);
+}
+.draw-fx .co-hold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+/* Cocoa powder dusted through a stencil onto the foam. */
+.draw-fx .card.bare.cocoa {
+  color: #6b4423;
+  text-shadow:
+    0.02em 0.01em 0.03em #7a4e2c99,
+    -0.02em -0.01em 0.03em #7a4e2c99;
+}
+.draw-fx .co-sten {
+  position: absolute;
+  left: 1.6em;
+  top: 0.1em;
+  width: 12.8em;
+  height: 12.8em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f1d79a, #c9a24f 60%, #8e6a2b);
+  box-shadow:
+    0 0.3em 0.6em #0007,
+    inset 0 0 0 0.2em #e6c98c;
+}
+.draw-fx .co-sten::after {
+  content: "";
+  position: absolute;
+  right: -1.4em;
+  top: 2em;
+  width: 2.4em;
+  height: 1.2em;
+  border-radius: 0.3em;
+  background: #c9a24f;
+  box-shadow: inset 0 0 0 0.12em #e6c98c;
+  transform: rotate(-30deg);
+}
+.draw-fx .co-dust {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #6b442399 0 0.05em, transparent 0.06em) 0 0 / 0.3em
+      0.3em,
+    #7a4e2c;
+  opacity: 0;
+}
+.draw-fx .co-cut {
+  position: absolute;
+  font-size: 1.2em;
+  line-height: 1;
+  color: #5b4128;
+  transform: translate(-50%, -50%);
+}
+.draw-fx .co-sift {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5em;
+  height: 5em;
+  border-radius: 50%;
+  border: 0.3em solid #cfd6d4;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #cfd6d4aa 0 0.05em,
+      transparent 0.05em 0.28em
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #cfd6d4aa 0 0.05em,
+      transparent 0.05em 0.28em
+    ),
+    #3b2a18cc;
+  box-shadow: 0 0.3em 0.5em #0007;
+}
+.draw-fx .co-sift::after {
+  content: "";
+  position: absolute;
+  left: 4.4em;
+  top: -1.6em;
+  width: 4em;
+  height: 0.45em;
+  border-radius: 0.2em;
+  background: #8e6a2b;
+  transform: rotate(-35deg);
+  transform-origin: 0 50%;
+}
+/* N25 baking gingerbread / N26 out of the oven: a cream enamel oven */
+.draw-fx .bkw,
+.draw-fx .owk {
+  position: relative;
+}
+.draw-fx .bk-oven,
+.draw-fx .ow-oven {
+  position: absolute;
+  border-radius: 0.7em;
+  background: linear-gradient(180deg, #f4ecd6, #ddd0b0);
+  box-shadow:
+    inset 0 0 0 0.15em #c9a24f,
+    0 0.4em 1em #0008;
+}
+.draw-fx .bk-oven {
+  inset: 0;
+}
+.draw-fx :is(.bk-oven, .ow-oven) .knob {
+  position: absolute;
+  top: 0.5em;
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f6e2a8, #b08a3e);
+  box-shadow: 0 0.06em 0.1em #0006;
+}
+.draw-fx .bk-oven .knob.a {
+  left: 1.2em;
+}
+.draw-fx .bk-oven .knob.b {
+  left: 2.8em;
+}
+.draw-fx .bk-oven .bar {
+  position: absolute;
+  left: 3em;
+  right: 3em;
+  top: 2.5em;
+  height: 0.35em;
+  border-radius: 0.2em;
+  background: #c9a24f;
+  box-shadow: 0 0.08em 0.1em #0005;
+}
+/* The timer: a dial whose pointer winds back to zero, then rings. */
+.draw-fx .bk-dial {
+  position: absolute;
+  right: 1.2em;
+  top: 0.3em;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background:
+    linear-gradient(#5b4128, #5b4128) 50% 12% / 0.12em 0.6em no-repeat,
+    radial-gradient(circle, #fffaf0 55%, #c9a24f 57%);
+  box-shadow: 0 0.06em 0.1em #0006;
+}
+.draw-fx .bk-ding {
+  position: absolute;
+  right: 0.6em;
+  top: 0.2em;
+  font-size: 1.4em;
+  color: #c9a24f;
+}
+.draw-fx .bk-win {
+  position: absolute;
+  left: 1.4em;
+  right: 1.4em;
+  top: 3.3em;
+  bottom: 1.2em;
+  overflow: hidden;
+  border-radius: 0.7em;
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    #6a3e1c,
+    #3a2210 70%,
+    #24150a
+  );
+  box-shadow:
+    inset 0 0 0 0.25em #3b2a18,
+    inset 0 0 1.4em #000a;
+}
+.draw-fx .bk-coil {
+  position: absolute;
+  left: 0.8em;
+  right: 0.8em;
+  height: 0.22em;
+  border-radius: 0.11em;
+  background: #d9773a;
+  box-shadow: 0 0 0.5em #ff9d4d99;
+}
+.draw-fx .bk-coil.t {
+  top: 0.6em;
+}
+.draw-fx .bk-coil.b {
+  bottom: 0.9em;
+  background: #5b4128;
+  box-shadow: none;
+  height: 0.18em;
+}
+.draw-fx .bk-heat {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 0.8em,
+    #ffd9a014 0.9em,
+    transparent 1.2em
+  );
+}
+.draw-fx .bk-hold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.draw-fx .bk-dough {
+  display: inline-block;
+  font:
+    800 1em/1.1 Manrope,
+    sans-serif;
+  text-shadow: 0 0.05em 0 #6b3a18;
+}
+/* Baked: a white icing line around each gingerbread digit. */
+/* Drawn as shadows, not a stroke, so the zoom carries the icing over. */
+.draw-fx .bk-dough.iced {
+  text-shadow:
+    0.022em 0 #fff6e8,
+    -0.022em 0 #fff6e8,
+    0 0.022em #fff6e8,
+    0 -0.022em #fff6e8,
+    0 0.06em 0.02em #3b2a18;
+}
+.draw-fx .bk-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    #ffffff18 34% 40%,
+    transparent 44%
+  );
+}
+.draw-fx .ow-oven {
+  left: 3em;
+  top: 0;
+  width: 12em;
+  height: 8.6em;
+  perspective: 20em;
+}
+.draw-fx .ow-oven .knob.a {
+  left: 1.2em;
+}
+.draw-fx .ow-oven .knob.b {
+  left: 2.8em;
+}
+.draw-fx .ow-oven .knob.c {
+  right: 1.2em;
+}
+.draw-fx .ow-cav,
+.draw-fx .ow-door {
+  position: absolute;
+  left: 1em;
+  right: 1em;
+  top: 2.2em;
+  bottom: 0.8em;
+  border-radius: 0.5em;
+}
+.draw-fx .ow-cav {
+  background: radial-gradient(
+    ellipse at 50% 70%,
+    #8a4f22,
+    #3a2210 70%,
+    #1c1008
+  );
+}
+.draw-fx .ow-door {
+  transform-origin: 50% 100%;
+  background: linear-gradient(180deg, #efe6cf, #d8cba9);
+  box-shadow: inset 0 0 0 0.12em #c9a24f;
+}
+.draw-fx .ow-door i {
+  position: absolute;
+  inset: 1em 1.2em 0.9em;
+  border-radius: 0.4em;
+  background: linear-gradient(135deg, #3a2210, #1c1008);
+  box-shadow: inset 0 0 0 0.15em #3b2a18;
+}
+.draw-fx .ow-hold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8.4em;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.draw-fx .ow-tray {
+  position: relative;
+  display: flex;
+  gap: 0.1em;
+  padding: 0.15em 0.3em;
+  border-radius: 0.12em;
+  background: linear-gradient(180deg, #8f969a, #5f676b);
+  box-shadow:
+    inset 0 0 0 0.04em #c4cacd,
+    0 0.08em 0.15em #0008;
+}
+.draw-fx .ow-man {
+  position: relative;
+  width: 1em;
+  height: 1.333em;
+}
+.draw-fx .ow-man svg,
+.draw-fx .ow-mitt svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+/* Icing on the gingerbread's belly; the tight brown box matches the body, so the zoom keeps it. */
+.draw-fx .ow-man b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1.1em;
+  width: fit-content;
+  margin: 0 auto;
+  background: #b5733a;
+  text-align: center;
+  font:
+    800 0.46em/1 Manrope,
+    sans-serif;
+  color: #fff6e8;
+  text-shadow: 0 0.04em 0 #6b3a18;
+}
+.draw-fx .ow-mitt {
+  position: absolute;
+  right: -0.55em;
+  top: 0.15em;
+  width: 0.75em;
+  height: 0.9em;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 0.05em 0.06em #0007);
+}
+.draw-fx .ow-cloud {
+  position: absolute;
+  width: 17em;
+  height: 7em;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fffaf0f2,
+    #fffaf0b0 55%,
+    #fffaf000
+  );
+  filter: blur(0.3em);
+  opacity: 0;
+}
+.draw-fx .ow-puff {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffaf0cc, #fffaf000);
 }

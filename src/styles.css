@@ -2902,52 +2902,22 @@ td {
 .result-card.is-new {
   animation: draw-result-in 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
-/* Bare reveal: the number alone, cream on the stage with a warm glow behind it, until the
-   colour effect forms the card around it. The glow fades as the card forms. */
+/* Bare reveal: the number keeps the look it had in the scene (see applyLook in
+   useDrawShow): its ink and shadow, and the paper or tile behind it as the card's
+   background, until the colour effect forms the card around it. No glow of its own. */
 .result-card.is-bare {
   isolation: isolate;
 }
 .winning-number.is-bare {
-  background: transparent;
+  background-color: var(--look-bg-color, transparent);
+  background-image: var(--look-bg-image, none);
+  background-size: var(--look-bg-size, auto);
+  background-position: var(--look-bg-position, 0 0);
+  background-repeat: var(--look-bg-repeat, repeat);
   border-color: transparent;
-  box-shadow: none;
-  color: #fff6dd;
-  text-shadow: 0 0.03em 0.08em #0009;
-  transition: text-shadow 0.5s;
-}
-.is-glow > .winning-number.is-bare {
-  text-shadow:
-    0 0 0.16em #ffd76e99,
-    0 0.03em 0.08em #0009;
-}
-.result-card.is-bare::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -45% -30%;
-  pointer-events: none;
-  background: radial-gradient(
-    closest-side,
-    #ffe7a85c,
-    #ffd76e24 55%,
-    #ffd76e00
-  );
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-.result-card.is-glow::before {
-  opacity: 1;
-  animation: draw-bare-glow 0.9s ease-out both;
-}
-@keyframes draw-bare-glow {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  box-shadow: var(--look-box-shadow, none);
+  color: var(--look-color, #fff6dd);
+  text-shadow: var(--look-text-shadow, 0 0.03em 0.08em #0009);
 }
 /* The coloured card: the band colour with a faint fall of snow, a fine gold double frame
    and a sprig of holly on two corners. The colour layers (.cl) get the same look, so the
