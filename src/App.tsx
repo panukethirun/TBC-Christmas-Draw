@@ -52,11 +52,19 @@ import {
   modes,
   numberLabel,
   remaining,
+  ribbonAwards,
   setBandColors,
   setCounts,
   STORAGE_KEY,
 } from "./domain";
-import type { Award, BandColor, Color, DrawState, Mode } from "./domain";
+import type {
+  AllSplit,
+  Award,
+  BandColor,
+  Color,
+  DrawState,
+  Mode,
+} from "./domain";
 import { transact, useDrawState } from "./store";
 import { useDrawShow } from "./drawShow/useDrawShow";
 import { ANIMATIONS, supportsDrawShow } from "./drawShow/engine";
@@ -431,11 +439,15 @@ function RecentAwards({
   strip = false,
 }: {
   state: DrawState;
-  /** Presentation: one row under the stage, the latest five, newest on the left. */
+  /** Presentation: one row under the stage of the five awards before the one on the
+      stage, newest on the left; the fifth is half in shadow when more follow. */
   strip?: boolean;
 }) {
   const awards = activeAwards(state).reverse();
-  const shown = strip ? awards.slice(0, 5) : awards;
+  const ribbon = ribbonAwards(state);
+  const shown = strip ? ribbon.awards : awards;
+  // Round of the first award shown, counting down from there.
+  const firstRound = awards.length - (awards[0] === shown[0] ? 0 : 1);
   return (
     <aside
       className={`presentation-history ${strip ? "winners-strip" : ""}`}
@@ -453,22 +465,23 @@ function RecentAwards({
           รางวัลที่ประกาศแล้ว
         </h2>
       </div>
-      {awards.length ? (
+      {shown.length ? (
         <ol
           className="presentation-history-list"
           tabIndex={strip ? undefined : 0}
-          aria-label={strip ? "5 รางวัลล่าสุด ล่าสุดก่อน" : "รางวัลที่ประกาศแล้ว ล่าสุดก่อน"}
+          aria-label={strip ? "รางวัลก่อนหน้า ล่าสุดก่อน" : "รางวัลที่ประกาศแล้ว ล่าสุดก่อน"}
         >
           {shown.map((award, index) => {
             const band = awardBand(award);
+            const fades = strip && ribbon.more && index === shown.length - 1;
             return (
-              <li key={award.id}>
+              <li key={award.id} className={fades ? "is-more" : undefined}>
                 {/* The Presentation ribbon shows numbers only; the round is
                     still read out to screen readers. */}
                 <span
                   className={`presentation-history-round ${strip ? "sr-only" : ""}`}
                 >
-                  รอบที่ {awards.length - index}
+                  รอบที่ {firstRound - index}
                 </span>
                 <span
                   className="presentation-history-number award-number"
@@ -483,7 +496,7 @@ function RecentAwards({
           })}
         </ol>
       ) : (
-        <p>ยังไม่มีรางวัลที่ประกาศ</p>
+        <p>{awards.length ? "ยังไม่มีรางวัลก่อนหน้า" : "ยังไม่มีรางวัลที่ประกาศ"}</p>
       )}
     </aside>
   );
@@ -922,9 +935,10 @@ export default function App() {
   const guestWeight = Number(guestWeightText);
   const guestWeightValid =
     guestWeightText.trim() !== "" && isAllGuestWeight(guestWeight);
-  const canDrawWithWeight = state.mode !== "all" || guestWeightValid;
+  const ratioSplit = state.mode === "all" && state.allSplit === "ratio";
+  const canDrawWithWeight = !ratioSplit || guestWeightValid;
   const pendingGuestWeight =
-    state.mode === "all" && guestWeightDraft !== null && guestWeightValid
+    ratioSplit && guestWeightDraft !== null && guestWeightValid
       ? guestWeight
       : undefined;
   const durationMs = Math.round(Number(drawSeconds) * 1000);
@@ -1086,6 +1100,15 @@ export default function App() {
   const closeDrawTiming = () => {
     if (!durationValid) setDrawSeconds(String(state.drawDurationMs / 1000));
     setShowDrawTiming(false);
+  };
+  const changeSplit = (allSplit: AllSplit) => {
+    if (allSplit === state.allSplit) return;
+    void run(
+      () => transact((s) => ({ ...s, allSplit })),
+      allSplit === "standard"
+        ? "ใช้แบบมาตรฐานแล้ว · ทุกสิทธิ์มีโอกาสเท่ากัน"
+        : "ใช้แบบปัน Ratio แล้ว",
+    );
   };
   const saveGuestWeight = () => {
     if (guestWeightDraft === null || !guestWeightValid) return;
@@ -1446,50 +1469,88 @@ export default function App() {
                         </div>
                         {state.mode === "all" && (
                           <>
-                            <div className="draw-rate-settings">
-                              <label htmlFor="all-guest-weight">
-                                โอกาสออก Guests
-                              </label>
-                              <div className="draw-value-input draw-rate-input">
-                                <input
-                                  id="all-guest-weight"
-                                  type="number"
-                                  inputMode="numeric"
-                                  min={0}
-                                  max={100}
-                                  step={1}
-                                  value={guestWeightText}
-                                  aria-invalid={!guestWeightValid}
-                                  aria-describedby={
-                                    guestWeightValid
-                                      ? undefined
-                                      : "all-guest-weight-error"
+                            <div
+                              className="split-selector"
+                              role="group"
+                              aria-label="วิธีสุ่ม All"
+                            >
+                              {(
+                                [
+                                  ["ratio", "ปัน Ratio"],
+                                  ["standard", "มาตรฐาน"],
+                                ] as const
+                              ).map(([id, name]) => (
+                                <button
+                                  key={id}
+                                  className={
+                                    state.allSplit === id ? "selected" : ""
                                   }
-                                  onChange={(e) =>
-                                    setGuestWeightDraft(e.target.value)
-                                  }
-                                  onBlur={saveGuestWeight}
-                                  onKeyDown={(e) => {
-                                    if (e.key === "Enter")
-                                      e.currentTarget.blur();
-                                  }}
-                                />
-                                <span>%</span>
-                              </div>
-                              <output htmlFor="all-guest-weight">
-                                Members{" "}
-                                {guestWeightValid
-                                  ? `${100 - guestWeight}%`
-                                  : "–"}
-                              </output>
+                                  aria-pressed={state.allSplit === id}
+                                  onClick={() => changeSplit(id)}
+                                >
+                                  {name}
+                                </button>
+                              ))}
                             </div>
-                            {!guestWeightValid && (
-                              <p
-                                className="field-hint field-error"
-                                id="all-guest-weight-error"
-                              >
-                                กรอกเปอร์เซ็นต์ Guests เป็นจำนวนเต็ม 0–100
+                            {state.allSplit === "standard" ? (
+                              <p className="field-hint split-hint">
+                                ทุกสิทธิ์มีโอกาสเท่ากัน
+                                {totalLeft > 0 &&
+                                  ` · ตอนนี้ Guests ${Math.round(
+                                    (left.blue / totalLeft) * 100,
+                                  )}% / Members ${
+                                    100 -
+                                    Math.round((left.blue / totalLeft) * 100)
+                                  }% ตามจำนวนคงเหลือ`}
                               </p>
+                            ) : (
+                              <>
+                                <div className="draw-rate-settings">
+                                  <label htmlFor="all-guest-weight">
+                                    โอกาสออก Guests
+                                  </label>
+                                  <div className="draw-value-input draw-rate-input">
+                                    <input
+                                      id="all-guest-weight"
+                                      type="number"
+                                      inputMode="numeric"
+                                      min={0}
+                                      max={100}
+                                      step={1}
+                                      value={guestWeightText}
+                                      aria-invalid={!guestWeightValid}
+                                      aria-describedby={
+                                        guestWeightValid
+                                          ? undefined
+                                          : "all-guest-weight-error"
+                                      }
+                                      onChange={(e) =>
+                                        setGuestWeightDraft(e.target.value)
+                                      }
+                                      onBlur={saveGuestWeight}
+                                      onKeyDown={(e) => {
+                                        if (e.key === "Enter")
+                                          e.currentTarget.blur();
+                                      }}
+                                    />
+                                    <span>%</span>
+                                  </div>
+                                  <output htmlFor="all-guest-weight">
+                                    Members{" "}
+                                    {guestWeightValid
+                                      ? `${100 - guestWeight}%`
+                                      : "–"}
+                                  </output>
+                                </div>
+                                {!guestWeightValid && (
+                                  <p
+                                    className="field-hint field-error"
+                                    id="all-guest-weight-error"
+                                  >
+                                    กรอกเปอร์เซ็นต์ Guests เป็นจำนวนเต็ม 0–100
+                                  </p>
+                                )}
+                              </>
                             )}
                           </>
                         )}

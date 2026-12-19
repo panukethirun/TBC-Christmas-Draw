@@ -737,7 +737,9 @@ test("participant form is first and Presentation uses configured colors and live
       }),
     )
     .toBe(2125);
-  await expect(history.getByRole("listitem")).toHaveCount(1);
+  // The first winner stands on the stage, so the ribbon has nothing earlier yet.
+  await expect(history.getByText("ยังไม่มีรางวัลก่อนหน้า")).toBeVisible();
+  await expect(previewHistory.getByRole("listitem")).toHaveCount(1);
   const winnerNumber = screen.getByTestId("winning-number");
   await expect(winnerNumber).toHaveAttribute("data-band", "purple");
   await expect(winnerNumber).toBeVisible();
@@ -764,10 +766,10 @@ test("participant form is first and Presentation uses configured colors and live
 
   await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
   await draw(page);
-  await expect(history.getByRole("listitem")).toHaveCount(2);
+  // The ribbon leaves out round 2, which is on the stage.
+  await expect(history.getByRole("listitem")).toHaveCount(1);
   await expect(screen.getByText("ของขวัญคริสต์มาส")).toHaveCount(0);
   await expect(history.locator(".presentation-history-round")).toHaveText([
-    "รอบที่ 2",
     "รอบที่ 1",
   ]);
   await expect(
@@ -777,29 +779,18 @@ test("participant form is first and Presentation uses configured colors and live
     "data-band",
     "orange",
   );
-  const [latestRow, earlierRow] = await Promise.all([
-    history.getByRole("listitem").nth(0).boundingBox(),
-    history.getByRole("listitem").nth(1).boundingBox(),
-  ]);
-  // One row, latest on the left.
-  expect(latestRow!.y).toBe(earlierRow!.y);
-  expect(latestRow!.x + latestRow!.width).toBeLessThanOrEqual(earlierRow!.x);
   await expect(
     history.getByRole("listitem").first().locator(".award-number"),
-  ).toHaveAttribute("data-band", "orange");
+  ).toHaveAttribute("data-band", "purple");
   await expect(winnerNumber).toHaveAttribute("data-band", "orange");
   await screen.screenshot({ path: "test-results/presentation-rounds.png" });
   await page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" }).click();
   await page.locator("tbody tr").first().getByRole("button").click();
   await page.getByRole("button", { name: "ยืนยันยกเลิกผล", exact: true }).click();
-  await expect(history.getByRole("listitem")).toHaveCount(1);
-  await expect(history.locator(".presentation-history-round")).toHaveText(
-    "รอบที่ 1",
-  );
+  // Round 1 is back on the stage and so leaves the ribbon.
+  await expect(history.getByRole("listitem")).toHaveCount(0);
+  await expect(history.getByText("ยังไม่มีรางวัลก่อนหน้า")).toBeVisible();
   await expect(history.getByText("Red gift")).toHaveCount(0);
-  await expect(
-    history.getByRole("listitem").first().locator(".award-number"),
-  ).toHaveAttribute("data-band", "purple");
   await expect(winnerNumber).toHaveAttribute("data-band", "purple");
   await page.getByRole("link", { name: "จับรางวัล", exact: true }).click();
   await expect(previewHistory.getByRole("listitem")).toHaveCount(1);

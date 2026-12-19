@@ -27,6 +27,9 @@ export interface Award {
   drawnAt: string;
   voidedAt?: string;
 }
+export type AllSplit = "ratio" | "standard";
+export const isAllSplit = (value: unknown): value is AllSplit =>
+  value === "ratio" || value === "standard";
 export interface DrawState {
   version: 1;
   counts: Counts;
@@ -35,6 +38,9 @@ export interface DrawState {
   prize: string;
   drawDurationMs: number;
   allGuestWeight: number;
+  // All mode: "ratio" first picks a group by allGuestWeight; "standard" gives every
+  // remaining entrant the same chance, so each group's share follows its size.
+  allSplit: AllSplit;
   awards: Award[];
   // animation: the draw show both screens play for this award (see src/drawShow).
   pending: { award: Award; revealAt: number; animation?: number } | null;
@@ -68,6 +74,7 @@ export const initialState = (): DrawState => ({
   prize: DEFAULT_PRIZE,
   drawDurationMs: DRAW_DURATION,
   allGuestWeight: DEFAULT_ALL_GUEST_WEIGHT,
+  allSplit: "ratio",
   awards: [],
   pending: null,
 });
@@ -105,6 +112,15 @@ export function isAllGuestWeight(value: unknown): value is number {
 export const activeAwards = (s: DrawState) =>
   s.awards.filter((a) => !a.voidedAt);
 export const latestAward = (s: DrawState) => activeAwards(s).at(-1);
+/** The Presentation ribbon: earlier awards, newest first. The latest award is left out
+    while it stands on the stage, which is until the next draw begins. `more` says
+    that further awards follow the `limit` shown. */
+export function ribbonAwards(s: DrawState, limit = 5) {
+  const earlier = activeAwards(s)
+    .reverse()
+    .slice(s.pending ? 0 : 1);
+  return { awards: earlier.slice(0, limit), more: earlier.length > limit };
+}
 export function remaining(s: DrawState): Counts {
   const left = { ...s.counts };
   for (const a of activeAwards(s)) left[a.color]--;
@@ -158,7 +174,7 @@ export function beginDraw(
       : undefined;
   if (skip) left[skipped!.color]--;
   let mode = s.mode;
-  if (mode === "all") {
+  if (mode === "all" && s.allSplit !== "standard") {
     if (left.red > 0 && left.blue > 0) {
       mode = rng(100) < s.allGuestWeight ? "guests" : "members";
     }
@@ -281,6 +297,7 @@ export function parseState(raw: string): DrawState {
     allGuestWeight: isAllGuestWeight(s.allGuestWeight)
       ? s.allGuestWeight
       : DEFAULT_ALL_GUEST_WEIGHT,
+    allSplit: isAllSplit(s.allSplit) ? s.allSplit : "ratio",
     // A bad animation choice is dropped, not fatal: the screens pick one themselves.
     pending:
       s.pending && !isAnimationIndex(s.pending.animation)

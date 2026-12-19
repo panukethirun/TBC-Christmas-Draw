@@ -1643,7 +1643,8 @@ td {
   padding: 12px 4vw;
 }
 /* Winners ribbon on the Presentation: a low bar under the stage with the
-   title on the left and the latest five numbers, newest first. */
+   title on the left and the five numbers before the one on the stage, newest
+   first. */
 .presentation-history.winners-strip {
   contain: none;
   flex-direction: row;
@@ -1701,7 +1702,12 @@ td {
   line-height: 1.15;
   opacity: 0.85;
 }
-/* The number just announced stands out with a gold ring. */
+/* When more numbers follow, the last one sinks half into shadow. */
+.winners-strip li.is-more {
+  -webkit-mask-image: linear-gradient(to right, #000 30%, transparent 80%);
+  mask-image: linear-gradient(to right, #000 30%, transparent 80%);
+}
+/* The newest number in the ribbon stands out with a gold ring. */
 .winners-strip li:first-child .presentation-history-number {
   opacity: 1;
   box-shadow:
@@ -2486,6 +2492,7 @@ td {
 [data-theme="dark"]
   :is(
     .mode-selector,
+    .split-selector,
     .draw-value-input,
     .number-input-wrap,
     .participant-band,
@@ -2523,6 +2530,7 @@ td {
     .field-label > span,
     .draw-value-input > span,
     .mode-selector button,
+    .split-selector button,
     .mode-description,
     .participant-group small,
     .participant-field > small,
@@ -2592,6 +2600,7 @@ td {
     .nav-item:hover,
     .nav-item.active,
     .mode-selector button.selected,
+    .split-selector button.selected,
     .icon-button:hover,
     .button-quiet:hover,
     .button-outline:hover,
@@ -3026,4 +3035,32 @@ td {
   .result-card.is-new {
     animation: none;
   }
+}
+
+/* All mode: ratio split or standard (every entrant the same chance). */
+.split-selector {
+  display: inline-grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 2px;
+  margin-top: 10px;
+  padding: 3px;
+  background: #f4f5f0;
+  border: 1px solid #eef0e8;
+  border-radius: 6px;
+}
+.split-selector button {
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #939b8a;
+}
+.split-selector button.selected {
+  background: #fff;
+  color: #3c654d;
+  box-shadow: 0 1px 4px #213d3214;
+}
+.split-hint {
+  margin-top: 8px;
+  font-size: 12px;
 }

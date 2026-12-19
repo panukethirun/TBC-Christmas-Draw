@@ -13,6 +13,7 @@ import {
   parseState,
   randomIndex,
   remaining,
+  ribbonAwards,
   setBandColors,
   setCounts,
 } from "./domain";
@@ -139,6 +140,38 @@ describe("groups and fair selection", () => {
       expect(saved.allGuestWeight).toBe(70);
     },
   );
+  it("in standard split, draws once from everyone left with no group roll", () => {
+    const s: DrawState = {
+      ...populated(4, 3),
+      mode: "all",
+      allSplit: "standard",
+      allGuestWeight: 100,
+    };
+    const rng = vi.fn(() => 2);
+    const next = beginDraw(s, 0, rng);
+    expect(rng).toHaveBeenCalledTimes(1);
+    expect(rng).toHaveBeenCalledWith(7);
+    expect(next.pending?.award).toMatchObject({
+      color: "red",
+      number: 3,
+      mode: "all",
+    });
+  });
+  it.each([undefined, "equal", 1])(
+    "defaults to the ratio split for a missing or invalid split (%s)",
+    (split) => {
+      const saved = parseState(
+        JSON.stringify({ ...populated(), allSplit: split }),
+      );
+      expect(saved.allSplit).toBe("ratio");
+    },
+  );
+  it("keeps a saved standard split", () => {
+    const saved = parseState(
+      JSON.stringify({ ...populated(), allSplit: "standard" }),
+    );
+    expect(saved.allSplit).toBe("standard");
+  });
   it("uses the other group after all of one group's entrants have won", () => {
     const s = { ...draw(populated(1, 2), "members"), mode: "all" as const };
     const rng = vi.fn(() => 1);
@@ -416,5 +449,40 @@ describe("redraw after cancelling", () => {
     expect(winner.color).toBe("blue");
     const next = beginDraw(cancelAward(s, winner.id), 0, () => 0, winner);
     expect(next.pending!.award.color).toBe("red");
+  });
+});
+
+describe("ribbonAwards", () => {
+  const drawn = (n: number) => {
+    let s = populated(10, 0);
+    for (let i = 0; i < n; i++) s = draw(s, "members");
+    return s;
+  };
+  const numbers = (s: DrawState, limit?: number) =>
+    ribbonAwards(s, limit).awards.map((a) => a.number);
+
+  it("leaves out the award on the stage and lists the earlier ones newest first", () => {
+    const s = drawn(3);
+    const [first, second] = activeAwards(s);
+    expect(numbers(s)).toEqual([second.number, first.number]);
+    expect(ribbonAwards(s).more).toBe(false);
+    expect(numbers(drawn(1))).toEqual([]);
+  });
+
+  it("brings the last winner back once the next draw begins", () => {
+    const s = drawn(2);
+    const pending = beginDraw(s, 5000, () => 0);
+    expect(numbers(pending)).toEqual(
+      activeAwards(s)
+        .reverse()
+        .map((a) => a.number),
+    );
+  });
+
+  it("caps the list and says when more follow", () => {
+    expect(ribbonAwards(drawn(6)).awards).toHaveLength(5);
+    expect(ribbonAwards(drawn(6)).more).toBe(false);
+    expect(ribbonAwards(drawn(7)).more).toBe(true);
+    expect(numbers(drawn(7), 2)).toHaveLength(2);
   });
 });
