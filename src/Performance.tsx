@@ -11,7 +11,7 @@ import { iAmACLyrics } from "./lyrics/iAmAC";
 import type { PerformanceId } from "./domain";
 import "./performance.css";
 
-type Theme = "lyrics" | "sleigh" | "fireworks" | "lanterns";
+type Theme = "lyrics" | "sleigh" | "fireworks" | "candles";
 export const performances: Record<
   PerformanceId,
   { id: PerformanceId; song: string; theme: Theme; track: string }
@@ -20,7 +20,7 @@ export const performances: Record<
   2: {
     id: 2,
     song: "Lift Up Your Voice",
-    theme: "lanterns",
+    theme: "candles",
     track: liftUpUrl,
   },
   3: { id: 3, song: "Sleigh Ride", theme: "sleigh", track: sleighRideUrl },
@@ -397,21 +397,17 @@ function Bell() {
   );
 }
 
-function Lantern() {
+/* The star over Bethlehem: long vertical rays, a smaller cross behind. */
+function Star() {
   return (
-    <svg viewBox="0 0 60 96" aria-hidden="true">
-      <path className="perf-line" d="M30 0v10" />
-      <rect className="perf-cap" x="20" y="9" width="20" height="7" rx="2" />
-      <ellipse className="perf-lantern-body" cx="30" cy="44" rx="25" ry="29" />
-      <g className="perf-ribs">
-        <ellipse cx="30" cy="44" rx="13" ry="29" />
-        <path d="M30 15v58" />
-      </g>
-      <rect className="perf-cap" x="20" y="72" width="20" height="7" rx="2" />
+    <svg viewBox="0 0 100 140" aria-hidden="true">
       <path
-        className="perf-line perf-tassel"
-        d="M30 79v15M26 81l-2 12M34 81l2 12"
+        className="perf-star-back"
+        d="M50 30 58 42 70 50 58 58 50 70 42 58 30 50 42 42Z"
+        transform="rotate(45 50 50)"
       />
+      <path d="M50 0 55.5 44.5 92 50 55.5 55.5 50 140 44.5 55.5 8 50 44.5 44.5Z" />
+      <circle cx="50" cy="50" r="5" fill="#fffbea" />
     </svg>
   );
 }
@@ -424,14 +420,33 @@ const bursts = [
   { x: 86, y: 52, delay: 0.7, hue: "#f3d690" },
   { x: 12, y: 58, delay: 2, hue: "#fbf3dc" },
 ];
-const lanterns = Array.from({ length: 10 }, (_, i) => ({
-  left: `${(i * 37.3 + 4) % 92}%`,
-  size: 7 + ((i * 3) % 5) * 1.8,
-  duration: 20 + ((i * 7) % 13),
-  delay: -((i * 4.1) % 30),
-  far: i % 3 === 2,
-  rest: `${8 + ((i * 37) % 62)}%`,
+// Candles stand in two groups at the sides, so the song's name stays clear.
+const candles = [
+  { x: 4, h: 22, w: 4.2 },
+  { x: 9.5, h: 30, w: 4.8 },
+  { x: 15.5, h: 17, w: 4 },
+  { x: 81, h: 19, w: 4 },
+  { x: 86.5, h: 28, w: 4.8 },
+  { x: 92.5, h: 21, w: 4.2 },
+].map((c, i) => ({ ...c, delay: -i * 0.37 }));
+// Small lights that rise from the candles.
+const sparks = Array.from({ length: 16 }, (_, i) => ({
+  left: `${i % 2 ? 78 + ((i * 7) % 19) : 3 + ((i * 7) % 17)}%`,
+  duration: 7 + ((i * 5) % 7),
+  delay: -((i * 1.9) % 12),
+  drift: (i % 3) - 1,
 }));
+// Christmas baubles hanging from the top on strings of different lengths.
+const baubles = [
+  { x: 6, len: 12, size: 7, tone: "ruby" },
+  { x: 15, len: 24, size: 9, tone: "gold" },
+  { x: 26, len: 8, size: 6, tone: "green" },
+  { x: 38, len: 17, size: 7.5, tone: "silver" },
+  { x: 61, len: 10, size: 6.5, tone: "ruby" },
+  { x: 72, len: 22, size: 9, tone: "green" },
+  { x: 83, len: 9, size: 7, tone: "gold" },
+  { x: 93, len: 18, size: 8, tone: "silver" },
+].map((b, i) => ({ ...b, delay: -i * 0.53 }));
 
 /** The backdrop the Presentation shows during a performance, also used as the
     Admin preview. It moves with the music the Admin window is playing. */
@@ -538,27 +553,23 @@ export function PerformanceStage({
       )}
       {info.theme === "fireworks" && (
         <div className="perf-theme">
-          <svg
-            className="perf-bunting"
-            viewBox="0 0 1000 80"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path className="perf-line" d="M0 6Q500 70 1000 6" />
-            {Array.from({ length: 15 }, (_, i) => {
-              const x = 40 + i * 65;
-              const t = x / 1000;
-              const y =
-                (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * 70 + t * t * 6;
-              return (
-                <path
-                  key={i}
-                  className={`perf-flag perf-flag-${i % 3}`}
-                  d={`M${x - 18} ${y}L${x + 18} ${y}L${x} ${y + 34}Z`}
-                />
-              );
-            })}
-          </svg>
+          {baubles.map((b, i) => (
+            <div
+              key={i}
+              className={`perf-bauble tone-${b.tone}`}
+              style={
+                {
+                  left: `${b.x}%`,
+                  "--len": `${b.len}cqh`,
+                  "--size": `${b.size}cqh`,
+                  "--delay": `${b.delay}s`,
+                } as CSSProperties
+              }
+            >
+              <i />
+              <b />
+            </div>
+          ))}
           {bursts.map((b, i) => (
             <div
               key={i}
@@ -582,24 +593,40 @@ export function PerformanceStage({
           ))}
         </div>
       )}
-      {info.theme === "lanterns" && (
+      {info.theme === "candles" && (
         <div className="perf-theme">
           <div className="perf-rays" />
-          {lanterns.map((l, i) => (
-            <div
+          <div className="perf-star">
+            <Star />
+          </div>
+          {sparks.map((p, i) => (
+            <span
               key={i}
-              className={`perf-lantern ${l.far ? "is-far" : ""}`}
+              className="perf-spark"
               style={
                 {
-                  left: l.left,
-                  "--size": l.size,
-                  "--duration": `${l.duration}s`,
-                  "--delay": `${l.delay}s`,
-                  "--rest": l.rest,
+                  left: p.left,
+                  "--duration": `${p.duration}s`,
+                  "--delay": `${p.delay}s`,
+                  "--drift": p.drift,
+                } as CSSProperties
+              }
+            />
+          ))}
+          {candles.map((c, i) => (
+            <div
+              key={i}
+              className="perf-candle"
+              style={
+                {
+                  left: `${c.x}%`,
+                  "--h": `${c.h}cqh`,
+                  "--w": `${c.w}cqh`,
+                  "--delay": `${c.delay}s`,
                 } as CSSProperties
               }
             >
-              <Lantern />
+              <span className="perf-flame" />
             </div>
           ))}
         </div>

@@ -53,7 +53,7 @@
     radial-gradient(ellipse 60% 50% at 80% 18%, #f5e6c71f, transparent 60%),
     linear-gradient(180deg, #0a2622, #0f3530 50%, #164539);
 }
-.theme-lanterns .perf-sky {
+.theme-candles .perf-sky {
   background:
     radial-gradient(ellipse 90% 55% at 50% 105%, #c9813c55, transparent 70%),
     linear-gradient(180deg, #0c2b25, #123b31 55%, #1d4436);
@@ -195,39 +195,85 @@
   }
 }
 
-/* ---- 2 · Celebration: bunting and soft fireworks ---- */
-.perf-bunting {
+/* ---- 4 · Celebration: hanging baubles and soft fireworks ---- */
+.perf-bauble {
+  --hi: #fbe7a8;
+  --tone: #d9b465;
+  --deep: #6e4c1a;
   position: absolute;
   top: 0;
-  left: -2%;
-  width: 104%;
-  height: 14cqh;
-  color: #d9b46599;
+  width: var(--size);
+  margin-left: calc(var(--size) / -2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   transform-origin: 50% 0;
-  animation: perf-sway 3.2s ease-in-out infinite alternate;
+  animation: perf-swing 2.8s ease-in-out var(--delay) infinite alternate;
+  rotate: calc(var(--beat) * 6deg);
+  transition: rotate 0.15s ease-out;
 }
-.perf-bunting .perf-line {
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
+.perf-bauble.tone-ruby {
+  --hi: #f3a3ab;
+  --tone: #b8424f;
+  --deep: #4d1220;
 }
-.perf-flag {
-  opacity: 0.85;
+.perf-bauble.tone-green {
+  --hi: #b4e6c4;
+  --tone: #3f8b64;
+  --deep: #123826;
 }
-.perf-flag-0 {
-  fill: #d9b465;
+.perf-bauble.tone-silver {
+  --hi: #ffffff;
+  --tone: #c9d3cf;
+  --deep: #5d6a66;
 }
-.perf-flag-1 {
-  fill: #b03f55;
+.perf-bauble i {
+  width: 0.22cqh;
+  height: var(--len);
+  background: linear-gradient(#d9b46500, #d9b465cc 20%);
 }
-.perf-flag-2 {
-  fill: #3f8b64;
+.perf-bauble b {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-top: 1.1cqh;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, #fffc 0 5%, transparent 16%),
+    radial-gradient(circle at 40% 36%, var(--hi), var(--tone) 52%, var(--deep));
+  box-shadow:
+    0 0 3cqh color-mix(in srgb, var(--tone) 40%, transparent),
+    inset 0 -0.6cqh 1.4cqh #0004;
 }
-@keyframes perf-sway {
-  from {
-    transform: translateY(-0.6cqh) skewX(-1deg);
+/* The gold cap and its loop. */
+.perf-bauble b::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -1.2cqh;
+  width: 28%;
+  height: 1.5cqh;
+  translate: -50% 0;
+  border-radius: 0.3cqh;
+  background: linear-gradient(90deg, #987234, #f1dca6 45%, #b8913f);
+}
+.perf-bauble b::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0 3%, transparent 9%);
+  opacity: 0;
+  animation: perf-glint 3.4s ease-in-out var(--delay) infinite;
+}
+@keyframes perf-glint {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
   }
-  to {
-    transform: translateY(0.6cqh) skewX(1deg);
+  80% {
+    opacity: 1;
   }
 }
 .perf-burst {
@@ -308,7 +354,7 @@
   }
 }
 
-/* ---- 3 · Lift Up Your Voice: lanterns rising in warm light ---- */
+/* ---- 2 · Lift Up Your Voice: candlelight, rising lights and the star ---- */
 .perf-rays {
   position: absolute;
   left: 50%;
@@ -332,55 +378,130 @@
     transform: rotate(360deg);
   }
 }
-.perf-lantern {
+.perf-star {
   position: absolute;
-  bottom: -22cqh;
-  width: calc(var(--size) * 1cqh);
-  color: #d9b465;
-  animation: perf-rise var(--duration) var(--delay) linear infinite;
+  top: 5cqh;
+  left: 50%;
+  width: 12cqh;
+  margin-left: -6cqh;
+  fill: #f6e3a6;
+  filter: drop-shadow(0 0 1.6cqh #f3d690aa) drop-shadow(0 0 5cqh #f3d69055);
+  scale: calc(0.95 + var(--level) * 0.3);
+  transition: scale 0.15s ease-out;
 }
-.perf-lantern::before {
-  content: "";
-  position: absolute;
-  inset: -45% -60%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #ffb45c66, transparent 62%);
-  opacity: calc(0.55 + var(--level) * 0.9);
-  transition: opacity 0.15s linear;
-}
-.perf-lantern svg {
-  position: relative;
+.perf-star svg {
   display: block;
   width: 100%;
   overflow: visible;
-  transform-origin: 50% 0;
-  animation: perf-swing 3s ease-in-out infinite alternate;
-  animation-delay: var(--delay);
+  animation: perf-shine 3s ease-in-out infinite alternate;
 }
-.perf-lantern.is-far {
-  opacity: 0.55;
-  filter: blur(0.12cqh);
+.perf-star-back {
+  opacity: 0.6;
 }
-.perf-lantern-body {
-  fill: #c8413f;
-}
-.perf-ribs {
-  fill: none;
-  stroke: #8f2630;
-  stroke-width: 1.6;
-}
-.perf-cap {
-  fill: #d9b465;
-}
-.perf-tassel {
-  stroke-width: 1.6;
-}
-@keyframes perf-rise {
+@keyframes perf-shine {
   from {
-    transform: translateY(0);
+    opacity: 0.8;
   }
   to {
-    transform: translateY(-150cqh);
+    opacity: 1;
+  }
+}
+.perf-candle {
+  position: absolute;
+  bottom: 0;
+  width: var(--w);
+  height: var(--h);
+  margin-left: calc(var(--w) / -2);
+  border-radius: 0.7cqh 0.7cqh 0 0;
+  background:
+    radial-gradient(ellipse 60% 10% at 50% 0, #fff8e8, transparent),
+    linear-gradient(90deg, #cdbb93, #fff6e2 38%, #f1e6cc 62%, #bba77c);
+  box-shadow: 0 0 4cqh #ffcf6b33;
+}
+/* A drip of wax and the wick. */
+.perf-candle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22%;
+  width: 22%;
+  height: 18%;
+  border-radius: 0 0 1cqh 1cqh;
+  background: #fff6e2;
+}
+.perf-candle::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 0.35cqh;
+  height: 1.3cqh;
+  margin-left: -0.175cqh;
+  background: #3a2a18;
+  border-radius: 0.2cqh;
+}
+.perf-flame {
+  position: absolute;
+  bottom: calc(100% + 0.6cqh);
+  left: 50%;
+  width: 2.3cqh;
+  height: 5.2cqh;
+  margin-left: -1.15cqh;
+  border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
+  background: radial-gradient(
+    ellipse 50% 60% at 50% 72%,
+    #fffdf2 0 22%,
+    #ffe38f 42%,
+    #f7a33a 74%,
+    #f7a33a00 76%
+  );
+  transform-origin: 50% 100%;
+  animation: perf-flicker 0.22s ease-in-out var(--delay) infinite alternate;
+}
+/* The candle's glow, brighter when the music is loud. */
+.perf-flame::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 22cqh;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffcf6b55, transparent 62%);
+  opacity: calc(0.55 + var(--level) * 0.8);
+  transition: opacity 0.15s linear;
+}
+@keyframes perf-flicker {
+  from {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  to {
+    transform: scale(0.94, 1.07) rotate(2deg);
+  }
+}
+.perf-spark {
+  position: absolute;
+  bottom: 14cqh;
+  width: 0.9cqh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d6, #ffd88a 40%, transparent 70%);
+  box-shadow: 0 0 1.2cqh #ffd88a;
+  opacity: 0;
+  animation: perf-spark var(--duration) var(--delay) ease-out infinite;
+}
+@keyframes perf-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--drift) * 6cqw), -70cqh) scale(1.1);
   }
 }
 
@@ -528,7 +649,7 @@
   .perf-bell,
   .perf-burst,
   .perf-note svg,
-  .perf-lantern::before,
+  .perf-flame::after,
   .perf-rays {
     scale: none;
     rotate: none;
@@ -537,8 +658,8 @@
   .perf-sleigh {
     transform: translate(30cqw, 30cqh) rotate(-10deg);
   }
-  .perf-lantern {
-    bottom: var(--rest);
+  .perf-spark {
+    display: none;
   }
 }
 
