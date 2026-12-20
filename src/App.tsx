@@ -104,7 +104,10 @@ const dateTime = (date: string) =>
     timeStyle: "short",
   }).format(new Date(date));
 const bandStyle = (band: BandColor) =>
-  ({ "--band-color": bandPalette[band].hex }) as CSSProperties;
+  ({
+    "--band-color": bandPalette[band].hex,
+    "--band-ink": bandPalette[band].ink,
+  }) as CSSProperties;
 
 function ChristmasStar({ className = "" }: { className?: string }) {
   return (

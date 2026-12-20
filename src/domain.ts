@@ -1,19 +1,22 @@
 export type Color = "red" | "blue";
 export type Mode = "all" | "members" | "guests";
 export type Counts = Record<Color, number>;
+/* ink: the digits on a card of that colour. Yellow is light enough to read as yellow,
+   so its numbers are dark; every other colour keeps white numbers. */
 export const bandPalette = {
-  red: { label: "สีแดง", hex: "#a83a50" },
-  blue: { label: "สีน้ำเงิน", hex: "#305f9c" },
-  green: { label: "สีเขียว", hex: "#327452" },
-  purple: { label: "สีม่วง", hex: "#754f93" },
-  orange: { label: "สีส้ม", hex: "#a55632" },
-  pink: { label: "สีชมพู", hex: "#a04471" },
-  yellow: { label: "สีเหลือง", hex: "#8a661d" },
-  teal: { label: "สีฟ้าอมเขียว", hex: "#206f77" },
+  red: { label: "สีแดง", hex: "#a83a50", ink: "#fff" },
+  blue: { label: "สีน้ำเงิน", hex: "#305f9c", ink: "#fff" },
+  green: { label: "สีเขียว", hex: "#327452", ink: "#fff" },
+  purple: { label: "สีม่วง", hex: "#754f93", ink: "#fff" },
+  orange: { label: "สีส้ม", hex: "#a55632", ink: "#fff" },
+  pink: { label: "สีชมพู", hex: "#a04471", ink: "#fff" },
+  yellow: { label: "สีเหลือง", hex: "#e9b824", ink: "#2b2004" },
+  teal: { label: "สีฟ้าอมเขียว", hex: "#206f77", ink: "#fff" },
 } as const;
 export type BandColor = keyof typeof bandPalette;
 export type BandColors = Record<Color, BandColor>;
-const defaultBandColors: BandColors = { red: "red", blue: "blue" };
+// Members wear orange wristbands and guests yellow, unless the event picks others.
+const defaultBandColors: BandColors = { red: "orange", blue: "yellow" };
 const isBandColor = (value: unknown): value is BandColor =>
   typeof value === "string" && Object.hasOwn(bandPalette, value);
 export interface Award {

@@ -1229,7 +1229,7 @@ td {
   font-variant-numeric: tabular-nums;
   background: var(--band-color, #123a30);
   border: 1px solid #ffffff28;
-  color: #fff;
+  color: var(--band-ink, #fff);
 }
 .winning-number {
   font-size: calc(clamp(64px, 20cqi, 230px) * var(--digit-scale, 1));

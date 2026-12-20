@@ -43,7 +43,7 @@ it.each(["focus", "pageshow", "visibilitychange"])(
     });
     expect(screen.getByTestId("winning-number")).toHaveAttribute(
       "data-band",
-      "red",
+      "orange",
     );
     await act(async () => vi.advanceTimersByTimeAsync(5000));
     expect(read().awards).toEqual([reserved.pending!.award]);

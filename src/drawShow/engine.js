@@ -698,6 +698,7 @@ def(
         tgt = e;
         c.final(e);
         e.style.setProperty("--band", c.band);
+        e.style.setProperty("--band-ink", inkFor(c.band));
       }
     });
     const beam = c.el("div", "beam"),
@@ -4226,6 +4227,12 @@ const EFFECT = {
 };
 const BRUSH = `<svg viewBox="0 0 40 120"><rect x="16" y="46" width="8" height="70" rx="4" fill="#7a5530"/><rect x="14" y="34" width="12" height="16" rx="2" fill="#c9a24f"/><path d="M14 36 C12 20 16 6 20 0 C24 6 28 20 26 36Z" fill="var(--band)" stroke="#3b2a10" stroke-width="1.5"/></svg>`;
 let colorId = 0;
+/* Dark digits on a light band colour (yellow), white on the rest. Set only together
+   with --band, so nothing before the colour step can hint at the group. */
+export function inkFor(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#2b2004" : "#fff";
+}
 async function colorize(card, text, band, kind) {
   const my = ++colorId;
   // A stopped colour change keeps running to its end but adds nothing more to the card.
@@ -4234,6 +4241,7 @@ async function colorize(card, text, band, kind) {
     return e;
   };
   card.style.setProperty("--band", band);
+  card.style.setProperty("--band-ink", inkFor(band));
   const layer = () => {
     const l = document.createElement("div");
     l.className = "cl";

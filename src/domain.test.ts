@@ -36,7 +36,7 @@ describe("groups and fair selection", () => {
     const legacy = parseState(
       JSON.stringify({ ...before, bandColors: undefined }),
     );
-    expect(legacy.bandColors).toEqual({ red: "red", blue: "blue" });
+    expect(legacy.bandColors).toEqual({ red: "orange", blue: "yellow" });
     const oldAward = draw(legacy, "members").awards[0];
     expect(awardBand({ ...oldAward, bandColor: undefined })).toBe("red");
     const s = setBandColors(draw(legacy, "members"), {
@@ -52,7 +52,7 @@ describe("groups and fair selection", () => {
     });
     const changed = setBandColors(pending, { red: "green", blue: "orange" });
     const finished = finishDraw(changed, 1000 + DRAW_DURATION);
-    expect(finished.awards.map(awardBand)).toEqual(["red", "purple"]);
+    expect(finished.awards.map(awardBand)).toEqual(["orange", "purple"]);
     expect(exportCSV(finished)).toContain('"สีม่วง"');
   });
   it("rejects using the same wristband color for both groups", () => {
@@ -374,7 +374,7 @@ describe("CSV export", () => {
     const csv = exportCSV(cancelAward(s, s.awards[0].id));
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(csv).toContain("สมาชิกคริสตจักร");
-    expect(csv).toContain("สีแดง");
+    expect(csv).toContain("สีส้ม");
     expect(csv).toContain("ยกเลิก");
     expect(csv.split("\r\n")).toHaveLength(2);
   });
