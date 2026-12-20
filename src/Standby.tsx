@@ -3,7 +3,7 @@ import "./standby.css";
 
 /* The standby screen, shown between parts of the evening. Its pieces come from
    the event card (hanging ornaments, the nativity stable, the tree with presents,
-   the gingerbread man, the dated ribbon), drawn again in the app's green and gold. */
+   a lamb, the dated ribbon), drawn again in the app's green and gold. */
 
 function Bell() {
   return (
@@ -227,6 +227,9 @@ function Tree() {
   ] as const;
   return (
     <svg viewBox="0 0 200 210">
+      {/* The trunk runs from under the branches down to the ground. */}
+      <rect x="89" y="150" width="22" height="60" fill="#6b4524" />
+      <rect x="89" y="150" width="8" height="60" fill="#7f5430" />
       <path
         d="M100 18 140 70H122L156 108H136L176 160H24L64 108H44L78 70H60Z"
         fill="#2f6b48"
@@ -249,7 +252,6 @@ function Tree() {
           style={{ "--i": i } as CSSProperties}
         />
       ))}
-      <rect x="90" y="160" width="20" height="20" fill="#6b4524" />
       <path
         className="sb-tree-star"
         d="M100 2 104.5 13.5 117 14 107 21.5 111 34 100 26.5 89 34 93 21.5 83 14 95.5 13.5Z"
@@ -289,40 +291,50 @@ function Present({ box, ribbon }: { box: string; ribbon: string }) {
   );
 }
 
-function Gingerbread() {
+/* A lamb lying by the stable to keep watch, its legs folded under it, drawn as
+   plainly as the figures inside. */
+function Lamb() {
   return (
-    <svg viewBox="0 0 80 96">
-      <g fill="#b9773e">
-        <circle cx="40" cy="18" r="15" />
-        <path d="M24 36h32l14 10c6 4 2 12-4 9L56 50v14l8 22c2 7-6 10-9 4L40 74 25 90c-3 6-11 3-9-4l8-22V50l-10 5c-6 3-10-5-4-9Z" />
+    <svg viewBox="0 0 100 52">
+      <g fill="#5a4a40">
+        <ellipse cx="38" cy="49" rx="9" ry="3" />
+        <ellipse cx="70" cy="49" rx="9" ry="3" />
       </g>
-      <g className="sb-wave-arm">
-        <path d="M56 40l14-14c5-5 12 1 7 7L60 48Z" fill="#b9773e" />
-        <path
-          d="M66 28l4 4M70 24l4 4"
-          stroke="#fbf3dc"
-          strokeWidth="1.8"
-          strokeLinecap="round"
+      <g className="sb-lamb-body" fill="#f4ead6">
+        <ellipse cx="58" cy="36" rx="32" ry="14" />
+        <circle cx="42" cy="27" r="10" />
+        <circle cx="58" cy="24" r="11" />
+        <circle cx="74" cy="27" r="10" />
+        <circle cx="88" cy="35" r="7" />
+      </g>
+      <g className="sb-lamb-head">
+        <ellipse
+          cx="20"
+          cy="24"
+          rx="9"
+          ry="11.5"
+          transform="rotate(32 20 24)"
+          fill="#6b5a4e"
+        />
+        <ellipse
+          className="sb-lamb-ear"
+          cx="29"
+          cy="15"
+          rx="8"
+          ry="3.5"
+          transform="rotate(-18 29 15)"
+          fill="#6b5a4e"
+        />
+        <circle cx="26" cy="11" r="5.5" fill="#f4ead6" />
+        <ellipse
+          className="sb-lamb-eye"
+          cx="17.5"
+          cy="21"
+          rx="1.9"
+          ry="2.2"
+          fill="#1d130c"
         />
       </g>
-      <circle cx="34" cy="16" r="2" fill="#3b2412" />
-      <circle cx="46" cy="16" r="2" fill="#3b2412" />
-      <path
-        d="M33 23c4 4 10 4 14 0"
-        fill="none"
-        stroke="#a83a50"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path d="M33 37l7 3 7-3-2 6 2 6-7-3-7 3 2-6Z" fill="#a83a50" />
-      <circle cx="40" cy="54" r="2.2" fill="#fbf3dc" />
-      <circle cx="40" cy="63" r="2.2" fill="#fbf3dc" />
-      <path
-        d="M14 47l3 3M18 44l3 3M20 80l4 2M56 82l4-2"
-        stroke="#fbf3dc"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
     </svg>
   );
 }
@@ -385,8 +397,8 @@ export function Standby() {
           />
         </svg>
       </div>
-      <div className="sb-ginger">
-        <Gingerbread />
+      <div className="sb-lamb">
+        <Lamb />
       </div>
       <div className="sb-forest">
         <div className="sb-small-tree sb-back-1">
