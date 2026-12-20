@@ -4227,6 +4227,9 @@ const EFFECT = {
 };
 const BRUSH = `<svg viewBox="0 0 40 120"><rect x="16" y="46" width="8" height="70" rx="4" fill="#7a5530"/><rect x="14" y="34" width="12" height="16" rx="2" fill="#c9a24f"/><path d="M14 36 C12 20 16 6 20 0 C24 6 28 20 26 36Z" fill="var(--band)" stroke="#3b2a10" stroke-width="1.5"/></svg>`;
 let colorId = 0;
+// How much faster than first designed the card forms in its colour: every colour
+// effect's timings are divided by this.
+const COLOR_PACE = 1.3;
 /* Dark digits on a light band colour (yellow), white on the rest. Set only together
    with --band, so nothing before the colour step can hint at the group. */
 export function inkFor(hex) {
@@ -4235,6 +4238,7 @@ export function inkFor(hex) {
 }
 async function colorize(card, text, band, kind) {
   const my = ++colorId;
+  const ms = (t) => t / COLOR_PACE;
   // A stopped colour change keeps running to its end but adds nothing more to the card.
   const add = (e) => {
     if (my === colorId) card.append(e);
@@ -4284,7 +4288,7 @@ async function colorize(card, text, band, kind) {
             opacity: 0,
           },
         ],
-        { duration: rand(500, 800), easing: "ease-out", fill: "forwards" },
+        { duration: ms(rand(500, 800)), easing: "ease-out", fill: "forwards" },
       );
     }
   };
@@ -4297,10 +4301,10 @@ async function colorize(card, text, band, kind) {
           { transform: "scale(1.04)" },
           { transform: "none" },
         ],
-        { duration: 800 },
+        { duration: ms(800) },
       );
       await l.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 800,
+        duration: ms(800),
         easing: "ease-in-out",
         fill: "forwards",
       }).finished;
@@ -4312,7 +4316,7 @@ async function colorize(card, text, band, kind) {
           { transform: "perspective(800px) rotateX(0)" },
           { transform: "perspective(800px) rotateX(90deg)" },
         ],
-        { duration: 220, easing: "ease-in" },
+        { duration: ms(220), easing: "ease-in" },
       ).finished;
       layer();
       await card.animate(
@@ -4321,7 +4325,7 @@ async function colorize(card, text, band, kind) {
           { transform: "perspective(800px) rotateX(14deg)", offset: 0.7 },
           { transform: "none" },
         ],
-        { duration: 420, easing: "ease-out" },
+        { duration: ms(420), easing: "ease-out" },
       ).finished;
       return;
     }
@@ -4333,11 +4337,15 @@ async function colorize(card, text, band, kind) {
           { clipPath: "inset(0 0 -2% 0)", offset: 0.85 },
           { clipPath: "inset(0 0 0 0)" },
         ],
-        { duration: 650, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" },
+        {
+          duration: ms(650),
+          easing: "cubic-bezier(.5,0,.2,1)",
+          fill: "forwards",
+        },
       ).finished;
       card.animate(
         [{ transform: "translateY(.03em)" }, { transform: "none" }],
-        { duration: 160 },
+        { duration: ms(160) },
       );
       break;
     }
@@ -4346,7 +4354,7 @@ async function colorize(card, text, band, kind) {
         ln = cx("scanline");
       l.animate(
         [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }],
-        { duration: 750, easing: "linear", fill: "forwards" },
+        { duration: ms(750), easing: "linear", fill: "forwards" },
       );
       await ln.animate(
         [
@@ -4354,7 +4362,7 @@ async function colorize(card, text, band, kind) {
           { top: "100%", opacity: 1 },
           { top: "100%", opacity: 0 },
         ],
-        { duration: 900, easing: "linear", fill: "forwards" },
+        { duration: ms(900), easing: "linear", fill: "forwards" },
       ).finished;
       break;
     }
@@ -4363,7 +4371,7 @@ async function colorize(card, text, band, kind) {
         st = cx("cstar", "✦");
       l.animate(
         [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
-        { duration: 850, easing: "ease-in-out", fill: "forwards" },
+        { duration: ms(850), easing: "ease-in-out", fill: "forwards" },
       );
       const iv = setInterval(() => {
         const s = cx("spk");
@@ -4377,7 +4385,7 @@ async function colorize(card, text, band, kind) {
               transform: `translate(-50%,${rand(20, 60)}%) scale(.2)`,
             },
           ],
-          { duration: 500, fill: "forwards" },
+          { duration: ms(500), fill: "forwards" },
         );
       }, 40);
       await st.animate(
@@ -4385,11 +4393,11 @@ async function colorize(card, text, band, kind) {
           { left: "-5%", transform: "translate(-50%,-50%) rotate(0)" },
           { left: "105%", transform: "translate(-50%,-50%) rotate(360deg)" },
         ],
-        { duration: 850, easing: "ease-in-out", fill: "forwards" },
+        { duration: ms(850), easing: "ease-in-out", fill: "forwards" },
       ).finished;
       clearInterval(iv);
       await st.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 200,
+        duration: ms(200),
         fill: "forwards",
       }).finished;
       break;
@@ -4403,14 +4411,18 @@ async function colorize(card, text, band, kind) {
           { transform: "scale(1.08)" },
           { transform: "none" },
         ],
-        { duration: 500 },
+        { duration: ms(500) },
       );
       await l.animate(
         [
           { clipPath: "circle(0% at 50% 50%)" },
           { clipPath: "circle(80% at 50% 50%)" },
         ],
-        { duration: 600, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" },
+        {
+          duration: ms(600),
+          easing: "cubic-bezier(.2,.8,.3,1)",
+          fill: "forwards",
+        },
       ).finished;
       break;
     }
@@ -4423,7 +4435,12 @@ async function colorize(card, text, band, kind) {
             { transform: "translate(-50%,-50%) scale(.2)", opacity: 0.9 },
             { transform: "translate(-50%,-50%) scale(1.6)", opacity: 0 },
           ],
-          { duration: 800, delay: i * 180, fill: "both", easing: "ease-out" },
+          {
+            duration: ms(800),
+            delay: ms(i * 180),
+            fill: "both",
+            easing: "ease-out",
+          },
         );
       }
       await l.animate(
@@ -4434,7 +4451,7 @@ async function colorize(card, text, band, kind) {
           { clipPath: "circle(56% at 50% 50%)", offset: 0.7 },
           { clipPath: "circle(80% at 50% 50%)" },
         ],
-        { duration: 1000, easing: "ease-out", fill: "forwards" },
+        { duration: ms(1000), easing: "ease-out", fill: "forwards" },
       ).finished;
       break;
     }
@@ -4446,7 +4463,7 @@ async function colorize(card, text, band, kind) {
           { boxShadow: `0 0 .5em ${band}` },
           { boxShadow: "0 12px 28px #061f1a4d" },
         ],
-        { duration: 1000 },
+        { duration: ms(1000) },
       );
       await l.animate(
         [
@@ -4459,7 +4476,7 @@ async function colorize(card, text, band, kind) {
           { opacity: 0.7, offset: 0.7 },
           { opacity: 1 },
         ],
-        { duration: 950, fill: "forwards" },
+        { duration: ms(950), fill: "forwards" },
       ).finished;
       break;
     }
@@ -4467,7 +4484,7 @@ async function colorize(card, text, band, kind) {
       const l = layer(),
         n = 16,
         d = Array.from({ length: n + 1 }, () => rand(0, 0.5));
-      await run(800, (p) => {
+      await run(ms(800), (p) => {
         const q = p * p,
           pts = [];
         for (let i = n; i >= 0; i--)
@@ -4489,7 +4506,7 @@ async function colorize(card, text, band, kind) {
       cells.sort(() => Math.random() - 0.5);
       let k = 0;
       maskFrom(l, cv);
-      await run(850, (p) => {
+      await run(ms(850), (p) => {
         const target = Math.floor(easeInOut(p) * cells.length);
         while (k < target) {
           g.fillRect(cells[k][0], cells[k][1], 1, 1);
@@ -4542,7 +4559,7 @@ async function colorize(card, text, band, kind) {
       };
       let prev = at(0);
       maskFrom(l, cv);
-      await run(1050, (p) => {
+      await run(ms(1050), (p) => {
         const cur = at(tot * easeInOut(p));
         g.beginPath();
         g.moveTo(...prev);
@@ -4562,7 +4579,7 @@ async function colorize(card, text, band, kind) {
           { opacity: 1 },
           { opacity: 0, transform: "translate(30%,-60%) rotate(-10deg)" },
         ],
-        { duration: 220, fill: "forwards" },
+        { duration: ms(220), fill: "forwards" },
       ).finished;
       break;
     }
@@ -4588,7 +4605,7 @@ async function colorize(card, text, band, kind) {
           },
           { transform: "translate(-50%,-140%) scale(1.3)", opacity: 0 },
         ],
-        { duration: 1000, easing: "ease-out", fill: "forwards" },
+        { duration: ms(1000), easing: "ease-out", fill: "forwards" },
       );
       setTimeout(() => {
         const l = layer();
@@ -4600,10 +4617,10 @@ async function colorize(card, text, band, kind) {
             { transform: "translate(-.02em,0)" },
             { transform: "none" },
           ],
-          { duration: 180 },
+          { duration: ms(180) },
         );
         sparks(10, band);
-      }, 450);
+      }, ms(450));
       await a.finished;
       break;
     }
@@ -4624,7 +4641,11 @@ async function colorize(card, text, band, kind) {
             { transform: `translateX(${from}%)`, opacity: 0 },
             { transform: "none", opacity: 1 },
           ],
-          { duration: 260, easing: "cubic-bezier(.3,.7,.3,1)", fill: "both" },
+          {
+            duration: ms(260),
+            easing: "cubic-bezier(.3,.7,.3,1)",
+            fill: "both",
+          },
         ).finished;
       await Promise.all([wrapIn(L, -40), wrapIn(R, 40)]);
       card.animate(
@@ -4633,22 +4654,30 @@ async function colorize(card, text, band, kind) {
           { transform: "rotate(1deg)" },
           { transform: "none" },
         ],
-        { duration: 200 },
+        { duration: ms(200) },
       );
-      await sleep(180);
+      await sleep(ms(180));
       L.animate(
         [
           { transform: "none", opacity: 1 },
           { transform: "translate(-45%,25%) rotate(-28deg)", opacity: 0 },
         ],
-        { duration: 650, easing: "cubic-bezier(.3,.6,.4,1)", fill: "forwards" },
+        {
+          duration: ms(650),
+          easing: "cubic-bezier(.3,.6,.4,1)",
+          fill: "forwards",
+        },
       );
       await R.animate(
         [
           { transform: "none", opacity: 1 },
           { transform: "translate(45%,30%) rotate(24deg)", opacity: 0 },
         ],
-        { duration: 650, easing: "cubic-bezier(.3,.6,.4,1)", fill: "forwards" },
+        {
+          duration: ms(650),
+          easing: "cubic-bezier(.3,.6,.4,1)",
+          fill: "forwards",
+        },
       ).finished;
       break;
     }
