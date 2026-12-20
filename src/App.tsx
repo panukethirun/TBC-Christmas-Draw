@@ -32,6 +32,8 @@ import confetti from "canvas-confetti";
 import presentationStar from "./assets/presentation-christmas-star.png";
 import presentationRecent from "./assets/presentation-recent.png";
 import Snowfall from "./Snowfall";
+import { StandbyCollections } from "./StandbyCollections";
+import { BrightnessControl } from "./BrightnessControl";
 import { useAdminMusic } from "./Music";
 import {
   hasTrack,
@@ -67,6 +69,8 @@ import {
   setBandColors,
   setCounts,
   setPerformance,
+  setStandbyStyle,
+  setBrightness,
   STORAGE_KEY,
 } from "./domain";
 import type {
@@ -77,6 +81,7 @@ import type {
   DrawState,
   Mode,
   PerformanceId,
+  StandbyStyle,
 } from "./domain";
 import { transact, useDrawState } from "./store";
 import { useDrawShow } from "./drawShow/useDrawShow";
@@ -1247,6 +1252,10 @@ export default function App() {
     else performer.stop();
     void run(() => transact((s) => setPerformance(s, id)));
   };
+  const changeBrightness = (brightness: number) =>
+    void run(() => transact((s) => setBrightness(s, brightness)));
+  const pickStandby = (style: StandbyStyle) =>
+    void run(() => transact((s) => setStandbyStyle(s, style)));
   const backToDraw = () => {
     performer.stop();
     void run(() => transact((s) => setPerformance(s, null)));
@@ -1406,7 +1415,11 @@ export default function App() {
           {performances[onStage.id].song}
         </h1>
         <Snowfall />
-        <PerformanceStage id={onStage.id} startedAt={onStage.startedAt} />
+        <PerformanceStage
+          id={onStage.id}
+          startedAt={onStage.startedAt}
+          standbyStyle={state.standby}
+        />
         <footer className="presentation-footer">
           <a
             href="/"
@@ -1428,6 +1441,13 @@ export default function App() {
             <Expand size={21} />
           </button>
         </footer>
+        {state.brightness < 100 && (
+          <div
+            className="presentation-dim"
+            style={{ opacity: 1 - state.brightness / 100 }}
+            aria-hidden="true"
+          />
+        )}
         {toastElement}
       </div>
     );
@@ -1475,6 +1495,13 @@ export default function App() {
             <Expand size={21} />
           </button>
         </footer>
+        {state.brightness < 100 && (
+          <div
+            className="presentation-dim"
+            style={{ opacity: 1 - state.brightness / 100 }}
+            aria-hidden="true"
+          />
+        )}
         {toastElement}
       </div>
     );
@@ -1627,6 +1654,10 @@ export default function App() {
                             <VolumeX size={16} aria-hidden="true" />
                           )}
                         </button>
+                        <BrightnessControl
+                          value={state.brightness}
+                          onChange={changeBrightness}
+                        />
                       </div>
                     </div>
                     <div
@@ -1680,11 +1711,25 @@ export default function App() {
                     </div>
                     {onStage ? (
                       <>
-                        <PerformanceStage
-                          id={onStage.id}
-                          startedAt={onStage.startedAt}
-                          preview
-                        />
+                        {hasTrack(onStage.id) ? (
+                          <PerformanceStage
+                            id={onStage.id}
+                            startedAt={onStage.startedAt}
+                            preview
+                          />
+                        ) : (
+                          <StandbyCollections
+                            value={state.standby}
+                            onPick={pickStandby}
+                          >
+                            <PerformanceStage
+                              id={onStage.id}
+                              startedAt={onStage.startedAt}
+                              standbyStyle={state.standby}
+                              preview
+                            />
+                          </StandbyCollections>
+                        )}
                         <PerformanceControls
                           id={onStage.id}
                           player={performer}

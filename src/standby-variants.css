@@ -1,0 +1,643 @@
+/* The other standby screens. Each lays its own sky over the stage's; sizes are in
+   container units so the Admin preview is the same picture, smaller. */
+.sbv-bg {
+  position: absolute;
+  inset: 0;
+}
+.sbv svg {
+  display: block;
+  overflow: visible;
+}
+
+/* ── Bethlehem by night ── */
+.sbv-night .sbv-bg {
+  background:
+    radial-gradient(ellipse 45% 40% at 50% 14%, #f3d69026, transparent 70%),
+    linear-gradient(180deg, #050f1f, #0a1f33 45%, #12324a 80%, #1a3f52);
+}
+.sbn-dot {
+  position: absolute;
+  width: calc(var(--s) * 1cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fbf3dc;
+  box-shadow: 0 0 0.6cqh #fbf3dc;
+  animation: sb-twinkle 4s ease-in-out var(--delay) infinite;
+}
+.sbn-star {
+  position: absolute;
+  left: 50%;
+  top: 2cqh;
+  width: 24cqh;
+  margin-left: -12cqh;
+}
+.sbn-star svg {
+  width: 100%;
+}
+.sbn-star-glow {
+  transform-origin: center;
+  animation: sbn-pulse 3.4s ease-in-out infinite alternate;
+}
+@keyframes sbn-pulse {
+  from {
+    opacity: 0.6;
+    scale: 0.88;
+  }
+  to {
+    opacity: 1;
+    scale: 1.06;
+  }
+}
+/* A faint shaft of light falling from the star. */
+.sbn-beam {
+  position: absolute;
+  left: 50%;
+  top: 14cqh;
+  width: 30cqh;
+  height: 74cqh;
+  margin-left: -15cqh;
+  background: linear-gradient(180deg, #f3d69030, #f3d69010 60%, transparent);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  animation: sb-glow 4s ease-in-out infinite alternate;
+}
+.sbn-shoot {
+  position: absolute;
+  left: 12%;
+  top: 14%;
+  width: 16cqh;
+  height: 0.25cqh;
+  border-radius: 1cqh;
+  background: linear-gradient(90deg, transparent, #fbf3dc);
+  rotate: 18deg;
+  opacity: 0;
+  animation: sbn-shoot 11s ease-in 3s infinite;
+}
+@keyframes sbn-shoot {
+  0%,
+  88% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  90% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    translate: 34cqh 11cqh;
+  }
+}
+.sbv-night .sb-heading {
+  top: 50%;
+}
+.sbv-night .sb-ribbon {
+  color: #1a1206;
+  background: linear-gradient(180deg, #f3d690, #c9a24f);
+}
+.sbn-hills {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 32cqh;
+}
+.sbn-hills-back {
+  fill: #0f2a3a;
+}
+.sbn-hills-front {
+  fill: #081a26;
+}
+.sbn-town {
+  position: absolute;
+  right: 9cqw;
+  bottom: 11cqh;
+  width: 62cqh;
+}
+.sbn-town svg {
+  width: 100%;
+}
+.sbn-window {
+  animation: sbn-flicker 2.8s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.53s);
+}
+@keyframes sbn-flicker {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* The wise men cross the dunes slowly, left to right, and start again. */
+.sbn-caravan {
+  position: absolute;
+  left: 0;
+  bottom: 5.5cqh;
+  display: flex;
+  gap: 1.5cqh;
+  width: 48cqh;
+  animation: sbn-cross 80s linear -26s infinite;
+}
+@keyframes sbn-cross {
+  from {
+    translate: -50cqh 0;
+  }
+  to {
+    translate: 100cqw 0;
+  }
+}
+.sbn-camel {
+  flex: 1;
+  animation: sbn-bob 0.9s ease-in-out var(--delay) infinite alternate;
+}
+.sbn-camel svg {
+  width: 100%;
+}
+@keyframes sbn-bob {
+  to {
+    translate: 0 -0.35cqh;
+  }
+}
+.sbn-legs-a rect,
+.sbn-legs-b rect {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: sbn-step 0.9s ease-in-out infinite alternate;
+}
+.sbn-legs-b rect {
+  animation-direction: alternate-reverse;
+}
+@keyframes sbn-step {
+  from {
+    rotate: -9deg;
+  }
+  to {
+    rotate: 9deg;
+  }
+}
+
+/* ── Angels and shepherds ── */
+.sbv-angels .sbv-bg {
+  background:
+    radial-gradient(ellipse 55% 50% at 50% 10%, #f3d69055, transparent 70%),
+    radial-gradient(ellipse 90% 70% at 50% 0%, #6a5a9a55, transparent 75%),
+    linear-gradient(180deg, #1d1a44, #1a2450 45%, #1b3550 80%, #1d3d48);
+}
+/* The glory: soft rays turning slowly around the angel. */
+.sba-rays {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  width: 230cqh;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(
+    #f3d69019 0deg 4deg,
+    transparent 4deg 13deg
+  );
+  mask: radial-gradient(circle, #000 0, #0008 25%, transparent 55%);
+  animation: sba-turn 140s linear infinite;
+}
+@keyframes sba-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+.sba-mote {
+  position: absolute;
+  top: 18%;
+  width: calc(var(--s) * 1cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff1c4;
+  box-shadow: 0 0 1cqh #f3d690;
+  opacity: 0;
+  animation: sba-mote var(--duration) linear var(--delay) infinite;
+}
+@keyframes sba-mote {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    translate: 3cqh 55cqh;
+  }
+}
+.sba-angel {
+  position: absolute;
+  animation: sba-float 4.4s ease-in-out infinite alternate;
+}
+.sba-angel svg {
+  width: 100%;
+}
+.sba-angel-main {
+  left: 50%;
+  top: 1cqh;
+  width: 24cqh;
+  margin-left: -12cqh;
+}
+.sba-angel-left,
+.sba-angel-right {
+  top: 16cqh;
+  width: 17cqh;
+  opacity: 0.92;
+  animation-duration: 5.2s;
+}
+.sba-angel-left {
+  left: 9cqw;
+  animation-delay: -1.6s;
+}
+.sba-angel-right {
+  right: 9cqw;
+  animation-delay: -3.1s;
+}
+@keyframes sba-float {
+  from {
+    translate: 0 -0.8cqh;
+  }
+  to {
+    translate: 0 0.8cqh;
+  }
+}
+.sba-wing {
+  transform-box: fill-box;
+  animation: sba-wing 2.2s ease-in-out infinite alternate;
+}
+.sba-wing-l {
+  transform-origin: 100% 70%;
+}
+.sba-wing-r {
+  transform-origin: 0% 70%;
+  animation-name: sba-wing-r;
+}
+@keyframes sba-wing {
+  from {
+    rotate: 5deg;
+  }
+  to {
+    rotate: -7deg;
+  }
+}
+@keyframes sba-wing-r {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 7deg;
+  }
+}
+.sba-halo {
+  animation: sb-glow 2.6s ease-in-out infinite alternate;
+}
+.sbv-angels .sb-heading {
+  top: 53%;
+}
+.sbv-angels .sb-ribbon {
+  color: #1a1206;
+  background: linear-gradient(180deg, #f3d690, #c9a24f);
+}
+.sba-field {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 26cqh;
+}
+.sba-sheep {
+  position: absolute;
+}
+.sba-sheep svg {
+  width: 100%;
+}
+.sba-graze {
+  transform-box: view-box;
+  transform-origin: 80% 50%;
+  animation: sba-graze 5s ease-in-out var(--delay) infinite;
+}
+@keyframes sba-graze {
+  0%,
+  60%,
+  100% {
+    rotate: 0deg;
+  }
+  70%,
+  85% {
+    rotate: -16deg;
+  }
+}
+.sba-look {
+  transform-box: view-box;
+  transform-origin: 80% 45%;
+  animation: sba-look 6s ease-in-out var(--delay) infinite;
+}
+@keyframes sba-look {
+  0%,
+  50%,
+  100% {
+    rotate: 0deg;
+  }
+  60%,
+  80% {
+    rotate: -12deg;
+  }
+}
+.sba-shepherd {
+  position: absolute;
+  bottom: 2cqh;
+}
+.sba-shepherd svg {
+  width: 100%;
+}
+.sba-shepherd-1 {
+  left: 6cqw;
+  width: 15cqh;
+}
+.sba-shepherd-2 {
+  left: calc(6cqw + 12cqh);
+  bottom: 4cqh;
+  width: 12.5cqh;
+}
+
+/* ── Stained glass ── */
+.sbv-glass .sbv-bg {
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 45%, #4a3a5a55, transparent 70%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 7.6cqh,
+      #ffffff07 7.6cqh 7.9cqh
+    ),
+    linear-gradient(180deg, #16121e, #211a2a 70%, #191420);
+}
+.sbg-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14cqh;
+  background:
+    radial-gradient(ellipse 16% 60% at 36% 75%, #3a74c840, transparent 70%),
+    radial-gradient(ellipse 16% 60% at 64% 75%, #b8304f40, transparent 70%),
+    linear-gradient(180deg, #2a2232, #120e16);
+  border-top: 0.3cqh solid #3a3242;
+}
+.sbg-window {
+  position: absolute;
+  bottom: 13cqh;
+  width: 26cqh;
+  filter: drop-shadow(0 0 3cqh #2a64b655);
+}
+.sbg-window svg {
+  width: 100%;
+}
+.sbg-window-l {
+  left: 5cqw;
+}
+.sbg-window-r {
+  right: 5cqw;
+  filter: drop-shadow(0 0 3cqh #8f224055);
+}
+/* Light passing over the glass now and then. */
+.sbg-sweep {
+  animation: sbg-sweep 9s ease-in-out infinite;
+}
+.sbg-window-r .sbg-sweep {
+  animation-delay: -4.5s;
+}
+@keyframes sbg-sweep {
+  0% {
+    translate: 0 0;
+  }
+  60%,
+  100% {
+    translate: 0 320px;
+  }
+}
+/* Coloured light falls from each window across the floor towards the middle. */
+.sbg-shaft {
+  position: absolute;
+  bottom: 0;
+  width: 46cqh;
+  height: 46cqh;
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  animation: sbg-shaft 6s ease-in-out infinite alternate;
+}
+.sbg-shaft-l {
+  left: calc(5cqw + 13cqh);
+  background: linear-gradient(160deg, #3a74c855, #d9a44133 60%, transparent);
+  clip-path: polygon(0 0, 22% 0, 100% 100%, 38% 100%);
+}
+.sbg-shaft-r {
+  right: calc(5cqw + 13cqh);
+  background: linear-gradient(200deg, #b8304f55, #d9a44133 60%, transparent);
+  clip-path: polygon(78% 0, 100% 0, 62% 100%, 0 100%);
+  animation-delay: -3s;
+}
+@keyframes sbg-shaft {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.65;
+  }
+}
+.sbg-rose {
+  position: absolute;
+  left: 50%;
+  top: 5cqh;
+  width: 21cqh;
+  margin-left: -10.5cqh;
+  filter: drop-shadow(0 0 3cqh #d9a44144);
+  animation: sb-glow 4s ease-in-out infinite alternate;
+}
+.sbg-rose svg {
+  width: 100%;
+}
+.sbg-dust {
+  position: absolute;
+  width: calc(var(--s) * 1cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f5e6c7;
+  opacity: 0;
+  animation: sbg-dust 12s ease-in-out var(--delay) infinite;
+}
+@keyframes sbg-dust {
+  0%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  50% {
+    opacity: 0.55;
+    translate: 1.5cqh -4cqh;
+  }
+}
+.sbv-glass .sb-heading {
+  top: 58%;
+}
+.sbv-glass .sb-title {
+  font-size: 14cqh;
+}
+.sbv-glass .sb-ribbon {
+  color: #1a1206;
+  background: linear-gradient(180deg, #f3d690, #c9a24f);
+}
+
+/* ── The road to Bethlehem ── */
+.sbv-journey .sbv-bg {
+  background: linear-gradient(
+    180deg,
+    #1f1a44 0%,
+    #43295a 28%,
+    #8a4260 52%,
+    #d47a5a 70%,
+    #f0aa66 82%,
+    #f5c27a 100%
+  );
+}
+.sbj-sun {
+  position: absolute;
+  right: 22cqw;
+  top: 58cqh;
+  width: 26cqh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff1c4, #ffd27a 55%, #f5a85a);
+  box-shadow:
+    0 0 8cqh #ffcf7a99,
+    0 0 24cqh #f5a85a66;
+}
+.sbj-evening-star {
+  position: absolute;
+  left: 20%;
+  top: 9%;
+  width: 3cqh;
+  aspect-ratio: 1;
+  background: #fff4d6;
+  clip-path: polygon(
+    50% 0,
+    58% 42%,
+    100% 50%,
+    58% 58%,
+    50% 100%,
+    42% 58%,
+    0 50%,
+    42% 42%
+  );
+  filter: drop-shadow(0 0 1cqh #fff4d6);
+  animation: sb-twinkle 3s ease-in-out infinite;
+}
+.sbj-bird {
+  position: absolute;
+  width: calc(var(--s) * 1cqh);
+  overflow: visible;
+  animation:
+    sbj-fly 60s linear var(--delay) infinite,
+    sbj-flap 0.8s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes sbj-fly {
+  to {
+    translate: 90cqw -4cqh;
+  }
+}
+@keyframes sbj-flap {
+  to {
+    scale: 1 0.4;
+  }
+}
+.sbv-journey .sb-heading {
+  top: 38%;
+}
+.sbv-journey .sb-title {
+  text-shadow: 0 0.6cqh 3cqh #2a1430aa;
+}
+.sbv-journey .sb-church {
+  color: #f5e0c0;
+}
+.sbv-journey .sb-ribbon {
+  color: #fbf3dc;
+  background: linear-gradient(180deg, #6a3060, #4a1f48);
+}
+.sbj-land {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+.sbj-land-far {
+  height: 34cqh;
+  fill: #4a2648;
+}
+.sbj-land-near {
+  height: 30cqh;
+}
+.sbj-town {
+  position: absolute;
+  right: 8cqw;
+  bottom: 20cqh;
+  width: 46cqh;
+}
+.sbj-town svg {
+  width: 100%;
+}
+.sbj-palm {
+  position: absolute;
+  bottom: 0;
+}
+.sbj-palm svg {
+  width: 100%;
+}
+.sbj-palm-1 {
+  left: -2cqh;
+  width: 30cqh;
+}
+.sbj-palm-2 {
+  left: 16cqh;
+  bottom: 3cqh;
+  width: 20cqh;
+}
+/* Mary and Joseph walk slowly towards the town, and set out again. */
+.sbj-travel {
+  position: absolute;
+  left: 0;
+  bottom: 3cqh;
+  width: 34cqh;
+  animation: sbj-travel 90s linear -30s infinite;
+}
+@keyframes sbj-travel {
+  0% {
+    translate: -40cqh 0;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    translate: 86cqw 0;
+    opacity: 0;
+  }
+}
+.sbj-walk {
+  animation: sbn-bob 0.8s ease-in-out infinite alternate;
+}
+.sbj-walk svg {
+  width: 100%;
+}
+.sbj-legs-a rect,
+.sbj-legs-b rect {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: sbn-step 0.8s ease-in-out infinite alternate;
+}
+.sbj-legs-b rect {
+  animation-direction: alternate-reverse;
+}

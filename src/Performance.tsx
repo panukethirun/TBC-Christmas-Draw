@@ -9,7 +9,7 @@ import { Lyrics, songTime } from "./Lyrics";
 import type { SongClock } from "./Lyrics";
 import { iAmACLyrics } from "./lyrics/iAmAC";
 import { Standby } from "./Standby";
-import type { PerformanceId } from "./domain";
+import type { PerformanceId, StandbyStyle } from "./domain";
 import "./performance.css";
 
 type Theme = "lyrics" | "sleigh" | "fireworks" | "candles" | "standby";
@@ -460,10 +460,12 @@ export function PerformanceStage({
   id,
   startedAt,
   preview = false,
+  standbyStyle = "stable",
 }: {
   id: PerformanceId;
   startedAt: number;
   preview?: boolean;
+  standbyStyle?: StandbyStyle;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const info = performances[id];
@@ -648,7 +650,7 @@ export function PerformanceStage({
           song={info.song}
         />
       )}
-      {standby && <Standby />}
+      {standby && <Standby key={standbyStyle} variant={standbyStyle} />}
       <div className="perf-notes" hidden={lyrics || standby}>
         {notes.map((n, i) => (
           <span

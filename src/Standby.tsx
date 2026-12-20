@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import "./standby.css";
+import { otherStandbys, StandbyHeading } from "./StandbyVariants";
+import type { StandbyVariant } from "./StandbyVariants";
 
 /* The standby screen, shown between parts of the evening. Its pieces come from
    the event card (hanging ornaments, the nativity stable, the tree with presents,
@@ -349,7 +351,11 @@ const sparkles = [
   { x: 50, y: 25, s: 1.1 },
 ].map((p, i) => ({ ...p, delay: -i * 0.9 }));
 
-export function Standby() {
+export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
+  if (variant !== "stable") {
+    const Other = otherStandbys[variant];
+    return <Other />;
+  }
   return (
     <div className="perf-theme standby" aria-hidden="true">
       {sparkles.map((p, i) => (
@@ -383,11 +389,7 @@ export function Standby() {
           <Kind />
         </div>
       ))}
-      <div className="sb-heading">
-        <span className="sb-church">Thonburi Baptist Church</span>
-        <strong className="sb-title">Happy Christmas</strong>
-        <span className="sb-ribbon">26 December 2026</span>
-      </div>
+      <StandbyHeading />
       <div className="sb-stable">
         <Stable />
         <svg className="sb-stable-star" viewBox="0 0 40 40">

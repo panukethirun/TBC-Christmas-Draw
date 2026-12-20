@@ -17,6 +17,8 @@ import {
   setBandColors,
   setCounts,
   setPerformance,
+  setBrightness,
+  setStandbyStyle,
 } from "./domain";
 import type { DrawState, Mode } from "./domain";
 
@@ -510,5 +512,44 @@ describe("stage performances", () => {
     const { performance: _omit, ...old } = on;
     void _omit;
     expect(parseState(JSON.stringify(old)).performance).toBeNull();
+  });
+  it("remembers the standby picture, and falls back to the stable", () => {
+    expect(populated().standby).toBe("stable");
+    const night = setStandbyStyle(setPerformance(populated(), 5), "night");
+    expect(night.standby).toBe("night");
+    expect(night.performance?.id).toBe(5);
+    expect(parseState(JSON.stringify(night)).standby).toBe("night");
+    expect(setStandbyStyle(night, "night")).toBe(night);
+    expect(
+      parseState(JSON.stringify({ ...night, standby: "disco" })).standby,
+    ).toBe("stable");
+    const { standby: _omit, ...old } = night;
+    void _omit;
+    expect(parseState(JSON.stringify(old)).standby).toBe("stable");
+  });
+});
+
+describe("presentation brightness", () => {
+  it("starts at full brightness and keeps a dimmed level", () => {
+    expect(populated().brightness).toBe(100);
+    const dim = setBrightness(populated(), 60);
+    expect(dim.brightness).toBe(60);
+    expect(parseState(JSON.stringify(dim)).brightness).toBe(60);
+    expect(setBrightness(dim, 60)).toBe(dim);
+  });
+  it("stays between the lowest level and full, in steps", () => {
+    expect(setBrightness(populated(), 5).brightness).toBe(30);
+    expect(setBrightness(populated(), 140).brightness).toBe(100);
+    expect(setBrightness(populated(), 63).brightness).toBe(65);
+  });
+  it("falls back to full brightness for a broken or missing value", () => {
+    const dim = setBrightness(populated(), 50);
+    for (const brightness of [10, 101, 62, "50", null])
+      expect(
+        parseState(JSON.stringify({ ...dim, brightness })).brightness,
+      ).toBe(100);
+    const { brightness: _omit, ...old } = dim;
+    void _omit;
+    expect(parseState(JSON.stringify(old)).brightness).toBe(100);
   });
 });

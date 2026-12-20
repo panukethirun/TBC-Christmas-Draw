@@ -50,6 +50,10 @@ export interface DrawState {
   // A stage performance: the Presentation shows only its backdrop while the Admin
   // window plays the song. Null while the screens show the draw.
   performance: StagePerformance | null;
+  // Which picture the standby screen shows; kept for the next time it comes on.
+  standby: StandbyStyle;
+  // How bright the Presentation screen is, in percent: lowered for a dark room.
+  brightness: number;
 }
 // 1–4 are songs; 5 is the standby screen shown between parts of the evening.
 export const PERFORMANCE_IDS = [1, 2, 3, 4, 5] as const;
@@ -68,6 +72,38 @@ function isStagePerformance(value: unknown): value is StagePerformance {
     isPerformanceId(p.id) &&
     Number.isFinite(p.startedAt)
   );
+}
+// The standby screen's pictures, picked from Collections on the Admin preview.
+export const STANDBY_STYLES = [
+  "stable",
+  "night",
+  "angels",
+  "glass",
+  "journey",
+] as const;
+export type StandbyStyle = (typeof STANDBY_STYLES)[number];
+export const isStandbyStyle = (value: unknown): value is StandbyStyle =>
+  STANDBY_STYLES.includes(value as StandbyStyle);
+export function setStandbyStyle(s: DrawState, style: StandbyStyle): DrawState {
+  return s.standby === style ? s : { ...s, standby: style };
+}
+// The Presentation can be dimmed down to MIN_BRIGHTNESS, in BRIGHTNESS_STEP steps.
+export const MIN_BRIGHTNESS = 30;
+export const BRIGHTNESS_STEP = 5;
+export const isBrightness = (value: unknown): value is number =>
+  Number.isInteger(value) &&
+  (value as number) >= MIN_BRIGHTNESS &&
+  (value as number) <= 100 &&
+  (value as number) % BRIGHTNESS_STEP === 0;
+export function setBrightness(s: DrawState, brightness: number): DrawState {
+  const value = Math.min(
+    100,
+    Math.max(
+      MIN_BRIGHTNESS,
+      Math.round(brightness / BRIGHTNESS_STEP) * BRIGHTNESS_STEP,
+    ),
+  );
+  return s.brightness === value ? s : { ...s, brightness: value };
 }
 /** Switch both screens to a performance backdrop, or back to the draw with null. */
 export function setPerformance(
@@ -112,6 +148,8 @@ export const initialState = (): DrawState => ({
   awards: [],
   pending: null,
   performance: null,
+  standby: "stable",
+  brightness: 100,
 });
 export const identity = (p: Pick<Award, "color" | "number">) =>
   `${p.color}:${p.number}`;
@@ -335,6 +373,8 @@ export function parseState(raw: string): DrawState {
       : DEFAULT_ALL_GUEST_WEIGHT,
     allSplit: isAllSplit(s.allSplit) ? s.allSplit : "ratio",
     performance: isStagePerformance(s.performance) ? s.performance : null,
+    standby: isStandbyStyle(s.standby) ? s.standby : "stable",
+    brightness: isBrightness(s.brightness) ? s.brightness : 100,
     // A bad animation choice is dropped, not fatal: the screens pick one themselves.
     pending:
       s.pending && !isAnimationIndex(s.pending.animation)
