@@ -45,8 +45,8 @@
   justify-content: center;
   align-items: baseline;
   column-gap: 0.32em;
-  font-size: min(10.5cqh, 5.6cqw);
-  line-height: 1.15;
+  font-size: var(--fit, min(10.5cqh, 5.6cqw));
+  line-height: 1.12;
 }
 .lyric-word {
   color: #f6efdc;

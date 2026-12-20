@@ -16,6 +16,23 @@ export const songTime = (c: SongClock) =>
 
 const delay = (at: number, base: number) => `${(at - base).toFixed(3)}s`;
 
+/* The lyrics are drawn as large as the widest line allows. Widths are in em of the
+   line's font, measured roughly for Manrope Bold: words ~0.6em a character, a
+   spelled letter with its dash ~1.3em, both spells drawn 1.14 times larger. */
+const leadWidth = (words: string[]) =>
+  words.join(" ").length * 0.6 + (words.length - 1) * 0.32;
+const spellWidth = (word: string) => (word.length * 1.3 - 0.5) * 1.14;
+function fitSize(scene: LyricScene, sameLine: boolean) {
+  const [primary, second] = scene.spell;
+  const lines = sameLine
+    ? [leadWidth(scene.lead) + 0.32 + spellWidth(primary.word)]
+    : [leadWidth(scene.lead), spellWidth(primary.word)];
+  if (second) lines.push(spellWidth(second.word));
+  const widest = Math.max(...lines);
+  // Never taller than fits three lines and a crown on screen.
+  return `min(${lines.length > 2 ? 13 : 16}cqh, ${(90 / widest).toFixed(2)}cqw)`;
+}
+
 function Heart() {
   return (
     <svg className="lyric-heart-art" viewBox="0 0 24 24" aria-hidden="true">
@@ -118,7 +135,12 @@ function SceneView({
   return (
     <div
       className={`lyric-scene ${first ? "is-first" : ""}`}
-      style={{ "--exit": delay(scene.end - 0.32, base) } as CSSProperties}
+      style={
+        {
+          "--exit": delay(scene.end - 0.32, base),
+          "--fit": fitSize(scene, sameLine),
+        } as CSSProperties
+      }
     >
       {scene.icon === "crown" && (
         <span
