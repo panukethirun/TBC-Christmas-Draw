@@ -503,7 +503,7 @@ describe("stage performances", () => {
   it("keeps a saved performance and drops a broken one", () => {
     const on = setPerformance(populated(), 1, 7000);
     expect(parseState(JSON.stringify(on)).performance).toEqual(on.performance);
-    for (const performance of [{ id: 5, startedAt: 1 }, { id: 1 }, "1"])
+    for (const performance of [{ id: 6, startedAt: 1 }, { id: 1 }, "1"])
       expect(
         parseState(JSON.stringify({ ...on, performance })).performance,
       ).toBeNull();

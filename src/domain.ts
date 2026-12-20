@@ -51,7 +51,8 @@ export interface DrawState {
   // window plays the song. Null while the screens show the draw.
   performance: StagePerformance | null;
 }
-export const PERFORMANCE_IDS = [1, 2, 3, 4] as const;
+// 1–4 are songs; 5 is the standby screen shown between parts of the evening.
+export const PERFORMANCE_IDS = [1, 2, 3, 4, 5] as const;
 export type PerformanceId = (typeof PERFORMANCE_IDS)[number];
 export interface StagePerformance {
   id: PerformanceId;

@@ -8,13 +8,15 @@ import Snowfall from "./Snowfall";
 import { Lyrics, songTime } from "./Lyrics";
 import type { SongClock } from "./Lyrics";
 import { iAmACLyrics } from "./lyrics/iAmAC";
+import { Standby } from "./Standby";
 import type { PerformanceId } from "./domain";
 import "./performance.css";
 
-type Theme = "lyrics" | "sleigh" | "fireworks" | "candles";
+type Theme = "lyrics" | "sleigh" | "fireworks" | "candles" | "standby";
 export const performances: Record<
   PerformanceId,
-  { id: PerformanceId; song: string; theme: Theme; track: string }
+  // The standby screen has no track: it is shown without music of its own.
+  { id: PerformanceId; song: string; theme: Theme; track: string | null }
 > = {
   1: { id: 1, song: "I am a C", theme: "lyrics", track: iAmACUrl },
   2: {
@@ -25,7 +27,9 @@ export const performances: Record<
   },
   3: { id: 3, song: "Sleigh Ride", theme: "sleigh", track: sleighRideUrl },
   4: { id: 4, song: "Celebration", theme: "fireworks", track: celebrationUrl },
+  5: { id: 5, song: "Happy Christmas", theme: "standby", track: null },
 };
+export const hasTrack = (id: PerformanceId) => performances[id].track !== null;
 
 /* The Admin window plays the song and sends its loudness to every screen, so the
    Presentation (which plays no sound of its own) can move with the music. */
@@ -69,6 +73,7 @@ export function usePerformancePlayer(load: boolean) {
     const controller = new AbortController();
     const urls = blobs.current;
     for (const p of Object.values(performances)) {
+      if (!p.track) continue;
       void fetch(p.track, { signal: controller.signal })
         .then((r) => (r.ok ? r.blob() : Promise.reject(new Error())))
         .then((blob) => {
@@ -113,10 +118,11 @@ export function usePerformancePlayer(load: boolean) {
 
   const play = useCallback((id: PerformanceId, fromStart: boolean) => {
     const audio = audioRef.current;
-    if (!audio) return;
+    const track = performances[id].track;
+    if (!audio || !track) return;
     clearFade();
     if (fromStart || currentRef.current !== id) {
-      audio.src = blobs.current.get(id) ?? performances[id].track;
+      audio.src = blobs.current.get(id) ?? track;
       audio.currentTime = 0;
     }
     currentRef.current = id;
@@ -462,6 +468,7 @@ export function PerformanceStage({
   const stage = useRef<HTMLDivElement>(null);
   const info = performances[id];
   const lyrics = info.theme === "lyrics";
+  const standby = info.theme === "standby";
   const clock = useRef<SongClock>({
     time: 0,
     at: 0,
@@ -526,7 +533,9 @@ export function PerformanceStage({
       className={`performance-stage theme-${info.theme} ${preview ? "is-preview" : ""}`}
       data-audio="idle"
       data-testid="performance-stage"
-      aria-label={`การแสดงที่ ${id} · ${info.song}`}
+      aria-label={
+        standby ? `หน้าพัก · ${info.song}` : `การแสดงที่ ${id} · ${info.song}`
+      }
       role="img"
     >
       <div className="perf-sky" />
@@ -639,7 +648,8 @@ export function PerformanceStage({
           song={info.song}
         />
       )}
-      <div className="perf-notes" hidden={lyrics}>
+      {standby && <Standby />}
+      <div className="perf-notes" hidden={lyrics || standby}>
         {notes.map((n, i) => (
           <span
             key={i}
@@ -658,7 +668,7 @@ export function PerformanceStage({
           </span>
         ))}
       </div>
-      <div className="perf-eq" aria-hidden="true">
+      <div className="perf-eq" aria-hidden="true" hidden={standby}>
         {Array.from({ length: BANDS * 2 }, (_, i) => {
           // Low notes in the middle, high notes towards both edges.
           const band = i < BANDS ? BANDS - 1 - i : i - BANDS;
@@ -676,7 +686,7 @@ export function PerformanceStage({
         })}
       </div>
       {/* Songs without lyrics keep their name on screen for the whole performance. */}
-      <div className="perf-title" key={startedAt} hidden={lyrics}>
+      <div className="perf-title" key={startedAt} hidden={lyrics || standby}>
         <strong lang="en">{info.song}</strong>
       </div>
     </div>

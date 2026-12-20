@@ -664,9 +664,18 @@
 }
 
 /* ---- Admin: performance tabs and controls ---- */
+/* Six tabs in one row when there is room; on a narrow Admin window, two rows of three. */
+.draw-controls:has(> .stage-tabs) {
+  container: draw-controls / inline-size;
+}
 .mode-selector.stage-tabs {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin: 0 11px 10px;
+}
+@container draw-controls (width < 900px) {
+  .mode-selector.stage-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .draw-action-area[hidden] {
   display: none;

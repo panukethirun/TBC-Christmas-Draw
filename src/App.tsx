@@ -34,6 +34,7 @@ import presentationRecent from "./assets/presentation-recent.png";
 import Snowfall from "./Snowfall";
 import { useAdminMusic } from "./Music";
 import {
+  hasTrack,
   performanceClock,
   performances,
   PerformanceStage,
@@ -930,6 +931,33 @@ function PerformanceControls({
   player: ReturnType<typeof usePerformancePlayer>;
   onBack: () => void;
 }) {
+  if (!hasTrack(id))
+    return (
+      <div className="performance-controls">
+        <div className="performance-now">
+          <span className="performance-status is-playing">
+            <i aria-hidden="true" />
+            กำลังแสดงหน้าพัก
+          </span>
+          <strong>
+            หน้าพัก · <span lang="en">{performances[id].song}</span>
+          </strong>
+        </div>
+        <div className="performance-buttons">
+          <button
+            className="button button-quiet performance-back"
+            type="button"
+            onClick={onBack}
+          >
+            <Gift size={15} aria-hidden="true" />
+            กลับไปจับรางวัล
+          </button>
+        </div>
+        <p className="performance-hint">
+          เปิดค้างไว้ช่วงที่ยังไม่มีกิจกรรม · เพลงพื้นหลังยังเล่นตามปกติ
+        </p>
+      </div>
+    );
   const mine = player.current === id;
   const { at, duration } = mine ? player.time : { at: 0, duration: 0 };
   const status = player.error
@@ -1025,7 +1053,11 @@ export default function App() {
     window.location.pathname.replace(/\/$/, "") === "/presentation";
   const performer = usePerformancePlayer(!presentation);
   const onStage = state.performance;
-  const adminMusic = useAdminMusic(!presentation, !!onStage);
+  // Background music pauses for a song, but keeps playing behind the standby screen.
+  const adminMusic = useAdminMusic(
+    !presentation,
+    !!onStage && hasTrack(onStage.id),
+  );
   const setupRequired =
     state.counts.red === 0 &&
     state.counts.blue === 0 &&
@@ -1211,7 +1243,8 @@ export default function App() {
   const startPerformance = (id: PerformanceId) => {
     if (state.pending) return;
     // Start the song inside the click, so the browser lets it play.
-    performer.play(id, true);
+    if (hasTrack(id)) performer.play(id, true);
+    else performer.stop();
     void run(() => transact((s) => setPerformance(s, id)));
   };
   const backToDraw = () => {
@@ -1369,7 +1402,8 @@ export default function App() {
       <div className="presentation-shell is-performance">
         {errorBanner}
         <h1 className="sr-only">
-          การแสดงที่ {onStage.id} · {performances[onStage.id].song}
+          {hasTrack(onStage.id) ? `การแสดงที่ ${onStage.id}` : "หน้าพัก"} ·{" "}
+          {performances[onStage.id].song}
         </h1>
         <Snowfall />
         <PerformanceStage id={onStage.id} startedAt={onStage.startedAt} />
@@ -1624,11 +1658,23 @@ export default function App() {
                             if (onStage?.id !== id) startPerformance(id);
                           }}
                         >
-                          <MusicIcon size={15} aria-hidden="true" />
-                          การแสดง {id}{" "}
-                          <span className="mode-count" lang="en">
-                            {performances[id].song}
-                          </span>
+                          {hasTrack(id) ? (
+                            <>
+                              <MusicIcon size={15} aria-hidden="true" />
+                              การแสดง {id}{" "}
+                              <span className="mode-count" lang="en">
+                                {performances[id].song}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles size={15} aria-hidden="true" />
+                              หน้าพัก{" "}
+                              <span className="mode-count" lang="en">
+                                Standby
+                              </span>
+                            </>
+                          )}
                         </button>
                       ))}
                     </div>
