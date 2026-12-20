@@ -44,6 +44,36 @@ export interface DrawState {
   awards: Award[];
   // animation: the draw show both screens play for this award (see src/drawShow).
   pending: { award: Award; revealAt: number; animation?: number } | null;
+  // A stage performance: the Presentation shows only its backdrop while the Admin
+  // window plays the song. Null while the screens show the draw.
+  performance: StagePerformance | null;
+}
+export const PERFORMANCE_IDS = [1, 2, 3, 4] as const;
+export type PerformanceId = (typeof PERFORMANCE_IDS)[number];
+export interface StagePerformance {
+  id: PerformanceId;
+  startedAt: number;
+}
+export const isPerformanceId = (value: unknown): value is PerformanceId =>
+  PERFORMANCE_IDS.includes(value as PerformanceId);
+function isStagePerformance(value: unknown): value is StagePerformance {
+  const p = value as StagePerformance | null;
+  return (
+    !!p &&
+    typeof p === "object" &&
+    isPerformanceId(p.id) &&
+    Number.isFinite(p.startedAt)
+  );
+}
+/** Switch both screens to a performance backdrop, or back to the draw with null. */
+export function setPerformance(
+  s: DrawState,
+  id: PerformanceId | null,
+  now = Date.now(),
+): DrawState {
+  if (id === null) return s.performance ? { ...s, performance: null } : s;
+  if (s.pending) throw new Error("กรุณารอให้การสุ่มเสร็จก่อนเริ่มการแสดง");
+  return { ...s, performance: { id, startedAt: now } };
 }
 export const STORAGE_KEY = "noel-church-lucky-draw-v1";
 export const DEFAULT_PRIZE = "ของขวัญคริสต์มาส";
@@ -77,6 +107,7 @@ export const initialState = (): DrawState => ({
   allSplit: "ratio",
   awards: [],
   pending: null,
+  performance: null,
 });
 export const identity = (p: Pick<Award, "color" | "number">) =>
   `${p.color}:${p.number}`;
@@ -164,6 +195,7 @@ export function beginDraw(
   skipped?: Pick<Award, "color" | "number">,
 ): DrawState {
   if (s.pending) throw new Error("กำลังสุ่มรางวัล กรุณารอสักครู่");
+  if (s.performance) throw new Error("กำลังแสดงอยู่ กรุณากลับไปหน้าจับรางวัลก่อน");
   const left = remaining(s);
   // Skip only someone who could be drawn, and never the last person left.
   const skip =
@@ -298,6 +330,7 @@ export function parseState(raw: string): DrawState {
       ? s.allGuestWeight
       : DEFAULT_ALL_GUEST_WEIGHT,
     allSplit: isAllSplit(s.allSplit) ? s.allSplit : "ratio",
+    performance: isStagePerformance(s.performance) ? s.performance : null,
     // A bad animation choice is dropped, not fatal: the screens pick one themselves.
     pending:
       s.pending && !isAnimationIndex(s.pending.animation)

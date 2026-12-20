@@ -131,15 +131,16 @@ function useLoopingPlayer(load: boolean, playAutomatically: boolean) {
   return { element, status, play };
 }
 
-export function useAdminMusic(admin: boolean) {
+/** suspended: a performance song is playing, so the background music waits. */
+export function useAdminMusic(admin: boolean, suspended = false) {
   const enabled = useMusicEnabled();
   const [started, setStarted] = useState(false);
-  const player = useLoopingPlayer(admin, started && enabled);
+  const player = useLoopingPlayer(admin, started && enabled && !suspended);
   const playing = enabled && player.status === "playing";
 
   function start() {
     setStarted(true);
-    if (!playing) player.play();
+    if (!playing && !suspended) player.play();
   }
 
   return {

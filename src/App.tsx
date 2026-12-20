@@ -14,6 +14,9 @@ import {
   LayoutDashboard,
   ListFilter,
   Monitor,
+  Music as MusicIcon,
+  Pause,
+  Play,
   RotateCcw,
   Search,
   Settings2,
@@ -30,6 +33,12 @@ import presentationStar from "./assets/presentation-christmas-star.png";
 import presentationRecent from "./assets/presentation-recent.png";
 import Snowfall from "./Snowfall";
 import { useAdminMusic } from "./Music";
+import {
+  performanceClock,
+  performances,
+  PerformanceStage,
+  usePerformancePlayer,
+} from "./Performance";
 import {
   activeAwards,
   awardBand,
@@ -51,10 +60,12 @@ import {
   MIN_DRAW_SECONDS,
   modes,
   numberLabel,
+  PERFORMANCE_IDS,
   remaining,
   ribbonAwards,
   setBandColors,
   setCounts,
+  setPerformance,
   STORAGE_KEY,
 } from "./domain";
 import type {
@@ -64,6 +75,7 @@ import type {
   Color,
   DrawState,
   Mode,
+  PerformanceId,
 } from "./domain";
 import { transact, useDrawState } from "./store";
 import { useDrawShow } from "./drawShow/useDrawShow";
@@ -906,11 +918,111 @@ function ConfirmDialog({
     </dialog>
   );
 }
+function PerformanceControls({
+  id,
+  player,
+  onBack,
+}: {
+  id: PerformanceId;
+  player: ReturnType<typeof usePerformancePlayer>;
+  onBack: () => void;
+}) {
+  const mine = player.current === id;
+  const { at, duration } = mine ? player.time : { at: 0, duration: 0 };
+  const status = player.error
+    ? "เปิดไฟล์เพลงไม่ได้"
+    : !mine
+      ? "ยังไม่ได้เล่นเพลง"
+      : player.playing
+        ? "กำลังเล่นเพลง"
+        : player.ended
+          ? "เพลงจบแล้ว"
+          : "หยุดชั่วคราว";
+  return (
+    <div className="performance-controls">
+      <div className="performance-now">
+        <span
+          className={`performance-status ${player.playing && mine ? "is-playing" : ""}`}
+        >
+          <i aria-hidden="true" />
+          {status}
+        </span>
+        <strong>
+          การแสดง {id} · <span lang="en">{performances[id].song}</span>
+        </strong>
+      </div>
+      <div className="performance-progress">
+        <span>{performanceClock(at)}</span>
+        <input
+          className="performance-seek"
+          type="range"
+          aria-label="ตำแหน่งในเพลง"
+          aria-valuetext={`${performanceClock(at)} จาก ${performanceClock(duration)}`}
+          min={0}
+          max={duration || 1}
+          step={0.1}
+          value={Math.min(at, duration || 1)}
+          disabled={!mine || !duration}
+          style={
+            {
+              "--pct": `${duration ? (at / duration) * 100 : 0}%`,
+            } as CSSProperties
+          }
+          onChange={(e) => player.seek(Number(e.target.value))}
+        />
+        <span>{performanceClock(duration)}</span>
+      </div>
+      <div className="performance-buttons">
+        {mine && player.playing ? (
+          <button
+            className="button button-outline"
+            type="button"
+            onClick={player.pause}
+          >
+            <Pause size={16} aria-hidden="true" />
+            หยุดชั่วคราว
+          </button>
+        ) : (
+          <button
+            className="button button-green"
+            type="button"
+            onClick={() => player.play(id, !mine || player.ended)}
+          >
+            <Play size={16} aria-hidden="true" />
+            {mine && !player.ended ? "เล่นต่อ" : "เล่นเพลง"}
+          </button>
+        )}
+        <button
+          className="button button-outline"
+          type="button"
+          disabled={!mine}
+          onClick={() => player.play(id, true)}
+        >
+          <RotateCcw size={15} aria-hidden="true" />
+          เริ่มเพลงใหม่
+        </button>
+        <button
+          className="button button-quiet performance-back"
+          type="button"
+          onClick={onBack}
+        >
+          <Gift size={15} aria-hidden="true" />
+          กลับไปจับรางวัล
+        </button>
+      </div>
+      <p className="performance-hint">
+        Presentation แสดงเฉพาะพื้นหลังที่ขยับตามเพลง · เพลงเล่นจากเครื่องนี้
+      </p>
+    </div>
+  );
+}
 export default function App() {
   const { state, storageError } = useDrawState();
   const presentation =
     window.location.pathname.replace(/\/$/, "") === "/presentation";
-  const adminMusic = useAdminMusic(!presentation);
+  const performer = usePerformancePlayer(!presentation);
+  const onStage = state.performance;
+  const adminMusic = useAdminMusic(!presentation, !!onStage);
   const setupRequired =
     state.counts.red === 0 &&
     state.counts.blue === 0 &&
@@ -995,6 +1107,13 @@ export default function App() {
     setDrawSeconds(String(state.drawDurationMs / 1000));
   }, [state.drawDurationMs]);
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  // Another window or a reset ended the performance: let its song go too.
+  const { stop: stopSong, current: songId } = performer;
+  const songRef = useRef(songId);
+  songRef.current = songId;
+  useEffect(() => {
+    if (songRef.current !== null && songRef.current !== onStage?.id) stopSong();
+  }, [onStage?.id, stopSong]);
   const announce = (text: string, error = false) => {
     window.clearTimeout(toastTimer.current);
     setToast({ text, error });
@@ -1085,6 +1204,16 @@ export default function App() {
       ),
     );
     setBusy(false);
+  };
+  const startPerformance = (id: PerformanceId) => {
+    if (state.pending) return;
+    // Start the song inside the click, so the browser lets it play.
+    performer.play(id, true);
+    void run(() => transact((s) => setPerformance(s, id)));
+  };
+  const backToDraw = () => {
+    performer.stop();
+    void run(() => transact((s) => setPerformance(s, null)));
   };
   const changeMode = (mode: Mode) => {
     void run(() => transact((s) => ({ ...s, mode })));
@@ -1232,6 +1361,39 @@ export default function App() {
     </div>
   );
 
+  if (presentation && onStage)
+    return (
+      <div className="presentation-shell is-performance">
+        {errorBanner}
+        <h1 className="sr-only">
+          การแสดงที่ {onStage.id} · {performances[onStage.id].song}
+        </h1>
+        <Snowfall />
+        <PerformanceStage id={onStage.id} startedAt={onStage.startedAt} />
+        <footer className="presentation-footer">
+          <a
+            href="/"
+            className="icon-button light"
+            target="_blank"
+            rel="noreferrer"
+            title="เปิด Admin Control"
+            aria-label="เปิด Admin Control"
+          >
+            <Settings2 size={18} />
+          </a>
+          <button
+            className="icon-button light"
+            onClick={fullscreen}
+            disabled={fullscreenBusy}
+            title="สลับเต็มจอ"
+            aria-label="สลับเต็มจอ"
+          >
+            <Expand size={21} />
+          </button>
+        </footer>
+        {toastElement}
+      </div>
+    );
   if (presentation)
     return (
       <div className="presentation-shell">
@@ -1368,6 +1530,7 @@ export default function App() {
           {errorBanner}
           <h1 className="sr-only">{titles[page]}</h1>
           {adminMusic.audio}
+          {performer.element}
           {adminMusic.warning && (
             <span className="sr-only" role="status">
               {adminMusic.warning}
@@ -1429,8 +1592,60 @@ export default function App() {
                         </button>
                       </div>
                     </div>
-                    <DrawDisplay state={state} />
-                    <div className="draw-action-area">
+                    <div
+                      className="mode-selector stage-tabs"
+                      role="tablist"
+                      aria-label="สิ่งที่แสดงบน Presentation"
+                    >
+                      <button
+                        role="tab"
+                        type="button"
+                        aria-selected={!onStage}
+                        className={!onStage ? "selected" : ""}
+                        onClick={() => {
+                          if (onStage) backToDraw();
+                        }}
+                      >
+                        <Gift size={15} aria-hidden="true" />
+                        จับรางวัล
+                      </button>
+                      {PERFORMANCE_IDS.map((id) => (
+                        <button
+                          key={id}
+                          role="tab"
+                          type="button"
+                          aria-selected={onStage?.id === id}
+                          className={onStage?.id === id ? "selected" : ""}
+                          disabled={!!state.pending}
+                          onClick={() => {
+                            if (onStage?.id !== id) startPerformance(id);
+                          }}
+                        >
+                          <MusicIcon size={15} aria-hidden="true" />
+                          การแสดง {id}{" "}
+                          <span className="mode-count" lang="en">
+                            {performances[id].song}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                    {onStage ? (
+                      <>
+                        <PerformanceStage
+                          id={onStage.id}
+                          startedAt={onStage.startedAt}
+                          preview
+                        />
+                        <PerformanceControls
+                          id={onStage.id}
+                          player={performer}
+                          onBack={backToDraw}
+                        />
+                      </>
+                    ) : (
+                      <DrawDisplay state={state} />
+                    )}
+                    <div className="draw-action-area" hidden={!!onStage}>
                       <div className="draw-mode-settings">
                         <p className="field-label" id="mode-label">
                           เลือกกลุ่มผู้ได้รับรางวัล

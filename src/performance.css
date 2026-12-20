@@ -1,0 +1,698 @@
+/* Stage performances: the Presentation shows only a moving backdrop while the Admin
+   window plays the song. Sizes use the stage's own container units, so the Admin
+   preview is the same picture, smaller. The Admin window sends the music's loudness
+   (--level, --beat, --b0…--b15); without it the stage keeps its own gentle motion. */
+.performance-stage {
+  --level: 0.3;
+  --beat: 0;
+  --gold: #e8cd8e;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: var(--presentation-bg, #113a30);
+  color: #f5e6c7;
+  animation: perf-enter 0.9s ease both;
+}
+.performance-stage.is-preview {
+  position: relative;
+  inset: auto;
+  margin: 0 11px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #8d9f7033;
+  border-radius: 7px;
+}
+.presentation-shell.is-performance > .snow-layer {
+  z-index: 1;
+}
+.presentation-shell:not(.is-performance) > main {
+  animation: perf-enter 0.7s ease both;
+}
+@keyframes perf-enter {
+  from {
+    opacity: 0;
+  }
+}
+.perf-sky,
+.perf-glow,
+.perf-theme,
+.perf-notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.perf-sky {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 18%, #355a3b55, transparent 65%),
+    linear-gradient(180deg, #0c2b25, #113a30 55%, #15443a);
+}
+.theme-sleigh .perf-sky {
+  background:
+    radial-gradient(ellipse 60% 50% at 80% 18%, #f5e6c71f, transparent 60%),
+    linear-gradient(180deg, #0a2622, #0f3530 50%, #164539);
+}
+.theme-lanterns .perf-sky {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 105%, #c9813c55, transparent 70%),
+    linear-gradient(180deg, #0c2b25, #123b31 55%, #1d4436);
+}
+/* The light that breathes with the music. */
+.perf-glow {
+  background: radial-gradient(
+    ellipse 60% 45% at 50% 100%,
+    #f3d69055,
+    transparent 70%
+  );
+  opacity: calc(0.35 + var(--level) * 0.9);
+  transform-origin: 50% 100%;
+  scale: calc(1 + var(--beat) * 0.08);
+  transition:
+    opacity 0.15s linear,
+    scale 0.15s ease-out;
+}
+.perf-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- 1 · Sleigh Ride: moon, swinging bells, a sleigh across the sky ---- */
+.perf-moon {
+  position: absolute;
+  top: 9cqh;
+  right: 13cqw;
+  width: 20cqh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fff8e4, #f1e2b8 55%, #d8c08a);
+  box-shadow:
+    0 0 6cqh #f5e6c755,
+    0 0 18cqh #f5e6c722;
+}
+.perf-bell {
+  position: absolute;
+  top: -1cqh;
+  width: 9cqh;
+  color: var(--gold);
+  fill: #d9b465;
+  transform-origin: 50% 0;
+  animation: perf-swing 1.6s ease-in-out infinite alternate;
+  rotate: calc(var(--beat) * 9deg);
+  transition: rotate 0.12s ease-out;
+}
+.perf-bell svg {
+  width: 100%;
+  overflow: visible;
+}
+.perf-bell .perf-bow {
+  fill: #b03f55;
+}
+.perf-bell-left {
+  left: 7cqw;
+}
+.perf-bell-right {
+  right: 5cqw;
+  width: 7cqh;
+  animation-delay: -0.8s;
+  rotate: calc(var(--beat) * -9deg);
+}
+@keyframes perf-swing {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+.perf-sleigh {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36cqw;
+  animation: perf-fly 19s linear infinite;
+  filter: drop-shadow(0 0 1.2cqh #f3d69055);
+}
+.perf-sleigh-art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  color: var(--gold);
+  fill: var(--gold);
+  animation: perf-bob 0.5s ease-in-out infinite alternate;
+}
+.perf-sleigh-art .perf-line {
+  stroke-width: 3.4;
+}
+.perf-sleigh-art .perf-harness {
+  stroke-width: 1.6;
+  opacity: 0.8;
+}
+@keyframes perf-fly {
+  0% {
+    transform: translate(-40cqw, 58cqh) rotate(-9deg);
+  }
+  35% {
+    transform: translate(24cqw, 34cqh) rotate(-11deg);
+  }
+  72% {
+    transform: translate(108cqw, 4cqh) rotate(-13deg);
+  }
+  100% {
+    transform: translate(108cqw, 4cqh) rotate(-13deg);
+  }
+}
+@keyframes perf-bob {
+  to {
+    transform: translateY(-0.9cqh);
+  }
+}
+.perf-trail {
+  position: absolute;
+  left: 0;
+  top: 72%;
+}
+.perf-trail i {
+  position: absolute;
+  left: calc(var(--i) * -2.6cqw);
+  top: calc(var(--i) * 0.9cqh);
+  width: calc(1.3cqh - var(--i) * 0.1cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff4d2;
+  box-shadow: 0 0 1.2cqh #f3d690;
+  opacity: calc(0.9 - var(--i) * 0.09);
+  animation: perf-twinkle 0.7s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.13s);
+}
+@keyframes perf-twinkle {
+  to {
+    opacity: 0.15;
+    scale: 0.6;
+  }
+}
+
+/* ---- 2 · Celebration: bunting and soft fireworks ---- */
+.perf-bunting {
+  position: absolute;
+  top: 0;
+  left: -2%;
+  width: 104%;
+  height: 14cqh;
+  color: #d9b46599;
+  transform-origin: 50% 0;
+  animation: perf-sway 3.2s ease-in-out infinite alternate;
+}
+.perf-bunting .perf-line {
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.perf-flag {
+  opacity: 0.85;
+}
+.perf-flag-0 {
+  fill: #d9b465;
+}
+.perf-flag-1 {
+  fill: #b03f55;
+}
+.perf-flag-2 {
+  fill: #3f8b64;
+}
+@keyframes perf-sway {
+  from {
+    transform: translateY(-0.6cqh) skewX(-1deg);
+  }
+  to {
+    transform: translateY(0.6cqh) skewX(1deg);
+  }
+}
+.perf-burst {
+  --r: 15cqh;
+  position: absolute;
+  width: 0;
+  height: 0;
+  scale: calc(0.8 + var(--level) * 0.6);
+  transition: scale 0.2s ease-out;
+}
+.perf-burst::before {
+  content: "";
+  position: absolute;
+  left: -3cqh;
+  top: -3cqh;
+  width: 6cqh;
+  height: 6cqh;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8e6, transparent 65%);
+  opacity: 0;
+  animation: perf-flash 3.8s var(--delay) ease-out infinite;
+}
+.perf-burst i {
+  position: absolute;
+  left: -0.25cqh;
+  top: -4cqh;
+  width: 0.5cqh;
+  height: 4cqh;
+  border-radius: 1cqh;
+  background: linear-gradient(to top, transparent, var(--hue));
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation: perf-ray 3.8s var(--delay) cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+.perf-burst i::after {
+  content: "";
+  position: absolute;
+  left: -0.2cqh;
+  top: -0.4cqh;
+  width: 0.9cqh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--hue);
+  box-shadow: 0 0 1cqh var(--hue);
+}
+@keyframes perf-ray {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(0) scaleY(0.3);
+  }
+  5% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.95;
+    transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scaleY(1);
+  }
+  62%,
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(var(--r) * -1.15)) translateX(0)
+      scaleY(0.5);
+  }
+}
+@keyframes perf-flash {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  5% {
+    opacity: 0.9;
+    scale: 1;
+  }
+  22%,
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+/* ---- 3 · Lift Up Your Voice: lanterns rising in warm light ---- */
+.perf-rays {
+  position: absolute;
+  left: 50%;
+  bottom: -95cqh;
+  width: 190cqh;
+  aspect-ratio: 1;
+  margin-left: -95cqh;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    #f7d79a14 0deg 4deg,
+    transparent 4deg 15deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 20%, transparent 68%);
+  opacity: calc(0.35 + var(--level) * 0.55);
+  animation: perf-spin 80s linear infinite;
+  transition: opacity 0.2s linear;
+}
+@keyframes perf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.perf-lantern {
+  position: absolute;
+  bottom: -22cqh;
+  width: calc(var(--size) * 1cqh);
+  color: #d9b465;
+  animation: perf-rise var(--duration) var(--delay) linear infinite;
+}
+.perf-lantern::before {
+  content: "";
+  position: absolute;
+  inset: -45% -60%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffb45c66, transparent 62%);
+  opacity: calc(0.55 + var(--level) * 0.9);
+  transition: opacity 0.15s linear;
+}
+.perf-lantern svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: perf-swing 3s ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+.perf-lantern.is-far {
+  opacity: 0.55;
+  filter: blur(0.12cqh);
+}
+.perf-lantern-body {
+  fill: #c8413f;
+}
+.perf-ribs {
+  fill: none;
+  stroke: #8f2630;
+  stroke-width: 1.6;
+}
+.perf-cap {
+  fill: #d9b465;
+}
+.perf-tassel {
+  stroke-width: 1.6;
+}
+@keyframes perf-rise {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-150cqh);
+  }
+}
+
+/* ---- Music notes and the level meter, shared by every performance ---- */
+.perf-notes {
+  transition: opacity 0.6s ease;
+}
+.perf-note {
+  position: absolute;
+  bottom: -9cqh;
+  width: calc(var(--size) * 1cqh);
+  fill: #f1dca6;
+  opacity: 0;
+  animation: perf-note var(--duration) var(--delay) linear infinite;
+}
+.perf-note svg {
+  display: block;
+  width: 100%;
+  scale: calc(1 + var(--beat) * 0.3);
+  transition: scale 0.12s ease-out;
+  filter: drop-shadow(0 0 0.8cqh #f3d69066);
+}
+@keyframes perf-note {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-8deg);
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(calc(var(--drift) * 0.6cqw), -58cqh) rotate(8deg);
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--drift) * 1cqw), -118cqh) rotate(-6deg);
+  }
+}
+.perf-eq {
+  position: absolute;
+  left: 4cqw;
+  right: 4cqw;
+  bottom: 0;
+  height: 17cqh;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.55cqw;
+  opacity: 0.5;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 18%,
+    #000 82%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 18%,
+    #000 82%,
+    transparent
+  );
+}
+.perf-eq i {
+  --idle: calc(0.5 - var(--n) * 0.022);
+  flex: 1;
+  height: 100%;
+  border-radius: 0.7cqh 0.7cqh 0 0;
+  background: linear-gradient(to top, #e3c58e, #e3c58e22);
+  transform-origin: 50% 100%;
+  transform: scaleY(0.05);
+  animation: perf-eq-idle calc(0.7s + var(--n) * 0.06s) ease-in-out infinite
+    alternate;
+  animation-delay: calc(var(--n) * -0.17s);
+}
+@keyframes perf-eq-idle {
+  from {
+    transform: scaleY(0.05);
+  }
+  to {
+    transform: scaleY(var(--idle));
+  }
+}
+.performance-stage[data-audio="live"] .perf-eq i {
+  animation: none;
+  transform: scaleY(max(0.03, var(--b)));
+  transition: transform 0.09s linear;
+}
+.performance-stage[data-audio="paused"] .perf-eq i {
+  animation: none;
+  transform: scaleY(0.03);
+  transition: transform 0.6s ease;
+}
+.performance-stage[data-audio="paused"] .perf-notes {
+  opacity: 0;
+}
+
+/* The song's name opens the performance, then leaves only the backdrop. */
+.perf-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqh;
+  text-align: center;
+  pointer-events: none;
+  animation: perf-title 7s ease both;
+}
+.perf-title span {
+  font-family: "Noto Sans Thai", sans-serif;
+  font-size: 3.6cqh;
+  font-weight: 500;
+  letter-spacing: 0.3cqh;
+  color: #d8c99f;
+}
+.perf-title strong {
+  font-family: "Dancing Script", cursive;
+  font-size: 15cqh;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #f5e6c7;
+  text-shadow: 0 0 4cqh #f3d69055;
+}
+@keyframes perf-title {
+  0% {
+    opacity: 0;
+    transform: translateY(2cqh);
+  }
+  14%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1cqh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .performance-stage *,
+  .performance-stage *::before,
+  .performance-stage *::after,
+  .performance-stage {
+    animation: none !important;
+    transition: none !important;
+  }
+  .perf-notes,
+  .perf-eq,
+  .perf-burst,
+  .perf-trail {
+    display: none;
+  }
+  .perf-glow,
+  .perf-bell,
+  .perf-burst,
+  .perf-note svg,
+  .perf-lantern::before,
+  .perf-rays {
+    scale: none;
+    rotate: none;
+    opacity: 0.6;
+  }
+  .perf-sleigh {
+    transform: translate(30cqw, 30cqh) rotate(-10deg);
+  }
+  .perf-lantern {
+    bottom: var(--rest);
+  }
+  .perf-title {
+    opacity: 0;
+  }
+}
+
+/* ---- Admin: performance tabs and controls ---- */
+.mode-selector.stage-tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0 11px 10px;
+}
+.draw-action-area[hidden] {
+  display: none;
+}
+.performance-controls {
+  display: grid;
+  gap: 12px;
+  padding: 16px 23px 14px;
+  color: var(--admin-ink, #1d3a2f);
+}
+.performance-now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.performance-now strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.performance-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--admin-muted, #6f7d6c);
+}
+.performance-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.performance-status.is-playing {
+  color: var(--admin-gold, #a07a2c);
+}
+.performance-status.is-playing i {
+  opacity: 1;
+  animation: live-blink 1.4s ease-in-out infinite;
+}
+.performance-progress {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-muted, #6f7d6c);
+}
+/* The song's position: drag or click to jump within the song. */
+.performance-seek {
+  --track: var(--admin-inset, #e8ece4);
+  --fill: var(--admin-gold, #a07a2c);
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.performance-seek:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.performance-seek::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--fill) var(--pct, 0%),
+    var(--track) var(--pct, 0%)
+  );
+}
+.performance-seek::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.performance-seek::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill);
+}
+.performance-seek::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border: 2px solid var(--admin-surface, #fff);
+  border-radius: 50%;
+  background: var(--fill);
+  box-shadow: 0 1px 4px #0006;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform 0.15s ease;
+}
+.performance-seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--admin-surface, #fff);
+  border-radius: 50%;
+  background: var(--fill);
+}
+.performance-seek:not(:disabled):hover::-webkit-slider-thumb,
+.performance-seek:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.performance-seek:focus-visible {
+  outline: 2px solid var(--admin-gold, #a07a2c);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.performance-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.performance-buttons .button {
+  min-height: 40px;
+  font-size: 12px;
+}
+.performance-back {
+  margin-inline-start: auto;
+}
+.performance-hint {
+  margin: 0;
+  font-size: 10px;
+  color: var(--admin-muted, #6f7d6c);
+}

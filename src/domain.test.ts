@@ -16,6 +16,7 @@ import {
   ribbonAwards,
   setBandColors,
   setCounts,
+  setPerformance,
 } from "./domain";
 import type { DrawState, Mode } from "./domain";
 
@@ -484,5 +485,30 @@ describe("ribbonAwards", () => {
     expect(ribbonAwards(drawn(6)).more).toBe(false);
     expect(ribbonAwards(drawn(7)).more).toBe(true);
     expect(numbers(drawn(7), 2)).toHaveLength(2);
+  });
+});
+
+describe("stage performances", () => {
+  it("switches the screens to a performance and back", () => {
+    const on = setPerformance(populated(), 2, 5000);
+    expect(on.performance).toEqual({ id: 2, startedAt: 5000 });
+    expect(setPerformance(on, null).performance).toBeNull();
+  });
+  it("waits for a running draw before a performance starts", () => {
+    const drawing = beginDraw(populated(), 1000, () => 0);
+    expect(() => setPerformance(drawing, 1)).toThrow();
+  });
+  it("does not draw while a performance is on stage", () =>
+    expect(() => beginDraw(setPerformance(populated(), 3))).toThrow());
+  it("keeps a saved performance and drops a broken one", () => {
+    const on = setPerformance(populated(), 1, 7000);
+    expect(parseState(JSON.stringify(on)).performance).toEqual(on.performance);
+    for (const performance of [{ id: 5, startedAt: 1 }, { id: 1 }, "1"])
+      expect(
+        parseState(JSON.stringify({ ...on, performance })).performance,
+      ).toBeNull();
+    const { performance: _omit, ...old } = on;
+    void _omit;
+    expect(parseState(JSON.stringify(old)).performance).toBeNull();
   });
 });
