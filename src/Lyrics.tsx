@@ -153,12 +153,10 @@ function SceneView({
 function Title({
   clock,
   exitAt,
-  number,
   song,
 }: {
   clock: RefObject<SongClock>;
   exitAt: number;
-  number: number;
   song: string;
 }) {
   const [base] = useState(() => songTime(clock.current));
@@ -167,7 +165,6 @@ function Title({
       className="lyric-title"
       style={{ "--exit": delay(exitAt, base) } as CSSProperties}
     >
-      <span>การแสดงที่ {number}</span>
       <strong lang="en">{song}</strong>
     </div>
   );
@@ -180,13 +177,11 @@ export function Lyrics({
   scenes,
   clock,
   epoch,
-  number,
   song,
 }: {
   scenes: LyricScene[];
   clock: RefObject<SongClock>;
   epoch: number;
-  number: number;
   song: string;
 }) {
   // -1: before the first line (or the song's place is not known yet).
@@ -216,7 +211,6 @@ export function Lyrics({
           key={`title-${epoch}`}
           clock={clock}
           exitAt={scenes[0].start - 0.7}
-          number={number}
           song={song}
         />
       )}

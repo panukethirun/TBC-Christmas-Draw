@@ -609,7 +609,6 @@ export function PerformanceStage({
           scenes={iAmACLyrics}
           clock={clock}
           epoch={epoch}
-          number={id}
           song={info.song}
         />
       )}
@@ -649,8 +648,8 @@ export function PerformanceStage({
           );
         })}
       </div>
+      {/* Songs without lyrics keep their name on screen for the whole performance. */}
       <div className="perf-title" key={startedAt} hidden={lyrics}>
-        <span>การแสดงที่ {id}</span>
         <strong lang="en">{info.song}</strong>
       </div>
     </div>
