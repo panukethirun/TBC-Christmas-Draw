@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { awardBand, bandPalette, GROUP_DRAW_MS, numberLabel } from "../domain";
+import {
+  awardBand,
+  bandPalette,
+  GROUP_DRAW_MS,
+  numberLabel,
+  roundCount,
+} from "../domain";
 import type { Award, DrawState } from "../domain";
 import {
   GROUP_ANIMATIONS,
   celebrateGroup,
   colorizeGroup,
   groupCelebrationFor,
-  groupColorEffectFor,
+  groupColorPlanFor,
   handoffGroup,
   playGroupDraw,
   stopGroup,
@@ -19,7 +25,7 @@ import "./groupShow.css";
 // a screen that opens late plays what is left of it, but never less than MIN_DRAW_MS.
 const MAX_DRAW_MS = GROUP_DRAW_MS;
 const MIN_DRAW_MS = 1200;
-const COLOR_LIMIT_MS = 2500;
+const COLOR_LIMIT_MS = 3000;
 // The numbers rest in the row a moment before the colour forms the cards.
 const SETTLE_MS = 350;
 
@@ -95,6 +101,9 @@ export function useGroupShow(state: DrawState) {
       pending.animation < GROUP_ANIMATIONS.length
         ? pending.animation
         : groupAnimationFor(id);
+    // The colour step changes every round and flips between all at once and one by
+    // one; both screens count the same rounds, so they play the same one.
+    const colorPlan = groupColorPlanFor(roundCount(state), index);
     let cancelled = false;
     const set = (phase: GroupShowPhase) => {
       if (!cancelled) setShow({ awards: group, index, phase });
@@ -150,7 +159,7 @@ export function useGroupShow(state: DrawState) {
             cards,
             numbers,
             group.map((a) => ({ hex: bandOf(a).hex, ink: bandOf(a).ink })),
-            groupColorEffectFor(index),
+            colorPlan,
           ).catch((e: unknown) => console.error(e)),
           sleep(COLOR_LIMIT_MS),
         ]);

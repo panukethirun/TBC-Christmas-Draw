@@ -6735,7 +6735,7 @@ async function colorize(card, text, band, kind) {
           g.arc(b.x, b.y, r, 0, Math.PI * 2);
           g.fill();
         });
-        const all = clamp((now - FLY * 0.86) / ms(300), 0, 1);
+        const all = clamp((now - FLY * 0.7) / ms(460), 0, 1);
         if (all > 0) {
           g.globalAlpha = easeInOut(all);
           g.fillStyle = "#fff";
@@ -6870,7 +6870,7 @@ async function colorize(card, text, band, kind) {
           d.done = true;
           const b = cx("cbead"),
             s = rand(0.08, 0.15);
-          b.style.cssText += `left:${d.x * cw}px;top:${d.y * ch}px;width:${s}em;height:${s * 1.08}em`;
+          b.style.cssText += `left:${d.x * cw}px;top:${d.y * ch}px;width:${s}em;height:${s * 1.08}em;transform:translate(-50%,-50%)`;
           b.animate(
             [
               { transform: "translate(-50%,-50%) scale(1.6,.3)", opacity: 0 },
@@ -6881,7 +6881,8 @@ async function colorize(card, text, band, kind) {
               },
               { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
             ],
-            { duration: ms(200), easing: "ease-out", fill: "forwards" },
+            // No fill: the beads' own opacity dries them off at the end.
+            { duration: ms(200), easing: "ease-out" },
           );
           const ring = cx("cdroplet");
           ring.style.cssText += `left:${d.x * cw}px;top:${d.y * ch}px`;
@@ -7516,8 +7517,7 @@ function celebrate(cf, card, kind, band) {
 /* How each animation hands its number to the centre as the draw ends, matched to its scene:
    push    the camera moves in on the object showing the number (a board, a sign, a row);
    through the camera moves in through glass, a window or a door, which blurs away;
-   lift    the number rises out of the scene, which sinks away behind it;
-   swirl   the camera moves in with a turn, for scenes that spin or whirl. */
+   lift    the number rises out of the scene, which sinks away behind it. */
 const ENDING = {
   flap: "push",
   odometer: "push",
@@ -7531,9 +7531,9 @@ const ENDING = {
   decode: "push",
   sleigh: "lift",
   tree: "push",
-  warp: "swirl",
+  warp: "push",
   advent: "through",
-  snowform: "swirl",
+  snowform: "push",
   star: "lift",
   candles: "push",
   bells: "lift",
@@ -7542,7 +7542,7 @@ const ENDING = {
   book: "push",
   train: "push",
   knit: "push",
-  puzzle: "swirl",
+  puzzle: "push",
   typewriter: "push",
   stockings: "lift",
   popup: "through",
@@ -7553,7 +7553,7 @@ const ENDING = {
   exam: "push",
   skate: "push",
   cracker: "lift",
-  snowflake: "swirl",
+  snowflake: "push",
   carol: "lift",
   cocoa: "push",
   darts: "lift",

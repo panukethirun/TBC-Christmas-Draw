@@ -10,7 +10,7 @@ test("the Admin auto-starts and loops the bundled track offline with a clean Pre
     )
     .toBe(true);
   await context.setOffline(true);
-  const player = page.locator("audio");
+  const player = page.getByLabel("Jingle Bell Rock");
   await expect(player).toHaveAttribute("src", /^blob:/);
   await expect(player).toHaveJSProperty("paused", true);
   const popup = page.waitForEvent("popup");
@@ -52,7 +52,7 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test("a new event focuses participant setup and unlocks the workspace after saving", async ({
+test("a new event starts on standby and the draw asks for setup in a dialog", async ({
   page,
 }) => {
   const members = page.getByRole("spinbutton", { name: "จำนวนสมาชิกคริสตจักร" });
@@ -62,19 +62,45 @@ test("a new event focuses participant setup and unlocks the workspace after savi
     name: "เปิด Presentation จาก Live Draw",
   });
   const history = page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" });
-  await expect(members).toBeFocused();
-  await expect(timing).toBeDisabled();
-  await expect(presentation).toBeDisabled();
+  const standbyTab = page.getByRole("tab", { name: /หน้าพัก/ });
+  const drawTab = page.getByRole("tab", { name: "จับรางวัล" });
+  const songTab = page.getByRole("tab", { name: /การแสดง 1/ });
+  const setup = page.getByRole("dialog", {
+    name: "ตั้งค่าผู้เข้าร่วมก่อนเริ่มจับรางวัล",
+  });
+  // First open: standby is on, and it and the performances can be used.
+  await expect(standbyTab).toHaveAttribute("aria-selected", "true");
+  await expect(presentation).toBeEnabled();
   await expect(history).toBeDisabled();
+  await expect(page.getByText("บันทึกผู้เข้าร่วมอย่างน้อย 1 คน")).toHaveCount(0);
+  await songTab.click();
+  await expect(songTab).toHaveAttribute("aria-selected", "true");
+  await standbyTab.click();
+  await expect(standbyTab).toHaveAttribute("aria-selected", "true");
   await page.goto("/#history");
   await expect(page).toHaveURL(/#draw$/);
-  await page.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
-  await expect(timing).toBeDisabled();
+  // The draw asks for setup first, in a dialog; Escape puts it back.
+  await drawTab.click();
+  await expect(setup).toBeVisible();
+  await expect(members).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(setup).toHaveCount(0);
+  await expect(standbyTab).toHaveAttribute("aria-selected", "true");
+  await drawTab.click();
+  // Nobody in either group is refused.
+  await setup.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
+  await expect(setup).toBeVisible();
+  await expect(setup.getByRole("alert")).toHaveText(
+    "ใส่จำนวนผู้เข้าร่วมอย่างน้อย 1 คน ในกลุ่มใดกลุ่มหนึ่ง",
+  );
+  await expect(members).toHaveAttribute("aria-invalid", "true");
   await guests.fill("1");
-  await expect(timing).toBeDisabled();
-  await page.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
+  await expect(setup.getByRole("alert")).toHaveCount(0);
+  await setup.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
+  // Saved: the dialog goes back into its card and the draw comes on.
+  await expect(setup).toHaveCount(0);
+  await expect(drawTab).toHaveAttribute("aria-selected", "true");
   await expect(timing).toBeEnabled();
-  await expect(presentation).toBeEnabled();
   await history.click();
   await page.reload();
   await expect(page.getByRole("button", { name: "Export CSV" })).toBeVisible();
@@ -82,8 +108,9 @@ test("a new event focuses participant setup and unlocks the workspace after savi
   await expect(guests).toHaveValue("1");
   await page.getByRole("button", { name: "เริ่มใหม่ทั้งหมด" }).click();
   await page.getByRole("button", { name: "ยืนยันรีเซ็ตทั้งหมด" }).click();
-  await expect(members).toBeFocused();
-  await expect(timing).toBeDisabled();
+  // A reset starts on standby again.
+  await expect(standbyTab).toHaveAttribute("aria-selected", "true");
+  await expect(members).toHaveValue("0");
 });
 
 test("Admin always uses dark theme, including with a saved light preference", async ({
@@ -157,7 +184,7 @@ test("Live Draw has a music toggle and fills the Admin workspace", async ({
     page.locator(".draw-card").boundingBox(),
   ]);
   expect(setupSideBox!.x).toBeGreaterThan(drawCardBox!.x + drawCardBox!.width);
-  const audio = page.locator("audio");
+  const audio = page.getByLabel("Jingle Bell Rock");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await toggle.click();
@@ -193,9 +220,14 @@ test("All settings save a custom split and reset to 70:30 with a 1.5-second anim
   await seconds.press("Enter");
   await page.getByRole("button", { name: "เริ่มใหม่ทั้งหมด" }).click();
   await page.getByRole("button", { name: "ยืนยันรีเซ็ตทั้งหมด" }).click();
+  // A reset starts on standby; the draw comes back with the defaults.
+  await expect(page.getByRole("tab", { name: /หน้าพัก/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await participants(page, 1, 0);
   await expect(guests).toHaveValue("70");
   await expect(timingToggle).toHaveText("1.5 วิ");
-  await expect(timingToggle).toBeDisabled();
 });
 
 async function participants(
@@ -209,6 +241,13 @@ async function participants(
   await expect(
     page.getByRole("status").filter({ hasText: "บันทึกจำนวนผู้เข้าร่วม" }),
   ).toBeVisible();
+  // A new event starts on standby: bring the draw on.
+  const drawTab = page.getByRole("tab", { name: "จับรางวัล" });
+  if (await drawTab.isVisible()) {
+    await drawTab.click();
+    await expect(drawTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(".event-setup.is-dialog")).toHaveCount(0);
+  }
 }
 async function draw(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "จับรางวัล", exact: true }).click();
@@ -226,21 +265,20 @@ async function draw(page: import("@playwright/test").Page) {
 test("all modes, equal numbers across colors, no duplicates, cancellation, CSV and reset", async ({
   page,
 }) => {
-  await expect(
-    page.getByRole("button", { name: "จับรางวัล", exact: true }),
-  ).toBeDisabled();
+  const standbyTab = page.getByRole("tab", { name: /หน้าพัก/ });
+  await expect(standbyTab).toHaveAttribute("aria-selected", "true");
   await participants(page, 2, 1);
   await page.getByRole("button", { name: /^Members\s*\(/ }).click();
   await draw(page);
   await expect(page.getByTestId("winning-number")).toHaveAttribute(
     "data-band",
-    "red",
+    "orange",
   );
   await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
   await draw(page);
   await expect(page.getByTestId("winning-number")).toHaveAttribute(
     "data-band",
-    "blue",
+    "yellow",
   );
   await expect(page.getByTestId("winning-number")).toHaveText("001");
   await page.getByRole("button", { name: /^All\s*\(/ }).click();
@@ -298,9 +336,7 @@ test("all modes, equal numbers across colors, no duplicates, cancellation, CSV a
   await expect(recentAwards).toHaveCount(0);
   await expect(page.getByLabel("จำนวนสมาชิกคริสตจักร")).toHaveValue("0");
   await expect(page.getByLabel("จำนวนแขกผู้ร่วมงาน")).toHaveValue("0");
-  await expect(
-    page.getByRole("button", { name: "จับรางวัล", exact: true }),
-  ).toBeDisabled();
+  await expect(standbyTab).toHaveAttribute("aria-selected", "true");
 });
 test("presentation sync, reload during draw, add participants and concurrent admins", async ({
   page,
@@ -506,7 +542,7 @@ test("mode can change during animation while the original result stays intact", 
   });
   await expect(page.getByTestId("winning-number")).toHaveAttribute(
     "data-band",
-    "red",
+    "orange",
   );
   await expect(
     page.getByRole("button", { name: /^Guests\s*\(/ }),
@@ -514,7 +550,7 @@ test("mode can change during animation while the original result stays intact", 
   await draw(page);
   await expect(page.getByTestId("winning-number")).toHaveAttribute(
     "data-band",
-    "blue",
+    "yellow",
   );
 });
 test("fullscreen and large wristband numbers fit a mobile presentation", async ({
@@ -604,6 +640,7 @@ test("storage failure does not start an unpersisted draw", async ({ page }) => {
 test("snowflakes animate in Admin and Presentation and respect reduced motion", async ({
   page,
 }) => {
+  await participants(page, 1, 0);
   for (const route of ["/", "/presentation"]) {
     await page.goto(route);
     const flake = page.locator(".draw-display .snow-crystal").first();
@@ -745,12 +782,12 @@ test("participant form is first and Presentation uses configured colors and live
   await expect(winnerNumber).toBeVisible();
   await expect(winnerNumber).toHaveText("001");
   await expect(screen.getByText("A LITTLE CHRISTMAS MIRACLE")).toHaveCount(0);
-  await expect(winnerNumber).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(winnerNumber).toHaveCSS("color", "rgb(255, 244, 220)");
   const purple = "rgb(117, 79, 147)";
   await expect(winnerNumber).toHaveCSS("background-color", purple);
   const adminNumber = page.getByTestId("winning-number");
   await expect(adminNumber).toHaveCSS("background-color", purple);
-  await expect(adminNumber).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(adminNumber).toHaveCSS("color", "rgb(255, 244, 220)");
   await expect(adminNumber).toHaveText(await winnerNumber.innerText());
   await expect(
     page.locator(".participant-color-preview .award-number").first(),

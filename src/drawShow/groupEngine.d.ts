@@ -5,7 +5,14 @@ export interface GroupAnimationInfo {
   tempo: "one" | "all";
 }
 export const GROUP_ANIMATIONS: readonly GroupAnimationInfo[];
-export function groupColorEffectFor(index: number): string;
+/** The colour step for the n-th round: its effect, and whether the cards form
+    all at once (together) or one after another. */
+export interface GroupColorPlan {
+  kind: string;
+  together: boolean;
+}
+/** index: the scene; one that brings its own colour effect (the grill's smoke) keeps it. */
+export function groupColorPlanFor(round: number, index: number): GroupColorPlan;
 export function groupCelebrationFor(index: number): string;
 export function supportsGroupShow(): boolean;
 /** Where a number ended in the scene, and the look it carries into the result row. */
@@ -32,7 +39,7 @@ export function colorizeGroup(
   cards: HTMLElement[],
   numbers: HTMLElement[],
   bands: { hex: string; ink: string }[],
-  kind: string,
+  plan: GroupColorPlan,
 ): Promise<void>;
 export function celebrateGroup(
   canvas: HTMLCanvasElement,

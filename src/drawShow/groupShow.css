@@ -74,6 +74,14 @@
   border: 0.04em solid var(--band);
   border-radius: inherit;
 }
+.group-card .cx.cstar {
+  top: 50%;
+  font-size: 0.45em;
+  color: #fff3c4;
+  text-shadow:
+    0 0 0.2em #ffd76e,
+    0 0 0.5em #ffd76e;
+}
 .group-card .cx.scanline {
   left: -4%;
   right: -4%;
@@ -342,13 +350,7 @@
   display: flex;
   align-items: flex-end;
 }
-/* group: every other box green, so the row reads as a pile of presents */
-.group-fx .gift:nth-child(even) .gift-box {
-  background: linear-gradient(90deg, #1f5a44, #2f7a5c 40%, #1f5a44);
-}
-.group-fx .gift:nth-child(even) .gift-lid {
-  background: linear-gradient(#3a7d60, #1f5a44);
-}
+/* group: each box has its own wrapping paper (GIFT_WRAP in groupEngine.js) */
 
 /* candles (from candles) */
 .group-fx .dimmer {
@@ -468,45 +470,6 @@
   width: 4.5em;
 }
 
-/* frosted window (from frost) */
-.group-fx .fwin {
-  position: relative;
-  padding: var(--fp, 14px);
-  border-radius: 50% 50% 10px 10px/34% 34% 10px 10px;
-  background: linear-gradient(#7a5230, #5c3b1c);
-  box-shadow:
-    0 20px 40px #0008,
-    inset 0 0 0 3px #9b6a36;
-}
-.group-fx .fglass {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 50% 50% 4px 4px/32% 32% 4px 4px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 50% 30%, #1f4a5c, #0b1e2a 75%);
-  display: grid;
-  place-items: center;
-}
-.group-fx .fglass .card {
-  position: relative;
-}
-.group-fx .fwin::after {
-  content: "";
-  position: absolute;
-  left: -5%;
-  right: -5%;
-  bottom: -12px;
-  height: 22px;
-  border-radius: 12px;
-  background: linear-gradient(#fff, #dfe8e6);
-  box-shadow: 0 6px 10px #0005;
-}
-.group-fx .frow {
-  display: flex;
-  align-items: flex-end;
-}
-
 /* typewriter (from typewriter) */
 .group-fx .tw {
   display: flex;
@@ -621,118 +584,6 @@
   color: #7a6a45;
   min-width: 1.4em;
   text-align: right;
-}
-
-/* pop-up card (from popup) */
-.group-fx .pop {
-  position: relative;
-  perspective: 1400px;
-}
-.group-fx .pop-in {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #f6efdc 49.6%, #e6dcc2 50%, #f6efdc 50.4%);
-  border-radius: 0.3em;
-  box-shadow:
-    0 0.4em 1em #0006,
-    inset 0 0 0 0.25em #f6efdc,
-    inset 0 0 0 0.32em #d8bc83;
-  perspective: 900px;
-}
-.group-fx .pop-in::before {
-  content: "Season's Greetings";
-  position: absolute;
-  top: 0.7em;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font:
-    600 1.5em "Dancing Script",
-    cursive;
-  color: #1f5a44;
-}
-.group-fx .pop-l {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 100%;
-  transform: rotateX(88deg);
-}
-.group-fx .pop-l.hills {
-  background:
-    radial-gradient(40% 34% at 28% 100%, #ffffff 97%, #0000 100%),
-    radial-gradient(45% 28% at 72% 100%, #e9f0ec 97%, #0000 100%);
-}
-.group-fx .pop-l.trees {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding: 0 6% 10%;
-}
-.group-fx .pop-l.trees i {
-  display: block;
-  width: 2.4em;
-  height: 4.2em;
-  background: linear-gradient(#3a7d60, #1f5a44);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-}
-.group-fx .pop-l.trees i:nth-child(2),
-.group-fx .pop-l.trees i:nth-child(3) {
-  height: 3.2em;
-  width: 1.9em;
-  margin-bottom: 0.4em;
-}
-.group-fx .pop-l.psign {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 16%;
-}
-.group-fx .pop-l.psign .card span {
-  display: inline-block;
-}
-.group-fx .pop-cover {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 50%;
-  height: 100%;
-  transform-origin: 0 50%;
-  transform-style: preserve-3d;
-  z-index: 5;
-}
-.group-fx .pop-cover > div {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-}
-.group-fx .pc-f {
-  border-radius: 0 0.3em 0.3em 0;
-  background: linear-gradient(135deg, #2f6b52, #163e33);
-  box-shadow:
-    inset 0 0 0 0.3em #163e33,
-    inset 0 0 0 0.38em #d8bc83;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #f1d79a;
-  font:
-    600 1.9em/1.1 "Dancing Script",
-    cursive;
-}
-.group-fx .pc-f i {
-  font-style: normal;
-  font-size: 0.8em;
-  margin-top: 0.2em;
-}
-.group-fx .pc-b {
-  background: #f6efdc;
-  transform: rotateY(180deg);
-  border-radius: 0.3em 0 0 0.3em;
-}
-/* group: a row of signs */
-.group-fx .pop-l.psign.group {
-  gap: 0.5em;
 }
 
 /* bauble (from bauble) */
@@ -1379,4 +1230,183 @@
     600 0.62em "Dancing Script",
     cursive;
   color: #a8322e;
+}
+
+/* ---------- G13. pork on the grill (group only) ---------- */
+.group-fx .grl {
+  position: relative;
+  --heat: 0.8;
+}
+/* The coal bed under the grate: embers that breathe with --heat. */
+.group-fx .grl-bed {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-radius: 0.35em;
+  background:
+    radial-gradient(circle at 12% 70%, #ff8a2a 0 0.5em, transparent 0.9em),
+    radial-gradient(circle at 30% 35%, #ff6a1a 0 0.4em, transparent 0.8em),
+    radial-gradient(circle at 52% 75%, #ffa23a 0 0.55em, transparent 1em),
+    radial-gradient(circle at 70% 30%, #ff7020 0 0.45em, transparent 0.85em),
+    radial-gradient(circle at 88% 65%, #ff8a2a 0 0.5em, transparent 0.9em),
+    radial-gradient(circle at 42% 50%, #e2501a 0 0.3em, transparent 0.7em),
+    radial-gradient(circle at 80% 85%, #e2501a 0 0.3em, transparent 0.7em),
+    #2a1712;
+  box-shadow:
+    inset 0 0 0.8em #000c,
+    0 0 calc(var(--heat) * 2.4em) calc(var(--heat) * 0.3em) #ff6a1a55;
+  filter: brightness(calc(0.7 + var(--heat) * 0.45));
+}
+/* The stove's front, below the grate. */
+.group-fx .grl-body {
+  position: absolute;
+  left: 0.5em;
+  right: 0.5em;
+  height: 2.2em;
+  border-radius: 0 0 0.9em 0.9em;
+  background: linear-gradient(#8a4a2c, #5e2f1b 70%, #43200f);
+  box-shadow:
+    inset 0 0.15em 0.3em #0006,
+    0 0.3em 0.6em #0008;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.2em;
+}
+.group-fx .grl-body i {
+  width: 1.6em;
+  height: 0.7em;
+  border-radius: 0.35em 0.35em 0.1em 0.1em;
+  background: radial-gradient(ellipse at 50% 100%, #ff8a2a, #a8321a 60%, #2a1208);
+  opacity: calc(0.6 + var(--heat) * 0.4);
+}
+/* The grate: steel bars over the coals, in a frame. */
+.group-fx .grl-grate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-radius: 0.35em;
+  border: 0.16em solid #6d7378;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 0.5em,
+    #9da3a8 0.5em 0.62em,
+    #5d6267 0.62em 0.68em
+  );
+  box-shadow: 0 0.08em 0.2em #0009;
+}
+.group-fx .grl-meat {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.group-fx .grl-row {
+  display: flex;
+}
+/* A slice of pork belly: raw side up, cooked side (with the number) underneath. */
+.group-fx .pk {
+  width: 6em;
+  height: 3.6em;
+  perspective: 16em;
+}
+.group-fx .pk-in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.group-fx .pk-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.9em 0.6em 0.8em 0.7em / 0.8em 0.7em 0.9em 0.6em;
+  backface-visibility: hidden;
+  box-shadow: 0 0.1em 0.25em #0008;
+  overflow: hidden;
+}
+.group-fx .pk-raw {
+  --cook: 0;
+  background: linear-gradient(
+    172deg,
+    #f8e9df 0 15%,
+    #ee9a98 15% 43%,
+    #f4dcd2 43% 54%,
+    #df7b80 54% 87%,
+    #f3e0d6 87%
+  );
+}
+/* The edges brown as the slice cooks from below. */
+.group-fx .pk-raw::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0.5em 0.15em #8a4a2a;
+  opacity: calc(var(--cook) * 0.85);
+}
+.group-fx .pk-raw::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 30% 25%, #fff8 0 0.3em, transparent 0.9em);
+  opacity: calc(0.4 + var(--cook) * 0.5);
+}
+.group-fx .pk-done {
+  transform: rotateX(180deg);
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(
+      118deg,
+      transparent 0 1.05em,
+      #2a140a55 1.05em 1.12em,
+      #2a140abb 1.12em 1.24em,
+      #2a140a55 1.24em 1.31em
+    ),
+    radial-gradient(ellipse at 70% 70%, #5a2a1066 0 0.6em, transparent 1.2em),
+    radial-gradient(ellipse at 20% 80%, #5a2a1055 0 0.5em, transparent 1em),
+    linear-gradient(
+      172deg,
+      #e3b071 0 15%,
+      #a35a2e 15% 43%,
+      #dca266 43% 54%,
+      #8e4726 54% 87%,
+      #d9a86c 87%
+    );
+}
+.group-fx .pk-done::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 28% 22%, #fff6 0 0.25em, transparent 0.8em);
+}
+/* The number, on a paper label stuck to the cooked side. */
+.group-fx .card.bare.pk-tag {
+  position: relative;
+  z-index: 1;
+  background: #f6efdc;
+  color: #163e33;
+  text-shadow: none;
+  border-radius: 0.12em;
+  rotate: -3deg;
+  box-shadow:
+    0 0.04em 0.1em #0007,
+    inset 0 0 0 0.04em #d8bc83;
+}
+/* group colour step: smoke billowing over the card */
+.group-card .cx.csmoke {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #f2f0eaf2 0 30%,
+    #e6e3dcb0 50%,
+    #e6e3dc00 70%
+  );
+  z-index: 3;
 }

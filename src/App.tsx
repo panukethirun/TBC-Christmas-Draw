@@ -1,4 +1,11 @@
-import { Fragment, useEffect, useId, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { CSSProperties, FormEvent, Ref } from "react";
 import {
   ArrowDownToLine,
@@ -106,6 +113,8 @@ function withAnimation(s: DrawState): DrawState {
 }
 
 type Page = "draw" | "participants" | "history";
+// The standby screen: the one stage entry with no song.
+const STANDBY_ID = PERFORMANCE_IDS.find((id) => !hasTrack(id))!;
 const pageFromHash = (): Page =>
   window.location.hash === "#participants"
     ? "participants"
@@ -142,6 +151,191 @@ function ChristmasStar({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+/* An evergreen sprig for the logo's top corners: a curved stem with needles drawn along it. */
+const brandSprig = (() => {
+  const stem = { x0: -4, y0: 4, cx: 26, cy: 8, x1: 52, y1: 34 };
+  const at = (t: number) => {
+    const u = 1 - t;
+    return {
+      x: u * u * stem.x0 + 2 * u * t * stem.cx + t * t * stem.x1,
+      y: u * u * stem.y0 + 2 * u * t * stem.cy + t * t * stem.y1,
+      dx: 2 * u * (stem.cx - stem.x0) + 2 * t * (stem.x1 - stem.cx),
+      dy: 2 * u * (stem.cy - stem.y0) + 2 * t * (stem.y1 - stem.cy),
+    };
+  };
+  const needles: string[] = [];
+  for (let i = 1; i <= 15; i += 1) {
+    const t = i / 16;
+    const p = at(t);
+    const len = Math.hypot(p.dx, p.dy);
+    const [tx, ty] = [p.dx / len, p.dy / len];
+    const size = 9 - t * 5;
+    for (const side of [1, -1]) {
+      // Needles sweep forward along the stem, out to each side.
+      const nx = p.x + (tx * 0.55 - ty * side) * size;
+      const ny = p.y + (ty * 0.55 + tx * side) * size;
+      needles.push(
+        `M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}`,
+      );
+    }
+  }
+  return {
+    stem: `M${stem.x0} ${stem.y0}Q${stem.cx} ${stem.cy} ${stem.x1} ${stem.y1}`,
+    needles: needles.join(""),
+  };
+})();
+
+/* The Admin sidebar logo, drawn straight onto the sidebar with no card behind it: the star of
+   Bethlehem with an evergreen sprig to each side, the words under it, the year on a gold rule. */
+function BrandLogo() {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const sprig = (
+    <g>
+      <path
+        d={brandSprig.needles}
+        stroke="#2f6e55"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <path
+        d={brandSprig.stem}
+        stroke="#4f8a6b"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <circle cx="40" cy="30" r="2.4" fill="#b84c4b" />
+      <circle cx="44.5" cy="27.5" r="2.1" fill="#c95a55" />
+    </g>
+  );
+  return (
+    <svg
+      className="brand-logo"
+      viewBox="0 0 200 150"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id={`${id}-glow`}>
+          <stop offset="0" stopColor="#ffe9b0" stopOpacity="0.42" />
+          <stop offset="1" stopColor="#ffe9b0" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f8e4ae" />
+          <stop offset="1" stopColor="#d6ae66" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(94 18) scale(-0.8 0.8)">{sprig}</g>
+      <g transform="translate(106 18) scale(0.8 0.8)">{sprig}</g>
+      <g fill="#f3dfae">
+        <circle cx="28" cy="70" r="0.9" opacity="0.45" />
+        <circle cx="176" cy="62" r="1" opacity="0.5" />
+        <path
+          d="m168 86 1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1Z"
+          opacity="0.4"
+        />
+      </g>
+      <circle cx="100" cy="20" r="20" fill={`url(#${id}-glow)`} />
+      <path
+        d="M100 1 102.3 17.7 113 20 102.3 22.3 100 40 97.7 22.3 87 20 97.7 17.7Z"
+        fill={`url(#${id}-gold)`}
+      />
+      <circle cx="100" cy="20" r="2" fill="#fff8e4" />
+      <text
+        x="74"
+        y="74"
+        textAnchor="middle"
+        fill={`url(#${id}-gold)`}
+        fontFamily="'Dancing Script', cursive"
+        fontWeight="600"
+        fontSize="25"
+      >
+        Happy
+      </text>
+      <text
+        x="104"
+        y="105"
+        textAnchor="middle"
+        fill={`url(#${id}-gold)`}
+        fontFamily="'Dancing Script', cursive"
+        fontWeight="600"
+        fontSize="35"
+      >
+        Christmas
+      </text>
+      <text
+        x="100"
+        y="126"
+        textAnchor="middle"
+        fill="#f4ecd6"
+        fontFamily="Manrope, sans-serif"
+        fontWeight="700"
+        fontSize="9"
+        textLength="156"
+        lengthAdjust="spacing"
+      >
+        THONBURI BAPTIST CHURCH
+      </text>
+      <path
+        d="M50 141.5H82M118 141.5H150"
+        stroke="#d8bc83"
+        strokeOpacity="0.5"
+        strokeWidth="0.8"
+      />
+      <text
+        x="100"
+        y="144.6"
+        textAnchor="middle"
+        fill="#d8bc83"
+        fontFamily="Manrope, sans-serif"
+        fontWeight="700"
+        fontSize="9"
+        letterSpacing="3"
+      >
+        2026
+      </text>
+    </svg>
+  );
+}
+
+/* The logo's narrow-sidebar form: the star over a holly sprig. */
+function BrandMark() {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  return (
+    <svg
+      className="brand-mark"
+      viewBox="0 0 40 46"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id={`${id}-glow`}>
+          <stop offset="0" stopColor="#ffe9b0" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#ffe9b0" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f8e4ae" />
+          <stop offset="1" stopColor="#d6ae66" />
+        </linearGradient>
+      </defs>
+      <circle cx="20" cy="18" r="12" fill={`url(#${id}-glow)`} />
+      <path
+        d="M20 5 21.4 16.6 28 18 21.4 19.4 20 31 18.6 19.4 12 18 18.6 16.6Z"
+        fill={`url(#${id}-gold)`}
+      />
+      <path
+        d="M19 37C15 34 11 35 8.5 37.5 12 39.5 16 39.5 19 37Z"
+        fill="#3a7a5c"
+      />
+      <path
+        d="M21 37C25 34 29 35 31.5 37.5 28 39.5 24 39.5 21 37Z"
+        fill="#2f6b50"
+      />
+      <circle cx="18.6" cy="38.4" r="1.8" fill="#c0504d" />
+      <circle cx="21.6" cy="38.6" r="1.6" fill="#b84c4b" />
+    </svg>
+  );
+}
+
 /* A hanging glass bauble: a ruby one with gold bands, or a ribbed gold one with a ruby band.
    Gradient ids come from useId, so the Admin preview and the stage never share them. */
 function Bauble({ variant }: { variant: "ruby" | "gold" }) {
@@ -451,7 +645,11 @@ function DrawDisplay({
   const groupSize = Math.max(1, groupRow.length);
   // Up to 3 cards stand on one line; 4 and 5 take two (2 + 2, 3 + 2), set larger.
   const perLine = groupSize > 3 ? Math.ceil(groupSize / 2) : groupSize;
-  const groupFontSize = `calc(min(${perLine < groupSize ? 12 : 16}cqi, ${(88 / (perLine * (digits * 0.62 + 0.72) + (perLine - 1) * 0.3)).toFixed(3)}cqi))`;
+  // The Admin preview can be wider than 16:9, so its cards are also held to its height.
+  const groupHeightCap = presentation
+    ? ""
+    : `, ${perLine < groupSize ? 15 : 26}cqh`;
+  const groupFontSize = `calc(min(${perLine < groupSize ? 12 : 16}cqi, ${(88 / (perLine * (digits * 0.62 + 0.72) + (perLine - 1) * 0.3)).toFixed(3)}cqi${groupHeightCap}))`;
   if (groupMode) {
     return (
       <div
@@ -618,21 +816,95 @@ function RecentAwards({
       stage, newest on the left; the fifth is half in shadow when more follow. */
   strip?: boolean;
 }) {
-  const awards = activeAwards(state).reverse();
   const ribbon = ribbonAwards(state);
-  const shown = strip ? ribbon.awards : awards;
   // Each award's round: the winners of one group draw share theirs.
   const roundOf = new Map<string, number>();
   let rounds = 0;
   let lastGroup: string | undefined;
+  // The Admin list shows one entry per round, newest first: a group draw's winners
+  // sit together under their round, in the order they were drawn.
+  const roundGroups: { round: number; awards: Award[] }[] = [];
   for (const award of activeAwards(state)) {
-    if (!award.groupId || award.groupId !== lastGroup) rounds += 1;
+    if (!award.groupId || award.groupId !== lastGroup) {
+      rounds += 1;
+      roundGroups.push({ round: rounds, awards: [] });
+    }
     lastGroup = award.groupId;
     roundOf.set(award.id, rounds);
+    roundGroups[roundGroups.length - 1].awards.push(award);
   }
+  roundGroups.reverse();
+  const chip = (award: Award) => {
+    const band = awardBand(award);
+    return (
+      <span
+        key={award.id}
+        className="presentation-history-number award-number"
+        style={bandStyle(band)}
+        data-band={band}
+      >
+        <span className="sr-only">{bandPalette[band].label} </span>
+        {numberLabel(award.number)}
+      </span>
+    );
+  };
+  if (!strip) {
+    return (
+      <aside
+        className="presentation-history"
+        aria-labelledby="recent-awards-title"
+      >
+        <div className="presentation-history-head">
+          <h2 id="recent-awards-title">
+            <img
+              className="presentation-recent-icon"
+              src={presentationRecent}
+              alt=""
+              width={20}
+              height={20}
+            />
+            รางวัลที่ประกาศแล้ว
+          </h2>
+        </div>
+        {roundGroups.length ? (
+          <ol
+            className="presentation-history-list"
+            tabIndex={0}
+            aria-label="รางวัลที่ประกาศแล้ว ล่าสุดก่อน"
+          >
+            {roundGroups.map(({ round: n, awards: group }) =>
+              group.length > 1 ? (
+                <li key={group[0].id} className="history-group">
+                  <span className="presentation-history-round">
+                    รอบที่ {n}
+                    <span className="history-group-count">
+                      {group.length} ใบ
+                    </span>
+                  </span>
+                  <span className="history-group-numbers">
+                    {group.map(chip)}
+                  </span>
+                </li>
+              ) : (
+                <li key={group[0].id}>
+                  <span className="presentation-history-round">รอบที่ {n}</span>
+                  {chip(group[0])}
+                </li>
+              ),
+            )}
+          </ol>
+        ) : (
+          <p>ยังไม่มีรางวัลที่ประกาศ</p>
+        )}
+      </aside>
+    );
+  }
+  // The Presentation ribbon: numbers only, newest on the left; the round is still read
+  // out to screen readers.
+  const shown = ribbon.awards;
   return (
     <aside
-      className={`presentation-history ${strip ? "winners-strip" : ""}`}
+      className="presentation-history winners-strip"
       aria-labelledby="recent-awards-title"
     >
       <div className="presentation-history-head">
@@ -650,35 +922,30 @@ function RecentAwards({
       {shown.length ? (
         <ol
           className="presentation-history-list"
-          tabIndex={strip ? undefined : 0}
-          aria-label={strip ? "รางวัลก่อนหน้า ล่าสุดก่อน" : "รางวัลที่ประกาศแล้ว ล่าสุดก่อน"}
+          aria-label="รางวัลก่อนหน้า ล่าสุดก่อน"
         >
-          {shown.map((award, index) => {
-            const band = awardBand(award);
-            const fades = strip && ribbon.more && index === shown.length - 1;
-            return (
-              <li key={award.id} className={fades ? "is-more" : undefined}>
-                {/* The Presentation ribbon shows numbers only; the round is
-                    still read out to screen readers. */}
-                <span
-                  className={`presentation-history-round ${strip ? "sr-only" : ""}`}
-                >
-                  รอบที่ {roundOf.get(award.id)}
-                </span>
-                <span
-                  className="presentation-history-number award-number"
-                  style={bandStyle(band)}
-                  data-band={band}
-                >
-                  <span className="sr-only">{bandPalette[band].label} </span>
-                  {numberLabel(award.number)}
-                </span>
-              </li>
-            );
-          })}
+          {shown.map((award, index) => (
+            <li
+              key={award.id}
+              className={
+                ribbon.more && index === shown.length - 1
+                  ? "is-more"
+                  : undefined
+              }
+            >
+              <span className="presentation-history-round sr-only">
+                รอบที่ {roundOf.get(award.id)}
+              </span>
+              {chip(award)}
+            </li>
+          ))}
         </ol>
       ) : (
-        <p>{awards.length ? "ยังไม่มีรางวัลก่อนหน้า" : "ยังไม่มีรางวัลที่ประกาศ"}</p>
+        <p>
+          {activeAwards(state).length
+            ? "ยังไม่มีรางวัลก่อนหน้า"
+            : "ยังไม่มีรางวัลที่ประกาศ"}
+        </p>
       )}
     </aside>
   );
@@ -688,14 +955,12 @@ function Participants({
   state,
   run,
   onReset,
-  setupRequired,
   firstCountInput,
   compact = false,
 }: {
   state: DrawState;
   run: (fn: () => Promise<void>, message?: string) => Promise<void>;
   onReset: () => void;
-  setupRequired: boolean;
   firstCountInput: Ref<HTMLInputElement>;
   compact?: boolean;
 }) {
@@ -712,8 +977,20 @@ function Participants({
   useEffect(() => {
     setDraftBands({ red: redBand, blue: blueBand });
   }, [redBand, blueBand]);
+  // Both groups at 0 is not an event: saving waits for at least one person.
+  const [zeroError, setZeroError] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
   const save = (e: FormEvent) => {
     e.preventDefault();
+    if (
+      /^\d+$/.test(counts.red) &&
+      /^\d+$/.test(counts.blue) &&
+      Number(counts.red) + Number(counts.blue) === 0
+    ) {
+      setZeroError(true);
+      form.current?.querySelector<HTMLInputElement>("input")?.focus();
+      return;
+    }
     void run(async () => {
       if (!/^\d+$/.test(counts.red) || !/^\d+$/.test(counts.blue))
         throw new Error("กรุณาระบุจำนวนเต็มตั้งแต่ 0 ขึ้นไปทั้งสองกลุ่ม");
@@ -743,12 +1020,7 @@ function Participants({
           เริ่มใหม่ทั้งหมด
         </button>
       </div>
-      {setupRequired && (
-        <p className="participant-setup-hint" id="participant-setup-hint">
-          บันทึกผู้เข้าร่วมอย่างน้อย 1 คนเพื่อเริ่มจับรางวัล
-        </p>
-      )}
-      <form onSubmit={save}>
+      <form onSubmit={save} ref={form}>
         <div className="participant-inputs">
           {(["red", "blue"] as const).map((color) => (
             <div
@@ -762,16 +1034,17 @@ function Participants({
                 <small>{groups[color].en}</small>
               </label>
               <div className="participant-controls">
-                <div className="number-input-wrap">
+                <div
+                  className={`number-input-wrap${zeroError ? " is-invalid" : ""}`}
+                >
                   <input
                     id={`count-${color}`}
+                    aria-invalid={zeroError || undefined}
+                    aria-describedby={
+                      zeroError ? "participant-zero-error" : undefined
+                    }
                     ref={color === "red" ? firstCountInput : undefined}
                     aria-label={`จำนวน${groups[color].name}`}
-                    aria-describedby={
-                      setupRequired && color === "red"
-                        ? "participant-setup-hint"
-                        : undefined
-                    }
                     type="number"
                     inputMode="numeric"
                     min="0"
@@ -779,9 +1052,10 @@ function Participants({
                     step="1"
                     required
                     value={counts[color]}
-                    onChange={(e) =>
-                      setDraftCounts({ ...counts, [color]: e.target.value })
-                    }
+                    onChange={(e) => {
+                      setZeroError(false);
+                      setDraftCounts({ ...counts, [color]: e.target.value });
+                    }}
                     // A 0 clears on focus, so the count can be typed straight
                     // in; left empty, it goes back to 0.
                     onFocus={() =>
@@ -832,6 +1106,15 @@ function Participants({
             </div>
           ))}
         </div>
+        {zeroError && (
+          <p
+            className="participant-error"
+            id="participant-zero-error"
+            role="alert"
+          >
+            ใส่จำนวนผู้เข้าร่วมอย่างน้อย 1 คน ในกลุ่มใดกลุ่มหนึ่ง
+          </p>
+        )}
         <div className="participants-footer">
           <span>
             <ShieldCheck size={15} />
@@ -1255,6 +1538,14 @@ export default function App() {
   const [requestedPage, setPage] = useState<Page>(pageFromHash);
   const page = setupRequired ? "draw" : requestedPage;
   const [resetCount, setResetCount] = useState(0);
+  // Setup taken full screen when the draw is asked for before anyone is registered.
+  const [setupView, setSetupView] = useState<"closed" | "open" | "closing">(
+    "closed",
+  );
+  const [setupSlotHeight, setSetupSlotHeight] = useState(0);
+  const setupSlot = useRef<HTMLDivElement>(null);
+  const setupSpacer = useRef<HTMLDivElement>(null);
+  const setupFrom = useRef<DOMRect | null>(null);
   const firstCountInput = useRef<HTMLInputElement>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [busy, setBusy] = useState(false);
@@ -1325,11 +1616,25 @@ export default function App() {
     window.addEventListener("hashchange", syncPage);
     return () => window.removeEventListener("hashchange", syncPage);
   }, [presentation, setupRequired]);
+  // Nothing set up yet (a first run or a reset): the screens start on standby.
   useEffect(() => {
-    if (!presentation && setupRequired && !confirmation) {
-      firstCountInput.current?.focus();
-    }
-  }, [presentation, setupRequired, resetCount, confirmation]);
+    if (
+      presentation ||
+      storageError ||
+      !setupRequired ||
+      onStage ||
+      state.pending
+    )
+      return;
+    void run(() =>
+      transact((s) =>
+        s.performance || s.counts.red || s.counts.blue || s.awards.length
+          ? s
+          : setPerformance(s, STANDBY_ID),
+      ),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presentation, storageError, setupRequired, onStage, state.pending]);
   useEffect(() => {
     setDrawSeconds(String(state.drawDurationMs / 1000));
   }, [state.drawDurationMs]);
@@ -1445,8 +1750,128 @@ export default function App() {
     void run(() => transact((s) => setStandbyStyle(s, style)));
   const backToDraw = () => {
     performer.stop();
-    void run(() => transact((s) => setPerformance(s, null)));
+    return run(() => transact((s) => setPerformance(s, null)));
   };
+  const reducedMotion = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Moves and scales a box from `at` onto `to` (both viewport rects), for FLIP. */
+  const placeAt = (at: DOMRect, to: DOMRect) =>
+    `translate(${to.left - at.left}px, ${to.top - at.top}px) scale(${
+      to.width / at.width
+    }, ${to.height / at.height})`;
+  const setupParts = () =>
+    Array.from(setupSlot.current?.children ?? []) as HTMLElement[];
+  const setupBackdrop = () =>
+    document.querySelector<HTMLElement>(".setup-backdrop");
+  /** The draw is asked for before anyone is registered: setup comes out as a dialog. */
+  const openSetup = () => {
+    if (setupView !== "closed" || !setupSlot.current) return;
+    const from = setupSlot.current.getBoundingClientRect();
+    setupFrom.current = from;
+    setSetupSlotHeight(from.height);
+    setSetupView("open");
+  };
+  useLayoutEffect(() => {
+    if (setupView !== "open") return;
+    const el = setupSlot.current;
+    const from = setupFrom.current;
+    setupFrom.current = null;
+    firstCountInput.current?.focus({ preventScroll: true });
+    if (!el || !from || reducedMotion()) return;
+    // The card lifts out of its place and grows into the larger dialog.
+    el.animate(
+      [
+        { transform: placeAt(el.getBoundingClientRect(), from) },
+        { transform: "none" },
+      ],
+      { duration: 440, easing: "cubic-bezier(0.2, 0.85, 0.25, 1)" },
+    );
+    setupParts().forEach((part) =>
+      part.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 240,
+        delay: 220,
+        easing: "ease-out",
+        fill: "backwards",
+      }),
+    );
+    setupBackdrop()?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 320,
+      easing: "ease-out",
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setupView]);
+  /** The dialog shrinks back into its place beside the draw; once saved, the draw comes on. */
+  const closeSetup = async (saved: boolean) => {
+    if (setupView !== "open") return;
+    setSetupView("closing");
+    if (saved && onStage) {
+      await backToDraw();
+      // Let the draw card take its place before measuring where setup goes back to.
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    }
+    const el = setupSlot.current;
+    const spacer = setupSpacer.current;
+    if (!el || !spacer || reducedMotion()) {
+      setSetupView("closed");
+      return;
+    }
+    const to = spacer.getBoundingClientRect();
+    const parts = setupParts();
+    parts.forEach((part) =>
+      part.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 160,
+        easing: "ease-in",
+        fill: "forwards",
+      }),
+    );
+    setupBackdrop()?.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 460,
+      easing: "ease-in",
+      fill: "forwards",
+    });
+    const shrink = el.animate(
+      [
+        { transform: "none" },
+        { transform: placeAt(el.getBoundingClientRect(), to) },
+      ],
+      {
+        duration: 460,
+        easing: "cubic-bezier(0.5, 0, 0.2, 1)",
+        fill: "forwards",
+      },
+    );
+    // A hidden or minimised window pauses animations: never leave the dialog up.
+    await Promise.race([
+      shrink.finished.catch(() => undefined),
+      new Promise((r) => window.setTimeout(r, 800)),
+    ]);
+    setSetupView("closed");
+    requestAnimationFrame(() => {
+      shrink.cancel();
+      parts.forEach((part) => {
+        part.getAnimations().forEach((a) => a.cancel());
+        part.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 200,
+          easing: "ease-out",
+        });
+      });
+    });
+  };
+  // Saved with someone registered: setup goes back and the draw opens.
+  useEffect(() => {
+    if (setupView === "open" && !setupRequired) void closeSetup(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setupView, setupRequired]);
+  useEffect(() => {
+    if (setupView !== "open") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !confirmation) void closeSetup(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setupView, confirmation]);
   const changeMode = (mode: Mode) => {
     void run(() => transact((s) => ({ ...s, mode })));
   };
@@ -1517,8 +1942,9 @@ export default function App() {
     setBusy(true);
     try {
       if (confirmation.type === "reset") {
-        const freshState = initialState();
+        const freshState = setPerformance(initialState(), STANDBY_ID);
         await transact(() => freshState, true);
+        setSetupView("closed");
         setDrawSeconds(String(freshState.drawDurationMs / 1000));
         setShowDrawTiming(false);
         setGuestWeightDraft(null);
@@ -1739,13 +2165,15 @@ export default function App() {
     participants: "ผู้เข้าร่วมงาน",
     history: "ประวัติผู้ได้รับรางวัล",
   };
+  // The Presentation can open on standby or a performance before anyone is registered.
+  const presentationLocked = setupRequired && !onStage;
+  const setupFull = setupView !== "closed";
   const participantsCard = (
     <Participants
       key={resetCount}
       state={state}
       run={run}
       onReset={() => setConfirmation({ type: "reset" })}
-      setupRequired={setupRequired}
       firstCountInput={firstCountInput}
       compact={page === "draw"}
     />
@@ -1754,18 +2182,19 @@ export default function App() {
     <div
       className="app-shell"
       data-theme="dark"
-      data-setup-required={setupRequired}
+      // Kept while setup shrinks back, so it lands where it came from.
+      data-setup-required={setupRequired || setupView === "closing"}
+      data-setup-open={setupFull || undefined}
     >
       <Snowfall />
-      <aside className="sidebar">
+      <aside className="sidebar" inert={setupFull || undefined}>
         <a
           className="sidebar-brand"
           href="#draw"
           aria-label="Thonburi Baptist Church · หน้าจับรางวัล"
         >
-          <span className="sidebar-brand-title">Happy Christmas</span>
-          <strong>Thonburi Baptist Church</strong>
-          <span className="sidebar-brand-year">2026</span>
+          <BrandLogo />
+          <BrandMark />
         </a>
         <div className="nav-label">WORKSPACE</div>
         <nav aria-label="เมนูหลัก">
@@ -1809,9 +2238,9 @@ export default function App() {
           <div className="sidebar-christmas">
             <ChristmasStar />
             <span>
-              A little wonder.
+              Powered by
               <br />
-              <strong>A lot of Christmas.</strong>
+              <strong>TBC Youth</strong>
             </span>
             <span className="side-spark">✧</span>
           </div>
@@ -1837,8 +2266,12 @@ export default function App() {
                 <section
                   className="draw-card card"
                   aria-labelledby="live-draw-title"
+                  inert={setupFull || undefined}
                 >
-                  <fieldset className="draw-controls" disabled={setupRequired}>
+                  <fieldset
+                    className="draw-controls"
+                    disabled={setupRequired && !onStage}
+                  >
                     <div className="draw-card-header">
                       <h2 className="draw-card-label" id="live-draw-title">
                         <span className="live-dot" aria-hidden="true" />
@@ -1846,9 +2279,11 @@ export default function App() {
                       </h2>
                       <div className="live-draw-actions">
                         <a
-                          href={setupRequired ? undefined : "/presentation"}
+                          href={
+                            presentationLocked ? undefined : "/presentation"
+                          }
                           onClick={
-                            setupRequired
+                            presentationLocked
                               ? undefined
                               : adminMusic.startPresentation
                           }
@@ -1857,7 +2292,7 @@ export default function App() {
                           role="link"
                           className="button live-presentation-link"
                           aria-label="เปิด Presentation จาก Live Draw"
-                          aria-disabled={setupRequired || undefined}
+                          aria-disabled={presentationLocked || undefined}
                         >
                           <Monitor size={16} />
                           เปิด Presentation
@@ -1901,9 +2336,11 @@ export default function App() {
                         role="tab"
                         type="button"
                         aria-selected={!onStage}
+                        aria-haspopup={setupRequired ? "dialog" : undefined}
                         className={!onStage ? "selected" : ""}
                         onClick={() => {
-                          if (onStage) backToDraw();
+                          if (setupRequired) openSetup();
+                          else if (onStage) void backToDraw();
                         }}
                       >
                         <Gift size={15} aria-hidden="true" />
@@ -2274,7 +2711,43 @@ export default function App() {
                 {/* Setup and winners sit beside the draw, so the draw button
                     stays on screen without scrolling. */}
                 <div className="draw-side">
-                  <div className="event-setup card">{participantsCard}</div>
+                  {setupFull && (
+                    <div
+                      className="setup-backdrop"
+                      aria-hidden="true"
+                      onClick={() => void closeSetup(false)}
+                    />
+                  )}
+                  {setupFull && (
+                    <div
+                      ref={setupSpacer}
+                      className="setup-spacer"
+                      style={{ height: setupSlotHeight }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div
+                    ref={setupSlot}
+                    className={`event-setup card${setupFull ? " is-dialog" : ""}`}
+                    role={setupFull ? "dialog" : undefined}
+                    aria-modal={setupFull || undefined}
+                    aria-label={
+                      setupFull ? "ตั้งค่าผู้เข้าร่วมก่อนเริ่มจับรางวัล" : undefined
+                    }
+                  >
+                    {setupFull && (
+                      <button
+                        type="button"
+                        className="icon-button setup-close"
+                        aria-label="ปิดหน้าตั้งค่า"
+                        title="ปิด (Esc)"
+                        onClick={() => void closeSetup(false)}
+                      >
+                        <X size={19} />
+                      </button>
+                    )}
+                    {participantsCard}
+                  </div>
                   <RecentAwards state={state} />
                 </div>
               </div>

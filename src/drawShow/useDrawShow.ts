@@ -269,24 +269,24 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     // card follows the same path, then the scene gives way to the bare number.
     const sb = scene.getBoundingClientRect();
     scene.style.transformOrigin = `${from.left + from.width / 2 - sb.left}px ${from.top + from.height / 2 - sb.top}px`;
-    // Every keyframe lists the same functions in the same order (the turn before the
-    // scale), so scene and card interpolate alike and stay on top of each other.
-    const turn = ending === "swirl" ? -14 : 0;
-    const move = (x: number, y: number, deg: number, kx: number, ky: number) =>
-      `translate(${x}px, ${y}px) rotate(${deg}deg) scale(${kx}, ${ky})`;
+    // Every keyframe lists the same functions in the same order, so scene and card
+    // interpolate alike and stay on top of each other. The camera moves straight in,
+    // never turning.
+    const move = (x: number, y: number, kx: number, ky: number) =>
+      `translate(${x}px, ${y}px) scale(${kx}, ${ky})`;
     scene.animate(
       [
-        { transform: move(0, 0, 0, 1, 1) },
-        { transform: move(dx, dy, turn, sx * PEAK, sy * PEAK), ...ease },
-        { transform: move(dx, dy, 0, sx, sy) },
+        { transform: move(0, 0, 1, 1) },
+        { transform: move(dx, dy, sx * PEAK, sy * PEAK), ...ease },
+        { transform: move(dx, dy, sx, sy) },
       ],
       timing,
     );
     card.animate(
       [
-        { transform: move(-dx, -dy, 0, 1 / sx, 1 / sy) },
-        { transform: move(0, 0, turn, PEAK, PEAK), ...ease },
-        { transform: move(0, 0, 0, 1, 1) },
+        { transform: move(-dx, -dy, 1 / sx, 1 / sy) },
+        { transform: move(0, 0, PEAK, PEAK), ...ease },
+        { transform: move(0, 0, 1, 1) },
       ],
       { duration: ZOOM_MS },
     );

@@ -40,6 +40,12 @@ test("native Admin and Presentation share persisted results and resume after an 
   await page.getByLabel("จำนวนสมาชิกคริสตจักร").fill("1");
   await page.getByLabel("จำนวนแขกผู้ร่วมงาน").fill("1");
   await page.getByRole("button", { name: "บันทึกจำนวน" }).click();
+  // A new event starts on standby: bring the draw on.
+  await page.getByRole("tab", { name: "จับรางวัล" }).click();
+  await expect(page.getByRole("tab", { name: "จับรางวัล" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await page.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" }).click();
   const timing = page.getByLabel("ระยะเวลาแอนิเมชัน");
   await timing.fill("4.2");
@@ -74,7 +80,7 @@ test("native Admin and Presentation share persisted results and resume after an 
   await expect(page.getByTestId("winning-number")).toHaveText("001");
   await expect(page.getByTestId("winning-number")).toHaveAttribute(
     "data-band",
-    "red",
+    "orange",
   );
   await expect(page.locator(".live-draw-layout li")).toHaveCount(1);
   await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
@@ -91,7 +97,7 @@ test("native Admin and Presentation share persisted results and resume after an 
   });
   await expect(page.getByTestId("winning-number")).toHaveAttribute(
     "data-band",
-    "blue",
+    "yellow",
   );
   await expect(page.locator(".live-draw-layout li")).toHaveCount(2);
   await page.screenshot({
@@ -118,6 +124,11 @@ test("desktop plays the bundled track in Admin and opens one dedicated Presentat
   ).toEqual({ secure: true, locks: true, node: "undefined" });
   await page.getByLabel("จำนวนสมาชิกคริสตจักร").fill("1");
   await page.getByRole("button", { name: "บันทึกจำนวนและสี" }).click();
+  await page.getByRole("tab", { name: "จับรางวัล" }).click();
+  await expect(page.getByRole("tab", { name: "จับรางวัล" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   const windowPromise = app.waitForEvent("window");
   await page
     .getByRole("link", { name: "เปิด Presentation จาก Live Draw" })

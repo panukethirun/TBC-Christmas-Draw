@@ -4,7 +4,7 @@ export interface DrawAnimationInfo {
 }
 export const ANIMATIONS: readonly DrawAnimationInfo[];
 export function colorEffectFor(id: string): string;
-export type DrawEnding = "push" | "through" | "lift" | "swirl";
+export type DrawEnding = "push" | "through" | "lift";
 export function endingFor(id: string): DrawEnding;
 export function celebrationFor(id: string): string;
 export function supportsDrawShow(): boolean;

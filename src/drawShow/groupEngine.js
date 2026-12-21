@@ -43,6 +43,26 @@ function makeCtx(texts, D) {
       return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, w: a.width, h: a.height };
     },
     nfs: Math.min(H * 0.15, (step * 0.86) / (len * 0.62 + 0.5)),
+    // Up to 3 numbers stand in one line; 4 and 5 take two (2 + 2, 3 + 2), as the
+    // result row does. cols: the most in a line; line(i): which line i is on;
+    // spot(i): its place in that line, k of m.
+    cols: n > 3 ? Math.ceil(n / 2) : n,
+    rows: n > 3 ? 2 : 1,
+    lines: n > 3
+      ? [texts.map((_, i) => i).slice(0, Math.ceil(n / 2)), texts.map((_, i) => i).slice(Math.ceil(n / 2))]
+      : [texts.map((_, i) => i)],
+    line: (i) => (n > 3 && i >= Math.ceil(n / 2) ? 1 : 0),
+    spot(i) {
+      const L = c.lines[c.line(i)];
+      return { k: L.indexOf(i), m: L.length };
+    },
+    // One row element per line, stacked and centred.
+    rowEls(cls, gap = 0) {
+      if (c.rows === 1) return [c.el("div", cls, c.center())];
+      const col = c.el("div", "glines", c.center());
+      col.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:${gap}px`;
+      return c.lines.map(() => c.el("div", cls, col));
+    },
     fit: (w, p = 0.5) => w / (len * 0.62 + p),
     label: () => pad(ri(1, maxNumber)),
     at(ms, fn) {
@@ -140,13 +160,18 @@ function stocking(kind){
   return `<svg viewBox="0 0 64 100"><defs><clipPath id="${id}"><path d="${STK_SHAPE}"/></clipPath></defs><path d="${STK_SHAPE}" fill="${fill}"/><g clip-path="url(#${id})">${art}<path d="M40 20 H46 V60 Q46 66 52 70 L58 74 Q66 84 58 93 Q50 100 38 96 Q50 88 44 74 Q40 66 40 56Z" fill="#000" opacity=".13"/></g>${cuff}<path d="M29 5 Q29 -2 35 -1" stroke="#d8bc83" stroke-width="2" fill="none"/></svg>`;
 }
 def("stockings","ถุงเท้าบนเตาผิง","ถุงเท้าหลายสีหลายลาย มีถุงเท้าซานต้าอยู่ด้วย แขวนเรียงบนเตาผิง สั่นดุ๊กดิ๊กแรงขึ้นเรื่อยๆ แล้วป้ายหมายเลขเด้งออกมาจากถุงเท้าทีละใบ","one","burst","stars",async c=>{
-  const {W,SH,D,n,texts}=c,side=n<=2?2:n<=3?1:0;
-  const Sw=Math.min(W*.88/(n*1.9+side*2*1.15+.9),SH*.4),wrap=c.el("div","stk",c.center());
-  wrap.style.fontSize=Sw+"px";c.el("div","mantel",wrap);const row=c.el("div","stk-row",wrap);
-  const kinds=shuffle(["santa",...shuffle(["stripes","plaid","snow","dots","zigzag","berry","santa","stripes","snow","dots"]).slice(0,n+side*2-1)]);
-  const S=kinds.map((k,j)=>{const i=j-side,has=i>=0&&i<n,col=c.el("div","stc"+(has?" wide":""),row);c.el("i","hook",col);
-    const o={sv:c.el("div","sock",col,stocking(k)),tag:has?c.el("div","stag",col,texts[i]):null,ph:rand(0,6.3),done:false};
-    if(has)c.final(i,o.tag,{bg:"#f4ecd6"});return o});
+  const {W,SH,D,texts,cols,rows}=c,side=cols<=2?2:cols<=3?1:0;
+  const Sw=Math.min(W*.88/(cols*1.9+side*2*1.15+.9),SH*(rows>1?.21:.4));
+  // A mantel for each line of stockings.
+  let hold=c.center();
+  if(rows>1){hold=c.el("div","",hold);hold.style.cssText=`display:flex;flex-direction:column;align-items:center;gap:${Sw*.3}px`}
+  const S=[];
+  c.lines.forEach(line=>{
+    const wrap=c.el("div","stk",hold);wrap.style.fontSize=Sw+"px";c.el("div","mantel",wrap);const row=c.el("div","stk-row",wrap);
+    const kinds=shuffle(["santa",...shuffle(["stripes","plaid","snow","dots","zigzag","berry","santa","stripes","snow","dots"]).slice(0,line.length+side*2-1)]);
+    kinds.forEach((k,j)=>{const li=j-side,has=li>=0&&li<line.length,i=line[li],col=c.el("div","stc"+(has?" wide":""),row);c.el("i","hook",col);
+      const o={sv:c.el("div","sock",col,stocking(k)),tag:has?c.el("div","stag",col,texts[i]):null,ph:rand(0,6.3),done:false};
+      if(has)c.final(i,o.tag,{bg:"#f4ecd6"});S.push(o)})});
   const N=S.filter(o=>o.tag);
   c.seq(.35,.84).forEach((s,i)=>c.at(s,()=>{const o=N[i];o.done=true;o.sv.style.transform="";
     o.sv.animate([{transform:"none"},{transform:"scale(1.08,.86)"},{transform:"scale(.95,1.07)"},{transform:"none"}],{duration:260});
@@ -158,17 +183,26 @@ def("stockings","ถุงเท้าบนเตาผิง","ถุงเท
 });
 
 /* ===== G4. Pile of presents (from gift) ===== */
+// Five wrapping papers, one per box, all with the same gold ribbon.
+const GIFT_WRAP=[
+  ["linear-gradient(90deg,#7a1f22,#a8322e 40%,#7a1f22)","linear-gradient(#b8443c,#7a1f22)"],
+  ["linear-gradient(90deg,#1f5a44,#2f7a5c 40%,#1f5a44)","linear-gradient(#3a7d60,#1f5a44)"],
+  ["linear-gradient(90deg,#1d3557,#2f5689 40%,#1d3557)","linear-gradient(#3c67a0,#1d3557)"],
+  ["linear-gradient(90deg,#4a2450,#6e3a76 40%,#4a2450)","linear-gradient(#7d4787,#4a2450)"],
+  ["linear-gradient(90deg,#5e4326,#8a6a3e 40%,#5e4326)","linear-gradient(#9a7a4a,#6a4e2c)"],
+];
 def("gifts","กองของขวัญ","กล่องของขวัญหล่นลงมาเรียงกันทีละกล่อง สั่นแรงขึ้นเรื่อยๆ แล้วฝาเด้งออกทีละกล่อง หมายเลขลอยขึ้นจากในกล่อง","one","burst","streamers",async c=>{
   const {W,H,SH,D,n,texts}=c;
-  const S=Math.min(W*.86/(n*1.12),SH*.5),row=c.el("div","gift-row",c.center());
-  row.style.gap=S*.12+"px";row.style.marginTop=S*.55+"px";
+  const S=Math.min(W*.86/(c.cols*1.12),SH*(c.rows>1?.31:.5)),R=c.rowEls("gift-row",S*.05);
+  R.forEach(r=>{r.style.gap=S*.12+"px";r.style.marginTop=S*.55+"px"});
   const fall=Math.min(700,D*.28),locks=c.seq(.45,.82);
   const G=texts.map((t,i)=>{
-    const g=c.el("div","gift",row);g.style.setProperty("--s",S+"px");g.style.fontSize=S/17+"px";
+    const g=c.el("div","gift",R[c.line(i)]);g.style.setProperty("--s",S+"px");g.style.fontSize=S/17+"px";
     const rays=c.el("div","gift-rays",g);
     const card=c.card(g,c.cfit(S*.95),t);card.classList.add("gift-card");card.style.opacity=0;
-    const body=c.el("div","gift-body",g);c.el("div","gift-box",body,'<i class="rib"></i>');
-    const lid=c.el("div","gift-lid",body,'<i class="rib"></i><div class="bow"><b></b><b></b></div>');
+    const body=c.el("div","gift-body",g),[bx,lx]=GIFT_WRAP[i%GIFT_WRAP.length];
+    c.el("div","gift-box",body,'<i class="rib"></i>').style.background=bx;
+    const lid=c.el("div","gift-lid",body,'<i class="rib"></i><div class="bow"><b></b><b></b></div>');lid.style.background=lx;
     const delay=i*D*.05;
     g.animate([{transform:`translateY(${-H}px)`},{transform:"translateY(0)",offset:.65},{transform:"translateY(-7%)",offset:.82},{transform:"none"}],{duration:fall,delay,easing:"ease-in",fill:"backwards"});
     c.final(i,card);
@@ -188,8 +222,9 @@ def("gifts","กองของขวัญ","กล่องของขวั�
 def("candles","เทียนแห่งความหวัง","ไฟบนเวทีหรี่ลง ประกายไฟเดินไปจุดเทียนทีละเล่ม แสงเทียนเผยหมายเลขผู้ได้รับรางวัลเหนือเทียนแต่ละเล่ม","one","fade","glitter",async c=>{
   const {W,H,SH,D,n,texts}=c;
   c.el("div","dimmer").animate([{opacity:0},{opacity:1}],{duration:D*.15,fill:"forwards"});
-  const row=c.el("div","candles",c.center());row.style.fontSize=Math.min(SH*.1,W*.88/(n*4.7))+"px";row.style.gap=".2em";
-  const cs=texts.map((t,i)=>{const col=c.el("div","cand wide",row),dg=c.el("div","cdig",col,"???"),fl=c.el("div","cflame",col,"<i></i>");
+  const fs=Math.min(SH*(c.rows>1?.068:.1),W*.88/(c.cols*(c.rows>1?6:4.7))),R=c.rowEls("candles",fs*.6);
+  R.forEach(r=>{r.style.fontSize=fs+"px";r.style.gap=c.rows>1?"1.4em":".2em"})
+  const cs=texts.map((t,i)=>{const col=c.el("div","cand wide",R[c.line(i)]),dg=c.el("div","cdig",col,"???"),fl=c.el("div","cflame",col,"<i></i>");
     c.el("div","cbody",col).style.height=2.2+(i%2)*.4+"em";c.el("div","cbase",col);c.final(i,dg);return {dg,fl,col}});
   const spark=c.el("div","cspark"),stops=c.seq(.22,.86),t0=performance.now();let prev={x:-20,y:H*.7};
   for(let i=0;i<n;i++){const w=c.rel(cs[i].fl),to={x:w.x,y:w.y+w.h*.3},mv=Math.min(420,(stops[i]-(i?stops[i-1]:0))*.75);
@@ -199,39 +234,6 @@ def("candles","เทียนแห่งความหวัง","ไฟบ�
     if(!c.alive())throw "abort";
     prev=to;cs[i].col.classList.add("lit");cs[i].dg.textContent=texts[i];cs[i].dg.classList.add("locked-flash")}
   spark.animate([{opacity:1},{opacity:0}],{duration:200,fill:"forwards"});
-});
-
-/* ===== G6. Frosted windows (from frost) ===== */
-function frostPane(c,glass){
-  const gw=glass.clientWidth,gh=glass.clientHeight,{g}=c.canvasIn(glass,gw,gh),dpr=devicePixelRatio||1;
-  const fr=document.createElement("canvas");fr.width=gw*dpr;fr.height=gh*dpr;const f=fr.getContext("2d");f.scale(dpr,dpr);
-  const grd=f.createRadialGradient(gw/2,gh/2,Math.min(gw,gh)*.1,gw/2,gh/2,Math.max(gw,gh)*.7);grd.addColorStop(0,"rgba(214,231,240,.86)");grd.addColorStop(1,"rgba(238,246,250,.97)");
-  f.fillStyle=grd;f.fillRect(0,0,gw,gh);f.strokeStyle="rgba(255,255,255,.6)";f.lineCap="round";
-  const br=(x,y,a,len,w,d)=>{if(d>4||len<3)return;const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;f.lineWidth=w;f.beginPath();f.moveTo(x,y);f.lineTo(x2,y2);f.stroke();
-    br(x2,y2,a+rand(-.3,.3),len*.75,w*.7,d+1);if(Math.random()<.7)br((x+x2)/2,(y+y2)/2,a+(Math.random()<.5?-1:1)*rand(.6,1.1),len*.5,w*.6,d+1)};
-  const area=gw*gh/(400*320);
-  for(let i=0;i<Math.max(25,90*area);i++)br(rand(0,gw),rand(0,gh),rand(0,6.28),rand(gh*.05,gh*.16),rand(1,2.2),0);
-  for(let i=0;i<Math.max(300,1400*area);i++){f.fillStyle=`rgba(255,255,255,${rand(.1,.5)})`;f.fillRect(rand(0,gw),rand(0,gh),1.4,1.4)}
-  const maxR=(Math.hypot(gw,gh)/2)*1.25,nz=Array.from({length:36},()=>rand(.8,1.2));
-  return {maxR,nz,draw(r,soft){g.clearRect(0,0,gw,gh);g.globalCompositeOperation="source-over";g.drawImage(fr,0,0,gw,gh);if(r<=0)return;
-    g.globalCompositeOperation="destination-out";g.filter=`blur(${soft}px)`;g.beginPath();
-    for(let k=0;k<=36;k++){const a=(k/36)*6.283,rr=r*nz[k%36],x=gw/2+Math.cos(a)*rr,y=gh/2+Math.sin(a)*rr*.85;k?g.lineTo(x,y):g.moveTo(x,y)}
-    g.fill();g.filter="none"}};
-}
-def("frost","หน้าต่างฝ้าน้ำแข็ง","หน้าต่างบานโค้งเรียงกัน ไอเย็นเกาะจนเป็นฝ้า แล้วฝ้าละลายจากกลางกระจกทีละบาน เผยหมายเลขด้านใน","one","fade","snow",async c=>{
-  const {W,SH,D,n,texts}=c;
-  const Wd=Math.min(W*.86/(n*1.12),SH*.95),row=c.el("div","frow",c.center());row.style.gap=Wd*.12+"px";
-  const P=texts.map((t,i)=>{const win=c.el("div","fwin",row);win.style.width=Wd+"px";win.style.height=Wd*.8+"px";win.style.setProperty("--fp",Math.max(6,Wd*.05)+"px");
-    const glass=c.el("div","fglass",win),card=c.card(glass,c.cfit(Wd*.78),c.label());
-    c.final(i,card,{bg:"radial-gradient(ellipse at 50% 30%,#1f4a5c,#0b1e2a 75%)"});return {glass,card}});
-  await c.wait(16);
-  P.forEach(o=>Object.assign(o,frostPane(c,o.glass)));
-  const T1=D*.28,starts=c.seq(.32,.5),dur=D*.38;
-  await c.loop(t=>{if(t>D)return false;
-    P.forEach((o,i)=>{
-      if(t<T1){o.draw(o.maxR*(1-easeOutCubic(t/T1)),6);if(Math.random()<.3)o.card.textContent=c.label()}
-      else if(t<starts[i]){o.draw(0,0);o.card.textContent=texts[i]}
-      else{o.nz.forEach((v,k)=>(o.nz[k]=clamp(v+rand(-.04,.04),.75,1.25)));o.draw(o.maxR*easeInOut(Math.min(1,(t-starts[i])/dur)),10)}})});
 });
 
 /* ===== G7. Elf's typewriter (from typewriter) ===== */
@@ -256,33 +258,15 @@ def("typewriter","เครื่องพิมพ์ดีดของเอ�
     if(locked<total&&Math.random()<.5){slots[locked].textContent=ri(0,9);slots[locked].className="ghost"}});
 });
 
-/* ===== G8. Pop-up greeting card (from popup) ===== */
-def("popup","การ์ดอวยพรป๊อปอัพ","การ์ดอวยพรเปิดออก ฉากกระดาษป๊อปอัพตั้งขึ้นทีละชั้น ทั้งเนินหิมะ ต้นสน และป้ายหมายเลขเรียงแถว แล้วแต่ละป้ายหยุดหมุนทีละป้าย","one","stamp","confetti",async c=>{
-  const {W,SH,D,n,texts}=c;
-  const P=Math.min(W*.44,(SH*.92)/1.15),Ph=P*1.15,wrap=c.el("div","pop",c.center());
-  wrap.style.cssText+=`width:${2*P}px;height:${Ph}px;font-size:${P/10}px`;
-  const inner=c.el("div","pop-in",wrap),hills=c.el("div","pop-l hills",inner),trees=c.el("div","pop-l trees",inner,"<i></i><i></i><i></i><i></i>"),sign=c.el("div","pop-l psign group",inner);
-  const cf=Math.min(c.cfit((2*P*.86-(n-1)*P*.05)/n),P*.32);
-  const sp=texts.map((t,i)=>{const cd=c.card(sign,cf,"");cd.classList.add("paper");cd.innerHTML=[...t].map(()=>"<span>0</span>").join("");c.final(i,cd,{bg:"#f4ecd6"});return [...cd.children]});
-  const cov=c.el("div","pop-cover",wrap,'<div class="pc-f"><span>Merry</span><span>Christmas</span><i>✦</i></div><div class="pc-b"></div>');
-  inner.style.clipPath="inset(-30% -30% -30% 50%)";
-  wrap.animate([{transform:`translateX(${-P/2}px)`},{transform:"none"}],{duration:D*.28,easing:"ease-in-out",fill:"both"});
-  cov.animate([{transform:"rotateY(0)"},{transform:"rotateY(-180deg)"}],{duration:D*.28,easing:"ease-in-out",fill:"forwards"});
-  c.at(D*.14,()=>(inner.style.clipPath="none"));c.at(D*.28,()=>(cov.style.visibility="hidden"));
-  [[hills,.27],[trees,.33],[sign,.39]].forEach(([l,t])=>l.animate([{transform:"rotateX(88deg)"},{transform:"rotateX(-12deg)",offset:.7},{transform:"rotateX(0)"}],{duration:D*.17,delay:D*t,easing:"cubic-bezier(.3,.7,.4,1)",fill:"both"}));
-  const done=texts.map(()=>false);
-  c.seq(.62,.9).forEach((s,i)=>c.at(s,()=>{done[i]=true;sp[i].forEach((e,j)=>e.textContent=texts[i][j]);sp[i][0].parentNode.classList.add("locked-flash")}));
-  await c.loop(t=>{if(t>D)return false;sp.forEach((d,i)=>{if(!done[i]&&Math.random()<.35)d.forEach(e=>e.textContent=ri(0,9))})});
-});
-
 /* ===== G9. Christmas baubles (from bauble) ===== */
 const CRACKS=`<svg viewBox="0 0 100 100"><path pathLength="1" d="M50 8 L44 30 L55 42 L46 60 L58 78 L52 96"/><path pathLength="1" d="M44 30 L22 38 L12 55"/><path pathLength="1" d="M55 42 L78 36 L90 52"/><path pathLength="1" d="M46 60 L26 70 L18 84"/><path pathLength="1" d="M58 78 L80 70"/></svg>`;
 def("baubles","ลูกบอลคริสต์มาสแตก","ลูกบอลทองและเขียวแขวนเรียงกันแกว่งไปมา เริ่มมีรอยร้าว แล้วแตกกระจายทีละลูก เผยหมายเลขผู้ได้รับรางวัล","one","burst","glitter",async c=>{
   const {W,H,D,n,texts}=c;
-  const S=Math.min(W*.8/(n*1.18),H*.3),pre=D*.26,breaks=c.seq(.42,.8);
+  const S=Math.min(W*.8/(c.cols*1.18),H*(c.rows>1?.2:.3)),GX=c.rows>1?Math.min(W*.8/c.cols,S*1.9):S*1.18,pre=D*.26,breaks=c.seq(.42,.8);
   const B=texts.map((t,i)=>{
-    const L=H*(.5+(i%2?.05:-.02))+S/2,pend=c.el("div","pend"+(i%2?" g":""));
-    pend.style.cssText+=`left:${W/2+(i-(n-1)/2)*S*1.18}px;width:${S}px;height:${L}px;margin-left:${-S/2}px`;
+    // Two lines: the second hangs lower, on longer strings.
+    const {k,m}=c.spot(i),L=c.rows>1?H*.42+c.line(i)*S*1.4+(k%2?S*.08:0)+S/2:H*(.5+(i%2?.05:-.02))+S/2,pend=c.el("div","pend"+(i%2?" g":""));
+    pend.style.cssText+=`left:${W/2+(k-(m-1)/2)*GX}px;width:${S}px;height:${L}px;margin-left:${-S/2}px`;
     c.el("div","str",pend).style.height=L-S*.95+"px";
     const ball=c.el("div","ball",pend);ball.style.width=ball.style.height=S+"px";
     c.el("div","band",ball);const bn=c.el("div","bnum",ball,c.label());bn.style.fontSize=S*.28+"px";
@@ -297,7 +281,7 @@ def("baubles","ลูกบอลคริสต์มาสแตก","ลู�
       const a=rand(0,6.28),v=rand(S*.5,S*1.6),dx=Math.cos(a)*v,dy=Math.sin(a)*v;
       sh.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${dx*.6}px,${dy*.6}px) rotate(${rand(-200,200)}deg)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy+H*.5}px) rotate(${rand(-500,500)}deg)`,opacity:0}],{duration:rand(900,1400),easing:"cubic-bezier(.15,.6,.5,1)",fill:"forwards"})}
     const spot=c.el("div","bspot");spot.style.cssText+=`left:${cp.x}px;top:${cp.y}px`;
-    const card=c.card(spot,c.cfit(S*1.25),texts[i]);c.final(i,card);
+    const card=c.card(spot,c.cfit(S*(c.rows>1?1.65:1.25)),texts[i]);c.final(i,card);
     card.animate([{transform:"scale(.25)",opacity:0,filter:"brightness(3)"},{transform:"scale(1.08)",opacity:1,offset:.6},{transform:"none",opacity:1,filter:"none"}],{duration:Math.min(650,D*.3),easing:"ease-out",fill:"forwards"})}));
   await c.loop(t=>{if(t>D)return false;const p=t/D;
     B.forEach(o=>{if(o.broken)return;
@@ -310,10 +294,10 @@ def("baubles","ลูกบอลคริสต์มาสแตก","ลู�
 /* ===== G11. Letters from the North Pole (from letter) ===== */
 def("letter","จดหมายจากขั้วโลกเหนือ","ซองจดหมายบินเข้ามาเรียงกัน ตราประทับแตกทีละซอง ฝาซองเปิด แล้วจดหมายเลื่อนออกมาพร้อมหมายเลขผู้ได้รับรางวัล","one","stamp","streamers",async c=>{
   const {W,H,SH,D,n,texts}=c;
-  const E=Math.min(W*.9/(n*1.1),SH*.95/1.1),EH=E*.62,row=c.el("div","envrow",c.center());
-  row.style.gap=E*.1+"px";row.style.marginTop=EH*.75+"px";
+  const E=Math.min(W*.9/(c.cols*1.1),SH*.95/(c.rows>1?2.3:1.1)),EH=E*.62,R=c.rowEls("envrow",0);
+  R.forEach(r=>{r.style.gap=E*.1+"px";r.style.marginTop=EH*.75+"px"});
   const L=texts.map((t,i)=>{
-    const wrap=c.el("div","envw g",row);wrap.style.cssText+=`width:${E}px;height:${EH}px;--sf:${E*.026}px;--ef:${E*.045}px`;
+    const wrap=c.el("div","envw g",R[c.line(i)]);wrap.style.cssText+=`width:${E}px;height:${EH}px;--sf:${E*.026}px;--ef:${E*.045}px`;
     c.el("div","env-back",wrap);
     const letter=c.el("div","letter",wrap,`<small>NORTH POLE · CHRISTMAS POST</small><div class="lnum"></div><em>ถึง ผู้ได้รับรางวัล ✦</em>`),ln=letter.querySelector(".lnum");
     ln.style.fontSize=c.fit(E*.75)*.8+"px";ln.style.color="#163e33";ln.textContent=c.label();c.final(i,ln,{bg:"#fffdf6"});
@@ -336,9 +320,9 @@ const plCam=id=>`<svg viewBox="0 0 160 120"><defs><linearGradient id="${id}b" x1
 let plN=0;
 def("polaroid","กล้องโพลารอยด์","กล้องโพลารอยด์กดชัตเตอร์ แฟลชสว่างวาบ รูปถ่ายเลื่อนออกจากกล้องทีละใบ ลอยไปเรียงกัน แล้วภาพค่อยๆ ชัดขึ้นจนเห็นหมายเลขผู้ได้รับรางวัล","one","fade","confetti",async c=>{
   const {W,H,SH,D,n,texts}=c,id="gpl"+ ++plN;
-  const u=Math.min(W*.9/(n*8.4+(n-1)*1.2),SH*.92/10),row=c.el("div","plrow",c.center());
-  row.style.cssText+=`font-size:${u}px;gap:${1.2*u}px`;
-  const P=texts.map((t,i)=>{const g=c.el("div","pl-g",row),photo=c.el("div","pl-photo",g),img=c.el("div","pl-img",photo);c.el("i","pl-bokeh",img);
+  const u=Math.min(W*.9/(c.cols*8.4+(c.cols-1)*1.2),SH*.92/(c.rows*10+(c.rows-1)*1.2)),R=c.rowEls("plrow",1.2*u);
+  R.forEach(r=>r.style.cssText+=`font-size:${u}px;gap:${1.2*u}px`);
+  const P=texts.map((t,i)=>{const g=c.el("div","pl-g",R[c.line(i)]),photo=c.el("div","pl-photo",g),img=c.el("div","pl-img",photo);c.el("i","pl-bokeh",img);
     const card=c.card(img,c.cfit(u*7.4*.88),t);c.final(i,card);
     const dev=c.el("i","pl-dev",img),sheen=c.el("i","pl-sheen",photo);c.el("div","pl-cap",photo,"Christmas "+new Date().getFullYear());
     return {g,dev,sheen,rot:n>1?rand(-3.5,3.5):0}});
@@ -364,6 +348,9 @@ def("polaroid","กล้องโพลารอยด์","กล้องโ�
 /* ===== Darts, rubber stamp, sparklers and paper planes ===== */
 /* Their props, copied from engine.js (darts, sparkler, plane). */
 const DZ_DART = `<svg viewBox="0 0 120 30"><path d="M2 4 L30 13 L30 17 L2 26 L10 15Z" fill="#3f7d5f"/><path d="M2 4 L30 13 L16 15Z" fill="#6aa585"/><rect x="28" y="13.2" width="24" height="3.6" rx="1.2" fill="#e8dcbc"/><path d="M50 10 Q54 8 60 9 L90 10.5 Q94 15 90 19.5 L60 21 Q54 22 50 20Z" fill="#c9a24f"/><path d="M60 9.5 L90 11 Q91 12.5 90.5 13 L60 12.5Z" fill="#f1d79a"/><path d="M62 10v10M68 10v10M74 10.3v9.4" stroke="#8e6a2b" stroke-width="1.6"/><path d="M90 13 L118 15 L90 17Z" fill="#dfe7ea" stroke="#9aa5a2" stroke-width=".8"/></svg>`;
+// Balloon colours: five that differ, shuffled each draw, so a colour never points
+// at a winner's band (no yellow or orange, the bands' own colours).
+const DZ_COLS = ["#c8323a", "#2f8a5a", "#2f6fc4", "#8a4bb0", "#e06aa0"];
 const DZ_BALLOON = `<svg viewBox="0 0 60 80"><path d="M30 3C12 3 3 19 3 36c0 20 15 34 25 38l-3 6h10l-3-6c10-4 25-18 25-38C57 19 48 3 30 3Z" fill="var(--c)"/><path d="M44 11c12 12 14 34 2 50-6 6-12 10-16 12 14-13 20-37 14-62Z" fill="#000" opacity=".14"/><ellipse cx="19" cy="23" rx="5.5" ry="10" fill="#fff" opacity=".45" transform="rotate(-22 19 23)"/></svg>`;
 const DZ_STRING = `<svg viewBox="0 0 10 60"><path d="M5 0q-5 8 0 16t0 16t0 16t0 12" stroke="#e8dcbc" stroke-width="1.4" fill="none"/></svg>`;
 // The thrower's right arm, seen from behind the shoulder: a knitted sleeve and the hand
@@ -456,28 +443,30 @@ function emWrap(c, cls, wEm, hEm, fw = 0.92) {
 
 /* Darts: one thrower, seen from behind, pops a row of balloons one dart at a time. */
 def("darts","ปาลูกดอกใส่ลูกโป่ง","มองจากด้านหลังคนปา ลูกโป่งลอยเรียงกัน มือง้างแล้วปาลูกดอกใส่ทีละลูก ลูกโป่งแตกโพละ เศษยางกระจาย แล้วหมายเลขเด้งออกมาจากกลางลูกโป่งทีละลูก","one","burst","confetti",async c=>{
-  const n=c.n,D=c.D,GAP=5.4,Wem=Math.max(20,n*GAP+3),Hem=14;
+  const n=c.n,D=c.D,GAP=c.rows>1?6.6:5.4,COLS=shuffle([...DZ_COLS]),BW=4.4,BH=BW*80/60,
+    // Two lines of balloons push the thrower down by dy.
+    dy=c.rows>1?4.8:0,Wem=Math.max(20,c.cols*GAP+3),Hem=14+dy;
   const {wrap,u}=emWrap(c,"dzw",Wem,Hem);
-  const COL="#d9b45a",TY=4.6,BW=4.4,BH=BW*80/60,off=Wem/2-10;
-  const cam=c.el("div","dz-cam",wrap);cam.style.transformOrigin=`${Wem/2}em ${TY}em`;
+  const off=Wem/2-10,TYs=c.rows>1?[3.4,3.4+BH*1.02]:[4.6];
+  const cam=c.el("div","dz-cam",wrap);cam.style.transformOrigin=`${Wem/2}em ${TYs[0]}em`;
   c.el("i","dz-spot",cam).style.cssText+=`left:${Wem/2-9}em`;
-  const bx=c.texts.map((_,i)=>Wem/2+(i-(n-1)/2)*GAP);
+  const bx=c.texts.map((_,i)=>{const {k,m}=c.spot(i);return Wem/2+(k-(m-1)/2)*GAP}),by=c.texts.map((_,i)=>TYs[c.line(i)]);
   const B=c.texts.map((t,i)=>{
-    const top=TY-BH*.476,str=c.el("div","dz-str",cam,DZ_STRING),bal=c.el("div","dz-bal",cam,DZ_BALLOON);
+    const TY=by[i],top=TY-BH*.476,str=c.el("div","dz-str",cam,DZ_STRING),bal=c.el("div","dz-bal",cam,DZ_BALLOON);
     str.style.cssText+=`left:${bx[i]-.25}em;top:${top+BH*.988}em;height:${BH*.49}em`;
     bal.style.cssText+=`left:${bx[i]-BW/2}em;top:${top}em;width:${BW}em;height:${BH}em`;
-    bal.style.setProperty("--c",COL);
+    bal.style.setProperty("--c",COLS[i%COLS.length]);
     const hold=c.el("div","dz-hold",cam);hold.style.left=bx[i]+"em";hold.style.top=TY+"em";
-    const card=c.card(hold,c.cfit(u*BW*.98),t);card.style.opacity=0;c.final(i,card);
+    const card=c.card(hold,c.cfit(u*BW*(c.rows>1?1.3:.98)),t);card.style.opacity=0;c.final(i,card);
     const dart=c.el("div","dz-dart",cam,DZ_DART);dart.style.opacity=0;
     return {str,bal,card,dart,ph:rand(0,6),R0:null,popped:false};
   });
   const body=c.el("div","dz-body",cam,DZ_BODY),arm=c.el("div","dz-arm",cam,DZ_ARM);
-  body.style.left=6+off+"em";arm.style.left=13+off+"em";
-  const O=[20+off,14.4],P0=[14.33+off,8.24];
+  body.style.left=6+off+"em";arm.style.left=13+off+"em";body.style.top=10+dy+"em";arm.style.top=7.4+dy+"em";
+  const O=[20+off,14.4+dy],P0=[14.33+off,8.24+dy];
   const HIT=c.seq(.34,.8),FLY=.2*D,REL=HIT.map(h=>h-FLY),SNAP=.05*D;
   const place=(e,x,y,a,sx,sy)=>{e.style.transform=`translate(${x-3.93}em,${y-.5}em) rotate(${a}rad) scale(${sx},${sy})`};
-  const fly=(o,i,q)=>{const R0=o.R0,ty=TY,C=[(R0[0]+bx[i])/2+.4,Math.min(R0[1],ty)-1.3],Bp=[bx[i],ty],m=1-q;
+  const fly=(o,i,q)=>{const R0=o.R0,ty=by[i],C=[(R0[0]+bx[i])/2+.4,Math.min(R0[1],ty)-1.3],Bp=[bx[i],ty],m=1-q;
     return {x:m*m*R0[0]+2*m*q*C[0]+q*q*Bp[0],y:m*m*R0[1]+2*m*q*C[1]+q*q*Bp[1],
       a:Math.atan2(2*m*(C[1]-R0[1])+2*q*(Bp[1]-C[1]),2*m*(C[0]-R0[0])+2*q*(Bp[0]-C[0])),s:1-.55*q,q}};
   // The arm: wind up, throw, and wind up again for the next dart; after the last it drops away.
@@ -495,11 +484,11 @@ def("darts","ปาลูกดอกใส่ลูกโป่ง","มอง�
     const cur=o.bal.style.transform;
     o.bal.animate([{transform:cur,opacity:1},{transform:cur+" scale(1.08,.93)",opacity:1,offset:.4},{transform:cur+" scale(1.3)",opacity:0}],{duration:120,easing:"ease-out",fill:"forwards"});
     const fl=c.el("i","dz-flash",cam),rg=c.el("i","dz-ring",cam);
-    fl.style.cssText+=`left:${bx[i]}em;top:${TY}em`;rg.style.cssText+=`left:${bx[i]}em;top:${TY}em`;
+    const TY=by[i];fl.style.cssText+=`left:${bx[i]}em;top:${TY}em`;rg.style.cssText+=`left:${bx[i]}em;top:${TY}em`;
     fl.animate([{transform:"scale(.2)",opacity:1},{transform:"scale(1.3)",opacity:0}],{duration:300,easing:"ease-out",fill:"forwards"});
     rg.animate([{transform:"scale(.3)",opacity:.9},{transform:"scale(2.4)",opacity:0}],{duration:420,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
     for(let k=0;k<12;k++){const s=c.el("i","dz-shred",cam),a=rand(0,6.283),r0=rand(.5,2),d=rand(1.8,3.6),w=rand(.4,.95);
-      s.style.cssText+=`width:${w}em;height:${w*rand(.6,1.1)}em;background:${COL};clip-path:${DZ_SHREDS[k%3]}`;
+      s.style.cssText+=`width:${w}em;height:${w*rand(.6,1.1)}em;background:${COLS[i%COLS.length]};clip-path:${DZ_SHREDS[k%3]}`;
       const x0=bx[i]+Math.cos(a)*r0,y0=TY+Math.sin(a)*r0*1.2,x1=bx[i]+Math.cos(a)*(r0+d),y1=TY+Math.sin(a)*(r0+d)*1.1,rot=rand(-540,540);
       s.animate([{transform:`translate(${x0}em,${y0}em) rotate(0deg)`,opacity:1},{transform:`translate(${(x0+x1)/2}em,${(y0+y1)/2-.4}em) rotate(${rot/2}deg) scale(.9)`,opacity:1,offset:.45},{transform:`translate(${x1}em,${y1+1.8}em) rotate(${rot}deg) scale(.7)`,opacity:0}],{duration:rand(480,760),easing:"cubic-bezier(.15,.7,.4,1)",fill:"forwards"})}
     o.str.animate([{transform:o.str.style.transform,opacity:1},{transform:"translateY(3em) rotate(25deg)",opacity:0}],{duration:480,easing:"ease-in",fill:"forwards"});
@@ -521,7 +510,7 @@ def("darts","ปาลูกดอกใส่ลูกโป่ง","มอง�
       if(o.popped)return;
       if(t<REL[i]){
         if(i&&t<REL[i-1]+SNAP){o.dart.style.opacity=0;return}
-        const ux=bx[i]-P[0],uy=TY-.8-P[1],L=Math.hypot(ux,uy);
+        const ux=bx[i]-P[0],uy=by[i]-.8-P[1],L=Math.hypot(ux,uy);
         o.R0=[P[0]+ux/L*3.1,P[1]+uy/L*3.1];o.dart.style.opacity=1;
         place(o.dart,o.R0[0],o.R0[1],Math.atan2(uy,ux),1,1);return;
       }
@@ -537,15 +526,15 @@ def("darts","ปาลูกดอกใส่ลูกโป่ง","มอง�
 
 /* Stamp: one rubber stamp, inked once, prints each number in turn along a greeting sheet. */
 def("stamp","ตรายางปั๊มหมายเลข","ตรายางไม้จุ่มแท่นหมึก แล้วกระโดดปั๊มลงบนกระดาษอวยพรทีละช่องแรงๆ แต่ละครั้งที่ยกออก เห็นหมายเลขผู้ได้รับรางวัลประทับเป็นหมึกบนกระดาษ","one","stamp","confetti",async c=>{
-  const n=c.n,D=c.D,S=6.4,PWm=Math.max(15.2,n*S+1.4),Wem=PWm+4.8,Hem=13;
+  const n=c.n,D=c.D,S=6.4,PWm=Math.max(15.2,c.cols*S+1.4),Wem=PWm+4.8,Hem=13;
   const {wrap,u}=emWrap(c,"spw",Wem,Hem);
   const paper=c.el("div","sp-paper",wrap);paper.style.width=PWm+"em";
   c.el("div","sp-title",paper,"Merry Christmas");
-  const CY=7.7,X=c.texts.map((_,i)=>2.4+PWm/2+(i-(n-1)/2)*S),TILT=[-3,2,-2,3,-1];
+  const CYs=c.rows>1?[6.2,9.4]:[7.7],X=c.texts.map((_,i)=>{const {k,m}=c.spot(i);return 2.4+PWm/2+(k-(m-1)/2)*S}),Y=c.texts.map((_,i)=>CYs[c.line(i)]),TILT=[-3,2,-2,3,-1];
   const cards=[];
-  const frames=c.texts.map((t,i)=>{const f=c.el("div","sp-frame",wrap);f.style.left=X[i]+"em";f.style.top=CY+"em";
+  const frames=c.texts.map((t,i)=>{const f=c.el("div","sp-frame",wrap);f.style.left=X[i]+"em";f.style.top=Y[i]+"em";
     f.style.transform=`translate(-50%,-50%) rotate(${TILT[i%5]}deg)`;
-    c.el("i","sp-star",f,"✦");const card=c.card(f,u*1.5,t);card.classList.add("ink","sp-ink");c.el("i","sp-star",f,"✦");
+    c.el("i","sp-star",f,"✦");const card=c.card(f,u*(c.rows>1?1.3:1.5),t);card.classList.add("ink","sp-ink");c.el("i","sp-star",f,"✦");
     c.final(i,card,{bg:"#f6efdc"});cards.push(card);return f});
   // Keep each print inside its own slot.
   let fw=Math.max(...frames.map(f=>f.offsetWidth))/u;
@@ -556,7 +545,7 @@ def("stamp","ตรายางปั๊มหมายเลข","ตราย�
   stp.innerHTML=`<i class="sp-knob"></i><i class="sp-neck"></i><i class="sp-block"><b>✦ NOEL ✦</b></i><i class="sp-rubber"></i>`;
   stp.style.setProperty("--w",W+"em");stp.style.setProperty("--h",H+"em");
   const rubber=stp.querySelector(".sp-rubber");
-  const PAD=[.4+PW/2,11.35],LIFT=[PAD[0],PAD[1]-1.6],PRESS=X.map(x=>[x,CY+fh/2+.05]),ABOVE=PRESS.map(p=>[p[0],p[1]-1.7]),EXIT=[Wem+1,.5];
+  const PAD=[.4+PW/2,11.35],LIFT=[PAD[0],PAD[1]-1.6],PRESS=X.map((x,i)=>[x,Y[i]+fh/2+.05]),ABOVE=PRESS.map(p=>[p[0],p[1]-1.7]),EXIT=[Wem+1,.5];
   const AT=c.seq(.34,.8),DN=.035*D,HD=.04*D;
   const printed=[];
   const print=i=>{printed[i]=true;const f=frames[i];f.style.opacity=1;
@@ -584,13 +573,13 @@ def("stamp","ตรายางปั๊มหมายเลข","ตราย�
 
 /* Sparklers: one lit sparkler per number, all writing at once in the dark. */
 def("sparkler","ไฟเย็นเขียนตัวเลข","ไฟรอบตัวหรี่ลง ไฟเย็นหลายก้านลากเส้นแสงเขียนหมายเลขพร้อมกัน ก้านละหนึ่งเบอร์ สะเก็ดไฟแตกเป็นประกายดาว แล้วเส้นแสงค่อยๆ เย็นลงกลายเป็นหมายเลขผู้ได้รับรางวัล","all","lightup","glitter",async c=>{
-  const n=c.n,D=c.D,F=Math.min(c.W*.9/(n*(c.len*.62+.72)+(n-1)*.3),c.SH*.42),
+  const n=c.n,D=c.D,F=Math.min(c.W*.9/(c.cols*(c.len*.62+.72)+(c.cols-1)*.3),c.SH*(c.rows>1?.3:.42)),
     font=`800 ${F}px Manrope, "Noto Sans Thai", sans-serif`;
   await Promise.race([document.fonts.load(font,c.texts.join("")),c.wait(200)]);
   if(!c.alive())throw "abort";
-  const dim=c.el("i","spk-dim"),row=c.el("div","",c.center());
-  row.style.cssText=`display:flex;gap:${.3*F}px`;
-  const cards=c.texts.map((t,i)=>{const e=c.card(row,F,t);e.classList.add("spk-card");e.style.opacity=0;c.final(i,e);return e});
+  const dim=c.el("i","spk-dim"),R=c.rowEls("",.15*F);
+  R.forEach(r=>r.style.cssText=`display:flex;gap:${.3*F}px`);
+  const cards=c.texts.map((t,i)=>{const e=c.card(R[c.line(i)],F,t);e.classList.add("spk-card");e.style.opacity=0;c.final(i,e);return e});
   const mg=document.createElement("canvas").getContext("2d");mg.font=font;
   const m=mg.measureText("0123456789"),cap=m.actualBoundingBoxAscent,sp=.015*F,sy=cap/100;
   const pens=c.texts.map((text,ci)=>{
@@ -664,15 +653,16 @@ def("sparkler","ไฟเย็นเขียนตัวเลข","ไฟร�
 
 /* Paper planes: one plane per number glides in, loops, lands in its place and unfolds. */
 def("plane","เครื่องบินกระดาษ","เครื่องบินกระดาษร่อนเข้ามาทีละลำ ตีลังกากลางอากาศ แล้วร่อนลงเรียงกัน จากนั้นแต่ละลำค่อยๆ คลี่ออกเป็นแผ่นกระดาษโน้ตที่เขียนหมายเลขผู้ได้รับรางวัลไว้","one","unwrap","streamers",async c=>{
-  const n=c.n,D=c.D,SL=7,Wem=Math.max(20,n*SL+2),Hem=12,K0=1.25,K=K0*Math.min(1,(SL-.5)/(7.875*K0));
+  const n=c.n,D=c.D,SL=7,Wem=Math.max(20,c.cols*SL+2),Hem=12,K0=1.25,K=K0*Math.min(1,(SL-.5)/(7.875*K0));
   const {wrap,u}=emWrap(c,"ppw",Wem,Hem,.94);
   const {g}=c.canvasIn(wrap,Wem*u,Hem*u);
-  const CX=c.texts.map((_,i)=>Wem/2+(i-(n-1)/2)*SL),CY=6.6,LAG=[.22,0,.42];
+  const CX=c.texts.map((_,i)=>{const {k,m}=c.spot(i);return Wem/2+(k-(m-1)/2)*SL}),
+    CY=c.texts.map((_,i)=>c.rows>1?[3.5,8.7][c.line(i)]:6.6),LAG=[.22,0,.42];
   // The single plane's path (ending at 10, 6.6), bent so each plane starts off the left
   // edge and ends over its own place.
   const BASE=[[-3.5,9.4],[.8,7.6],[4.4,6.2],[7.6,4.7],[8.6,2.5],[7.2,.9],[4.9,.9],[3.7,2.7],[4.6,4.9],[6.8,6.1],[9,6.55],[10,6.6]];
   const path=i=>{
-    const pts=BASE.map((p,j)=>[p[0]+(CX[i]-10)*j/(BASE.length-1),p[1]]),curve=[];
+    const f=j=>j/(BASE.length-1),pts=BASE.map((p,j)=>[p[0]+(CX[i]-10)*f(j),p[1]+(CY[i]-6.6)*f(j)]),curve=[];
     for(let j=0;j<pts.length-1;j++){const p0=pts[Math.max(0,j-1)],p1=pts[j],p2=pts[j+1],p3=pts[Math.min(pts.length-1,j+2)];
       for(let s=0;s<24;s++){const t=s/24,t2=t*t,t3=t2*t;
         curve.push([0,1].map(k=>.5*(2*p1[k]+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)))}}
@@ -705,7 +695,7 @@ def("plane","เครื่องบินกระดาษ","เครื่�
       let x,y,sc,rot;
       if(t<o.FL){const q=(t-o.s)/(o.FL-o.s);o.dist=o.len*(1-(1-q)**1.7);const [px,py,a]=o.along(o.dist);
         if(o.ang==null)o.ang=a;o.ang+=Math.atan2(Math.sin(a-o.ang),Math.cos(a-o.ang));x=px;y=py;rot=o.ang;sc=(.3+.35*q*q)/K0}
-      else{const q=easeInOut(clamp((t-o.FL)/(o.U1-o.FL),0,1));x=o.along(o.len)[0];y=CY;
+      else{const q=easeInOut(clamp((t-o.FL)/(o.U1-o.FL),0,1));x=o.along(o.len)[0];y=o.along(o.len)[1];
         rot=o.ang*(1-easeOutCubic(clamp((t-o.FL)/(.07*D),0,1)));sc=(.65+(K0-.65)*q)/K0}
       const f=clamp((t-o.U0)/(o.U1-o.U0),0,1);shape(o,f);
       o.plane.style.transform=`translate(${(x-4.5*K)*u}px,${(y-3.09*K)*u}px) rotate(${rot}rad) scale(${sc}) scaleY(${1-Math.sin(Math.PI*f)*.12})`;
@@ -717,6 +707,61 @@ def("plane","เครื่องบินกระดาษ","เครื่�
         for(let k=0;k<=40;k++){const dd=head-span+span*k/40;if(dd<0)continue;const [px,py]=o.along(dd);
           if(pr){g.strokeStyle=`rgba(255,246,221,${.4*fade*(k/40)**1.5})`;g.beginPath();g.moveTo(pr[0]*u,pr[1]*u);g.lineTo(px*u,py*u);g.stroke()}pr=[px,py]}}
     });
+  });
+});
+
+/* ===== G13. Pork on the grill — each slice flips over, cooked, with its number stuck on ===== */
+def("grill","ย่างหมูบนเตา","หมูสามชั้นวางเรียงบนตะแกรงเหนือเตาถ่าน ไขมันฉ่า ควันลอยขึ้นเรื่อยๆ พอสุกก็พลิกกลับทีละชิ้น ด้านที่สุกมีป้ายหมายเลขแปะอยู่ แล้วควันลอยฟุ้งเปิดสีการ์ด","one","smoke","streamers",async c=>{
+  const {W,SH,D,texts,cols,rows}=c;
+  // In em: a slice is 6 x 3.6, slices 0.9 apart, the grate 0.8 past them all round.
+  const PW=6,PH=rows>1?3:3.6,G=rows>1?.7:.9,GW=cols*PW+(cols-1)*G+1.6,GH=rows*PH+(rows-1)*G+1.6,BODY=2.2,TOP=1.8;
+  const u=Math.min(W*.9/(GW+.8),SH*.95/(GH+BODY+TOP));
+  const wrap=c.el("div","grl",c.center());
+  wrap.style.cssText=`font-size:${u}px;width:${GW}em;height:${GH+BODY}em;margin-top:${TOP*.6}em`;
+  const bed=c.el("div","grl-bed",wrap);bed.style.height=GH+"em";
+  c.el("div","grl-body",wrap,'<i></i><i></i><i></i>').style.top=GH-.2+"em";
+  c.el("div","grl-grate",wrap).style.height=GH+"em";
+  const meat=c.el("div","grl-meat",wrap);meat.style.cssText=`height:${GH}em;gap:${G}em`;
+  const rowsEl=c.lines.map(()=>{const r=c.el("div","grl-row",meat);r.style.gap=G+"em";return r});
+  const locks=c.seq(.4,.78),drop=D*.12,FLIP=480;
+  const P=texts.map((t,i)=>{
+    const pk=c.el("div","pk",rowsEl[c.line(i)]);pk.style.height=PH+"em";const inn=c.el("div","pk-in",pk);
+    const raw=c.el("div","pk-face pk-raw",inn),done=c.el("div","pk-face pk-done",inn);
+    const tag=c.card(done,Math.min(c.cfit(u*PW*.78),u*1.6),t);tag.classList.add("pk-tag");
+    c.final(i,tag,{bg:"#f6efdc",box:true});
+    const delay=i*drop/Math.max(1,texts.length-1)*.8;
+    pk.animate([{transform:"translateY(-2.4em) scale(1.08)",opacity:0},{transform:"translateY(0) scale(1)",opacity:1,offset:.7},{transform:"scaleY(.9)",offset:.85},{transform:"none"}],
+      {duration:360,delay,easing:"ease-in",fill:"backwards"});
+    return {pk,inn,raw,lock:locks[i],start:delay+360,flipped:false,ph:rand(0,6)};
+  });
+  const {g}=c.canvas(),puffs=[],sparks=[];
+  const puff=(x,y,big)=>puffs.push({x:x+rand(-.35,.35)*u*PW,y,r:u*(big?rand(.5,.9):rand(.25,.5)),vx:rand(-.15,.15)*u,vy:-u*(big?rand(1.6,2.6):rand(.9,1.6)),life:0,max:big?rand(900,1400):rand(800,1300),a:big?.5:.32});
+  P.forEach(o=>c.at(o.lock,()=>{o.flipped=true;o.pk.style.transform="";
+    o.inn.animate([{transform:"translateY(0) rotateX(0)"},{transform:"translateY(-1.7em) rotateX(95deg)",offset:.45},{transform:"translateY(-.3em) rotateX(180deg)",offset:.82},{transform:"translateY(0) rotateX(180deg)"}],
+      {duration:FLIP,easing:"cubic-bezier(.3,.6,.4,1)",fill:"forwards"});
+    c.at(FLIP*.85,()=>{const r=c.rel(o.pk);
+      o.pk.animate([{transform:"scale(1.06,.9)"},{transform:"none"}],{duration:200,easing:"ease-out"});
+      for(let k=0;k<7;k++)puff(r.x,r.y,true);
+      for(let k=0;k<14;k++){const a=rand(Math.PI*1.05,Math.PI*1.95),v=rand(1.5,4)*u;sparks.push({x:r.x+rand(-.4,.4)*r.w,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,max:rand(350,600)})}});
+  }));
+  let acc=0;
+  await c.loop((t,dt)=>{if(t>D)return false;
+    // The coals breathe; the slices sizzle harder as they cook.
+    wrap.style.setProperty("--heat",(.75+.25*Math.sin(t/180)*Math.sin(t/67)).toFixed(3));
+    acc+=dt;const spawn=acc>70;if(spawn)acc=0;
+    P.forEach(o=>{if(t<o.start)return;
+      if(!o.flipped){const p=clamp((t-o.start)/(o.lock-o.start),0,1);
+        o.raw.style.setProperty("--cook",p.toFixed(3));
+        o.pk.style.transform=`translate(${Math.sin(t/23+o.ph)*p*.04}em,${Math.cos(t/29+o.ph)*p*.03}em)`;
+        if(spawn&&Math.random()<.25+p*.6){const r=c.rel(o.pk);puff(r.x,r.y-r.h*.2,false)}}
+      else if(spawn&&Math.random()<.35){const r=c.rel(o.pk);puff(r.x,r.y-r.h*.3,false)}});
+    g.clearRect(0,0,W,c.H);
+    for(let k=puffs.length-1;k>=0;k--){const q=puffs[k];q.life+=dt;if(q.life>q.max){puffs.splice(k,1);continue}
+      const f=q.life/q.max,s=dt/1000;q.x+=q.vx*s+Math.sin(q.life/260+k)*.15;q.y+=q.vy*s;const r=q.r*(1+f*2.2);
+      const gr=g.createRadialGradient(q.x,q.y,0,q.x,q.y,r);const a=q.a*Math.sin(Math.PI*Math.min(1,f*1.3+.05));
+      gr.addColorStop(0,`rgba(236,234,228,${a})`);gr.addColorStop(1,"rgba(236,234,228,0)");g.fillStyle=gr;g.beginPath();g.arc(q.x,q.y,r,0,7);g.fill()}
+    for(let k=sparks.length-1;k>=0;k--){const q=sparks[k];q.life+=dt;if(q.life>q.max){sparks.splice(k,1);continue}
+      const s=dt/1000;q.vy+=9*u*s;q.x+=q.vx*s;q.y+=q.vy*s;g.fillStyle=`rgba(255,${190+Math.random()*50|0},110,${1-q.life/q.max})`;g.beginPath();g.arc(q.x,q.y,u*.07,0,7);g.fill()}
   });
 });
 
@@ -901,31 +946,97 @@ async function colorizeOne(card, number, band, ink, kind) {
       await l.animate([{ clipPath: `circle(0% at ${x}% ${y}%)` }, { clipPath: `circle(110% at ${x}% ${y}%)` }], { duration: 560, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" }).finished;
       break;
     }
-    case "dissolve": {
+    case "shutter": {
+      // The colour rolls down like a blind, with a small bump as it lands.
+      const l = layer();
+      await l.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 -2% 0)", offset: 0.85 }, { clipPath: "inset(0 0 0 0)" }], { duration: 650, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" }).finished;
+      card.animate([{ transform: "translateY(.03em)" }, { transform: "none" }], { duration: 160 });
+      break;
+    }
+    case "sparkle": {
+      // A star runs along the card and leaves the colour behind it.
       const l = layer(),
-        cv = document.createElement("canvas");
-      cv.width = 24;
-      cv.height = 10;
-      const g = cv.getContext("2d");
-      g.fillStyle = "#fff";
-      const cells = [];
-      for (let y = 0; y < 10; y++) for (let x = 0; x < 24; x++) cells.push([x, y]);
-      shuffle(cells);
-      let k = 0;
-      const mask = () => {
-        const u = `url(${cv.toDataURL()})`;
-        l.style.maskImage = l.style.webkitMaskImage = u;
-        l.style.maskSize = l.style.webkitMaskSize = "100% 100%";
-      };
-      mask();
-      await run(700, (p) => {
-        const tg = Math.floor(easeInOut(p) * cells.length);
-        while (k < tg) {
-          g.fillRect(cells[k][0], cells[k][1], 1, 1);
-          k++;
-        }
-        mask();
+        st = cx("cstar", "✦");
+      l.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 800, easing: "ease-in-out", fill: "forwards" });
+      const iv = setInterval(() => {
+        const sp = cx("spk");
+        sp.style.left = getComputedStyle(st).left;
+        sp.style.top = rand(20, 80) + "%";
+        sp.animate([{ opacity: 1 }, { opacity: 0, transform: `translate(-50%,${rand(20, 60)}%) scale(.2)` }], { duration: 480, fill: "forwards" });
+      }, 45);
+      await st.animate(
+        [
+          { left: "-5%", transform: "translate(-50%,-50%) rotate(0)" },
+          { left: "105%", transform: "translate(-50%,-50%) rotate(360deg)" },
+        ],
+        { duration: 800, easing: "ease-in-out", fill: "forwards" },
+      ).finished;
+      clearInterval(iv);
+      await st.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).finished;
+      break;
+    }
+    case "drip": {
+      // The colour runs down from the top edge in uneven drips.
+      const l = layer(),
+        k = 16,
+        d = Array.from({ length: k + 1 }, () => rand(0, 0.5));
+      await run(780, (p) => {
+        const q = p * p,
+          pts = [];
+        for (let j = k; j >= 0; j--) pts.push(`${(j / k) * 100}% ${Math.min(1, Math.max(0, q * 1.55 - d[j])) * 100}%`);
+        l.style.clipPath = `polygon(0 0,100% 0,${pts.join(",")})`;
       });
+      l.style.clipPath = "none";
+      break;
+    }
+    case "split": {
+      // Two doors of colour slide in from the sides and meet in the middle.
+      const a = layer(),
+        b = layer();
+      a.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 50% 0 0)" }], { duration: 520, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards" });
+      await b.animate([{ clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 50%)" }], { duration: 520, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards" }).finished;
+      a.style.clipPath = "none";
+      b.remove();
+      card.animate([{ transform: "scale(1.04)" }, { transform: "none" }], { duration: 220, easing: "ease-out" });
+      break;
+    }
+    case "pop": {
+      // The colour pops in from the middle, the card bounces, a few sparks fly.
+      const l = layer();
+      sparks(10, "#fff6dd");
+      card.animate([{ transform: "scale(1)" }, { transform: "scale(1.1)", offset: 0.4 }, { transform: "scale(.97)", offset: 0.7 }, { transform: "none" }], { duration: 520, easing: "ease-out" });
+      await l.animate([{ clipPath: "inset(50% 50% round .2em)" }, { clipPath: "inset(0 0 round .2em)" }], { duration: 360, easing: "cubic-bezier(.2,.9,.3,1.2)", fill: "forwards" }).finished;
+      break;
+    }
+    case "smoke": {
+      // Smoke billows up over the card; as it thins out, the card wears its colour.
+      const l = layer();
+      l.style.opacity = 0;
+      for (let k = 0; k < 11; k++) {
+        const p = cx("csmoke"),
+          x = rand(8, 92),
+          sz = rand(0.9, 1.5),
+          rise = rand(60, 120);
+        p.style.cssText += `left:${x}%;top:${rand(75, 105)}%;width:${sz}em;height:${sz}em`;
+        p.animate(
+          [
+            { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
+            { transform: `translate(-50%,-${50 + rise * 0.45}%) scale(1.25)`, opacity: 0.95, offset: 0.38 },
+            { transform: `translate(calc(-50% + ${rand(-40, 40)}%),-${50 + rise * 1.6}%) scale(2.1)`, opacity: 0 },
+          ],
+          { duration: rand(950, 1150), delay: rand(0, 160), easing: "cubic-bezier(.3,.5,.4,1)", fill: "both" },
+        );
+      }
+      await sleep(380);
+      await l.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out", fill: "forwards" }).finished;
+      await sleep(450);
+      break;
+    }
+    case "lightup": {
+      // A warm glow swells behind the number, then the colour fades up through it.
+      const l = layer();
+      card.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.8) drop-shadow(0 0 .2em #ffe7a8)", offset: 0.45 }, { filter: "none" }], { duration: 800, easing: "ease-in-out" });
+      await l.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 800, easing: "ease-out", fill: "forwards" }).finished;
       break;
     }
     default: {
@@ -935,12 +1046,24 @@ async function colorizeOne(card, number, band, ink, kind) {
     }
   }
 }
-/** Forms each card in its own band colour, one after another (170 ms apart). */
-export async function colorizeGroup(cards, numbers, bands, kind) {
+// The colour effects a round may use, in turn. Each pass through the list starts one
+// further along, so with the tempo flipping every round each effect comes up both
+// together and one by one.
+const COLOR_EFFECTS = ["burst", "shutter", "sparkle", "ripple", "drip", "split", "stamp", "pop", "scan", "lightup"];
+/** The colour step for the n-th round: its effect, and whether the cards form
+    all at once or one after another. */
+export const groupColorPlanFor = (round, index) => ({
+  kind: A[index]?.effect === "smoke" ? "smoke" : COLOR_EFFECTS[(round + Math.floor(round / COLOR_EFFECTS.length)) % COLOR_EFFECTS.length],
+  together: round % 2 === 0,
+});
+/** Forms each card in its own band colour: all at the same moment, or one by one
+    from the left, each starting as the one before is nearly done. */
+export async function colorizeGroup(cards, numbers, bands, { kind, together }) {
   const my = ++colorId;
+  const gap = together || cards.length < 2 ? 0 : Math.min(450, 1500 / (cards.length - 1));
   await Promise.all(
     cards.map((card, i) =>
-      sleep(i * 170).then(() =>
+      sleep(i * gap).then(() =>
         my === colorId
           ? colorizeOne(card, numbers[i], bands[i].hex, bands[i].ink, kind)
           : undefined,
@@ -1116,7 +1239,7 @@ export function celebrateGroup(cf, cards, bands, kind) {
 
 /* ================= running a show ================= */
 export const GROUP_ANIMATIONS = A.map(({ id, name, tempo }) => ({ id, name, tempo }));
-export const groupColorEffectFor = (index) => A[index]?.effect ?? "fade";
+
 export const groupCelebrationFor = (index) => A[index]?.celeb ?? "confetti";
 export const supportsGroupShow = () =>
   typeof Element !== "undefined" &&
