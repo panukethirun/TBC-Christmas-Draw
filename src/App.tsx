@@ -677,17 +677,9 @@ function DrawDisplay({
             {groupDrawing ? "กำลังสุ่ม" : `รอบที่ ${roundCount(state)}`}
           </span>
         </div>
-        {groupAnimating && (
-          <span className="winner-eyebrow draw-ask">
-            ใครจะเป็นผู้ได้รับรางวัลกลุ่มนี้?
-          </span>
-        )}
         <div className="display-center" aria-busy={groupDrawing}>
           {groupAnimating ? null : (
             <>
-              {groupDrawing && (
-                <span className="winner-eyebrow">ใครจะเป็นผู้ได้รับรางวัลกลุ่มนี้?</span>
-              )}
               <div
                 ref={group.rowRef}
                 className="group-row"
