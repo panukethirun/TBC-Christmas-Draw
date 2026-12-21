@@ -105,6 +105,14 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
   // finalized mid-animation, only by the next award or by leaving the screen.
   useEffect(() => {
     if (!enabled || !pending || active.current?.id === pending.award.id) return;
+    // A group draw plays its own show (useGroupShow): end this one and leave the stage.
+    if (pending.group) {
+      active.current?.cancel();
+      active.current = null;
+      clearStage();
+      setShow(null);
+      return;
+    }
     if (reducedMotion() || !supportsDrawShow()) return;
     const { award, revealAt } = pending;
     const remainingMs = revealAt - Date.now();

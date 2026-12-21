@@ -2704,6 +2704,13 @@ td {
 .draw-mode-settings {
   margin-bottom: 12px;
 }
+/* How many winners one draw picks: 1, or a group of up to 5. */
+.draw-mode-settings #group-size-label {
+  margin-top: 10px;
+}
+.mode-selector.group-size-selector {
+  grid-template-columns: repeat(5, 1fr);
+}
 .draw-submit-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

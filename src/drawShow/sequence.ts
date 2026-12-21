@@ -20,9 +20,12 @@ const memoryStore: Store = {
   },
 };
 
-function read(store: Store, total: number): Saved {
+// Group draws keep a cycle of their own through the group animations.
+export const GROUP_ANIMATION_BAG_KEY = "noel-church-group-animation-bag-v1";
+
+function read(store: Store, total: number, key: string): Saved {
   try {
-    const raw = store.getItem(ANIMATION_BAG_KEY);
+    const raw = store.getItem(key);
     const s = raw ? (JSON.parse(raw) as Saved) : null;
     const valid = (n: unknown) =>
       Number.isInteger(n) && (n as number) >= 0 && (n as number) < total;
@@ -67,8 +70,9 @@ export function animationForAward(
     ? memoryStore
     : localStorage,
   random: () => number = Math.random,
+  key: string = ANIMATION_BAG_KEY,
 ): number {
-  const saved = read(store, total);
+  const saved = read(store, total, key);
   // The same award (a re-render, a reopened screen) keeps its animation.
   if (saved.awardId === awardId && saved.index !== undefined)
     return saved.index;
@@ -78,9 +82,9 @@ export function animationForAward(
   const index = bag.pop()!;
   const next: Saved = { total, bag, last: index, awardId, index };
   try {
-    store.setItem(ANIMATION_BAG_KEY, JSON.stringify(next));
+    store.setItem(key, JSON.stringify(next));
   } catch {
-    memoryStore.setItem(ANIMATION_BAG_KEY, JSON.stringify(next));
+    memoryStore.setItem(key, JSON.stringify(next));
   }
   return index;
 }

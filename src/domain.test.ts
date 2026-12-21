@@ -10,11 +10,14 @@ import {
   finishDraw,
   identity,
   initialState,
+  latestRound,
   parseState,
   randomIndex,
   remaining,
   ribbonAwards,
+  roundCount,
   setBandColors,
+  setGroupSize,
   setCounts,
   setPerformance,
   setBrightness,
@@ -551,5 +554,62 @@ describe("presentation brightness", () => {
     const { brightness: _omit, ...old } = dim;
     void _omit;
     expect(parseState(JSON.stringify(old)).brightness).toBe(100);
+  });
+});
+
+describe("group draws", () => {
+  const group = (s: DrawState, size: number) => setGroupSize(s, size);
+  it("draws a whole group of different people in one round", () => {
+    const s = beginDraw(group(populated(4, 3), 5), 1000);
+    const g = s.pending!.group!;
+    expect(g).toHaveLength(5);
+    expect(s.pending!.award).toBe(g[0]);
+    expect(new Set(g.map(identity)).size).toBe(5);
+    expect(new Set(g.map((a) => a.groupId)).size).toBe(1);
+    expect(g[0].groupId).toBeTruthy();
+    expect(remaining(s).red + remaining(s).blue).toBe(2);
+    expect(eligible(s).some((p) => g.some((a) => identity(a) === identity(p)))).toBe(false);
+    const done = finishDraw(s, 1000 + DRAW_DURATION);
+    expect(activeAwards(done)).toHaveLength(5);
+    expect(latestRound(done).map((a) => a.id)).toEqual(g.map((a) => a.id));
+    expect(roundCount(done)).toBe(1);
+  });
+  it("keeps a single draw as it was", () => {
+    const s = beginDraw(populated(), 1000, () => 0);
+    expect(s.pending!.group).toBeUndefined();
+    expect(s.pending!.award.groupId).toBeUndefined();
+  });
+  it("draws a group from one wristband colour in a one-group mode", () => {
+    const s = beginDraw({ ...group(populated(4, 3), 3), mode: "guests" }, 0);
+    expect(s.pending!.group!.every((a) => a.color === "blue")).toBe(true);
+    expect(() =>
+      beginDraw({ ...group(populated(4, 3), 4), mode: "guests" }, 0),
+    ).toThrow("สิทธิ์คงเหลือไม่พอ");
+  });
+  it("leaves the whole latest group out of the ribbon while it is on the stage", () => {
+    let s = finishDraw(beginDraw(populated(4, 3), 0, () => 0), DRAW_DURATION);
+    s = finishDraw(beginDraw(group(s, 3), 0), DRAW_DURATION);
+    expect(ribbonAwards(s).awards).toHaveLength(1);
+    expect(roundCount(s)).toBe(2);
+  });
+  it("redraws a group without the winners it cancelled", () => {
+    let s = finishDraw(beginDraw(group(populated(6, 0), 3), 0), DRAW_DURATION);
+    const old = latestRound(s);
+    for (const a of old) s = cancelAward(s, a.id);
+    const next = beginDraw(s, 0, randomIndex, old);
+    const again = next.pending!.group!.map(identity);
+    expect(again.some((id) => old.some((a) => identity(a) === id))).toBe(false);
+  });
+  it("saves and reloads a pending group, and rejects a broken one", () => {
+    const s = beginDraw(group(populated(4, 3), 2), 1000);
+    expect(parseState(JSON.stringify(s)).pending).toEqual(s.pending);
+    const broken = { ...s, pending: { ...s.pending!, group: [s.pending!.award] } };
+    expect(() => parseState(JSON.stringify(broken))).toThrow();
+    expect(parseState(JSON.stringify({ ...s, groupSize: 9 })).groupSize).toBe(1);
+    expect(() => setGroupSize(s, 6)).toThrow();
+  });
+  it("keeps counts from dropping below a pending group's numbers", () => {
+    const s = beginDraw(group(populated(4, 0), 4), 0);
+    expect(() => setCounts(s, { red: 3, blue: 0 })).toThrow();
   });
 });

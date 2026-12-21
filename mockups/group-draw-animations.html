@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock · จับรางวัลแบบกลุ่ม 2–5 เบอร์ · Happy Christmas</title>
+<style>
+@font-face{font-family:Manrope;font-weight:400;src:url("../node_modules/@fontsource/manrope/files/manrope-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:Manrope;font-weight:700;src:url("../node_modules/@fontsource/manrope/files/manrope-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:Manrope;font-weight:800;src:url("../node_modules/@fontsource/manrope/files/manrope-latin-800-normal.woff2") format("woff2")}
+@font-face{font-family:"Dancing Script";font-weight:600;src:url("../node_modules/@fontsource/dancing-script/files/dancing-script-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Noto Sans Thai";font-weight:400;src:url("../node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Noto Sans Thai";font-weight:600;src:url("../node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-600-normal.woff2") format("woff2")}
+
+:root{
+  --bg:#113a30;--stage:#194337;--gold:#d8bc83;--cream:#f5e6c7;--ink:#f4f0df;
+  --dock-h:64px;
+  font-family:Manrope,"Noto Sans Thai",sans-serif;color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{background-image:radial-gradient(ellipse at 50% 15%,#355a3b44,transparent 60%);overflow-x:hidden}
+button,select,input{font:inherit;color:inherit}
+
+/* ---------- presentation replica ---------- */
+.shell{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(16px,3vh,36px) 4vw calc(clamp(16px,3vh,36px) + var(--dock-h) + 12px)}
+.heading{text-align:center;margin:0 0 clamp(14px,2.6vh,30px)}
+.heading h1{margin:0;font:600 clamp(34px,5vw,72px)/1.12 "Dancing Script",cursive;color:var(--cream)}
+.heading h1 svg{width:.75em;height:.75em;vertical-align:middle;margin-inline-start:.32em}
+.layout{--side:clamp(165px,14vw,222px);display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);gap:clamp(12px,1.5vw,22px);width:100%;max-width:1680px;margin-inline:auto}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,1fr) var(--side)}.stage{grid-column:1!important}.hist{grid-column:2!important}}
+.stage{grid-column:2;position:relative;min-height:clamp(440px,calc(62vh - 40px),760px);background:var(--stage);
+  border:1px solid #8d9f7033;border-radius:7px;overflow:hidden;isolation:isolate;container-type:inline-size;
+  box-shadow:0 20px 80px #061e291a;display:flex;flex-direction:column}
+.grain{position:absolute;inset:0;opacity:.22;z-index:-1;background-image:radial-gradient(#f6efcb55 .5px,transparent .5px);background-size:7px 7px}
+.topline{position:relative;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:clamp(14px,2.4cqi,26px) clamp(16px,2.6cqi,28px) 0;font-size:clamp(9px,1cqi,12px);letter-spacing:.14em}
+.live{display:flex;align-items:center;gap:7px;color:#d9d2b6}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #d8bc8333}
+.spinning .live i{animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.25}}
+.round{border:1px solid #d8bc8355;border-radius:4px;padding:4px 9px;letter-spacing:0;color:#e2dcc2;font-family:"Noto Sans Thai",Manrope}
+.center{position:relative;z-index:4;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px 20px}
+.footerline{position:relative;z-index:6;display:flex;justify-content:space-between;padding:0 clamp(16px,2.6cqi,28px) clamp(14px,2.4cqi,24px);font-size:clamp(8px,.85cqi,10px);letter-spacing:.16em;color:#9fb19c}
+.waiting{font:600 clamp(30px,6.4cqi,74px)/1.12 "Dancing Script",cursive;color:var(--cream);margin:0}
+.waiting span{display:block}
+.waiting small{display:block;margin-top:.6em;font:400 clamp(12px,1.4cqi,16px) "Noto Sans Thai";color:#b9c6b2}
+.eyebrow{font:600 clamp(22px,3.3cqi,40px)/1.2 "Dancing Script",cursive;color:#e9dcb5;margin-bottom:.3em}
+.eyebrow-in{animation:fadeUp .6s .3s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+.ask{position:absolute;z-index:6;top:clamp(44px,7.5cqi,74px);left:0;right:0;text-align:center;font:400 clamp(13px,1.7cqi,20px) "Noto Sans Thai";color:#e4d8b2;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 2px 10px #0008}
+.spinning .ask{opacity:1}
+.fx{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+#confetti{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+.deco{position:absolute;inset:0;z-index:0;pointer-events:none;transition:opacity .5s}
+.spinning .deco{opacity:.25}
+.flake{position:absolute;top:-5%;color:#e8f0e4;opacity:.35;animation:fall linear infinite;font-size:14px}
+@keyframes fall{to{transform:translateY(115cqh) rotate(200deg)}}
+
+/* ---------- the group result: a row of bare numbers that become band cards ---------- */
+.row{display:flex;justify-content:center;align-items:center;gap:var(--gap)}
+.gcard{position:relative;display:inline-block;font-size:var(--fs);font-weight:800;line-height:1.1;letter-spacing:.015em;
+  padding:.1em .36em .13em;border-radius:.24em;font-variant-numeric:tabular-nums;white-space:nowrap;
+  background:var(--look-bg,transparent);color:var(--look-color,#f5ecd2);text-shadow:var(--look-shadow,none);box-shadow:var(--look-box,none)}
+.gcard.colored{background:var(--band);color:var(--ink);text-shadow:none;box-shadow:0 12px 28px #061f1a4d}
+.gcard .cl{position:absolute;inset:0;padding:inherit;border-radius:inherit;background:var(--band);color:var(--ink);text-align:center;text-shadow:none;box-shadow:0 12px 28px #061f1a4d;pointer-events:none;z-index:1}
+.gcard .cx{position:absolute;pointer-events:none;z-index:2}
+.cx.spk{left:50%;top:50%;width:.06em;height:.06em;border-radius:50%;background:#fff6dd}
+.cx.cring{left:50%;top:50%;width:100%;height:100%;border:.04em solid var(--band);border-radius:inherit}
+.cx.scanline{left:-4%;right:-4%;height:.05em;translate:0 -50%;background:linear-gradient(90deg,transparent,#fff,transparent)}
+.cx.cstar{top:50%;font-size:.4em;color:#fff6dd}
+.cx.cstamp{left:50%;top:50%;width:.8em;height:.8em;border-radius:50%;background:radial-gradient(circle,var(--band) 58%,#fff4 59% 64%,var(--band) 65%);display:grid;place-items:center;box-shadow:0 .06em .16em #0008}
+.cx.cstamp i{font-style:normal;font-size:.36em;color:#fff6dd}
+.cx.cstamp::before{content:"";position:absolute;left:50%;bottom:92%;width:.3em;height:.42em;translate:-50% 0;border-radius:.15em .15em .04em .04em;background:linear-gradient(90deg,#5c3b1c,#9b6a36,#5c3b1c)}
+
+/* ---------- history ---------- */
+.hist{grid-column:3;display:flex;flex-direction:column;contain:size;min-height:0;padding:13px;border:1px solid #8d9f7044;border-radius:10px;background:#102f28}
+.hist h2{margin:0;display:flex;align-items:center;gap:6px;font:600 clamp(12px,1.12vw,15px) "Noto Sans Thai",Manrope}
+.hist p{margin:10px 0 0;font-size:11px;color:#b7c4a9;font-family:"Noto Sans Thai"}
+.hist ol{flex:1;min-height:0;margin:10px 0 0;padding:0;list-style:none;overflow-y:auto}
+.hist li{padding:7px 0;font-family:"Noto Sans Thai",Manrope}
+.hist li+li{border-top:1px solid #8d9f7033}
+.hist li>span{display:block;font-size:12px;color:#c3d0bc;margin-bottom:5px}
+.hist li div{display:flex;flex-wrap:wrap;gap:4px}
+.hist li b{background:var(--band);color:var(--ink);font-weight:800;font-size:12px;min-width:40px;text-align:center;padding:3px 5px;border-radius:6px}
+.hist li.new{animation:fadeUp .6s both}
+
+/* ---------- mock dock ---------- */
+.dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:8px;
+  height:var(--dock-h);padding:0 12px;background:#0b231dee;border:1px solid #d8bc8340;border-radius:16px;box-shadow:0 18px 50px #0008;
+  font-family:"Noto Sans Thai",Manrope;font-size:13px;white-space:nowrap;max-width:calc(100vw - 24px);overflow-x:auto}
+.dock .tag{font-size:10px;letter-spacing:.14em;color:#8fa58f;font-family:Manrope;padding-right:4px}
+.dock button,.dock select{background:#16362d;border:1px solid #d8bc8338;border-radius:10px;height:40px;padding:0 12px;cursor:pointer}
+.dock button:hover,.dock select:hover{border-color:#d8bc83aa}
+.dock #pick{min-width:200px}
+.dock .go{background:linear-gradient(#e2c891,#c6a467);color:#17261f;font-weight:600;border:0;padding:0 18px}
+.dock .go:disabled{opacity:.5;cursor:default}
+.dock label{display:flex;align-items:center;gap:6px;cursor:pointer;color:#dfe6d6;padding:0 4px}
+.dock input[type=checkbox]{accent-color:#d8bc83;width:16px;height:16px}
+.dock .sep{width:1px;height:28px;background:#d8bc8330;flex:none}
+.now{position:fixed;left:50%;bottom:calc(var(--dock-h) + 20px);transform:translateX(-50%);z-index:50;font:12px "Noto Sans Thai";color:#cbd5c1;background:#0b231dcc;border:1px solid #d8bc8330;border-radius:999px;padding:5px 14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.now.show{opacity:1}
+
+.gallery{position:fixed;inset:0;z-index:60;background:#06140fcc;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:30px}
+.gallery.open{display:flex}
+.gallery-in{background:#0f2c24;border:1px solid #d8bc8340;border-radius:18px;max-width:1180px;width:100%;max-height:100%;overflow:auto;padding:22px 24px 26px;font-family:"Noto Sans Thai",Manrope}
+.gallery-in header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.gallery-in h3{margin:0;font-size:18px;font-weight:600}
+.gallery-in header button{background:none;border:1px solid #d8bc8355;border-radius:8px;padding:6px 12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.item{text-align:left;background:#143a30;border:1px solid #d8bc8326;border-radius:12px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.item:hover,.item.cur{border-color:#d8bc83;background:#18443a}
+.item b{grid-row:span 3;font:800 20px Manrope;color:var(--gold);align-self:center;width:30px}
+.item strong{font-weight:600;font-size:14px}
+.item span{font-size:12px;color:#b9c6b2;line-height:1.45}
+.item i{font-style:normal;font-size:11px;color:#8fa58f}
+
+/* ================= scenes =================
+   Copied from src/drawShow/drawShow.css (flap, train, stockings) so the group versions
+   look exactly like the single-number ones; group-only rules follow each block. */
+.draw-fx .fx-c{position:absolute;inset:17% 0 7% 0;display:grid;place-items:center}
+.draw-fx .locked-flash{animation:dfx-lockFlash .5s ease-out}
+@keyframes dfx-lockFlash{0%{filter:brightness(2.2);transform:scale(1.18)}100%{filter:none;transform:none}}
+
+/* split-flap (from flap) */
+.draw-fx .flap-board{padding:.16em .2em .2em;background:#0d1c17;border-radius:.12em;box-shadow:0 .1em .4em #0009,inset 0 0 0 .02em #d8bc8355}
+.draw-fx .flap-head{display:flex;justify-content:space-between;font-size:.12em;letter-spacing:.3em;color:#d8bc83;margin:0 .3em .6em}
+.draw-fx .flap-row{display:flex;gap:.08em;perspective:4em}
+.draw-fx .flap{position:relative;width:.82em;height:1.16em;font-weight:800;color:#f5ecd2}
+.draw-fx .flap .h{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#1d2f29;backface-visibility:hidden}
+.draw-fx .flap .t{top:0;border-radius:.08em .08em 0 0;transform-origin:50% 100%;background:linear-gradient(#26392f,#1f3029)}
+.draw-fx .flap .b{bottom:0;border-radius:0 0 .08em .08em;transform-origin:50% 0;background:linear-gradient(#1a2b25,#16251f)}
+.draw-fx .flap .b.f{transform:rotateX(90deg)}
+.draw-fx .flap span{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;line-height:1}
+.draw-fx .flap .t span{top:0}.draw-fx .flap .b span{bottom:0}
+.draw-fx .flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:.02em;background:#000a;z-index:3}
+.draw-fx .flap.locked{filter:drop-shadow(0 0 .12em #ffd76e88)}
+.draw-fx .flap.locked .h{color:#ffe3a1}
+/* group: a departures board, one row per number */
+.draw-fx .dep-head{font-size:.13em;margin-bottom:.9em}
+.draw-fx .dep-cols{display:grid;grid-template-columns:var(--cols);column-gap:.12em;margin:0 .03em .25em}
+.draw-fx .dep-cols span{font-size:.12em;letter-spacing:.28em;color:#8fa58f}
+.draw-fx .dep-cols span:last-child{text-align:right;padding-right:.3em}
+.draw-fx .dep-cols span:first-child{padding-left:.2em}
+.draw-fx .dep-row{display:grid;grid-template-columns:var(--cols);column-gap:.12em;align-items:center;padding:.06em .03em;border-top:.012em solid #d8bc8322}
+.draw-fx .dep-row:first-of-type{border-top:0}
+.draw-fx .dep-no{font-size:.2em;font-weight:700;letter-spacing:.12em;color:#d8bc83;padding-left:.2em}
+.draw-fx .dep-to{font-size:.17em;font-weight:700;letter-spacing:.16em;color:#c9d6c4;white-space:nowrap}
+.draw-fx .dep-st{font-size:.17em;font-weight:800;letter-spacing:.14em;color:#8fa58f;white-space:nowrap;text-align:right;padding-right:.3em}
+.draw-fx .dep-st.go{color:#ffe3a1}
+
+/* toy train (from train) */
+.draw-fx .trainw{position:relative;padding-bottom:.12em}
+.draw-fx .trainw .rail{position:absolute;left:-60vw;right:-60vw;bottom:0;height:.1em;background:linear-gradient(#a9875a 0 35%,transparent 35%),repeating-linear-gradient(90deg,#6b4a2b 0 .06em,transparent .06em .22em)}
+.draw-fx .train{display:flex;align-items:flex-end;gap:.06em;position:relative}
+.draw-fx .wag{position:relative;width:1em;height:.42em;margin-bottom:.1em;background:linear-gradient(#2f6b52,#1f5a44);border-radius:.05em;box-shadow:inset 0 -.04em 0 #d8bc83,inset 0 .04em 0 #d8bc8380}
+.draw-fx .crate{position:absolute;left:.09em;right:.09em;bottom:.36em;height:.74em;background:#f4ecd6;border-radius:.05em;box-shadow:0 .03em .06em #0006,inset 0 0 0 .025em #d8bc83;display:grid;place-items:center}
+.draw-fx .crate b{font:800 .6em/1 Manrope,sans-serif;color:#163e33;opacity:.45}
+.draw-fx .crate b.on{opacity:1}
+.draw-fx .whl{position:absolute;bottom:-.12em;width:.24em;height:.24em;border-radius:50%;background:repeating-conic-gradient(#d8bc83 0 14deg,#262a28 14deg 90deg);box-shadow:0 0 0 .03em #d8bc83}
+.draw-fx .whl.l{left:.12em}.draw-fx .whl.r{right:.12em}.draw-fx .whl.m{left:.6em}
+.draw-fx .eng{position:relative;width:1.35em;height:.95em;margin-bottom:.1em}
+.draw-fx .eng .cab{position:absolute;left:0;bottom:0;width:.5em;height:.95em;background:linear-gradient(#2f6b52,#1f5a44);border-radius:.06em .06em .02em .02em;box-shadow:inset 0 0 0 .025em #d8bc83}
+.draw-fx .eng .cab b{position:absolute;left:.1em;top:.12em;width:.3em;height:.25em;background:#ffe7a8;border-radius:.03em}
+.draw-fx .eng .boil{position:absolute;left:.46em;bottom:0;width:.86em;height:.55em;background:linear-gradient(#3a7d60,#1f5a44);border-radius:0 .27em .27em 0;box-shadow:inset 0 0 0 .025em #d8bc83}
+.draw-fx .eng .chim{position:absolute;left:.95em;bottom:.53em;width:.17em;height:.28em;background:#163e33;border-radius:.04em .04em 0 0;box-shadow:0 -.03em 0 #d8bc83}
+.draw-fx .eng .lamp{position:absolute;right:-.05em;bottom:.2em;width:.12em;height:.12em;border-radius:50%;background:#ffe7a8;box-shadow:0 0 .2em #ffe7a8}
+.draw-fx .puff{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(#ffffffd8,#ffffff00 70%);pointer-events:none}
+/* group: a long wagon per number, its crate wrapped as a present */
+.draw-fx .wag.long{width:1.9em}
+.draw-fx .wag.long .whl.m{left:.83em}
+.draw-fx .crate.gift{left:.1em;right:.1em;height:.8em}
+.draw-fx .crate.gift::before{content:"";position:absolute;left:50%;top:-.13em;width:.34em;height:.15em;translate:-50% 0;
+  background:radial-gradient(ellipse at 28% 60%,#d8bc83 0 .07em,transparent .075em),radial-gradient(ellipse at 72% 60%,#d8bc83 0 .07em,transparent .075em),radial-gradient(circle at 50% 75%,#b8964f 0 .035em,transparent .04em)}
+.draw-fx .crate.gift b{font-size:.62em}
+.draw-fx .wag.last{border-radius:.05em .05em .05em .12em}
+
+/* stockings (from stockings) */
+.draw-fx .stk{position:relative;display:flex;flex-direction:column;align-items:center}
+.draw-fx .mantel{width:calc(100% + 1.2em);height:.22em;background:linear-gradient(#8a5a33,#5e3b1f);border-radius:.04em;box-shadow:0 .06em .12em #0007;position:relative;z-index:1}
+.draw-fx .mantel::after{content:"";position:absolute;left:.2em;right:.2em;top:.16em;height:.12em;background:radial-gradient(circle,#ffe7a8 0 .03em,#ffe7a800 .05em) 0 0/.32em .12em repeat-x;filter:drop-shadow(0 0 .04em #ffd76e)}
+.draw-fx .stk-row{display:flex;gap:.15em;padding:0 .3em}
+.draw-fx .stc{position:relative;width:1em;display:flex;flex-direction:column;align-items:center}
+.draw-fx .stc .hook{display:block;width:.03em;height:.12em;background:#d8bc83}
+.draw-fx .sock{width:1em;height:1.56em;transform-origin:45% 0}
+.draw-fx .sock svg{width:100%;height:100%;display:block;filter:drop-shadow(0 .04em .06em #0006)}
+.draw-fx .stag{position:absolute;left:50%;top:38%;z-index:2;opacity:0;background:#f4ecd6;color:#163e33;font:800 .78em/1.1 Manrope,sans-serif;padding:.05em .22em;border-radius:.12em;box-shadow:0 .06em .14em #0007,inset 0 0 0 .03em #d8bc83}
+/* group: a wider peg for each stocking that holds a whole number */
+.draw-fx .stc.wide{width:1.75em}
+.draw-fx .stc.wide .stag{font-size:.6em;white-space:nowrap}
+/* bare number in a scene (from the app) */
+.draw-fx .card{display:inline-block;font-weight:800;line-height:1.1;letter-spacing:.015em;padding:.1em .36em .13em;border-radius:clamp(12px,2cqi,26px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.draw-fx .card.bare{background:none;border-color:transparent;box-shadow:none;color:#fff6dd;text-shadow:0 .03em .08em #0009}
+.draw-fx .card.paper{background:#f4ecd6;color:#163e33;text-shadow:none;box-shadow:0 12px 28px #061f1a4d,inset 0 0 0 .02em #d8bc83}
+
+/* gift (from gift) */
+.draw-fx .gift{position:relative;width:var(--s);height:var(--s)}
+.draw-fx .gift-rays{position:absolute;left:50%;top:40%;width:260%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#ffe7a733 0 8deg,transparent 8deg 22deg);border-radius:50%;mask:radial-gradient(closest-side,#000 30%,transparent);opacity:0}
+.draw-fx .gift-body{position:absolute;inset:0;transform-origin:50% 100%}
+.draw-fx .gift-box{position:absolute;left:9%;right:9%;bottom:0;height:60%;background:linear-gradient(90deg,#5e4326,#8a6a3e 40%,#5e4326);border-radius:6px;z-index:2;box-shadow:0 18px 40px #0007}
+.draw-fx .gift-lid{position:absolute;left:4%;right:4%;top:28%;height:15%;background:linear-gradient(#9a7a4a,#6a4e2c);border-radius:6px;z-index:3;box-shadow:0 6px 10px #0005}
+.draw-fx .rib{position:absolute;left:50%;top:0;bottom:0;width:14%;transform:translateX(-50%);background:linear-gradient(90deg,#b89048,#f1d79a,#b89048)}
+.draw-fx .bow{position:absolute;left:50%;bottom:92%;width:56%;height:62%;transform:translateX(-50%)}
+.draw-fx .bow b{position:absolute;bottom:0;width:50%;height:100%;border:.6em solid #e2c17a;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.draw-fx .bow b:first-child{left:0;transform:rotate(-28deg);transform-origin:100% 100%}
+.draw-fx .bow b:last-child{right:0;transform:rotate(28deg);transform-origin:0 100%}
+.draw-fx .gift-card{position:absolute;left:50%;top:62%;z-index:1;translate:-50% -50%}
+.draw-fx .gift-row{display:flex;align-items:flex-end}
+/* group: every other box green, so the row reads as a pile of presents */
+.draw-fx .gift:nth-child(even) .gift-box{background:linear-gradient(90deg,#1f5a44,#2f7a5c 40%,#1f5a44)}
+.draw-fx .gift:nth-child(even) .gift-lid{background:linear-gradient(#3a7d60,#1f5a44)}
+
+/* candles (from candles) */
+.draw-fx .dimmer{position:absolute;inset:0;background:#03100cc4;opacity:0}
+.draw-fx .candles{display:flex;gap:.9em;align-items:flex-end}
+.draw-fx .cand{display:flex;flex-direction:column;align-items:center;position:relative}
+.draw-fx .cdig{font-weight:800;font-size:2.3em;line-height:1;color:#f5e6c71f;margin-bottom:.15em;transition:color .5s,text-shadow .5s}
+.draw-fx .lit .cdig{color:#fff3d6;text-shadow:0 0 .15em #ffb347,0 0 .5em #ffb34799}
+.draw-fx .cflame{position:relative;width:.5em;height:.9em;opacity:0;transition:opacity .35s}
+.draw-fx .lit .cflame{opacity:1}
+.draw-fx .cflame i{position:absolute;inset:0;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 70%,#fff 0,#ffe9a8 25%,#ffb347 55%,#ff7a1a00 72%);animation:dfx-flicker .12s infinite alternate;transform-origin:50% 90%}
+.draw-fx .cflame::after{content:"";position:absolute;left:50%;top:50%;width:5em;height:5em;translate:-50% -50%;background:radial-gradient(circle,#ffcf7a3d,transparent 60%);pointer-events:none}
+@keyframes dfx-flicker{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.92,1.08) rotate(2deg)}}
+.draw-fx .cbody{width:1em;background:linear-gradient(90deg,#d9cfb8,#fff8ea 40%,#cfc3a8);border-radius:.12em .12em .05em .05em;position:relative}
+.draw-fx .cand:nth-child(even) .cbody{background:linear-gradient(90deg,#a8864a,#d8bc83 40%,#96753c)}
+.draw-fx .cbody::before{content:"";position:absolute;left:50%;top:-.22em;width:.06em;height:.24em;background:#3a2a1a;translate:-50% 0}
+.draw-fx .cbase{width:1.5em;height:.28em;background:linear-gradient(#e7c98a,#9c7a3b);border-radius:.14em}
+.draw-fx .cspark{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd76e 50%,#ffb34700 72%);box-shadow:0 0 16px #ffd76e;opacity:0}
+/* group: room above each candle for a whole number */
+.draw-fx .cand.wide{width:4.5em}
+
+/* frosted window (from frost) */
+.draw-fx .fwin{position:relative;padding:var(--fp,14px);border-radius:50% 50% 10px 10px/34% 34% 10px 10px;background:linear-gradient(#7a5230,#5c3b1c);box-shadow:0 20px 40px #0008,inset 0 0 0 3px #9b6a36}
+.draw-fx .fglass{position:relative;width:100%;height:100%;border-radius:50% 50% 4px 4px/32% 32% 4px 4px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1f4a5c,#0b1e2a 75%);display:grid;place-items:center}
+.draw-fx .fglass .card{position:relative}
+.draw-fx .fwin::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-12px;height:22px;border-radius:12px;background:linear-gradient(#fff,#dfe8e6);box-shadow:0 6px 10px #0005}
+.draw-fx .frow{display:flex;align-items:flex-end}
+
+/* typewriter (from typewriter) */
+.draw-fx .tw{display:flex;flex-direction:column;align-items:center;position:relative}
+.draw-fx .tw-paper{position:relative;z-index:0;background:#fbf6e8;color:#163e33;padding:.35em 1.1em .7em;margin-bottom:-.45em;border-radius:.05em .05em 0 0;box-shadow:0 .05em .2em #0005;text-align:center;min-width:6em}
+.draw-fx .tw-paper small{display:block;font:700 .26em/1.4 Manrope,"Noto Sans Thai",sans-serif;letter-spacing:.12em;color:#7a6a45;margin-bottom:.3em}
+.draw-fx .tw-num{font-weight:800;line-height:1.1;font-family:Manrope,sans-serif;white-space:nowrap}
+.draw-fx .tw-num span{display:inline-block;min-width:.62em;text-align:center;border-bottom:.035em solid #163e3330;margin:0 .02em}
+.draw-fx .tw-num span.ghost{color:#163e3333}
+.draw-fx .tw-body{position:relative;z-index:1;width:10em;box-sizing:border-box;padding:.55em .5em .5em;background:linear-gradient(#2f6b52,#1a4c3a);border-radius:.35em .35em .55em .55em;box-shadow:0 .15em .35em #0007,inset 0 0 0 .04em #d8bc83}
+.draw-fx .tw-roller{position:absolute;left:-.35em;right:-.35em;top:-.2em;height:.38em;border-radius:.2em;background:linear-gradient(#4a4a4a,#151515);box-shadow:0 .04em .08em #0008}
+.draw-fx .tw-keys{display:grid;grid-template-columns:repeat(10,1fr);gap:.16em .2em;padding:0 .1em}
+.draw-fx .tw-keys i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffaf0,#d9cfb4);box-shadow:0 .08em 0 #0b2a20,0 0 0 .04em #d8bc83;transition:transform 40ms}
+.draw-fx .tw-keys i.dn{transform:translateY(.06em);box-shadow:0 .02em 0 #0b2a20,0 0 0 .04em #d8bc83}
+.draw-fx .tw-ding{position:absolute;right:-.4em;top:-.3em;font:700 .9em "Dancing Script",cursive;color:#ffe7a8;text-shadow:0 0 .3em #ffd76e;opacity:0}
+/* group: a typed list, one numbered line per winner */
+.draw-fx .tw-line{display:flex;align-items:baseline;justify-content:center;gap:.25em}
+.draw-fx .tw-no{font:700 .36em Manrope,sans-serif;color:#7a6a45;min-width:1.4em;text-align:right}
+
+/* pop-up card (from popup) */
+.draw-fx .pop{position:relative;perspective:1400px}
+.draw-fx .pop-in{position:absolute;inset:0;background:linear-gradient(90deg,#f6efdc 49.6%,#e6dcc2 50%,#f6efdc 50.4%);border-radius:.3em;box-shadow:0 .4em 1em #0006,inset 0 0 0 .25em #f6efdc,inset 0 0 0 .32em #d8bc83;perspective:900px}
+.draw-fx .pop-in::before{content:"Season's Greetings";position:absolute;top:.7em;left:0;right:0;text-align:center;font:600 1.5em "Dancing Script",cursive;color:#1f5a44}
+.draw-fx .pop-l{position:absolute;inset:0;transform-origin:50% 100%;transform:rotateX(88deg)}
+.draw-fx .pop-l.hills{background:radial-gradient(40% 34% at 28% 100%,#ffffff 97%,#0000 100%),radial-gradient(45% 28% at 72% 100%,#e9f0ec 97%,#0000 100%)}
+.draw-fx .pop-l.trees{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6% 10%}
+.draw-fx .pop-l.trees i{display:block;width:2.4em;height:4.2em;background:linear-gradient(#3a7d60,#1f5a44);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.draw-fx .pop-l.trees i:nth-child(2),.draw-fx .pop-l.trees i:nth-child(3){height:3.2em;width:1.9em;margin-bottom:.4em}
+.draw-fx .pop-l.psign{display:flex;align-items:flex-end;justify-content:center;padding-bottom:16%}
+.draw-fx .pop-l.psign .card span{display:inline-block}
+.draw-fx .pop-cover{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;z-index:5}
+.draw-fx .pop-cover>div{position:absolute;inset:0;backface-visibility:hidden}
+.draw-fx .pc-f{border-radius:0 .3em .3em 0;background:linear-gradient(135deg,#2f6b52,#163e33);box-shadow:inset 0 0 0 .3em #163e33,inset 0 0 0 .38em #d8bc83;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f1d79a;font:600 1.9em/1.1 "Dancing Script",cursive}
+.draw-fx .pc-f i{font-style:normal;font-size:.8em;margin-top:.2em}
+.draw-fx .pc-b{background:#f6efdc;transform:rotateY(180deg);border-radius:.3em 0 0 .3em}
+/* group: a row of signs */
+.draw-fx .pop-l.psign.group{gap:.5em}
+
+
+/* bauble (from bauble) */
+.draw-fx .pend{position:absolute;left:50%;top:-2%;transform-origin:50% 0}
+.draw-fx .pend .str{position:absolute;left:50%;top:0;width:2px;background:linear-gradient(#d8bc8300,#d8bc83);transform:translateX(-50%)}
+.draw-fx .ball{position:absolute;left:0;bottom:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d9a0,#b8893f 35%,#6e4f1f 75%,#3b2a10);box-shadow:inset -.4em -.5em 1em #0006,0 20px 50px #0008;display:grid;place-items:center;overflow:hidden}
+.draw-fx .ball::before{content:"";position:absolute;left:43%;top:-1%;width:14%;height:8%;background:linear-gradient(90deg,#9c7a3b,#f1d79a,#9c7a3b);border-radius:3px}
+.draw-fx .ball .bnum{font-weight:800;color:#ffffff55;letter-spacing:.02em;filter:blur(1px)}
+.draw-fx .ball .band{position:absolute;left:0;right:0;top:46%;height:10%;background:linear-gradient(#e7c98a,#b89048);opacity:.85}
+.draw-fx .ball svg{position:absolute;inset:0;width:100%;height:100%}
+.draw-fx .ball svg path{fill:none;stroke:#fff6;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1}
+.draw-fx .shard{position:absolute;background:radial-gradient(circle at 30% 30%,#f3d9a0,#b8893f 60%,#5b4124)}
+.draw-fx .flash{position:absolute;inset:0;background:radial-gradient(circle,#fff8 0,#ffe8b000 60%);opacity:0}
+/* group: green baubles between the gold ones, and a number left where each one broke */
+.draw-fx .pend.g .ball{background:radial-gradient(circle at 35% 30%,#bfe3cf,#3a7d60 35%,#1f5a44 75%,#0f2e23)}
+.draw-fx .pend.g .shard,.draw-fx .shard.g{background:radial-gradient(circle at 30% 30%,#bfe3cf,#3a7d60 60%,#163e33)}
+.draw-fx .bspot{position:absolute;translate:-50% -50%}
+.draw-fx .bflash{position:absolute;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fff8 0,#ffe8b000 60%);opacity:0;pointer-events:none}
+
+/* bells (from bells) */
+.draw-fx .bell{position:absolute;top:0;transform-origin:50% 4%;filter:drop-shadow(0 10px 18px #0008)}
+.draw-fx .bell svg{width:100%;height:100%;display:block}
+.draw-fx .bbow{position:absolute;left:0;top:-.9em;width:3em;height:1.3em;translate:-50% 0;z-index:2}
+.draw-fx .bbow b{position:absolute;top:0;width:1.45em;height:1.1em;border:.28em solid #f1e4c3;border-radius:50%}
+.draw-fx .bbow b:first-child{left:0;transform:rotate(-14deg)}
+.draw-fx .bbow b:nth-child(2){right:0;transform:rotate(14deg)}
+.draw-fx .bbow i{position:absolute;left:50%;top:.3em;width:.6em;height:.6em;translate:-50% 0;background:#d8bc83;border-radius:.15em}
+.draw-fx .bban{display:flex;gap:.04em;padding:.06em .5em;background:linear-gradient(#f6ecd4,#e2cf9f);color:#163e33;box-shadow:0 10px 24px #0007;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.draw-fx .bban span{display:inline-block;width:.68em;text-align:center;font-weight:800;opacity:.55}
+.draw-fx .bban span.locked{opacity:1;text-shadow:0 0 .15em #fff}
+.draw-fx .wave{position:absolute;border:3px solid #ffe7a8;border-radius:50%;pointer-events:none}
+.draw-fx .note{position:absolute;color:#ffe7a8;text-shadow:0 0 8px #ffd76e;pointer-events:none}
+/* group: a garland of bells, each with its own banner below */
+.draw-fx .bellrow{display:flex;align-items:flex-start}
+.draw-fx .bcol{display:flex;flex-direction:column;align-items:center}
+.draw-fx .bhang{position:relative}
+.draw-fx .bhang .bbow{left:50%}
+.draw-fx .bhang .bell{position:relative;display:block}
+.draw-fx .bcord{position:absolute;left:50%;bottom:100%;width:2px;translate:-50% 0;background:linear-gradient(#d8bc8300,#d8bc83)}
+
+/* letter (from letter) */
+.draw-fx .envw{position:relative;perspective:1200px}
+.draw-fx .env-back{position:absolute;inset:0;background:#e3d4b4;border-radius:6px;z-index:1;box-shadow:0 20px 40px #0008}
+.draw-fx .letter{position:absolute;left:6%;right:6%;top:6%;height:90%;z-index:2;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;background:#fffdf6 repeating-linear-gradient(transparent 0 22px,#ece4d1 22px 23px);box-shadow:0 4px 12px #0003}
+.draw-fx .letter small{font:700 11px Manrope;letter-spacing:.3em;color:#8e6a2b}
+.draw-fx .letter em{font:400 13px "Noto Sans Thai";color:#5a6b5f;font-style:normal}
+.draw-fx .lnum{font-weight:800;line-height:1}
+.draw-fx .env-front{position:absolute;inset:0;z-index:3;background:linear-gradient(160deg,#f3e7cc,#e2d2b0);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:6px}
+.draw-fx .env-flap{position:absolute;left:0;right:0;top:0;height:58%;z-index:4;transform-origin:50% 0;background:linear-gradient(#efe2c4,#d8c59c);clip-path:polygon(0 0,100% 0,50% 100%)}
+.draw-fx .seal{position:absolute;left:50%;top:56%;z-index:5;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0d48a,#b8913f 60%,#6e5320);color:#f6dea0;display:grid;place-items:center;box-shadow:0 3px 8px #0006}
+/* group: a row of envelopes; the letter's small print scales with the envelope */
+.draw-fx .envrow{display:flex;align-items:flex-end}
+.draw-fx .envw.g .letter small{font-size:var(--sf);letter-spacing:.15em;white-space:nowrap}
+.draw-fx .envw.g .letter em{font-size:var(--ef);white-space:nowrap}
+
+/* instant camera (from polaroid) */
+.draw-fx .pl-cam{position:absolute;width:10em;height:7.5em;z-index:1}
+.draw-fx .pl-cam svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 .25em .4em #0007)}
+.draw-fx .pl-btn{transform-box:fill-box;transform-origin:center}
+.draw-fx .pl-photo{position:absolute;inset:0;background:linear-gradient(160deg,#fdfbf5,#efe9dc);border-radius:.08em;box-shadow:0 .3em .7em #0006,inset 0 0 0 .02em #d9d0bd;overflow:hidden}
+.draw-fx .pl-img{position:absolute;left:.5em;top:.5em;width:7.4em;height:7.4em;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 18% 22%,#ffd27acc 0 .22em,#ffd27a00 .5em),radial-gradient(circle at 78% 16%,#ff8a6b99 0 .28em,#ff8a6b00 .6em),radial-gradient(circle at 86% 64%,#ffe7a8aa 0 .2em,#ffe7a800 .48em),radial-gradient(circle at 12% 74%,#9be0b888 0 .24em,#9be0b800 .55em),radial-gradient(circle at 48% 90%,#ffd27a88 0 .18em,#ffd27a00 .45em),radial-gradient(circle at 60% 40%,#2c6a55 0,#123329 70%,#0b1f19);box-shadow:inset 0 0 .6em #0008}
+.draw-fx .pl-bokeh{position:absolute;inset:0;background:radial-gradient(circle at 34% 12%,#fff1c466 0 .12em,#fff1c400 .3em),radial-gradient(circle at 66% 82%,#ff9d8a55 0 .14em,#ff9d8a00 .34em),radial-gradient(circle at 92% 36%,#fff1c455 0 .1em,#fff1c400 .26em)}
+.draw-fx .pl-img .card{position:relative;text-shadow:0 .03em .08em #0009,0 0 .3em #ffd27a55}
+.draw-fx .pl-dev{position:absolute;inset:0;background:#3f4d56}
+.draw-fx .pl-sheen{position:absolute;inset:-10% 30%;opacity:0;background:linear-gradient(90deg,#fff0,#ffffff59,#fff0);pointer-events:none}
+.draw-fx .pl-cap{position:absolute;left:0;right:0;bottom:.5em;text-align:center;font:600 .95em "Dancing Script",cursive;color:#33507a}
+.draw-fx .pl-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 30%,#fffef8,#fff8e8cc 60%,#fff3d899);pointer-events:none}
+/* group: one print per number, laid out in a row */
+.draw-fx .plrow{display:flex;align-items:center}
+.draw-fx .pl-g{position:relative;width:8.4em;height:10em;z-index:2}
+
+/* snow forming (from snowform) */
+.draw-fx .sfrow{display:flex;align-items:center}
+.draw-fx .sfrow span{font-weight:800;line-height:1.2;color:#f6f3e8;opacity:0;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="heading">
+    <h1>Happy Christmas<svg viewBox="0 0 24 24"><path fill="#e6c27a" d="M12 0c.9 6.3 5.7 11.1 12 12-6.3.9-11.1 5.7-12 12-.9-6.3-5.7-11.1-12-12C6.3 11.1 11.1 6.3 12 0z"/></svg></h1>
+  </div>
+  <div class="layout">
+    <div class="stage" id="stage">
+      <div class="grain"></div>
+      <div class="deco" id="deco"></div>
+      <div class="topline">
+        <span class="live"><i></i><span id="liveText">LET THE JOY BEGIN</span></span>
+        <span class="round" id="roundLabel">รอบที่ 1</span>
+      </div>
+      <div class="ask" id="ask">ใครจะเป็นผู้ได้รับรางวัลกลุ่มนี้?</div>
+      <div class="fx draw-fx" id="fx"></div>
+      <div class="center" id="center"></div>
+      <div class="footerline"><span>CHRISTMAS CELEBRATION</span><span>WITH LOVE &amp; CHRISTMAS JOY ☆</span></div>
+      <canvas id="confetti"></canvas>
+    </div>
+    <aside class="hist">
+      <h2>🎁 รางวัลที่ประกาศแล้ว</h2>
+      <div id="histBody"><p>ยังไม่มีรางวัลที่ประกาศ</p></div>
+    </aside>
+  </div>
+</div>
+
+<div class="now" id="now"></div>
+<div class="dock">
+  <span class="tag">MOCK · กลุ่ม</span>
+  <select id="size" style="min-width:0" title="จำนวนเบอร์ต่อรอบ">
+    <option value="2">2 เบอร์</option><option value="3" selected>3 เบอร์</option><option value="4">4 เบอร์</option><option value="5">5 เบอร์</option>
+  </select>
+  <select id="mode" style="min-width:0" title="กลุ่มผู้เข้าร่วม">
+    <option value="all">All together</option><option value="members">Members</option><option value="guests">Guests</option>
+  </select>
+  <span class="sep"></span>
+  <button id="prev" title="แบบก่อนหน้า (←)">‹</button>
+  <select id="pick"></select>
+  <button id="next" title="แบบถัดไป (→)">›</button>
+  <button id="all">ดูทุกแบบ</button>
+  <label><input type="checkbox" id="randomMode" checked> สุ่มแบบไม่ซ้ำ</label>
+  <select id="dur" style="min-width:0" title="เวลาอนิเมชันสุ่ม">
+    <option value="1500">สุ่ม 1.5 วิ</option>
+    <option value="2000" selected>สุ่ม 2 วิ</option>
+  </select>
+  <button class="go" id="go">จับรางวัลกลุ่ม (Space)</button>
+  <button id="reset" title="ล้างประวัติใน mock">ล้าง</button>
+</div>
+
+<div class="gallery" id="gallery">
+  <div class="gallery-in">
+    <header><h3>อนิเมชันจับรางวัลแบบกลุ่ม · คลิกเพื่อเล่น</h3><button id="closeGal">ปิด (Esc)</button></header>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= shared state ================= */
+// Default wristbands: Members orange, Guests bright yellow with dark digits.
+const BANDS={red:{hex:"#a55632",ink:"#ffffff",name:"Members"},blue:{hex:"#e9b824",ink:"#2b2004",name:"Guests"}};
+const COUNTS={red:150,blue:90};
+const $=s=>document.querySelector(s);
+const stage=$("#stage"),fx=$("#fx"),center=$("#center");
+const rand=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rand(a,b+1));
+const pad=n=>String(n).padStart(3,"0");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const easeOutCubic=t=>1-Math.pow(1-t,3);
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+let history=[],busy=false,runId=0;
+
+(function deco(){
+  const d=$("#deco");
+  for(let i=0;i<14;i++){const f=document.createElement("span");f.className="flake";f.textContent="❄";f.style.left=rand(2,98)+"%";f.style.fontSize=rand(10,22)+"px";f.style.animationDuration=rand(9,18)+"s";f.style.animationDelay=-rand(0,18)+"s";d.append(f)}
+})();
+
+/* ================= animation context ================= */
+function makeCtx(wins,D){
+  const my=++runId,W=fx.clientWidth,H=fx.clientHeight,n=wins.length;
+  const texts=wins.map(w=>pad(w.number)),len=3;
+  // Slots: where each number sits across the stage, left to right.
+  const step=Math.min(.86/n,.3)*W;
+  const xs=texts.map((_,i)=>W/2+(i-(n-1)/2)*step);
+  const alive=()=>my===runId;
+  const c={W,H,SH:H*.76,n,D,texts,len,xs,step,finals:[],alive,
+    center:()=>c.el("div","fx-c"),
+    rel(e){const a=e.getBoundingClientRect(),b=fx.getBoundingClientRect();return {x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2,w:a.width,h:a.height}},
+    nfs:Math.min(H*.15,step*.86/(len*.62+.5)),
+    fit:(w,p=.5)=>w/(len*.62+p),
+    label:()=>pad(ri(1,Math.max(COUNTS.red,COUNTS.blue))),
+    at(ms,fn){setTimeout(()=>alive()&&fn(),ms)},
+    el(tag,cls,parent,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;(parent||fx).append(e);return e},
+    num(parent,size,text=""){const e=c.el("span","num",parent,text);e.style.fontSize=size+"px";return e},
+    // The element whose digits carry over to the result row; look adds a backing (paper, wood…).
+    final(i,e,look={}){c.finals[i]={e,look}},
+    // Lock times: one by one between a and b (as fractions of D), or all at b.
+    seq(a,b){return texts.map((_,i)=>D*(n>1?a+(b-a)*i/(n-1):b))},
+    roll(e,i,lockAt,{every=70,onLock}={}){
+      e.textContent=c.label();
+      const iv=setInterval(()=>{if(!alive())return clearInterval(iv);e.textContent=c.label()},every);
+      setTimeout(()=>{clearInterval(iv);if(!alive())return;e.textContent=texts[i];
+        e.animate([{filter:"brightness(1.7)",transform:"scale(1.2)"},{filter:"none",transform:"none"}],{duration:360,easing:"ease-out"});onLock&&onLock()},lockAt)},
+    wait:ms=>new Promise(r=>setTimeout(r,ms)),
+    // A bare number in the scene, the way the app's c.card draws it.
+    card(parent,size,text=""){const e=c.el("div","card bare",parent,text);e.style.fontSize=size+"px";return e},
+    cfit:w=>w/(len*.62+.72),
+    canvasIn(parent,w,h){const cv=c.el("canvas","",parent),dpr=devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;cv.style.cssText=`position:absolute;inset:0;width:${w}px;height:${h}px`;const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);return {cv,g}},
+    canvas(){const cv=c.el("canvas");const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.cssText=`position:absolute;left:0;top:0;width:${W}px;height:${H}px`;const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);return {cv,g}},
+    loop(fn){return new Promise(res=>{const t0=performance.now();const st=now=>{if(!alive()||fn(now-t0)===false)return res();requestAnimationFrame(st)};requestAnimationFrame(st)})},
+    snow(k=24){for(let i=0;i<k;i++){const f=c.el("i","sflake");f.style.left=rand(0,100)+"%";f.style.fontSize=rand(6,14)+"px";
+      f.animate([{transform:"translateY(0)"},{transform:`translate(${rand(-30,30)}px,${H*1.1}px)`}],{duration:rand(2500,5000),delay:-rand(0,2500),fill:"both"})}},
+  };
+  return c;
+}
+const A=[];
+// tempo: "one" = numbers appear one by one, "all" = together.
+const def=(id,name,desc,tempo,effect,celeb,run)=>A.push({id,name,desc,tempo,effect,celeb,run});
+
+/* ===== G1. North Pole departures — the split-flap board, one row per number ===== */
+function makeFlap(parent){
+  const el=document.createElement("div");el.className="flap";
+  el.innerHTML='<div class="h t s"><span></span></div><div class="h b s"><span></span></div><div class="h t f"><span></span></div><div class="h b f"><span></span></div>';
+  parent.append(el);const [ts,bs,tf,bf]=el.querySelectorAll("span");let cur="";
+  return {el,async flip(to,dur){ts.textContent=to;bs.textContent=cur;tf.textContent=cur;bf.textContent=to;
+    const a=tf.parentNode.animate([{transform:"rotateX(0)"},{transform:"rotateX(-90deg)"}],{duration:dur/2,easing:"ease-in",fill:"forwards"});await a.finished;
+    const b=bf.parentNode.animate([{transform:"rotateX(90deg)"},{transform:"rotateX(0)"}],{duration:dur/2,easing:"ease-out",fill:"forwards"});await b.finished;
+    bs.textContent=to;tf.textContent=to;a.cancel();b.cancel();cur=to}};
+}
+const DEST=["NORTH POLE","BETHLEHEM","SNOW HILL","ELF TOWN","STAR LANE"];
+def("departures","กระดานเที่ยวเลื่อนขั้วโลกเหนือ","ป้ายพลิกแบบสนามบินกลายเป็นตารางเที่ยวเลื่อนซานต้า ทุกแถวพลิกตัวเลขรัวพร้อมกัน แล้วล็อกทีละแถวจากบนลงล่าง สถานะเปลี่ยนเป็น READY","one","flip","confetti",async c=>{
+  const {W,SH,D,n,texts}=c;
+  const f=Math.min(W*.92/7.5,SH*.92/(n*1.3+1.05));
+  const b=c.el("div","flap-board",c.center());b.style.fontSize=f+"px";
+  b.style.setProperty("--cols","1em 2.62em 1.75em 1.15em");
+  c.el("div","flap-head dep-head",b,"<span>✦ NORTH POLE ✦</span><span>SLEIGH DEPARTURES</span>");
+  c.el("div","dep-cols",b,"<span>No.</span><span>GIFT</span><span>TO</span><span>STATUS</span>");
+  b.animate([{transform:"translateY(.3em) scale(.96)",opacity:0},{transform:"none",opacity:1}],{duration:260,easing:"ease-out"});
+  const locks=c.seq(.38,.86);
+  await Promise.all(texts.map(async(t,i)=>{
+    const r=c.el("div","dep-row",b);
+    c.el("span","dep-no",r,"0"+(i+1));
+    const row=c.el("div","flap-row",r);
+    c.el("span","dep-to",r,DEST[i%DEST.length]);
+    const st=c.el("span","dep-st",r,"BOARDING");
+    c.final(i,row,{box:true,color:"#ffe3a1",bg:"linear-gradient(#26392f,#16251f)"});
+    const tiles=[...t].map(()=>makeFlap(row));
+    await Promise.all(tiles.map(async(tile,j)=>{
+      const stop=locks[i]-(t.length-1-j)*90,t0=performance.now();
+      while(performance.now()-t0<stop-150){if(!c.alive())throw "abort";await tile.flip(c.label()[j],70)}
+      await tile.flip(t[j],150);tile.el.classList.add("locked","locked-flash");
+    }));
+    st.textContent="READY ✦";st.classList.add("go");
+  }));
+});
+
+/* ===== G2. Toy train — one long wagon per number, each carrying a present ===== */
+def("train","รถไฟของเล่นขนของขวัญ","รถไฟของเล่นลากตู้ของขวัญเข้ามาบนราง กล่องของขวัญแต่ละตู้สลับตัวเลขไปมา พอรถไฟจอด กล่องล็อกหมายเลขทีละตู้","one","scan","streamers",async c=>{
+  const {W,SH,D,n,texts}=c;
+  const U=Math.min(SH*.42,(W*.9)/(n*1.96+1.4)),wrap=c.el("div","trainw",c.center());
+  wrap.style.fontSize=U+"px";wrap.style.marginTop=SH*.1+"px";
+  c.el("i","rail",wrap);const tr=c.el("div","train",wrap);
+  const crates=texts.map((t,i)=>{const w=c.el("div","wag long"+(i===0?" last":""),tr);c.el("i","whl l",w);c.el("i","whl r",w);
+    const k=c.el("div","crate gift",w),num=c.el("b","",k,c.label());c.final(i,num,{bg:"#f4ecd6"});return num});
+  const eng=c.el("div","eng",tr,'<i class="cab"><b></b></i><i class="boil"></i><i class="chim"></i><i class="lamp"></i><i class="whl l"></i><i class="whl m"></i><i class="whl r"></i>');
+  const wheels=[...tr.querySelectorAll(".whl")],chim=eng.querySelector(".chim"),T1=D*.48;
+  c.seq(.52,.86).forEach((s,i)=>c.at(s,()=>{const b=crates[i];b.textContent=texts[i];b.classList.add("on");const k=b.parentNode;k.classList.add("locked-flash");
+    k.animate([{transform:"none"},{transform:"translateY(-.15em)"},{transform:"none"}],{duration:220,easing:"ease-out"})}));
+  const puff=(sz,dx)=>{const r=c.rel(chim),p=c.el("i","puff");p.style.width=p.style.height=sz+"px";const x=r.x-sz/2,y=r.y-r.h/2-sz/2;
+    p.animate([{transform:`translate(${x}px,${y}px) scale(.4)`,opacity:.95},{transform:`translate(${x+dx}px,${y-U*.9}px) scale(1.7)`,opacity:0}],{duration:800,easing:"ease-out",fill:"forwards"}).finished.then(()=>p.remove())};
+  let ang=0,px=-W;tr.style.transform=`translateX(${px}px)`;
+  await c.loop(t=>{if(t>D)return false;const p=Math.min(1,t/T1),x=-W*(1-easeOutCubic(p));
+    tr.style.transform=`translate(${x}px,${p<1?Math.abs(Math.sin(t/45))*-U*.02:0}px)`;
+    ang+=((x-px)/(U*.12))*57.3;px=x;wheels.forEach(w=>w.style.transform=`rotate(${ang}deg)`);
+    if(Math.random()<(p<1?.35:.08))puff(U*rand(.16,.26),p<1?-U*rand(.6,1.2):-U*.1);
+    crates.forEach(b=>{if(!b.classList.contains("on")&&Math.random()<.35)b.textContent=c.label()})});
+});
+
+/* ===== G3. Stockings on the mantel — a tag pops out of each one ===== */
+const STK_SHAPE="M12 20 H46 V60 Q46 66 52 70 L58 74 Q66 84 58 93 Q50 100 38 96 L16 86 Q6 80 8 66 Q10 58 12 50Z";
+const stkFlake=(x,y)=>`<path transform="translate(${x} ${y})" d="M0 -6V6M-5.2 -3L5.2 3M-5.2 3L5.2 -3" stroke="#fffaf0" stroke-width="1.8" stroke-linecap="round"/>`;
+const STK_LOOKS={
+  santa:["#c8312f",`<path d="M40 70 Q52 66 60 78 Q64 90 54 96 Q44 100 36 95 Q46 86 40 70Z" fill="#fffaf0"/><path d="M6 64 Q14 60 22 62 Q18 76 24 90 L12 84 Q4 76 6 64Z" fill="#fffaf0"/>`],
+  stripes:["#2f6b52",[28,40,52,64,76,88].map(y=>`<rect x="0" y="${y}" width="70" height="5" fill="#efe2c2"/>`).join("")],
+  plaid:["#a8322e",`<g fill="#173f30" opacity=".55"><rect x="18" y="0" width="8" height="100"/><rect x="36" y="0" width="8" height="100"/><rect x="0" y="40" width="70" height="8"/><rect x="0" y="70" width="70" height="8"/></g><path d="M31 0V100M0 59H70M0 88H70" stroke="#e7c77a" stroke-width="1" opacity=".7"/>`],
+  snow:["#c9a24f",stkFlake(24,40)+stkFlake(38,60)+stkFlake(20,74)+stkFlake(50,84)],
+  dots:["#24406b",[[18,32],[34,38],[24,52],[40,58],[16,68],[32,76],[48,82],[26,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#fffaf0"/>`).join("")],
+  zigzag:["#efe2c2",[[36,"#c8312f"],[54,"#2f6b52"],[72,"#c8312f"],[88,"#2f6b52"]].map(([y,col])=>`<path d="M0 ${y} l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6" stroke="${col}" stroke-width="3.5" fill="none"/>`).join("")],
+  berry:["#7a2232",`<path d="M22 34l4 5-4 5-4-5zM38 48l4 5-4 5-4-5zM24 64l4 5-4 5-4-5zM44 78l4 5-4 5-4-5zM28 86l3 4-3 4-3-4z" fill="#e7c77a"/>`],
+};
+let stkId=0;
+function stocking(kind){
+  const id="stk"+ ++stkId,[fill,art]=STK_LOOKS[kind];
+  const cuff=kind==="santa"
+    ?`<rect x="5" y="5" width="48" height="18" rx="9" fill="#fffaf0"/>${[10,18,26,34,42,50].map(x=>`<circle cx="${x}" cy="22" r="4" fill="#fffaf0"/>`).join("")}<circle cx="11" cy="27" r="3.4" fill="#e7c77a" stroke="#8e6a2b" stroke-width="1"/>`
+    :`<rect x="6" y="4" width="46" height="20" rx="8" fill="#f4ecd6"/><path d="M9 14 H49" stroke="#d8bc83" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  return `<svg viewBox="0 0 64 100"><defs><clipPath id="${id}"><path d="${STK_SHAPE}"/></clipPath></defs><path d="${STK_SHAPE}" fill="${fill}"/><g clip-path="url(#${id})">${art}<path d="M40 20 H46 V60 Q46 66 52 70 L58 74 Q66 84 58 93 Q50 100 38 96 Q50 88 44 74 Q40 66 40 56Z" fill="#000" opacity=".13"/></g>${cuff}<path d="M29 5 Q29 -2 35 -1" stroke="#d8bc83" stroke-width="2" fill="none"/></svg>`;
+}
+def("stockings","ถุงเท้าบนเตาผิง","ถุงเท้าหลายสีหลายลาย มีถุงเท้าซานต้าอยู่ด้วย แขวนเรียงบนเตาผิง สั่นดุ๊กดิ๊กแรงขึ้นเรื่อยๆ แล้วป้ายหมายเลขเด้งออกมาจากถุงเท้าทีละใบ","one","burst","stars",async c=>{
+  const {W,SH,D,n,texts}=c,side=n<=2?2:n<=3?1:0;
+  const Sw=Math.min(W*.88/(n*1.9+side*2*1.15+.9),SH*.4),wrap=c.el("div","stk",c.center());
+  wrap.style.fontSize=Sw+"px";c.el("div","mantel",wrap);const row=c.el("div","stk-row",wrap);
+  const kinds=shuffle(["santa",...shuffle(["stripes","plaid","snow","dots","zigzag","berry","santa","stripes","snow","dots"]).slice(0,n+side*2-1)]);
+  const S=kinds.map((k,j)=>{const i=j-side,has=i>=0&&i<n,col=c.el("div","stc"+(has?" wide":""),row);c.el("i","hook",col);
+    const o={sv:c.el("div","sock",col,stocking(k)),tag:has?c.el("div","stag",col,texts[i]):null,ph:rand(0,6.3),done:false};
+    if(has)c.final(i,o.tag,{bg:"#f4ecd6"});return o});
+  const N=S.filter(o=>o.tag);
+  c.seq(.35,.84).forEach((s,i)=>c.at(s,()=>{const o=N[i];o.done=true;o.sv.style.transform="";
+    o.sv.animate([{transform:"none"},{transform:"scale(1.08,.86)"},{transform:"scale(.95,1.07)"},{transform:"none"}],{duration:260});
+    o.tag.animate([{transform:"translate(-50%,40%) scale(.3)",opacity:0},{transform:"translate(-50%,-80%) scale(1.15)",opacity:1,offset:.6},{transform:"translate(-50%,-55%) scale(1)",opacity:1}],
+      {duration:300,easing:"cubic-bezier(.2,.8,.3,1.2)",fill:"forwards"})}));
+  await c.loop(t=>{if(t>D)return false;const p=t/D;
+    // The stockings with a number shake harder as the draw goes on; the rest sway gently.
+    S.forEach(o=>{if(o.done)return;const a=o.tag?Math.sin(t/(70-p*25)+o.ph)*(4+p*14):Math.sin(t/240+o.ph)*3;o.sv.style.transform=`rotate(${a}deg)`})});
+});
+
+/* ===== G4. Pile of presents (from gift) ===== */
+def("gifts","กองของขวัญ","กล่องของขวัญหล่นลงมาเรียงกันทีละกล่อง สั่นแรงขึ้นเรื่อยๆ แล้วฝาเด้งออกทีละกล่อง หมายเลขลอยขึ้นจากในกล่อง","one","unwrap","streamers",async c=>{
+  const {W,H,SH,D,n,texts}=c;
+  const S=Math.min(W*.86/(n*1.12),SH*.5),row=c.el("div","gift-row",c.center());
+  row.style.gap=S*.12+"px";row.style.marginTop=S*.55+"px";
+  const fall=Math.min(700,D*.28),locks=c.seq(.45,.82);
+  const G=texts.map((t,i)=>{
+    const g=c.el("div","gift",row);g.style.setProperty("--s",S+"px");g.style.fontSize=S/17+"px";
+    const rays=c.el("div","gift-rays",g);
+    const card=c.card(g,c.cfit(S*.95),t);card.classList.add("gift-card");card.style.opacity=0;
+    const body=c.el("div","gift-body",g);c.el("div","gift-box",body,'<i class="rib"></i>');
+    const lid=c.el("div","gift-lid",body,'<i class="rib"></i><div class="bow"><b></b><b></b></div>');
+    const delay=i*D*.05;
+    g.animate([{transform:`translateY(${-H}px)`},{transform:"translateY(0)",offset:.65},{transform:"translateY(-7%)",offset:.82},{transform:"none"}],{duration:fall,delay,easing:"ease-in",fill:"backwards"});
+    c.final(i,card);
+    return {rays,card,body,lid,open:false,ph:rand(0,6),start:delay+fall,lock:locks[i]};
+  });
+  G.forEach(o=>c.at(o.lock,()=>{o.open=true;o.body.style.transform="";
+    o.lid.animate([{transform:"none",opacity:1},{transform:`translate(-35%,${-S*1.4}px) rotate(-38deg)`,opacity:0}],{duration:520,easing:"cubic-bezier(.2,.8,.4,1)",fill:"forwards"});
+    o.card.animate([{opacity:0,transform:"translateY(10%) scale(.3)"},{opacity:1,transform:`translateY(${-S*.66}px) scale(1.05)`,offset:.75},{opacity:1,transform:`translateY(${-S*.62}px) scale(1)`}],{duration:320,easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"});
+    o.rays.animate([{opacity:.6},{opacity:1,transform:"scale(1.3)"}],{duration:320,fill:"forwards"})}));
+  await c.loop(t=>{if(t>D)return false;
+    G.forEach(o=>{if(o.open||t<o.start)return;const p=clamp((t-o.start)/(o.lock-o.start),0,1);
+      const amp=1.5+p*p*11,r=Math.sin(t/(70-40*p)+o.ph)*amp,hop=Math.max(0,Math.sin(t/(110-60*p)+o.ph))*p*S*.07;
+      o.body.style.transform=`translateY(${-hop}px) rotate(${r}deg)`;o.rays.style.opacity=p*.6;o.rays.style.transform=`rotate(${t/30}deg)`})});
+});
+
+/* ===== G5. Candles of hope (from candles) ===== */
+def("candles","เทียนแห่งความหวัง","ไฟบนเวทีหรี่ลง ประกายไฟเดินไปจุดเทียนทีละเล่ม แสงเทียนเผยหมายเลขผู้ได้รับรางวัลเหนือเทียนแต่ละเล่ม","one","lightup","embers",async c=>{
+  const {W,H,SH,D,n,texts}=c;
+  c.el("div","dimmer").animate([{opacity:0},{opacity:1}],{duration:D*.15,fill:"forwards"});
+  const row=c.el("div","candles",c.center());row.style.fontSize=Math.min(SH*.1,W*.88/(n*4.7))+"px";row.style.gap=".2em";
+  const cs=texts.map((t,i)=>{const col=c.el("div","cand wide",row),dg=c.el("div","cdig",col,"???"),fl=c.el("div","cflame",col,"<i></i>");
+    c.el("div","cbody",col).style.height=2.2+(i%2)*.4+"em";c.el("div","cbase",col);c.final(i,dg);return {dg,fl,col}});
+  const spark=c.el("div","cspark"),stops=c.seq(.22,.86),t0=performance.now();let prev={x:-20,y:H*.7};
+  for(let i=0;i<n;i++){const w=c.rel(cs[i].fl),to={x:w.x,y:w.y+w.h*.3},mv=Math.min(420,(stops[i]-(i?stops[i-1]:0))*.75);
+    const lead=stops[i]-mv-(performance.now()-t0);if(lead>0)await c.wait(lead);
+    await spark.animate([{transform:`translate(${prev.x}px,${prev.y}px)`,opacity:1},{transform:`translate(${(prev.x+to.x)/2}px,${Math.min(prev.y,to.y)-H*.08}px)`,opacity:1,offset:.5},{transform:`translate(${to.x}px,${to.y}px)`,opacity:1}],
+      {duration:mv,easing:"ease-in-out",fill:"forwards"}).finished;
+    if(!c.alive())throw "abort";
+    prev=to;cs[i].col.classList.add("lit");cs[i].dg.textContent=texts[i];cs[i].dg.classList.add("locked-flash")}
+  spark.animate([{opacity:1},{opacity:0}],{duration:200,fill:"forwards"});
+});
+
+/* ===== G6. Frosted windows (from frost) ===== */
+function frostPane(c,glass){
+  const gw=glass.clientWidth,gh=glass.clientHeight,{g}=c.canvasIn(glass,gw,gh),dpr=devicePixelRatio||1;
+  const fr=document.createElement("canvas");fr.width=gw*dpr;fr.height=gh*dpr;const f=fr.getContext("2d");f.scale(dpr,dpr);
+  const grd=f.createRadialGradient(gw/2,gh/2,Math.min(gw,gh)*.1,gw/2,gh/2,Math.max(gw,gh)*.7);grd.addColorStop(0,"rgba(214,231,240,.86)");grd.addColorStop(1,"rgba(238,246,250,.97)");
+  f.fillStyle=grd;f.fillRect(0,0,gw,gh);f.strokeStyle="rgba(255,255,255,.6)";f.lineCap="round";
+  const br=(x,y,a,len,w,d)=>{if(d>4||len<3)return;const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;f.lineWidth=w;f.beginPath();f.moveTo(x,y);f.lineTo(x2,y2);f.stroke();
+    br(x2,y2,a+rand(-.3,.3),len*.75,w*.7,d+1);if(Math.random()<.7)br((x+x2)/2,(y+y2)/2,a+(Math.random()<.5?-1:1)*rand(.6,1.1),len*.5,w*.6,d+1)};
+  const area=gw*gh/(400*320);
+  for(let i=0;i<Math.max(25,90*area);i++)br(rand(0,gw),rand(0,gh),rand(0,6.28),rand(gh*.05,gh*.16),rand(1,2.2),0);
+  for(let i=0;i<Math.max(300,1400*area);i++){f.fillStyle=`rgba(255,255,255,${rand(.1,.5)})`;f.fillRect(rand(0,gw),rand(0,gh),1.4,1.4)}
+  const maxR=(Math.hypot(gw,gh)/2)*1.25,nz=Array.from({length:36},()=>rand(.8,1.2));
+  return {maxR,nz,draw(r,soft){g.clearRect(0,0,gw,gh);g.globalCompositeOperation="source-over";g.drawImage(fr,0,0,gw,gh);if(r<=0)return;
+    g.globalCompositeOperation="destination-out";g.filter=`blur(${soft}px)`;g.beginPath();
+    for(let k=0;k<=36;k++){const a=(k/36)*6.283,rr=r*nz[k%36],x=gw/2+Math.cos(a)*rr,y=gh/2+Math.sin(a)*rr*.85;k?g.lineTo(x,y):g.moveTo(x,y)}
+    g.fill();g.filter="none"}};
+}
+def("frost","หน้าต่างฝ้าน้ำแข็ง","หน้าต่างบานโค้งเรียงกัน ไอเย็นเกาะจนเป็นฝ้า แล้วฝ้าละลายจากกลางกระจกทีละบาน เผยหมายเลขด้านใน","one","fade","snow",async c=>{
+  const {W,SH,D,n,texts}=c;
+  const Wd=Math.min(W*.86/(n*1.12),SH*.95),row=c.el("div","frow",c.center());row.style.gap=Wd*.12+"px";
+  const P=texts.map((t,i)=>{const win=c.el("div","fwin",row);win.style.width=Wd+"px";win.style.height=Wd*.8+"px";win.style.setProperty("--fp",Math.max(6,Wd*.05)+"px");
+    const glass=c.el("div","fglass",win),card=c.card(glass,c.cfit(Wd*.78),c.label());
+    c.final(i,card,{bg:"radial-gradient(ellipse at 50% 30%,#1f4a5c,#0b1e2a 75%)"});return {glass,card}});
+  await c.wait(16);
+  P.forEach(o=>Object.assign(o,frostPane(c,o.glass)));
+  const T1=D*.28,starts=c.seq(.32,.5),dur=D*.38;
+  await c.loop(t=>{if(t>D)return false;
+    P.forEach((o,i)=>{
+      if(t<T1){o.draw(o.maxR*(1-easeOutCubic(t/T1)),6);if(Math.random()<.3)o.card.textContent=c.label()}
+      else if(t<starts[i]){o.draw(0,0);o.card.textContent=texts[i]}
+      else{o.nz.forEach((v,k)=>(o.nz[k]=clamp(v+rand(-.04,.04),.75,1.25)));o.draw(o.maxR*easeInOut(Math.min(1,(t-starts[i])/dur)),10)}})});
+});
+
+/* ===== G7. Elf's typewriter (from typewriter) ===== */
+def("typewriter","เครื่องพิมพ์ดีดของเอลฟ์","เครื่องพิมพ์ดีดรัวแป้น พิมพ์รายการหมายเลขผู้ได้รับรางวัลลงใบประกาศทีละบรรทัด จบแต่ละบรรทัดด้วยเสียงกระดิ่ง ติ๊ง!","one","stamp","confetti",async c=>{
+  const {W,SH,D,n,texts}=c;
+  const Bw=Math.min(W*.5,SH*1.05),u=Bw/10,tw=c.el("div","tw",c.center());tw.style.fontSize=u+"px";
+  const paper=c.el("div","tw-paper",tw,"<small>CHRISTMAS GIFTS · ผู้ได้รับรางวัล</small>");
+  const f=Math.min(c.cfit(Bw*.5)*.85,(SH*.95-4.6*u)/(n*1.2+.3));
+  const lines=texts.map((t,i)=>{const ln=c.el("div","tw-line",paper);ln.style.fontSize=f+"px";c.el("span","tw-no",ln,(i+1)+".");
+    const num=c.el("div","tw-num",ln),sl=[...t].map(()=>c.el("span","",num,"&nbsp;"));c.final(i,num,{bg:"#fbf6e8"});return sl});
+  const body=c.el("div","tw-body",tw);c.el("i","tw-roller",body);
+  const keys=c.el("div","tw-keys",body),K=[...Array(30)].map(()=>c.el("i","",keys)),ding=c.el("div","tw-ding",tw,"ติ๊ง!");
+  paper.animate([{transform:"translateY(1.5em)",opacity:0},{transform:"none",opacity:1}],{duration:D*.18,easing:"ease-out",fill:"both"});
+  const slots=lines.flat(),total=slots.length;let locked=0;
+  slots.forEach((e,k)=>c.at(D*(.22+.66*(k+1)/total),()=>{const i=Math.floor(k/3),j=k%3;e.textContent=texts[i][j];e.className="on";locked=k+1;
+    e.animate([{transform:"translateY(-.15em) scale(1.35)",opacity:.3},{transform:"none",opacity:1}],{duration:110,easing:"ease-in"});
+    body.animate([{transform:"translateY(.04em)"},{transform:"none"}],{duration:90});
+    if(j===2)ding.animate([{opacity:0,transform:"scale(.5) rotate(-10deg)"},{opacity:1,transform:"scale(1.15) rotate(6deg)",offset:.4},{opacity:i===n-1?1:0,transform:"none"}],{duration:i===n-1?300:240,fill:"forwards"})}));
+  await c.loop(t=>{if(t>D)return false;if(t<D*.2)return;
+    if(Math.random()<.45){const k=K[ri(0,29)];k.classList.add("dn");setTimeout(()=>k.classList.remove("dn"),60)}
+    if(locked<total&&Math.random()<.5){slots[locked].textContent=ri(0,9);slots[locked].className="ghost"}});
+});
+
+/* ===== G8. Pop-up greeting card (from popup) ===== */
+def("popup","การ์ดอวยพรป๊อปอัพ","การ์ดอวยพรเปิดออก ฉากกระดาษป๊อปอัพตั้งขึ้นทีละชั้น ทั้งเนินหิมะ ต้นสน และป้ายหมายเลขเรียงแถว แล้วแต่ละป้ายหยุดหมุนทีละป้าย","one","unwrap","confetti",async c=>{
+  const {W,SH,D,n,texts}=c;
+  const P=Math.min(W*.44,(SH*.92)/1.15),Ph=P*1.15,wrap=c.el("div","pop",c.center());
+  wrap.style.cssText+=`width:${2*P}px;height:${Ph}px;font-size:${P/10}px`;
+  const inner=c.el("div","pop-in",wrap),hills=c.el("div","pop-l hills",inner),trees=c.el("div","pop-l trees",inner,"<i></i><i></i><i></i><i></i>"),sign=c.el("div","pop-l psign group",inner);
+  const cf=Math.min(c.cfit((2*P*.86-(n-1)*P*.05)/n),P*.32);
+  const sp=texts.map((t,i)=>{const cd=c.card(sign,cf,"");cd.classList.add("paper");cd.innerHTML=[...t].map(()=>"<span>0</span>").join("");c.final(i,cd,{bg:"#f4ecd6"});return [...cd.children]});
+  const cov=c.el("div","pop-cover",wrap,'<div class="pc-f"><span>Merry</span><span>Christmas</span><i>✦</i></div><div class="pc-b"></div>');
+  inner.style.clipPath="inset(-30% -30% -30% 50%)";
+  wrap.animate([{transform:`translateX(${-P/2}px)`},{transform:"none"}],{duration:D*.28,easing:"ease-in-out",fill:"both"});
+  cov.animate([{transform:"rotateY(0)"},{transform:"rotateY(-180deg)"}],{duration:D*.28,easing:"ease-in-out",fill:"forwards"});
+  c.at(D*.14,()=>(inner.style.clipPath="none"));c.at(D*.28,()=>(cov.style.visibility="hidden"));
+  [[hills,.27],[trees,.33],[sign,.39]].forEach(([l,t])=>l.animate([{transform:"rotateX(88deg)"},{transform:"rotateX(-12deg)",offset:.7},{transform:"rotateX(0)"}],{duration:D*.17,delay:D*t,easing:"cubic-bezier(.3,.7,.4,1)",fill:"both"}));
+  const done=texts.map(()=>false);
+  c.seq(.62,.9).forEach((s,i)=>c.at(s,()=>{done[i]=true;sp[i].forEach((e,j)=>e.textContent=texts[i][j]);sp[i][0].parentNode.classList.add("locked-flash")}));
+  await c.loop(t=>{if(t>D)return false;sp.forEach((d,i)=>{if(!done[i]&&Math.random()<.35)d.forEach(e=>e.textContent=ri(0,9))})});
+});
+
+/* ===== G9. Christmas baubles (from bauble) ===== */
+const CRACKS=`<svg viewBox="0 0 100 100"><path pathLength="1" d="M50 8 L44 30 L55 42 L46 60 L58 78 L52 96"/><path pathLength="1" d="M44 30 L22 38 L12 55"/><path pathLength="1" d="M55 42 L78 36 L90 52"/><path pathLength="1" d="M46 60 L26 70 L18 84"/><path pathLength="1" d="M58 78 L80 70"/></svg>`;
+def("baubles","ลูกบอลคริสต์มาสแตก","ลูกบอลทองและเขียวแขวนเรียงกันแกว่งไปมา เริ่มมีรอยร้าว แล้วแตกกระจายทีละลูก เผยหมายเลขผู้ได้รับรางวัล","one","burst","glitter",async c=>{
+  const {W,H,D,n,texts}=c;
+  const S=Math.min(W*.8/(n*1.18),H*.3),pre=D*.26,breaks=c.seq(.42,.8);
+  const B=texts.map((t,i)=>{
+    const L=H*(.5+(i%2?.05:-.02))+S/2,pend=c.el("div","pend"+(i%2?" g":""));
+    pend.style.cssText+=`left:${W/2+(i-(n-1)/2)*S*1.18}px;width:${S}px;height:${L}px;margin-left:${-S/2}px`;
+    c.el("div","str",pend).style.height=L-S*.95+"px";
+    const ball=c.el("div","ball",pend);ball.style.width=ball.style.height=S+"px";
+    c.el("div","band",ball);const bn=c.el("div","bnum",ball,c.label());bn.style.fontSize=S*.28+"px";
+    const cracks=c.el("div","",ball,CRACKS).querySelectorAll("path");
+    return {pend,ball,bn,cracks,ph:rand(0,6),br:breaks[i],broken:false,g:i%2}});
+  B.forEach((o,i)=>c.at(o.br,()=>{
+    o.broken=true;const cp=c.rel(o.ball);o.pend.remove();
+    const fl=c.el("i","bflash");fl.style.cssText+=`left:${cp.x}px;top:${cp.y}px;width:${S*3}px;height:${S*3}px`;
+    fl.animate([{opacity:0},{opacity:1,offset:.2},{opacity:0}],{duration:600});
+    for(let k=0;k<Math.round(84/n)+10;k++){const sh=c.el("div","shard"+(o.g?" g":"")),s=rand(S*.08,S*.24);
+      sh.style.cssText+=`left:${cp.x-s/2}px;top:${cp.y-s/2}px;width:${s}px;height:${s}px;clip-path:polygon(${rand(0,40)}% ${rand(0,30)}%,${rand(60,100)}% ${rand(0,50)}%,${rand(20,80)}% ${rand(70,100)}%)`;
+      const a=rand(0,6.28),v=rand(S*.5,S*1.6),dx=Math.cos(a)*v,dy=Math.sin(a)*v;
+      sh.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${dx*.6}px,${dy*.6}px) rotate(${rand(-200,200)}deg)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy+H*.5}px) rotate(${rand(-500,500)}deg)`,opacity:0}],{duration:rand(900,1400),easing:"cubic-bezier(.15,.6,.5,1)",fill:"forwards"})}
+    const spot=c.el("div","bspot");spot.style.cssText+=`left:${cp.x}px;top:${cp.y}px`;
+    const card=c.card(spot,c.cfit(S*1.25),texts[i]);c.final(i,card);
+    card.animate([{transform:"scale(.25)",opacity:0,filter:"brightness(3)"},{transform:"scale(1.08)",opacity:1,offset:.6},{transform:"none",opacity:1,filter:"none"}],{duration:Math.min(650,D*.3),easing:"ease-out",fill:"forwards"})}));
+  await c.loop(t=>{if(t>D)return false;const p=t/D;
+    B.forEach(o=>{if(o.broken)return;
+      o.pend.style.transform=`rotate(${Math.sin(t/420+o.ph)*13*(1-p*.6)}deg)`;
+      if(t%90<20)o.bn.textContent=c.label();
+      const q=clamp((t-(o.br-pre))/pre,0,1);
+      if(q>0){o.cracks.forEach((pa,k)=>(pa.style.strokeDashoffset=clamp(1-(q*1.6-k*.12),0,1)));o.ball.style.transform=`translate(${rand(-1,1)*q*4}px,${rand(-1,1)*q*4}px)`}})});
+});
+
+/* ===== G10. Christmas bells (from bells) ===== */
+const BELL=`<svg viewBox="0 0 100 110"><defs><linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#9c7a3b"/><stop offset=".45" stop-color="#f6dea0"/><stop offset="1" stop-color="#8e6a2b"/></linearGradient></defs><circle cx="50" cy="99" r="8" fill="#b89048"/><path d="M50 8 C30 8 24 28 24 50 C24 70 16 78 8 88 L92 88 C84 78 76 70 76 50 C76 28 70 8 50 8Z" fill="url(#bg1)"/><rect x="6" y="86" width="88" height="7" rx="3.5" fill="#c9a24f"/><circle cx="50" cy="7" r="6" fill="none" stroke="#c9a24f" stroke-width="3"/></svg>`;
+def("bells","ระฆังคริสต์มาส","ระฆังทองแขวนเรียงกัน แกว่งแรงขึ้นเรื่อยๆ แต่ละใบดังพร้อมคลื่นเสียงและโน้ตเพลง แล้วป้ายใต้ระฆังล็อกหมายเลขทีละใบ","one","ripple","notes",async c=>{
+  const {W,SH,D,n,texts}=c;
+  const cw=W*.9/n,f=Math.min(cw*.86/3.1,SH*.17),B=Math.min(cw*.6,SH*.36),row=c.el("div","bellrow",c.center());
+  const R=texts.map((t,i)=>{
+    const col=c.el("div","bcol",row);col.style.width=cw+"px";
+    const hang=c.el("div","bhang",col);hang.style.cssText+=`width:${B}px;height:${B*1.1}px;font-size:${B/5}px;margin-top:${(i%2)*B*.2}px`;
+    c.el("i","bcord",hang).style.height=SH*.3+"px";
+    c.el("div","bbow",hang,"<b></b><b></b><i></i>");
+    const bell=c.el("div","bell",hang,BELL);bell.style.width=B+"px";bell.style.height=B*1.1+"px";
+    const ban=c.el("div","bban",col);ban.style.fontSize=f+"px";ban.style.marginTop=B*.22+"px";
+    const sp=[0,1,2].map(()=>c.el("span","",ban,ri(0,9)));
+    c.final(i,ban,{bg:"linear-gradient(#f6ecd4,#e2cf9f)"});
+    return {bell,ban,sp,locked:false}});
+  const ding=b=>{const r=c.rel(b);
+    for(let k=0;k<2;k++){const w=c.el("div","wave");w.style.cssText+=`left:${r.x}px;top:${r.y+r.h*.25}px;width:${B*.8}px;height:${B*.8}px`;
+      w.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:.9},{transform:"translate(-50%,-50%) scale(2.6)",opacity:0}],{duration:700,delay:k*120,fill:"both"}).finished.then(()=>w.remove())}
+    for(let k=0;k<3;k++){const e=c.el("span","note",null,"♪♫♬"[k]);e.style.left=r.x+"px";e.style.top=r.y+"px";e.style.fontSize=B*.24+"px";
+      e.animate([{transform:"none",opacity:1},{transform:`translate(${rand(-1,1)*B}px,${-rand(.4,.9)*B}px) rotate(${rand(-30,30)}deg)`,opacity:0}],{duration:900,fill:"forwards"}).finished.then(()=>e.remove())}};
+  c.seq(.3,.86).forEach((s,i)=>c.at(s,()=>{const o=R[i];o.locked=true;
+    o.sp.forEach((e,j)=>{e.textContent=texts[i][j];e.classList.add("locked")});o.ban.classList.add("locked-flash");ding(o.bell)}));
+  let last=0;
+  await c.loop(t=>{const p=t/D;if(p>=1)return false;const per=150-50*p;
+    R.forEach((o,i)=>{o.bell.style.transform=`rotate(${Math.sin(t/per+i*1.6)*(o.locked?6:8+p*18)}deg)`;
+      if(!o.locked)o.sp.forEach(e=>{if(Math.random()<.3)e.textContent=ri(0,9)})});
+    const side=Math.sign(Math.cos(t/per));
+    if(side!==last){last=side;const free=R.filter(o=>!o.locked);if(free.length&&Math.random()<.3)ding(free[ri(0,free.length-1)].bell)}});
+});
+
+/* ===== G11. Letters from the North Pole (from letter) ===== */
+def("letter","จดหมายจากขั้วโลกเหนือ","ซองจดหมายบินเข้ามาเรียงกัน ตราประทับแตกทีละซอง ฝาซองเปิด แล้วจดหมายเลื่อนออกมาพร้อมหมายเลขผู้ได้รับรางวัล","one","stamp","streamers",async c=>{
+  const {W,H,SH,D,n,texts}=c;
+  const E=Math.min(W*.9/(n*1.1),SH*.95/1.1),EH=E*.62,row=c.el("div","envrow",c.center());
+  row.style.gap=E*.1+"px";row.style.marginTop=EH*.75+"px";
+  const L=texts.map((t,i)=>{
+    const wrap=c.el("div","envw g",row);wrap.style.cssText+=`width:${E}px;height:${EH}px;--sf:${E*.026}px;--ef:${E*.045}px`;
+    c.el("div","env-back",wrap);
+    const letter=c.el("div","letter",wrap,`<small>NORTH POLE · CHRISTMAS POST</small><div class="lnum"></div><em>ถึง ผู้ได้รับรางวัล ✦</em>`),ln=letter.querySelector(".lnum");
+    ln.style.fontSize=c.fit(E*.75)*.8+"px";ln.style.color="#163e33";ln.textContent=c.label();c.final(i,ln,{bg:"#fffdf6"});
+    c.el("div","env-front",wrap);const flap=c.el("div","env-flap",wrap),seal=c.el("div","seal",wrap,"✦");
+    seal.style.width=seal.style.height=E*.14+"px";seal.style.fontSize=E*.06+"px";
+    wrap.animate([{transform:`translate(${W*.7}px,${-H*.3}px) rotate(25deg) scale(.6)`},{transform:"rotate(-4deg)",offset:.8},{transform:"none"}],{duration:D*.2,delay:i*D*.04,easing:"cubic-bezier(.2,.7,.3,1)",fill:"backwards"});
+    return {wrap,letter,ln,flap,seal,done:false}});
+  c.seq(.3,.58).forEach((t0,i)=>{const o=L[i];
+    c.at(t0,()=>{o.wrap.animate([{transform:"rotate(0)"},{transform:"rotate(-3deg)"},{transform:"rotate(3deg)"},{transform:"rotate(0)"}],{duration:D*.06});
+      o.seal.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) scale(1.7)",opacity:0}],{duration:D*.07,delay:D*.04,fill:"forwards"});
+      o.flap.animate([{transform:"rotateX(0)"},{transform:"rotateX(180deg)"}],{duration:D*.12,delay:D*.06,easing:"ease-in-out",fill:"forwards"})});
+    c.at(t0+D*.12,()=>(o.flap.style.zIndex=0));
+    c.at(t0+D*.18,()=>o.letter.animate([{transform:"none"},{transform:`translateY(${-EH*.7}px)`}],{duration:D*.16,easing:"cubic-bezier(.3,.8,.3,1)",fill:"forwards"}));
+    c.at(t0+D*.26,()=>{o.done=true;o.ln.textContent=texts[i];o.ln.classList.add("locked-flash")})});
+  await c.loop(t=>{if(t>D)return false;L.forEach(o=>{if(!o.done&&Math.random()<.35)o.ln.textContent=c.label()})});
+});
+
+/* ===== G12. Instant camera (from polaroid) ===== */
+const plCam=id=>`<svg viewBox="0 0 160 120"><defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f1e3"/><stop offset="1" stop-color="#d6c9ae"/></linearGradient><radialGradient id="${id}l" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#7593a3"/><stop offset=".45" stop-color="#1f2e37"/><stop offset="1" stop-color="#070b0e"/></radialGradient></defs><rect x="4" y="12" width="152" height="104" rx="16" fill="url(#${id}b)"/><path d="M4 46 V28 Q4 12 20 12 H140 Q156 12 156 28 V46Z" fill="#2c2a27"/><path d="M20 14 H140" stroke="#5a5650" stroke-width="2" stroke-linecap="round"/><rect x="4" y="46" width="152" height="5" fill="#c8312f"/><rect x="4" y="51" width="152" height="3" fill="#c9a24f"/><rect x="18" y="20" width="24" height="17" rx="4" fill="#0f1518" stroke="#4a4844" stroke-width="2"/><rect x="22" y="23" width="9" height="5" rx="2" fill="#5d7480" opacity=".6"/><rect x="110" y="19" width="34" height="19" rx="3" fill="#cfd8db" stroke="#4a4844" stroke-width="2"/><path d="M114 24H140M114 28.5H140M114 33H140" stroke="#9aa6aa" stroke-width="1.2"/><rect class="pl-flw" x="110" y="19" width="34" height="19" rx="3" fill="#fffef5" opacity="0"/><circle cx="80" cy="78" r="31" fill="#1b1a18"/><circle cx="80" cy="78" r="26" fill="#3d3b37" stroke="#57544e" stroke-width="1.5"/><circle cx="80" cy="78" r="19" fill="url(#${id}l)"/><circle cx="80" cy="78" r="7" fill="#05080a" opacity=".65"/><ellipse cx="72.5" cy="70.5" rx="6.5" ry="4" fill="#fff" opacity=".55" transform="rotate(-30 72.5 70.5)"/><circle class="pl-btn" cx="135" cy="78" r="7.5" fill="#c8312f" stroke="#8e1f1d" stroke-width="2"/><rect x="26" y="105" width="108" height="6" rx="3" fill="#121110"/></svg>`;
+let plN=0;
+def("polaroid","กล้องโพลารอยด์","กล้องโพลารอยด์กดชัตเตอร์ แฟลชสว่างวาบ รูปถ่ายเลื่อนออกจากกล้องทีละใบ ลอยไปเรียงกัน แล้วภาพค่อยๆ ชัดขึ้นจนเห็นหมายเลขผู้ได้รับรางวัล","one","fade","confetti",async c=>{
+  const {W,H,SH,D,n,texts}=c,id="gpl"+ ++plN;
+  const u=Math.min(W*.9/(n*8.4+(n-1)*1.2),SH*.92/10),row=c.el("div","plrow",c.center());
+  row.style.cssText+=`font-size:${u}px;gap:${1.2*u}px`;
+  const P=texts.map((t,i)=>{const g=c.el("div","pl-g",row),photo=c.el("div","pl-photo",g),img=c.el("div","pl-img",photo);c.el("i","pl-bokeh",img);
+    const card=c.card(img,c.cfit(u*7.4*.88),t);c.final(i,card);
+    const dev=c.el("i","pl-dev",img),sheen=c.el("i","pl-sheen",photo);c.el("div","pl-cap",photo,"Christmas "+new Date().getFullYear());
+    return {g,dev,sheen,rot:n>1?rand(-3.5,3.5):0}});
+  const cu=Math.min(SH*.55/7.5,W*.42/10),cam=c.el("div","pl-cam",null,plCam(id)),body=cam.firstChild;
+  cam.style.cssText+=`font-size:${cu}px;left:${W/2-5*cu}px;top:${H*.5-3.75*cu}px`;
+  const flash=c.el("i","pl-flash"),slot={x:W/2,y:H*.5-3.75*cu+7.2*cu};
+  cam.animate([{transform:"translateY(1.4em)",opacity:0},{transform:"none",opacity:1}],{duration:.12*D,easing:"cubic-bezier(.2,.8,.3,1)"});
+  c.at(.12*D,()=>cam.querySelector(".pl-btn").animate([{transform:"none"},{transform:"scale(.72)"},{transform:"none"}],{duration:.08*D}));
+  c.at(.16*D,()=>{flash.animate([{opacity:0},{opacity:.7,offset:.12},{opacity:0}],{duration:Math.max(240,.22*D),easing:"ease-out"});
+    cam.querySelector(".pl-flw").animate([{opacity:0},{opacity:1,offset:.1},{opacity:0}],{duration:.2*D});
+    body.animate([{transform:"none"},{transform:"translateY(.12em) scale(.985)"},{transform:"none"}],{duration:.12*D,easing:"ease-out"})});
+  cam.animate([{transform:"none",opacity:1},{transform:"translateY(-3em) scale(.9)",opacity:0}],{delay:.5*D,duration:.15*D,easing:"cubic-bezier(.5,0,.75,.4)",fill:"forwards"});
+  c.seq(.2,.44).forEach((s,i)=>{const o=P[i],r=c.rel(o.g),dx=slot.x-r.x,dy=slot.y-r.y;
+    // Out of the slot, then up into its place in the row with a little wobble while it develops.
+    o.g.animate([{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:0},{transform:`translate(${dx}px,${dy+u*1.5}px) scale(.4)`,opacity:1,offset:.18},
+      {transform:`translate(${dx*.1}px,${-u*.4}px) scale(1.03) rotate(${o.rot-3}deg)`,offset:.7},{transform:`rotate(${o.rot}deg)`}],
+      {delay:s,duration:.3*D,easing:"cubic-bezier(.3,.6,.35,1)",fill:"both"});
+    o.dev.animate([{opacity:1,backgroundColor:"#3f4d56"},{opacity:.86,backgroundColor:"#4a4840",offset:.35},{opacity:0,backgroundColor:"#6b5134"}],{delay:s+.1*D,duration:.32*D,easing:"cubic-bezier(.4,0,.6,1)",fill:"both"});
+    o.sheen.animate([{transform:"translateX(-130%) skewX(-18deg)",opacity:0},{opacity:1,offset:.3},{transform:"translateX(130%) skewX(-18deg)",opacity:0}],{delay:s+.36*D,duration:.16*D,easing:"ease-in-out"})});
+  await c.wait(D);
+});
+
+/* ===== G13. Snow forming the numbers (from snowform) ===== */
+def("snowform","หิมะก่อตัวเป็นตัวเลข","หิมะโปรยลงมา ลมหมุนวนรวบเกล็ดหิมะ แล้วเกาะตัวกันเป็นหมายเลขผู้ได้รับรางวัลทุกเบอร์พร้อมกัน","all","dissolve","snow",async c=>{
+  const {W,H,SH,D,n,texts}=c;
+  const F=Math.min(W*.9/(n*1.86+(n-1)*.55),SH*.42),row=c.el("div","sfrow",c.center());row.style.gap=F*.55+"px";
+  const sp=texts.map((t,i)=>{const e=c.el("span","",row,t);e.style.fontSize=F+"px";c.final(i,e,{color:"#f6f3e8"});return e});
+  const {g}=c.canvas(),off=document.createElement("canvas");off.width=W;off.height=H;
+  const o=off.getContext("2d");o.font=`800 ${F}px Manrope`;o.textAlign="center";o.textBaseline="middle";o.fillStyle="#fff";
+  sp.forEach(e=>{const r=c.rel(e);o.fillText(e.textContent,r.x,r.y+F*.04)});
+  const data=o.getImageData(0,0,W,H).data,step=Math.max(3,Math.round(F/30));let T=[];
+  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)if(data[(y*W+x)*4+3]>140)T.push([x+rand(-.6,.6),y+rand(-.6,.6)]);
+  shuffle(T);T=T.slice(0,2000);
+  const P=Array.from({length:T.length+260},(_,i)=>({x:rand(0,W),y:rand(-H,H),vy:rand(.4,1.3),s:rand(1.2,2.8),t:T[i]||null,ph:rand(0,6)}));
+  const t1=D*.28,t2=D*.52,t3=D*.88;let last=0;
+  await c.loop(t=>{if(t>D)return false;const k=Math.min(3,(t-last)/16);last=t;
+    g.clearRect(0,0,W,H);g.fillStyle="#f6f3e8";
+    for(const p of P){
+      if(t<t1||(!p.t&&t<t2)){p.y+=p.vy*k*1.5;p.x+=Math.sin(t/600+p.ph)*.4*k;if(p.y>H+5){p.y=-5;p.x=rand(0,W)}}
+      else if(t<t2){const dx=p.x-W/2,dy=p.y-H/2,d=Math.hypot(dx,dy)+1,sw=(t-t1)/(t2-t1);p.x+=((-dy/d)*6*sw-dx*.012*sw)*k;p.y+=((dx/d)*6*sw-dy*.012*sw)*k}
+      else if(p.t){if(p.sx==null){p.sx=p.x;p.sy=p.y}const q=easeInOut(clamp((t-t2)/(t3-t2),0,1)),s=(1-q)*40;
+        p.x=p.sx+(p.t[0]-p.sx)*q+Math.cos(q*8+p.ph)*s;p.y=p.sy+(p.t[1]-p.sy)*q+Math.sin(q*8+p.ph)*s}
+      else p.y+=p.vy*k*2;
+      g.globalAlpha=!p.t&&t>t2?clamp(1-(t-t2)/600,0,1):t>t3?.75+.25*Math.sin(t/120+p.ph):.9;
+      g.beginPath();g.arc(p.x,p.y,p.s*(p.t&&t>t2?.9:1),0,6.29);g.fill()}
+    g.globalAlpha=1});
+});
+
+/* ================= handoff: the scene's numbers fly into the result row ================= */
+function textRect(e){const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return b.width&&b.height?b:e.getBoundingClientRect()}
+const HANDOFF_MS=900;
+async function handoff(c,cards){
+  cards.forEach((card,i)=>{
+    const f=c.finals[i],e=f&&f.e;
+    if(!e||!e.isConnected){card.animate([{transform:"scale(.5)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"ease-out"});return}
+    const cs=getComputedStyle(e);
+    card.style.setProperty("--look-color",f.look.color||cs.color);
+    if(cs.textShadow&&cs.textShadow!=="none")card.style.setProperty("--look-shadow",cs.textShadow);
+    if(f.look.bg){card.style.setProperty("--look-bg",f.look.bg);card.style.setProperty("--look-box","0 12px 28px #061f1a4d")}
+    const from=f.look.box?e.getBoundingClientRect():textRect(e),to=textRect(card),cr=card.getBoundingClientRect();
+    card.style.transformOrigin=`${to.left-cr.left+to.width/2}px ${to.top-cr.top+to.height/2}px`;
+    const s=from.height/to.height,dx=from.left+from.width/2-(to.left+to.width/2),dy=from.top+from.height/2-(to.top+to.height/2);
+    e.style.visibility="hidden";
+    card.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`},{transform:"scale(1.1)",offset:.62,easing:"cubic-bezier(.4,0,.3,1)"},{transform:"none"}],
+      {duration:HANDOFF_MS,delay:i*60,easing:"cubic-bezier(.3,.1,.3,1)",fill:"backwards"});
+  });
+  fx.animate([{opacity:1,filter:"none",transform:"none"},{opacity:0,filter:"blur(8px)",transform:"scale(1.05)"}],{duration:HANDOFF_MS*.7,easing:"ease-in",fill:"forwards"});
+  await sleep(HANDOFF_MS+cards.length*60);
+}
+
+/* ================= colour step: each card takes its own band colour ================= */
+const FX_NAMES={scan:"เส้นสแกนไล่สี",ripple:"วงคลื่นสี",shutter:"ม่านสีเลื่อนลง",lightup:"ไฟติดกะพริบ",flip:"พลิกการ์ด",stamp:"ตราประทับ",wipe:"สีไถลจากซ้าย",burst:"สีแตกจากจุดที่ปาโดน",
+  sparkle:"ดาวลากสีผ่าน",drop:"สีหล่นลงมาเด้ง",cover:"ปกหนังสือเปิด",glow:"แสงโคมสว่างเป็นสี",dissolve:"เกล็ดหิมะละลายเป็นสี",unwrap:"แกะห่อเป็นสี",fade:"สีค่อยๆ ซึมขึ้น"};
+async function colorize(card,win,kind){
+  const b=BANDS[win.color];card.style.setProperty("--band",b.hex);card.style.setProperty("--ink",b.ink);
+  const text=card.dataset.text;
+  const layer=()=>{const l=document.createElement("div");l.className="cl";l.textContent=text;card.append(l);return l};
+  const cx=(cls,html="")=>{const e=document.createElement("div");e.className="cx "+cls;e.innerHTML=html;card.append(e);return e};
+  const sparks=(k,col)=>{for(let i=0;i<k;i++){const s=cx("spk");s.style.background=col;const a=rand(0,6.28),d=rand(.5,1.1);
+    s.animate([{transform:"translate(-50%,-50%)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d*100}%),calc(-50% + ${Math.sin(a)*d*160}%)) scale(.3)`,opacity:0}],{duration:rand(450,700),easing:"ease-out",fill:"forwards"})}};
+  const run=(ms,fn)=>new Promise(res=>{const t0=performance.now();const st=now=>{const p=Math.min(1,(now-t0)/ms);fn(p);p<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)});
+  const done=()=>{card.classList.add("colored");card.querySelectorAll(".cl,.cx").forEach(e=>e.remove())};
+  switch(kind){
+    case "scan":{const l=layer(),ln=cx("scanline");l.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:650,easing:"linear",fill:"forwards"});
+      await ln.animate([{top:"0%"},{top:"100%",opacity:1},{top:"100%",opacity:0}],{duration:780,easing:"linear",fill:"forwards"}).finished;break}
+    case "ripple":{const l=layer();for(let i=0;i<3;i++)cx("cring").animate([{transform:"translate(-50%,-50%) scale(.2)",opacity:.9},{transform:"translate(-50%,-50%) scale(1.5)",opacity:0}],{duration:700,delay:i*150,fill:"both",easing:"ease-out"});
+      await l.animate([{clipPath:"circle(0% at 50% 50%)"},{clipPath:"circle(80% at 50% 50%)"}],{duration:750,easing:"cubic-bezier(.3,.7,.3,1)",fill:"forwards"}).finished;break}
+    case "shutter":{const l=layer();await l.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:600,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).finished;
+      card.animate([{transform:"translateY(.03em)"},{transform:"none"}],{duration:160});break}
+    case "lightup":{const l=layer();await l.animate([{opacity:0},{opacity:.7,offset:.15},{opacity:.05,offset:.25},{opacity:.9,offset:.42},{opacity:.3,offset:.52},{opacity:1}],{duration:800,fill:"forwards"}).finished;break}
+    case "flip":{await card.animate([{transform:"perspective(600px) rotateY(0)"},{transform:"perspective(600px) rotateY(90deg)"}],{duration:200,easing:"ease-in"}).finished;done();
+      await card.animate([{transform:"perspective(600px) rotateY(-90deg)"},{transform:"perspective(600px) rotateY(12deg)",offset:.7},{transform:"none"}],{duration:380,easing:"ease-out"}).finished;return}
+    case "stamp":{const st=cx("cstamp","<i>✦</i>");
+      const a=st.animate([{transform:"translate(-50%,-170%) scale(2)",opacity:0},{transform:"translate(-50%,-50%) scale(1)",opacity:1,offset:.45},{transform:"translate(-50%,-50%) scale(.95)",opacity:1,offset:.55},{transform:"translate(-50%,-150%) scale(1.3)",opacity:0}],{duration:850,easing:"ease-out",fill:"forwards"});
+      setTimeout(()=>{const l=layer();l.style.zIndex=0;card.animate([{transform:"translate(.02em,.03em)"},{transform:"translate(-.02em,0)"},{transform:"none"}],{duration:180});sparks(8,"#fff6dd")},390);
+      await a.finished;break}
+    case "wipe":{const l=layer();await run(620,p=>{const q=easeInOut(p)*130-15;l.style.clipPath=`polygon(0 0,${q+12}% 0,${q}% 100%,0 100%)`});break}
+    case "burst":{const l=layer(),x=rand(30,70),y=rand(30,60);sparks(12,"#ffffff");
+      await l.animate([{clipPath:`circle(0% at ${x}% ${y}%)`},{clipPath:`circle(110% at ${x}% ${y}%)`}],{duration:560,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}).finished;break}
+    case "sparkle":{const l=layer(),st=cx("cstar","✦");l.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:700,easing:"ease-in-out",fill:"forwards"});
+      await st.animate([{left:"-5%",transform:"translate(-50%,-50%) rotate(0)"},{left:"105%",transform:"translate(-50%,-50%) rotate(300deg)",opacity:1},{left:"110%",opacity:0}],{duration:800,easing:"ease-in-out",fill:"forwards"}).finished;break}
+    case "drop":{const l=layer();await l.animate([{transform:"translateY(-140%)",opacity:0},{transform:"translateY(0)",opacity:1,offset:.55},{transform:"translateY(-12%)",offset:.75},{transform:"none",opacity:1}],{duration:650,easing:"cubic-bezier(.5,0,.6,1)",fill:"forwards"}).finished;break}
+    case "cover":{const l=layer();l.style.transformOrigin="0 50%";await l.animate([{transform:"perspective(500px) rotateY(-100deg)",opacity:.2},{transform:"perspective(500px) rotateY(10deg)",opacity:1,offset:.75},{transform:"none",opacity:1}],{duration:620,easing:"ease-out",fill:"forwards"}).finished;break}
+    case "glow":{const l=layer();card.animate([{transform:"none"},{transform:"scale(1.05)"},{transform:"none"}],{duration:700});
+      await l.animate([{opacity:0,filter:"brightness(1.6)"},{opacity:1,filter:"brightness(1.25)",offset:.6},{opacity:1,filter:"none"}],{duration:700,fill:"forwards"}).finished;break}
+    case "unwrap":{const l=layer();card.animate([{transform:"none"},{transform:"scale(1.06)",offset:.7},{transform:"none"}],{duration:650});
+      await l.animate([{clipPath:"inset(0 50% 0 50%)"},{clipPath:"inset(0 0 0 0)"}],{duration:620,easing:"cubic-bezier(.3,.7,.3,1)",fill:"forwards"}).finished;break}
+    case "fade":{const l=layer();await l.animate([{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"none"}],{duration:750,easing:"ease-out",fill:"forwards"}).finished;break}
+    case "dissolve":{const l=layer(),cv=document.createElement("canvas");cv.width=24;cv.height=10;const g=cv.getContext("2d");g.fillStyle="#fff";
+      const cells=[];for(let y=0;y<10;y++)for(let x=0;x<24;x++)cells.push([x,y]);shuffle(cells);let k=0;
+      const mask=()=>{const u=`url(${cv.toDataURL()})`;l.style.maskImage=l.style.webkitMaskImage=u;l.style.maskSize=l.style.webkitMaskSize="100% 100%"};mask();
+      await run(700,p=>{const tg=Math.floor(easeInOut(p)*cells.length);while(k<tg){g.fillRect(cells[k][0],cells[k][1],1,1);k++}mask()});break}
+  }
+  done();
+}
+
+/* ================= celebration (≤ 2 s), from every card ================= */
+const CELEB_NAMES={confetti:"กระดาษสีโปรย",snow:"เกล็ดหิมะฟุ้ง",stars:"ดาวโปรย",notes:"โน้ตเพลงลอย",glitter:"กากเพชรระยิบ",streamers:"ริบบิ้นพุ่ง",embers:"ประกายไฟลอย"};
+const cf=$("#confetti"),cg=cf.getContext("2d");let celebId=0;
+function shade(hex,f){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,m=v=>Math.round(f>0?v+(255-v)*f:v*(1+f));return `rgb(${m(r)},${m(g)},${m(b)})`}
+function celebrate(kind,cards,wins){
+  const my=++celebId,R=cf.getBoundingClientRect(),dpr=devicePixelRatio||1,W=R.width,H=R.height,g=cg;
+  cf.width=W*dpr;cf.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  const gold="#f1d79a",cream="#fff6dd",P=[];
+  const add=o=>P.push({vx:0,vy:0,g:0,drag:1,t0:0,life:1400,rot:0,vr:0,s:6,shape:"rect",tw:rand(0,6),...o});
+  cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),cx=r.left-R.left+r.width/2,cy=r.top-R.top+r.height/2,band=BANDS[wins[i].color].hex,bl=shade(band,.45);
+    const edge=()=>{const s=ri(0,3);return s<2?{x:cx+rand(-.5,.5)*r.width,y:cy+(s?.5:-.5)*r.height}:{x:cx+(s===2?-.5:.5)*r.width,y:cy+rand(-.5,.5)*r.height}};
+    const k=Math.round(150/cards.length);
+    for(let j=0;j<k;j++){const e=edge(),a=Math.atan2(e.y-cy,e.x-cx)+rand(-.5,.5);
+      switch(kind){
+        case "confetti":{const ang=rand(-Math.PI*.9,-Math.PI*.1),s=rand(5,12);add({x:cx,y:cy,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s-2,g:.3,drag:.985,s:rand(6,10),rot:rand(0,6),vr:rand(-.3,.3),c:[gold,cream,band,bl,"#3f9a72"][j%5],life:rand(1400,1900)});break}
+        case "snow":{const s=rand(2,7);add({...e,vx:Math.cos(a)*s,vy:Math.sin(a)*s,drag:.94,g:.035,s:rand(5,11),vr:rand(-.05,.05),c:j%5?"#ffffff":bl,shape:"flake",life:rand(1300,1900)});break}
+        case "stars":{const s=rand(3,8);add({...e,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.7,drag:.93,g:.02,s:rand(5,9),vr:.1,c:j%2?gold:cream,shape:"star",life:rand(1200,1700)});break}
+        case "notes":{if(j%5)break;add({...e,vx:rand(-1,1),vy:rand(-3,-1.4),drag:.995,s:rand(16,28),c:[gold,cream,bl][j%3],shape:"note",ch:"♪♫♬♩"[j%4],life:rand(1400,1900),t0:rand(0,500)});break}
+        case "glitter":{const s=rand(.6,3.5);add({...e,vx:Math.cos(a)*s,vy:Math.sin(a)*s,drag:.96,g:.01,s:rand(1.2,3),c:[gold,"#fff",bl,cream][j%4],shape:"spark",life:rand(1000,1900),t0:rand(0,350)});break}
+        case "embers":{if(j%2)break;add({x:cx+rand(-.5,.5)*r.width,y:cy+rand(-.2,.5)*r.height,vx:rand(-.6,.6),vy:rand(-2.6,-1),drag:.99,g:-.01,s:rand(1.4,3),c:["#ffcf7a",gold,"#fff1c4",bl][j%4],shape:"spark",life:rand(1300,1900),t0:rand(0,500)});break}
+        case "streamers":{const left=j%2===0,ang=left?rand(-1.35,-.75):rand(-2.4,-1.8),s=rand(10,17);add({x:left?0:W,y:H,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s,g:.3,drag:.98,s:rand(5,9),rot:rand(0,6),vr:rand(-.3,.3),c:[band,gold,"#3f9a72",cream,bl][j%5],life:1900,t0:rand(0,300)});break}
+      }}});
+  const star=s=>{g.beginPath();for(let k=0;k<10;k++){const r=k%2?s*.45:s,a=k*Math.PI/5-Math.PI/2;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill()};
+  const flake=s=>{g.lineWidth=Math.max(1,s/7);g.lineCap="round";for(let k=0;k<6;k++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-s);g.moveTo(0,-s*.55);g.lineTo(-s*.25,-s*.78);g.moveTo(0,-s*.55);g.lineTo(s*.25,-s*.78);g.stroke()}};
+  const t0=performance.now();let last=t0;
+  const step=now=>{if(my!==celebId)return;const t=now-t0,k=Math.min(3,(now-last)/16.7);last=now;g.clearRect(0,0,W,H);if(t>=2000)return;
+    for(const p of P){const age=t-p.t0;if(age<0||age>p.life)continue;
+      p.vx*=Math.pow(p.drag,k);p.vy*=Math.pow(p.drag,k);p.vy+=p.g*k;p.x+=p.vx*k;p.y+=p.vy*k;p.rot+=p.vr*k;
+      const fade=clamp(Math.min(age/120,(p.life-age)/350),0,1);
+      g.save();g.globalAlpha=fade;g.globalCompositeOperation=p.shape==="spark"?"lighter":"source-over";g.fillStyle=g.strokeStyle=p.c;g.translate(p.x,p.y);
+      switch(p.shape){
+        case "rect":g.rotate(p.rot);g.scale(1,Math.cos(t/90+p.tw));g.fillRect(-p.s/2,-p.s*.3,p.s,p.s*.6);break;
+        case "star":g.rotate(p.rot);star(p.s);break;
+        case "flake":g.rotate(p.rot);flake(p.s);break;
+        case "spark":g.globalAlpha=fade*(.45+.55*Math.abs(Math.sin(t/90+p.tw)));g.beginPath();g.arc(0,0,p.s,0,6.29);g.fill();g.fillRect(-p.s*2.2,-.5,p.s*4.4,1);g.fillRect(-.5,-p.s*2.2,1,p.s*4.4);break;
+        case "note":g.rotate(Math.sin(t/250+p.tw)*.3);g.font=`700 ${p.s}px Manrope,serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(p.ch,0,0);break;
+      }
+      g.restore()}
+    requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+
+/* ================= flow ================= */
+const pick=$("#pick"),grid=$("#grid");
+const TEMPO={one:"ออกทีละเบอร์",all:"ออกพร้อมกัน"};
+A.forEach((a,i)=>{pick.add(new Option(`${String(i+1).padStart(2,"0")} · ${a.name}`,i));
+  const b=document.createElement("button");b.className="item";
+  b.innerHTML=`<b>${String(i+1).padStart(2,"0")}</b><strong>${a.name}</strong><span>${a.desc}</span><i>${TEMPO[a.tempo]} · เปลี่ยนสี: ${FX_NAMES[a.effect]} · ฉลอง: ${CELEB_NAMES[a.celeb]}</i>`;
+  b.onclick=()=>{pick.value=i;$("#randomMode").checked=false;closeGal();draw()};grid.append(b)});
+let bag=[],lastAnim=-1;
+function nextAnim(){if(!$("#randomMode").checked)return +pick.value;
+  if(!bag.length){bag=shuffle([...A.keys()]);if(bag.at(-1)===lastAnim)[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]]}
+  const i=bag.pop();pick.value=i;lastAnim=i;return i}
+function pickWinners(n,mode){
+  const used=new Set(history.flatMap(h=>h.wins.map(w=>w.color+w.number))),pool=[];
+  for(const color of ["red","blue"]){if((mode==="members"&&color!=="red")||(mode==="guests"&&color!=="blue"))continue;
+    for(let k=1;k<=COUNTS[color];k++)if(!used.has(color+k))pool.push({color,number:k})}
+  return shuffle(pool).slice(0,n);
+}
+function showWaiting(){center.innerHTML=`<p class="waiting"><span>A season of giving.</span><span>A moment of joy.</span><small>จับรางวัลแบบกลุ่ม · เลือกจำนวนเบอร์ด้านล่าง แล้วกด Space</small></p>`}
+function renderHist(newest){const b=$("#histBody");if(!history.length){b.innerHTML="<p>ยังไม่มีรางวัลที่ประกาศ</p>";return}
+  b.innerHTML="<ol>"+history.map((h,i)=>`<li class="${i===0&&newest?"new":""}"><span>รอบที่ ${history.length-i} · ${h.wins.length} รางวัล</span><div>${h.wins.map(w=>`<b style="--band:${BANDS[w.color].hex};--ink:${BANDS[w.color].ink}">${pad(w.number)}</b>`).join("")}</div></li>`).join("")+"</ol>"}
+async function draw(){
+  if(busy)return;
+  const n=+$("#size").value,wins=pickWinners(n,$("#mode").value);
+  if(wins.length<n){$("#now").textContent="สิทธิ์คงเหลือไม่พอสำหรับกลุ่มนี้ กด ล้าง เพื่อเริ่มใหม่";$("#now").classList.add("show");return}
+  busy=true;$("#go").disabled=true;celebId++;cg.clearRect(0,0,cf.width,cf.height);
+  const ai=nextAnim(),a=A[ai],D=+$("#dur").value;
+  const now=$("#now");now.textContent=`แบบที่ ${ai+1}: ${a.name} · ${TEMPO[a.tempo]} · เปลี่ยนสี: ${FX_NAMES[a.effect]} · ฉลอง: ${CELEB_NAMES[a.celeb]}`;now.classList.add("show");
+  center.innerHTML="";fx.getAnimations().forEach(x=>x.cancel());fx.innerHTML="";stage.classList.add("spinning");
+  $("#liveText").textContent="SHARING A LITTLE CHRISTMAS JOY";$("#roundLabel").textContent="กำลังสุ่ม";
+  const c=makeCtx(wins,D),my=runId,t0=performance.now();
+  Promise.resolve().then(()=>a.run(c)).catch(e=>{if(e!=="abort")console.error(e)});
+  await sleep(D);
+  if(my!==runId)return;
+  window.__timing={drawMs:Math.round(performance.now()-t0)};
+  stage.classList.remove("spinning");$("#liveText").textContent="LET THE JOY BEGIN";$("#roundLabel").textContent=`รอบที่ ${history.length+1}`;
+  // The result row: bare numbers sized so the whole group fits on one line.
+  const W=fx.clientWidth,H=fx.clientHeight,fs=Math.min(W*.9/(n*(3*.62+.72)+(n-1)*.3),H*.28,W*.16);
+  center.innerHTML=`<div class="result"><div class="eyebrow eyebrow-in">Congratulations!</div><div class="row" style="--fs:${fs}px;--gap:${fs*.3}px">${wins.map(w=>`<div class="gcard" data-text="${pad(w.number)}">${pad(w.number)}</div>`).join("")}</div></div>`;
+  const cards=[...center.querySelectorAll(".gcard")];
+  await handoff(c,cards);if(my!==runId)return;
+  fx.innerHTML="";fx.getAnimations().forEach(x=>x.cancel());
+  await sleep(350);if(my!==runId)return;
+  const c0=performance.now();
+  await Promise.all(cards.map((card,i)=>sleep(i*170).then(()=>colorize(card,wins[i],a.effect))));
+  if(my!==runId)return;
+  window.__timing.colorMs=Math.round(performance.now()-c0);
+  history.unshift({wins});renderHist(true);celebrate(a.celeb,cards,wins);
+  setTimeout(()=>{if(runId===my)now.classList.remove("show")},1800);
+  busy=false;$("#go").disabled=false;
+}
+function openGal(){[...grid.children].forEach((b,i)=>b.classList.toggle("cur",i==pick.value));$("#gallery").classList.add("open")}
+function closeGal(){$("#gallery").classList.remove("open")}
+$("#go").onclick=draw;$("#all").onclick=openGal;$("#closeGal").onclick=closeGal;
+$("#gallery").onclick=e=>{if(e.target.id==="gallery")closeGal()};
+$("#prev").onclick=()=>{pick.value=(+pick.value+A.length-1)%A.length;$("#randomMode").checked=false};
+$("#next").onclick=()=>{pick.value=(+pick.value+1)%A.length;$("#randomMode").checked=false};
+pick.onchange=()=>{$("#randomMode").checked=false};
+$("#reset").onclick=()=>{runId++;celebId++;busy=false;$("#go").disabled=false;history=[];renderHist();fx.innerHTML="";fx.getAnimations().forEach(x=>x.cancel());stage.classList.remove("spinning");showWaiting();$("#roundLabel").textContent="รอบที่ 1";$("#liveText").textContent="LET THE JOY BEGIN";$("#now").classList.remove("show")};
+addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;if(e.code==="Space"){e.preventDefault();draw()}
+  else if(e.key==="ArrowRight")$("#next").click();else if(e.key==="ArrowLeft")$("#prev").click();else if(e.key==="Escape")closeGal()});
+showWaiting();
+document.fonts.load('800 100px Manrope');
+window.__mock={A,draw,pick};
+</script>
+</body>
+</html>

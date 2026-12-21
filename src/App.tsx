@@ -58,7 +58,9 @@ import {
   isAllGuestWeight,
   isDrawDuration,
   latestAward,
+  latestRound,
   MAX_DRAW_SECONDS,
+  MAX_GROUP_SIZE,
   MAX_PARTICIPANTS,
   MIN_DRAW_SECONDS,
   modes,
@@ -66,8 +68,10 @@ import {
   PERFORMANCE_IDS,
   remaining,
   ribbonAwards,
+  roundCount,
   setBandColors,
   setCounts,
+  setGroupSize,
   setPerformance,
   setStandbyStyle,
   setBrightness,
@@ -87,11 +91,16 @@ import { transact, useDrawState } from "./store";
 import { useDrawShow } from "./drawShow/useDrawShow";
 import { ANIMATIONS, supportsDrawShow } from "./drawShow/engine";
 import { animationForAward } from "./drawShow/sequence";
+import { groupAnimationFor, useGroupShow } from "./drawShow/useGroupShow";
 
 // Pick the draw animation once, with the draw, so every screen plays the same one.
+// A group draw picks from the group animations.
 function withAnimation(s: DrawState): DrawState {
   if (!s.pending) return s;
-  const animation = animationForAward(s.pending.award.id, ANIMATIONS.length);
+  const id = s.pending.award.id;
+  const animation = s.pending.group
+    ? groupAnimationFor(id)
+    : animationForAward(id, ANIMATIONS.length);
   return { ...s, pending: { ...s.pending, animation } };
 }
 
@@ -102,8 +111,10 @@ const pageFromHash = (): Page =>
     : window.location.hash === "#history"
       ? "history"
       : "draw";
+// round: every winner of the latest group, cancelled and drawn again together.
 type Confirmation =
-  { type: "reset" } | { type: "cancel"; award: Award; redraw: boolean };
+  | { type: "reset" }
+  | { type: "cancel"; award: Award; redraw: boolean; round?: Award[] };
 const dateTime = (date: string) =>
   new Intl.DateTimeFormat("th-TH", {
     dateStyle: "short",
@@ -328,7 +339,9 @@ function DrawDisplay({
 }) {
   const winner = latestAward(state);
   const { show, fxRef, cardRef, canvasRef } = useDrawShow(state, true);
+  const group = useGroupShow(state);
   const [rolling, setRolling] = useState({ color: "red" as Color, number: 1 });
+  const [rollingGroup, setRollingGroup] = useState<number[]>([]);
   const spinning = Boolean(state.pending);
   useEffect(() => {
     if (!state.pending) return;
@@ -339,13 +352,18 @@ function DrawDisplay({
         : mode === "guests"
           ? ["blue"]
           : (["red", "blue"] as Color[]).filter((c) => state.counts[c] > 0);
-    const tick = () => {
+    const roll = () => {
       const color = colors[Math.floor(Math.random() * colors.length)] ?? "red";
-      setRolling({
+      return {
         color,
         number:
           1 + Math.floor(Math.random() * Math.max(1, state.counts[color])),
-      });
+      };
+    };
+    const size = state.pending.group?.length ?? 0;
+    const tick = () => {
+      setRolling(roll());
+      if (size) setRollingGroup(Array.from({ length: size }, () => roll().number));
     };
     tick();
     const timer = window.setInterval(tick, 75);
@@ -379,6 +397,128 @@ function DrawDisplay({
     : !spinning
       ? winner
       : null;
+
+  // A group draw: its own show, ending in a row of cards. The latest round stays on
+  // the stage as that row until the next draw.
+  const round = latestRound(state);
+  const groupShowing =
+    group.show &&
+    (group.show.phase !== "done" ||
+      state.pending?.award.id === group.show.awards[0].id)
+      ? group.show
+      : null;
+  const groupMode = state.pending
+    ? !!state.pending.group
+    : !!groupShowing || round.length > 1;
+  const groupAnimating = groupShowing?.phase === "draw";
+  const groupRevealed =
+    !!groupShowing &&
+    groupShowing.phase !== "wait" &&
+    groupShowing.phase !== "draw";
+  const groupDrawing = (spinning && !groupRevealed) || groupAnimating;
+  // What the row shows: the show's winners, rolling numbers, or the latest round.
+  const groupRow: { key: string; number: number; band?: BandColor }[] =
+    groupRevealed
+      ? groupShowing.awards.map((a) => ({
+          key: a.id,
+          number: a.number,
+          band: groupShowing.phase === "done" ? awardBand(a) : undefined,
+        }))
+      : spinning
+        ? (state.pending?.group ?? []).map((a, i) => ({
+            key: a.id,
+            number: rollingGroup[i] ?? a.number,
+          }))
+        : round.map((a) => ({ key: a.id, number: a.number, band: awardBand(a) }));
+  const groupBare = groupRevealed && groupShowing.phase !== "done";
+  const groupAnnounced = groupRevealed
+    ? groupShowing.phase === "done"
+      ? groupShowing.awards
+      : null
+    : !spinning
+      ? round
+      : null;
+  const digits = Math.max(3, ...groupRow.map((r) => numberLabel(r.number).length));
+  const groupSize = Math.max(1, groupRow.length);
+  // Sized so the whole row fits on one line of the stage.
+  const groupFontSize = `calc(min(16cqi, ${(88 / (groupSize * (digits * 0.62 + 0.72) + (groupSize - 1) * 0.3)).toFixed(3)}cqi))`;
+  if (groupMode) {
+    return (
+      <div
+        className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${groupDrawing ? "is-spinning" : ""} ${groupAnimating ? "is-animating" : ""} ${groupRow.length ? "has-result" : ""}`}
+      >
+        <div className="display-grain" />
+        <Snowfall contained />
+        <FestiveArt />
+        <div ref={fxRef} className="draw-fx" aria-hidden="true" />
+        <div ref={group.fxRef} className="group-fx" aria-hidden="true" />
+        <canvas ref={canvasRef} className="draw-confetti" aria-hidden="true" />
+        <canvas
+          ref={group.canvasRef}
+          className="draw-confetti"
+          aria-hidden="true"
+        />
+        <div className="display-topline">
+          {groupDrawing && (
+            <span className="live-label">
+              <i />
+              SHARING A LITTLE CHRISTMAS JOY
+            </span>
+          )}
+          <span className="round-label">
+            {groupDrawing ? "กำลังสุ่ม" : `รอบที่ ${roundCount(state)}`}
+          </span>
+        </div>
+        {groupAnimating && (
+          <span className="winner-eyebrow draw-ask">
+            ใครจะเป็นผู้ได้รับรางวัลกลุ่มนี้?
+          </span>
+        )}
+        <div className="display-center" aria-busy={groupDrawing}>
+          {groupAnimating ? null : (
+            <>
+              {groupDrawing && (
+                <span className="winner-eyebrow">
+                  ใครจะเป็นผู้ได้รับรางวัลกลุ่มนี้?
+                </span>
+              )}
+              <div
+                ref={group.rowRef}
+                className="group-row"
+                style={{ "--group-fs": groupFontSize } as CSSProperties}
+              >
+                {groupRow.map((r) => (
+                  <div
+                    key={r.key}
+                    className={`result-card group-card ${groupBare ? "is-bare" : ""}`}
+                  >
+                    <div
+                      className={`winning-number award-number ${groupBare ? "is-bare" : ""}`}
+                      data-testid="winning-number"
+                      data-band={r.band}
+                      style={r.band ? bandStyle(r.band) : undefined}
+                    >
+                      {numberLabel(r.number)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <span className="sr-only" role="status">
+          {groupAnnounced?.length
+            ? `ผู้ได้รับรางวัล ${groupAnnounced
+                .map(
+                  (a) =>
+                    `${groups[a.color].name} ${bandPalette[awardBand(a)].label} หมายเลข ${a.number}`,
+                )
+                .join(", ")} ได้รับ ${groupAnnounced[0].prize}`
+            : "กำลังจับรางวัล"}
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${drawing ? "is-spinning" : ""} ${animating ? "is-animating" : ""} ${result ? "has-result" : ""}`}
@@ -387,7 +527,13 @@ function DrawDisplay({
       <Snowfall contained />
       <FestiveArt />
       <div ref={fxRef} className="draw-fx" aria-hidden="true" />
+      <div ref={group.fxRef} className="group-fx" aria-hidden="true" />
       <canvas ref={canvasRef} className="draw-confetti" aria-hidden="true" />
+      <canvas
+        ref={group.canvasRef}
+        className="draw-confetti"
+        aria-hidden="true"
+      />
       <div className="display-topline">
         {(drawing || !winner) && (
           <span className="live-label">
@@ -398,7 +544,7 @@ function DrawDisplay({
         <span className="round-label">
           {drawing
             ? "กำลังสุ่ม"
-            : `รอบที่ ${activeAwards(state).length + (winner ? 0 : 1)}`}
+            : `รอบที่ ${roundCount(state) + (winner ? 0 : 1)}`}
         </span>
       </div>
       {animating && (
@@ -467,8 +613,15 @@ function RecentAwards({
   const awards = activeAwards(state).reverse();
   const ribbon = ribbonAwards(state);
   const shown = strip ? ribbon.awards : awards;
-  // Round of the first award shown, counting down from there.
-  const firstRound = awards.length - (awards[0] === shown[0] ? 0 : 1);
+  // Each award's round: the winners of one group draw share theirs.
+  const roundOf = new Map<string, number>();
+  let rounds = 0;
+  let lastGroup: string | undefined;
+  for (const award of activeAwards(state)) {
+    if (!award.groupId || award.groupId !== lastGroup) rounds += 1;
+    lastGroup = award.groupId;
+    roundOf.set(award.id, rounds);
+  }
   return (
     <aside
       className={`presentation-history ${strip ? "winners-strip" : ""}`}
@@ -502,7 +655,7 @@ function RecentAwards({
                 <span
                   className={`presentation-history-round ${strip ? "sr-only" : ""}`}
                 >
-                  รอบที่ {firstRound - index}
+                  รอบที่ {roundOf.get(award.id)}
                 </span>
                 <span
                   className="presentation-history-number award-number"
@@ -904,11 +1057,24 @@ function ConfirmDialog({
           "ระบบจะล้างจำนวนผู้เข้าร่วม ผลรางวัล และประวัติทั้งหมด แล้วคืนสี Wristband โหมดจับรางวัล และระยะเวลาแอนิเมชันเป็นค่าเริ่มต้น"
         ) : (
           <>
-            {groups[confirmation.award.color].name} หมายเลข{" "}
-            <strong>{numberLabel(confirmation.award.number)}</strong>{" "}
+            {confirmation.round ? (
+              <>
+                ผู้ได้รับรางวัลทั้ง {confirmation.round.length} คนของรอบนี้ หมายเลข{" "}
+                <strong>
+                  {confirmation.round.map((a) => numberLabel(a.number)).join(", ")}
+                </strong>{" "}
+              </>
+            ) : (
+              <>
+                {groups[confirmation.award.color].name} หมายเลข{" "}
+                <strong>{numberLabel(confirmation.award.number)}</strong>{" "}
+              </>
+            )}
             จะได้รับสิทธิ์กลับเข้าสู่การสุ่ม และผลเดิมจะเก็บไว้ในประวัติพร้อมสถานะยกเลิก
             {confirmation.redraw
-              ? " จากนั้นสุ่มรอบใหม่ด้วยโหมดที่เลือกอยู่ ซึ่งอาจได้หมายเลขเดิมอีกครั้ง"
+              ? confirmation.round
+                ? ` จากนั้นสุ่มใหม่ ${confirmation.round.length} เบอร์ด้วยโหมดที่เลือกอยู่`
+                : " จากนั้นสุ่มรอบใหม่ด้วยโหมดที่เลือกอยู่ ซึ่งอาจได้หมายเลขเดิมอีกครั้ง"
               : ""}
           </>
         )}
@@ -1272,6 +1438,11 @@ export default function App() {
   const changeMode = (mode: Mode) => {
     void run(() => transact((s) => ({ ...s, mode })));
   };
+  const changeGroupSize = (size: number) => {
+    void run(() => transact((s) => setGroupSize(s, size)));
+  };
+  const groupSize = state.groupSize;
+  const round = latestRound(state);
   const saveDuration = () => {
     if (durationValid && durationMs !== state.drawDurationMs) {
       void run(
@@ -1344,21 +1515,24 @@ export default function App() {
       } else {
         const action = confirmation;
         await transact((s) => {
-          const next = cancelAward(s, action.award.id);
-          return action.redraw
-            ? withAnimation(
-                beginDraw(
-                  {
-                    ...next,
-                    prize: action.award.prize,
-                    allGuestWeight: pendingGuestWeight ?? next.allGuestWeight,
-                  },
-                  Date.now(),
-                  randomIndex,
-                  action.award,
-                ),
-              )
-            : next;
+          // A group round is cancelled and drawn again as a whole, with as many winners.
+          const cancelled = action.round ?? [action.award];
+          const next = cancelled.reduce((t, a) => cancelAward(t, a.id), s);
+          if (!action.redraw) return next;
+          const drawn = withAnimation(
+            beginDraw(
+              {
+                ...next,
+                prize: action.award.prize,
+                allGuestWeight: pendingGuestWeight ?? next.allGuestWeight,
+                groupSize: cancelled.length,
+              },
+              Date.now(),
+              randomIndex,
+              action.round ?? action.award,
+            ),
+          );
+          return { ...drawn, groupSize: next.groupSize };
         });
       }
       announce(
@@ -1890,6 +2064,29 @@ export default function App() {
                             {currentMode.description}
                           </p>
                         )}
+                        <p className="field-label" id="group-size-label">
+                          จำนวนรางวัลต่อรอบ
+                        </p>
+                        <div
+                          className="mode-selector group-size-selector"
+                          role="group"
+                          aria-labelledby="group-size-label"
+                        >
+                          {Array.from(
+                            { length: MAX_GROUP_SIZE },
+                            (_, i) => i + 1,
+                          ).map((size) => (
+                            <button
+                              key={size}
+                              className={groupSize === size ? "selected" : ""}
+                              aria-pressed={groupSize === size}
+                              disabled={!!state.pending}
+                              onClick={() => changeGroupSize(size)}
+                            >
+                              {size} เบอร์
+                            </button>
+                          ))}
+                        </div>
                       </div>
                       <div className="draw-submit-row">
                         <button
@@ -1900,7 +2097,7 @@ export default function App() {
                           disabled={
                             busy ||
                             !!state.pending ||
-                            selectedLeft === 0 ||
+                            selectedLeft < groupSize ||
                             !durationValid ||
                             !canDrawWithWeight ||
                             !!storageError
@@ -1908,7 +2105,11 @@ export default function App() {
                         >
                           <Sparkles size={20} />
                           <span>
-                            {state.pending ? "กำลังส่งต่อความสุข..." : "จับรางวัล"}
+                            {state.pending
+                              ? "กำลังส่งต่อความสุข..."
+                              : groupSize > 1
+                                ? `จับรางวัล ${groupSize} เบอร์`
+                                : "จับรางวัล"}
                           </span>
                           {!state.pending && <ArrowRight size={21} />}
                         </button>
@@ -1986,6 +2187,15 @@ export default function App() {
                               กลุ่มนี้ได้รับรางวัลครบแล้ว เปลี่ยนโหมดหรือเพิ่มผู้เข้าร่วม
                             </div>
                           )}
+                        {selectedLeft > 0 &&
+                          selectedLeft < groupSize &&
+                          !state.pending && (
+                            <div className="draw-helper">
+                              <CheckCircle2 size={13} />
+                              สิทธิ์คงเหลือ {selectedLeft} ไม่พอสำหรับ {groupSize}{" "}
+                              เบอร์ ลดจำนวนรางวัลต่อรอบหรือเปลี่ยนโหมด
+                            </div>
+                          )}
                         {winner && (
                           <button
                             className="redraw-link"
@@ -1996,6 +2206,7 @@ export default function App() {
                                 type: "cancel",
                                 award: winner,
                                 redraw: true,
+                                round: round.length > 1 ? round : undefined,
                               })
                             }
                           >

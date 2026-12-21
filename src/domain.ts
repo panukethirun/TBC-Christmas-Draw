@@ -31,6 +31,8 @@ export interface Award {
   mode: Mode;
   drawnAt: string;
   voidedAt?: string;
+  // Winners drawn together in one round share its groupId; a single draw has none.
+  groupId?: string;
 }
 export type AllSplit = "ratio" | "standard";
 export const isAllSplit = (value: unknown): value is AllSplit =>
@@ -47,8 +49,17 @@ export interface DrawState {
   // remaining entrant the same chance, so each group's share follows its size.
   allSplit: AllSplit;
   awards: Award[];
+  // How many winners one press of the draw button picks: 1, or a group of 2–5.
+  groupSize: number;
   // animation: the draw show both screens play for this award (see src/drawShow).
-  pending: { award: Award; revealAt: number; animation?: number } | null;
+  // group: every winner of a group draw, in order (award is the first of them); a
+  // group plays its own set of animations (see src/drawShow/groupEngine.js).
+  pending: {
+    award: Award;
+    revealAt: number;
+    animation?: number;
+    group?: Award[];
+  } | null;
   // A stage performance: the Presentation shows only its backdrop while the Admin
   // window plays the song. Null while the screens show the draw.
   performance: StagePerformance | null;
@@ -124,6 +135,16 @@ export const MIN_DRAW_SECONDS = 0.1;
 export const MAX_DRAW_SECONDS = 60;
 export const DRAW_SECONDS_STEP = 0.001;
 export const MAX_PARTICIPANTS = 100_000;
+export const MAX_GROUP_SIZE = 5;
+export const isGroupSize = (value: unknown): value is number =>
+  Number.isInteger(value) &&
+  (value as number) >= 1 &&
+  (value as number) <= MAX_GROUP_SIZE;
+export function setGroupSize(s: DrawState, groupSize: number): DrawState {
+  if (!isGroupSize(groupSize))
+    throw new Error(`จำนวนรางวัลต่อรอบต้องเป็น 1–${MAX_GROUP_SIZE}`);
+  return s.groupSize === groupSize ? s : { ...s, groupSize };
+}
 export const groups = {
   red: { name: "สมาชิกคริสตจักร", en: "Members" },
   blue: { name: "แขกผู้ร่วมงาน", en: "Guests" },
@@ -147,6 +168,7 @@ export const initialState = (): DrawState => ({
   allGuestWeight: DEFAULT_ALL_GUEST_WEIGHT,
   allSplit: "ratio",
   awards: [],
+  groupSize: 1,
   pending: null,
   performance: null,
   standby: "stable",
@@ -186,25 +208,45 @@ export function isAllGuestWeight(value: unknown): value is number {
 export const activeAwards = (s: DrawState) =>
   s.awards.filter((a) => !a.voidedAt);
 export const latestAward = (s: DrawState) => activeAwards(s).at(-1);
-/** The Presentation ribbon: earlier awards, newest first. The latest award is left out
+/** Every winner a pending draw reserves: the whole group, or its one award. */
+export const pendingAwards = (s: DrawState): Award[] =>
+  s.pending ? (s.pending.group ?? [s.pending.award]) : [];
+/** The winners of the latest round still standing: the latest award, with the rest of
+    its group when it was drawn in one. */
+export function latestRound(s: DrawState): Award[] {
+  const latest = latestAward(s);
+  if (!latest) return [];
+  if (!latest.groupId) return [latest];
+  return activeAwards(s).filter((a) => a.groupId === latest.groupId);
+}
+/** How many rounds have been drawn: a group counts once. */
+export function roundCount(s: DrawState): number {
+  return new Set(activeAwards(s).map((a) => a.groupId ?? a.id)).size;
+}
+/** The Presentation ribbon: earlier awards, newest first. The latest round is left out
     while it stands on the stage, which is until the next draw begins. `more` says
     that further awards follow the `limit` shown. */
 export function ribbonAwards(s: DrawState, limit = 5) {
   const earlier = activeAwards(s)
     .reverse()
-    .slice(s.pending ? 0 : 1);
+    .slice(s.pending ? 0 : latestRound(s).length);
   return { awards: earlier.slice(0, limit), more: earlier.length > limit };
 }
 export function remaining(s: DrawState): Counts {
   const left = { ...s.counts };
   for (const a of activeAwards(s)) left[a.color]--;
-  if (s.pending) left[s.pending.award.color]--;
+  for (const a of pendingAwards(s)) left[a.color]--;
   return left;
 }
-export function eligible(s: DrawState, mode: Mode = s.mode, skip?: string) {
+export function eligible(
+  s: DrawState,
+  mode: Mode = s.mode,
+  skip?: string | Iterable<string>,
+) {
   const used = new Set(activeAwards(s).map(identity));
-  if (s.pending) used.add(identity(s.pending.award));
-  if (skip) used.add(skip);
+  for (const a of pendingAwards(s)) used.add(identity(a));
+  if (typeof skip === "string") used.add(skip);
+  else if (skip) for (const id of skip) used.add(id);
   const pool: { color: Color; number: number }[] = [];
   for (const color of ["red", "blue"] as const) {
     if (
@@ -233,46 +275,69 @@ export function beginDraw(
   s: DrawState,
   now = Date.now(),
   rng = randomIndex,
-  // A redraw passes the winner it just cancelled: they keep their right for later
+  // A redraw passes the winners it just cancelled: they keep their right for later
   // draws but sit this one out, so the redraw cannot land on them again.
-  skipped?: Pick<Award, "color" | "number">,
+  skipped?: Pick<Award, "color" | "number"> | Pick<Award, "color" | "number">[],
 ): DrawState {
   if (s.pending) throw new Error("กำลังสุ่มรางวัล กรุณารอสักครู่");
   if (s.performance) throw new Error("กำลังแสดงอยู่ กรุณากลับไปหน้าจับรางวัลก่อน");
+  const size = isGroupSize(s.groupSize) ? s.groupSize : 1;
   const left = remaining(s);
-  // Skip only someone who could be drawn, and never the last person left.
+  // Skip only people who could be drawn, and never so many that the round cannot fill.
+  const candidates = new Set(eligible(s, "all").map(identity));
+  const skipList = (Array.isArray(skipped) ? skipped : skipped ? [skipped] : [])
+    .map(identity)
+    .filter((id) => candidates.has(id));
   const skip =
-    skipped &&
-    left.red + left.blue > 1 &&
-    eligible(s, "all").some((p) => identity(p) === identity(skipped))
-      ? identity(skipped)
-      : undefined;
-  if (skip) left[skipped!.color]--;
-  let mode = s.mode;
-  if (mode === "all" && s.allSplit !== "standard") {
-    if (left.red > 0 && left.blue > 0) {
-      mode = rng(100) < s.allGuestWeight ? "guests" : "members";
+    skipList.length && left.red + left.blue - skipList.length >= size
+      ? new Set(skipList)
+      : new Set<string>();
+  for (const id of skip) left[id.startsWith("red:") ? "red" : "blue"]--;
+  const picked: { color: Color; number: number }[] = [];
+  for (let i = 0; i < size; i++) {
+    let mode = s.mode;
+    if (mode === "all" && s.allSplit !== "standard") {
+      if (left.red > 0 && left.blue > 0) {
+        mode = rng(100) < s.allGuestWeight ? "guests" : "members";
+      }
     }
+    const taken = [...skip, ...picked.map(identity)];
+    let pool = eligible(s, mode, taken);
+    // In a one-group mode the cancelled winners may be the only ones left in it.
+    if (!pool.length && skip.size) pool = eligible(s, mode, picked.map(identity));
+    if (!pool.length)
+      throw new Error(
+        size > 1 && i > 0
+          ? `สิทธิ์คงเหลือไม่พอสำหรับ ${size} รางวัล กรุณาลดจำนวนรางวัลต่อรอบ เพิ่มผู้เข้าร่วม หรือเปลี่ยนโหมด`
+          : "ไม่มีสิทธิ์คงเหลือในกลุ่มนี้ กรุณาเพิ่มผู้เข้าร่วมหรือเปลี่ยนโหมด",
+      );
+    const participant = pool[rng(pool.length)];
+    picked.push(participant);
+    if (skip.has(identity(participant))) left[participant.color]++;
+    left[participant.color]--;
   }
-  let pool = eligible(s, mode, skip);
-  // In a one-group mode the cancelled winner may be the only one left in it.
-  if (!pool.length && skip) pool = eligible(s, mode);
-  if (!pool.length)
-    throw new Error("ไม่มีสิทธิ์คงเหลือในกลุ่มนี้ กรุณาเพิ่มผู้เข้าร่วมหรือเปลี่ยนโหมด");
-  const participant = pool[rng(pool.length)];
-  const award: Award = {
+  const groupId = size > 1 ? crypto.randomUUID() : undefined;
+  const awards: Award[] = picked.map((participant) => ({
     ...participant,
     bandColor: s.bandColors[participant.color],
     id: crypto.randomUUID(),
     prize: s.prize.trim() || DEFAULT_PRIZE,
     mode: s.mode,
     drawnAt: new Date(now).toISOString(),
+    ...(groupId ? { groupId } : {}),
+  }));
+  return {
+    ...s,
+    pending: {
+      award: awards[0],
+      revealAt: now + s.drawDurationMs,
+      ...(groupId ? { group: awards } : {}),
+    },
   };
-  return { ...s, pending: { award, revealAt: now + s.drawDurationMs } };
 }
 export function finishDraw(s: DrawState, now = Date.now()): DrawState {
   if (!s.pending || now < s.pending.revealAt) return s;
-  return { ...s, pending: null, awards: [...s.awards, s.pending.award] };
+  return { ...s, pending: null, awards: [...s.awards, ...pendingAwards(s)] };
 }
 export function cancelAward(
   s: DrawState,
@@ -297,10 +362,9 @@ export function setCounts(s: DrawState, counts: Counts): DrawState {
       counts[color] > MAX_PARTICIPANTS
     )
       throw new Error("จำนวนผู้เข้าร่วมต้องเป็นจำนวนเต็ม 0–100,000");
-    const assigned = [
-      ...activeAwards(s),
-      ...(s.pending ? [s.pending.award] : []),
-    ].filter((a) => a.color === color);
+    const assigned = [...activeAwards(s), ...pendingAwards(s)].filter(
+      (a) => a.color === color,
+    );
     if (assigned.some((a) => a.number > counts[color]))
       throw new Error(
         `ลดจำนวน${groups[color].name}ไม่ได้ เพราะมีหมายเลขที่ได้รับรางวัลเกินจำนวนนี้`,
@@ -355,7 +419,18 @@ export function parseState(raw: string): DrawState {
   if (s.pending !== null) {
     if (!s.pending || !Number.isFinite(s.pending.revealAt))
       throw new Error("ข้อมูลการสุ่มไม่ถูกต้อง");
-    validate(s.pending.award, true);
+    const group = s.pending.group;
+    if (group !== undefined) {
+      // The group lists its first award as pending.award too: check each person once.
+      if (
+        !Array.isArray(group) ||
+        group.length < 2 ||
+        group.length > MAX_GROUP_SIZE ||
+        group[0]?.id !== s.pending.award?.id
+      )
+        throw new Error("ข้อมูลการสุ่มไม่ถูกต้อง");
+      group.forEach((a) => validate(a, true));
+    } else validate(s.pending.award, true);
   }
   // Fill in settings missing from older saves without changing a reserved draw.
   return {
@@ -376,10 +451,15 @@ export function parseState(raw: string): DrawState {
     performance: isStagePerformance(s.performance) ? s.performance : null,
     standby: isStandbyStyle(s.standby) ? s.standby : "stable",
     brightness: isBrightness(s.brightness) ? s.brightness : 100,
+    groupSize: isGroupSize(s.groupSize) ? s.groupSize : 1,
     // A bad animation choice is dropped, not fatal: the screens pick one themselves.
     pending:
       s.pending && !isAnimationIndex(s.pending.animation)
-        ? { award: s.pending.award, revealAt: s.pending.revealAt }
+        ? {
+            award: s.pending.award,
+            revealAt: s.pending.revealAt,
+            ...(s.pending.group ? { group: s.pending.group } : {}),
+          }
         : s.pending,
   };
 }
