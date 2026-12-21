@@ -939,6 +939,32 @@ function ConfirmDialog({
     </dialog>
   );
 }
+/** The big Play button over the Admin preview, shown while the song is not
+    playing: a performance waits for the Admin to start its song. */
+function PerformancePlay({
+  id,
+  player,
+}: {
+  id: PerformanceId;
+  player: ReturnType<typeof usePerformancePlayer>;
+}) {
+  const mine = player.current === id;
+  if (mine && player.playing) return null;
+  const fresh = !mine || player.ended;
+  const label = !mine ? "เริ่มเพลง" : player.ended ? "เล่นอีกครั้ง" : "เล่นต่อ";
+  return (
+    <div className="performance-play">
+      <button type="button" onClick={() => player.play(id, fresh)}>
+        <span className="performance-play-icon" aria-hidden="true">
+          <Play size={34} fill="currentColor" />
+        </span>
+        <span className="performance-play-label">
+          {label} · <span lang="en">{performances[id].song}</span>
+        </span>
+      </button>
+    </div>
+  );
+}
 function PerformanceControls({
   id,
   player,
@@ -1259,9 +1285,9 @@ export default function App() {
   };
   const startPerformance = (id: PerformanceId) => {
     if (state.pending) return;
-    // Start the song inside the click, so the browser lets it play.
-    if (hasTrack(id)) performer.play(id, true);
-    else performer.stop();
+    // The song waits for the Admin to press Play; only one that is already
+    // playing for another performance stops.
+    performer.stop();
     void run(() => transact((s) => setPerformance(s, id)));
   };
   const changeBrightness = (brightness: number) =>
@@ -1731,11 +1757,17 @@ export default function App() {
                     {onStage ? (
                       <>
                         {hasTrack(onStage.id) ? (
-                          <PerformanceStage
-                            id={onStage.id}
-                            startedAt={onStage.startedAt}
-                            preview
-                          />
+                          <div className="performance-preview">
+                            <PerformanceStage
+                              id={onStage.id}
+                              startedAt={onStage.startedAt}
+                              preview
+                            />
+                            <PerformancePlay
+                              id={onStage.id}
+                              player={performer}
+                            />
+                          </div>
                         ) : (
                           <StandbyCollections
                             value={state.standby}

@@ -680,6 +680,68 @@
 .draw-action-area[hidden] {
   display: none;
 }
+/* A performance waits for the Admin: a big Play button over the preview. */
+.performance-preview {
+  position: relative;
+}
+.performance-play {
+  position: absolute;
+  inset: 0 11px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #04140f66;
+  animation: perf-enter 0.3s ease both;
+}
+.performance-play button {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: #fbf3dc;
+  font: inherit;
+  cursor: pointer;
+}
+.performance-play-icon {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #f1d58f, #c99a3e);
+  color: #10302a;
+  box-shadow:
+    0 8px 24px #0008,
+    0 0 0 6px #f3d69033;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+/* The triangle sits a little right of centre, so it looks centred. */
+.performance-play-icon svg {
+  translate: 3px 0;
+}
+.performance-play button:hover .performance-play-icon {
+  transform: scale(1.06);
+  box-shadow:
+    0 10px 28px #0009,
+    0 0 0 9px #f3d69044;
+}
+.performance-play button:active .performance-play-icon {
+  transform: scale(0.97);
+}
+.performance-play button:focus-visible {
+  outline: 2px solid #f3d690;
+  outline-offset: 2px;
+}
+.performance-play-label {
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: 0 1px 6px #000a;
+}
 .performance-controls {
   display: grid;
   gap: 12px;
