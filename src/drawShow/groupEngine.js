@@ -320,8 +320,8 @@ const lantern=()=>{const id="lan"+ ++lanId;
 <g class="lan-fire"><ellipse cx="50" cy="128" rx="9" ry="7" fill="#ffb347" opacity=".45"/><rect x="45" y="125" width="10" height="5" rx="1.5" fill="#8a4a1e"/><path d="M50 117c3 4 5 6 4 9-1 2-7 2-8 0-1-3 1-5 4-9Z" fill="#ffe7a8"/><path d="M50 120c1.6 2.2 2.4 3.4 2 5-.6 1-3.4 1-4 0-.4-1.6.4-2.8 2-5Z" fill="#fffbe9"/></g></svg>`};
 def("lanterns","ปล่อยโคมลอย","ท้องฟ้ายามค่ำ โคมลอยดวงเล็กๆ ลอยอยู่ไกลๆ แล้วโคมยี่เป็งดวงใหญ่ค่อยๆ ลอยขึ้นจากด้านล่างทีละดวง แต่ละดวงมีหมายเลขผู้ได้รับรางวัลเขียนไว้ โยกเบาๆ ไปตามลม แล้วลอยนิ่งเรียงกันกลางฟ้า","one","lightup","glitter",async c=>{
   const {W,H,SH,D,texts,cols,rows}=c;
-  const Lw=Math.min(W*.8/cols*.5,SH*(rows>1?.3:.48)/1.4),Lh=Lw*1.4,GX=Math.min(W*.82/cols,Lw*1.9);
-  const YS=rows>1?[H*.32,H*.66]:[H*.48];
+  const Lw=Math.min(W*.88/cols*.64,H*(rows>1?.38:.6)/1.4),Lh=Lw*1.4,GX=Math.min(W*.9/cols,Lw*1.5);
+  const YS=rows>1?[H*.35,H*.74]:[H*.52];
   const dim=c.el("i","spk-dim");dim.animate([{opacity:0},{opacity:.6,offset:.12},{opacity:.6,offset:.9},{opacity:.25}],{duration:D,fill:"forwards"});
   // Far-off lanterns drifting up behind, small and soft.
   const {g}=c.canvas(),far=Array.from({length:18},()=>({x:rand(.04,.96)*W,y:rand(.12,1.1)*H,s:rand(.01,.026)*W,v:rand(.02,.045)*H,ph:rand(0,6)}));
@@ -1310,28 +1310,40 @@ async function colorizeOne(card, number, band, ink, kind) {
       break;
     }
     case "polish": {
-      // A cloth wipes across and leaves the colour behind it, then a shine runs over.
+      // Freshly polished glass: a glint flashes over the card and the colour comes up
+      // in the same flash, then a second, smaller shine runs across it.
       const l = layer(),
-        cl = cx("cwipe");
-      const edge = (x) => `polygon(-40% 0,${x}% 0,${x - 25}% 100%,-40% 100%)`;
-      l.style.clipPath = edge(-30);
-      cl.animate(
-        [
-          { transform: "translate(-120%,-60%) rotate(-12deg)", opacity: 0 },
-          { transform: "translate(-30%,-30%) rotate(8deg)", opacity: 1, offset: 0.2 },
-          { transform: "translate(40%,-55%) rotate(-8deg)", opacity: 1, offset: 0.55 },
-          { transform: "translate(110%,-35%) rotate(10deg)", opacity: 1, offset: 0.85 },
-          { transform: "translate(160%,-50%) rotate(0deg)", opacity: 0 },
-        ],
-        { duration: 600, easing: "ease-in-out", fill: "forwards" },
+        sh = cx("cshine");
+      card.animate(
+        [{ filter: "brightness(1)" }, { filter: "brightness(2) drop-shadow(0 0 .25em #fff)", offset: 0.25 }, { filter: "none" }],
+        { duration: 700, easing: "ease-out" },
       );
-      await l.animate([{ clipPath: edge(-30) }, { clipPath: edge(140) }], { duration: 560, delay: 60, easing: "ease-in-out", fill: "forwards" }).finished;
-      sparks(6, "#ffffff");
-      const sh = cx("cshine");
-      await sh.animate(
+      sh.animate(
         [
           { transform: "translateX(-40%) skewX(-20deg)", opacity: 0 },
-          { opacity: 1, offset: 0.3 },
+          { opacity: 1, offset: 0.2 },
+          { transform: "translateX(560%) skewX(-20deg)", opacity: 0 },
+        ],
+        { duration: 460, easing: "ease-in-out", fill: "forwards" },
+      );
+      for (const [x, y, d] of [[82, 18, 0], [16, 78, 120], [60, 85, 240]]) {
+        const st = cx("cstar", "✦");
+        st.style.cssText += `left:${x}%;top:${y}%`;
+        st.animate(
+          [
+            { transform: "translate(-50%,-50%) scale(0) rotate(0deg)", opacity: 1 },
+            { transform: "translate(-50%,-50%) scale(1.4) rotate(45deg)", opacity: 1, offset: 0.4 },
+            { transform: "translate(-50%,-50%) scale(0) rotate(90deg)", opacity: 0 },
+          ],
+          { duration: 520, delay: d, fill: "both" },
+        );
+      }
+      await l.animate([{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1 }], { duration: 420, easing: "ease-out", fill: "forwards" }).finished;
+      const sh2 = cx("cshine");
+      await sh2.animate(
+        [
+          { transform: "translateX(-40%) skewX(-20deg)", opacity: 0 },
+          { opacity: 0.8, offset: 0.3 },
           { transform: "translateX(560%) skewX(-20deg)", opacity: 0 },
         ],
         { duration: 520, easing: "ease-in-out", fill: "forwards" },
@@ -1363,7 +1375,8 @@ const COLOR_EFFECTS = ["burst", "shutter", "sparkle", "ripple", "drip", "split",
 export const groupColorPlanFor = (round, index) => ({
   kind: SCENE_COLOR.includes(A[index]?.effect) ? A[index].effect : COLOR_EFFECTS[(round + Math.floor(round / COLOR_EFFECTS.length)) % COLOR_EFFECTS.length],
   // Photos develop in the order they were taken, so that scene always goes one by one.
-  together: A[index]?.effect === "develop" ? false : round % 2 === 0,
+  // and the polished window always shines all at once.
+  together: A[index]?.effect === "develop" ? false : A[index]?.effect === "polish" ? true : round % 2 === 0,
 });
 /** Forms each card in its own band colour: all at the same moment, or one by one
     from the left, each starting as the one before is nearly done. */

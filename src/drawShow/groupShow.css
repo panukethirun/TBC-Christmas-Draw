@@ -82,17 +82,6 @@
     0 0 0.2em #ffd76e,
     0 0 0.5em #ffd76e;
 }
-.group-card .cx.cwipe {
-  left: 0;
-  top: 50%;
-  width: 0.9em;
-  height: 0.75em;
-  border-radius: 45% 55% 50% 50%;
-  background:
-    linear-gradient(170deg, #8fcaf0, transparent 45%),
-    repeating-linear-gradient(-10deg, #3f93d1 0 0.1em, #357fb8 0.1em 0.16em);
-  box-shadow: 0 0.06em 0.14em #0006;
-}
 .group-card .cx.cshine {
   left: 0;
   top: -10%;
