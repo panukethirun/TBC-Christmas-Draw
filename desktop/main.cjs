@@ -121,6 +121,13 @@ function createWindow(presentation = false) {
     else adminWindow = null;
   });
   window.on("page-title-updated", (event) => event.preventDefault());
+  // Tell the page whenever fullscreen changes (its button, F11 or Esc) so the icon follows.
+  const sendFullscreen = () => {
+    if (!window.isDestroyed())
+      window.webContents.send("noel:fullscreen-changed", window.isFullScreen());
+  };
+  window.on("enter-full-screen", sendFullscreen);
+  window.on("leave-full-screen", sendFullscreen);
   window.webContents.on("will-navigate", (event, url) => {
     if (!isAppURL(url)) event.preventDefault();
   });
@@ -169,6 +176,10 @@ if (!app.requestSingleInstanceLock()) {
         if (!window || !isAppURL(event.sender.getURL()))
           throw new Error("ไม่อนุญาตให้ควบคุมหน้าต่างนี้");
         return toggleFullscreen(window);
+      });
+      ipcMain.handle("noel:is-fullscreen", (event) => {
+        const window = BrowserWindow.fromWebContents(event.sender);
+        return Boolean(window && window.isFullScreen());
       });
       protocol.handle("app", async (request) => {
         const file = resolveAsset(request.url, bundleRoot);

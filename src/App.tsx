@@ -15,18 +15,18 @@ import {
   CheckCircle2,
   CircleHelp,
   Clock3,
-  Expand,
   Gift,
   History,
   LayoutDashboard,
   ListFilter,
+  Maximize2,
+  Minimize2,
   Monitor,
   Music as MusicIcon,
   Pause,
   Play,
   RotateCcw,
   Search,
-  Settings2,
   ShieldCheck,
   Sparkles,
   Users,
@@ -1571,6 +1571,28 @@ export default function App() {
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [busy, setBusy] = useState(false);
   const [fullscreenBusy, setFullscreenBusy] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(
+    () =>
+      typeof document !== "undefined" && Boolean(document.fullscreenElement),
+  );
+  useEffect(() => {
+    const desktop = window.churchDesktop;
+    if (desktop?.onFullscreenChange) {
+      let live = true;
+      void desktop
+        .isFullscreen?.()
+        .then((value) => live && setIsFullscreen(value));
+      const stop = desktop.onFullscreenChange(setIsFullscreen);
+      return () => {
+        live = false;
+        stop();
+      };
+    }
+    const sync = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
   const [toast, setToast] = useState<{ text: string; error: boolean } | null>(
     null,
   );
@@ -2109,24 +2131,14 @@ export default function App() {
           standbyStyle={state.standby}
         />
         <footer className="presentation-footer">
-          <a
-            href="/"
-            className="icon-button light"
-            target="_blank"
-            rel="noreferrer"
-            title="เปิด Admin Control"
-            aria-label="เปิด Admin Control"
-          >
-            <Settings2 size={18} />
-          </a>
           <button
             className="icon-button light"
             onClick={fullscreen}
             disabled={fullscreenBusy}
-            title="สลับเต็มจอ"
-            aria-label="สลับเต็มจอ"
+            title={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
+            aria-label={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
           >
-            <Expand size={21} />
+            {isFullscreen ? <Minimize2 size={21} /> : <Maximize2 size={21} />}
           </button>
         </footer>
         {state.brightness < 100 && (
@@ -2221,24 +2233,14 @@ export default function App() {
           </div>
         </main>
         <footer className="presentation-footer">
-          <a
-            href="/"
-            className="icon-button light"
-            target="_blank"
-            rel="noreferrer"
-            title="เปิด Admin Control"
-            aria-label="เปิด Admin Control"
-          >
-            <Settings2 size={18} />
-          </a>
           <button
             className="icon-button light"
             onClick={fullscreen}
             disabled={fullscreenBusy}
-            title="สลับเต็มจอ"
-            aria-label="สลับเต็มจอ"
+            title={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
+            aria-label={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
           >
-            <Expand size={21} />
+            {isFullscreen ? <Minimize2 size={21} /> : <Maximize2 size={21} />}
           </button>
         </footer>
         {state.brightness < 100 && (

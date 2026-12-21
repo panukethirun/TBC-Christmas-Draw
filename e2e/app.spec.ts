@@ -557,11 +557,11 @@ test("fullscreen and large wristband numbers fit a mobile presentation", async (
   page,
 }) => {
   await page.goto("/presentation");
-  await page.getByRole("button", { name: "สลับเต็มจอ" }).click();
+  await page.getByRole("button", { name: "ขยายเต็มจอ" }).click();
   await expect
     .poll(() => page.evaluate(() => Boolean(document.fullscreenElement)))
     .toBe(true);
-  await page.getByRole("button", { name: "สลับเต็มจอ" }).click();
+  await page.getByRole("button", { name: "ย่อจากเต็มจอ" }).click();
   await expect
     .poll(() => page.evaluate(() => Boolean(document.fullscreenElement)))
     .toBe(false);

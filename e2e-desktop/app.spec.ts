@@ -154,11 +154,11 @@ test("desktop plays the bundled track in Admin and opens one dedicated Presentat
     .click();
   expect(app.windows()).toHaveLength(2);
   const nativeScreen = await app.browserWindow(screen);
-  await screen.getByRole("button", { name: "สลับเต็มจอ" }).click();
+  await screen.getByRole("button", { name: "ขยายเต็มจอ" }).click();
   await expect
     .poll(() => nativeScreen.evaluate((window) => window.isFullScreen()))
     .toBe(true);
-  await screen.getByRole("button", { name: "สลับเต็มจอ" }).click();
+  await screen.getByRole("button", { name: "ย่อจากเต็มจอ" }).click();
   await expect
     .poll(() => nativeScreen.evaluate((window) => window.isFullScreen()))
     .toBe(false);
