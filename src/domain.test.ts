@@ -5,6 +5,7 @@ import {
   beginDraw,
   cancelAward,
   DRAW_DURATION,
+  GROUP_DRAW_MS,
   eligible,
   exportCSV,
   finishDraw,
@@ -567,9 +568,11 @@ describe("group draws", () => {
     expect(new Set(g.map(identity)).size).toBe(5);
     expect(new Set(g.map((a) => a.groupId)).size).toBe(1);
     expect(g[0].groupId).toBeTruthy();
+    // A group runs its own fixed time, whatever the single-draw setting.
+    expect(s.pending!.revealAt).toBe(1000 + GROUP_DRAW_MS);
     expect(remaining(s).red + remaining(s).blue).toBe(2);
     expect(eligible(s).some((p) => g.some((a) => identity(a) === identity(p)))).toBe(false);
-    const done = finishDraw(s, 1000 + DRAW_DURATION);
+    const done = finishDraw(s, 1000 + GROUP_DRAW_MS);
     expect(activeAwards(done)).toHaveLength(5);
     expect(latestRound(done).map((a) => a.id)).toEqual(g.map((a) => a.id));
     expect(roundCount(done)).toBe(1);
@@ -588,12 +591,15 @@ describe("group draws", () => {
   });
   it("leaves the whole latest group out of the ribbon while it is on the stage", () => {
     let s = finishDraw(beginDraw(populated(4, 3), 0, () => 0), DRAW_DURATION);
-    s = finishDraw(beginDraw(group(s, 3), 0), DRAW_DURATION);
+    s = finishDraw(beginDraw(group(s, 3), 0), GROUP_DRAW_MS);
     expect(ribbonAwards(s).awards).toHaveLength(1);
     expect(roundCount(s)).toBe(2);
   });
   it("redraws a group without the winners it cancelled", () => {
-    let s = finishDraw(beginDraw(group(populated(6, 0), 3), 0), DRAW_DURATION);
+    let s = finishDraw(
+      beginDraw(group(populated(6, 0), 3), 0),
+      GROUP_DRAW_MS,
+    );
     const old = latestRound(s);
     for (const a of old) s = cancelAward(s, a.id);
     const next = beginDraw(s, 0, randomIndex, old);

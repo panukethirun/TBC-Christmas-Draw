@@ -26,9 +26,15 @@
 /* ---------- the result row: one card per winner, the single result card's look ---------- */
 .group-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: calc(var(--group-fs) * 0.3);
+}
+/* 4 or 5 winners: the row breaks here into two lines. */
+.group-row .group-break {
+  flex-basis: 100%;
+  height: 0;
 }
 .group-row .group-card > .winning-number {
   font-size: var(--group-fs);
@@ -81,7 +87,12 @@
   width: 0.8em;
   height: 0.8em;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--band) 58%, #fff4 59% 64%, var(--band) 65%);
+  background: radial-gradient(
+    circle,
+    var(--band) 58%,
+    #fff4 59% 64%,
+    var(--band) 65%
+  );
   display: grid;
   place-items: center;
   box-shadow: 0 0.06em 0.16em #0008;
@@ -107,232 +118,1265 @@
 }
 
 /* ---------- scenes ----------
-   Copied from src/drawShow/drawShow.css (flap, train, stockings) so the group versions
+   Copied from src/drawShow/drawShow.css so the group versions
    look exactly like the single-number ones; group-only rules follow each block. */
-.group-fx .fx-c{position:absolute;inset:17% 0 7% 0;display:grid;place-items:center}
-.group-fx .locked-flash{animation:gfx-lockFlash .5s ease-out}
-@keyframes gfx-lockFlash{0%{filter:brightness(2.2);transform:scale(1.18)}100%{filter:none;transform:none}}
-
-/* split-flap (from flap) */
-.group-fx .flap-board{padding:.16em .2em .2em;background:#0d1c17;border-radius:.12em;box-shadow:0 .1em .4em #0009,inset 0 0 0 .02em #d8bc8355}
-.group-fx .flap-head{display:flex;justify-content:space-between;font-size:.12em;letter-spacing:.3em;color:#d8bc83;margin:0 .3em .6em}
-.group-fx .flap-row{display:flex;gap:.08em;perspective:4em}
-.group-fx .flap{position:relative;width:.82em;height:1.16em;font-weight:800;color:#f5ecd2}
-.group-fx .flap .h{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#1d2f29;backface-visibility:hidden}
-.group-fx .flap .t{top:0;border-radius:.08em .08em 0 0;transform-origin:50% 100%;background:linear-gradient(#26392f,#1f3029)}
-.group-fx .flap .b{bottom:0;border-radius:0 0 .08em .08em;transform-origin:50% 0;background:linear-gradient(#1a2b25,#16251f)}
-.group-fx .flap .b.f{transform:rotateX(90deg)}
-.group-fx .flap span{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;line-height:1}
-.group-fx .flap .t span{top:0}.group-fx .flap .b span{bottom:0}
-.group-fx .flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:.02em;background:#000a;z-index:3}
-.group-fx .flap.locked{filter:drop-shadow(0 0 .12em #ffd76e88)}
-.group-fx .flap.locked .h{color:#ffe3a1}
-/* group: a departures board, one row per number */
-.group-fx .dep-head{font-size:.13em;margin-bottom:.9em}
-.group-fx .dep-cols{display:grid;grid-template-columns:var(--cols);column-gap:.12em;margin:0 .03em .25em}
-.group-fx .dep-cols span{font-size:.12em;letter-spacing:.28em;color:#8fa58f}
-.group-fx .dep-cols span:last-child{text-align:right;padding-right:.3em}
-.group-fx .dep-cols span:first-child{padding-left:.2em}
-.group-fx .dep-row{display:grid;grid-template-columns:var(--cols);column-gap:.12em;align-items:center;padding:.06em .03em;border-top:.012em solid #d8bc8322}
-.group-fx .dep-row:first-of-type{border-top:0}
-.group-fx .dep-no{font-size:.2em;font-weight:700;letter-spacing:.12em;color:#d8bc83;padding-left:.2em}
-.group-fx .dep-to{font-size:.17em;font-weight:700;letter-spacing:.16em;color:#c9d6c4;white-space:nowrap}
-.group-fx .dep-st{font-size:.17em;font-weight:800;letter-spacing:.14em;color:#8fa58f;white-space:nowrap;text-align:right;padding-right:.3em}
-.group-fx .dep-st.go{color:#ffe3a1}
-
-/* toy train (from train) */
-.group-fx .trainw{position:relative;padding-bottom:.12em}
-.group-fx .trainw .rail{position:absolute;left:-60vw;right:-60vw;bottom:0;height:.1em;background:linear-gradient(#a9875a 0 35%,transparent 35%),repeating-linear-gradient(90deg,#6b4a2b 0 .06em,transparent .06em .22em)}
-.group-fx .train{display:flex;align-items:flex-end;gap:.06em;position:relative}
-.group-fx .wag{position:relative;width:1em;height:.42em;margin-bottom:.1em;background:linear-gradient(#2f6b52,#1f5a44);border-radius:.05em;box-shadow:inset 0 -.04em 0 #d8bc83,inset 0 .04em 0 #d8bc8380}
-.group-fx .crate{position:absolute;left:.09em;right:.09em;bottom:.36em;height:.74em;background:#f4ecd6;border-radius:.05em;box-shadow:0 .03em .06em #0006,inset 0 0 0 .025em #d8bc83;display:grid;place-items:center}
-.group-fx .crate b{font:800 .6em/1 Manrope,sans-serif;color:#163e33;opacity:.45}
-.group-fx .crate b.on{opacity:1}
-.group-fx .whl{position:absolute;bottom:-.12em;width:.24em;height:.24em;border-radius:50%;background:repeating-conic-gradient(#d8bc83 0 14deg,#262a28 14deg 90deg);box-shadow:0 0 0 .03em #d8bc83}
-.group-fx .whl.l{left:.12em}.group-fx .whl.r{right:.12em}.group-fx .whl.m{left:.6em}
-.group-fx .eng{position:relative;width:1.35em;height:.95em;margin-bottom:.1em}
-.group-fx .eng .cab{position:absolute;left:0;bottom:0;width:.5em;height:.95em;background:linear-gradient(#2f6b52,#1f5a44);border-radius:.06em .06em .02em .02em;box-shadow:inset 0 0 0 .025em #d8bc83}
-.group-fx .eng .cab b{position:absolute;left:.1em;top:.12em;width:.3em;height:.25em;background:#ffe7a8;border-radius:.03em}
-.group-fx .eng .boil{position:absolute;left:.46em;bottom:0;width:.86em;height:.55em;background:linear-gradient(#3a7d60,#1f5a44);border-radius:0 .27em .27em 0;box-shadow:inset 0 0 0 .025em #d8bc83}
-.group-fx .eng .chim{position:absolute;left:.95em;bottom:.53em;width:.17em;height:.28em;background:#163e33;border-radius:.04em .04em 0 0;box-shadow:0 -.03em 0 #d8bc83}
-.group-fx .eng .lamp{position:absolute;right:-.05em;bottom:.2em;width:.12em;height:.12em;border-radius:50%;background:#ffe7a8;box-shadow:0 0 .2em #ffe7a8}
-.group-fx .puff{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(#ffffffd8,#ffffff00 70%);pointer-events:none}
-/* group: a long wagon per number, its crate wrapped as a present */
-.group-fx .wag.long{width:1.9em}
-.group-fx .wag.long .whl.m{left:.83em}
-.group-fx .crate.gift{left:.1em;right:.1em;height:.8em}
-.group-fx .crate.gift::before{content:"";position:absolute;left:50%;top:-.13em;width:.34em;height:.15em;translate:-50% 0;
-  background:radial-gradient(ellipse at 28% 60%,#d8bc83 0 .07em,transparent .075em),radial-gradient(ellipse at 72% 60%,#d8bc83 0 .07em,transparent .075em),radial-gradient(circle at 50% 75%,#b8964f 0 .035em,transparent .04em)}
-.group-fx .crate.gift b{font-size:.62em}
-.group-fx .wag.last{border-radius:.05em .05em .05em .12em}
+.group-fx .fx-c {
+  position: absolute;
+  inset: 17% 0 7% 0;
+  display: grid;
+  place-items: center;
+}
+.group-fx .locked-flash {
+  animation: gfx-lockFlash 0.5s ease-out;
+}
+@keyframes gfx-lockFlash {
+  0% {
+    filter: brightness(2.2);
+    transform: scale(1.18);
+  }
+  100% {
+    filter: none;
+    transform: none;
+  }
+}
 
 /* stockings (from stockings) */
-.group-fx .stk{position:relative;display:flex;flex-direction:column;align-items:center}
-.group-fx .mantel{width:calc(100% + 1.2em);height:.22em;background:linear-gradient(#8a5a33,#5e3b1f);border-radius:.04em;box-shadow:0 .06em .12em #0007;position:relative;z-index:1}
-.group-fx .mantel::after{content:"";position:absolute;left:.2em;right:.2em;top:.16em;height:.12em;background:radial-gradient(circle,#ffe7a8 0 .03em,#ffe7a800 .05em) 0 0/.32em .12em repeat-x;filter:drop-shadow(0 0 .04em #ffd76e)}
-.group-fx .stk-row{display:flex;gap:.15em;padding:0 .3em}
-.group-fx .stc{position:relative;width:1em;display:flex;flex-direction:column;align-items:center}
-.group-fx .stc .hook{display:block;width:.03em;height:.12em;background:#d8bc83}
-.group-fx .sock{width:1em;height:1.56em;transform-origin:45% 0}
-.group-fx .sock svg{width:100%;height:100%;display:block;filter:drop-shadow(0 .04em .06em #0006)}
-.group-fx .stag{position:absolute;left:50%;top:38%;z-index:2;opacity:0;background:#f4ecd6;color:#163e33;font:800 .78em/1.1 Manrope,sans-serif;padding:.05em .22em;border-radius:.12em;box-shadow:0 .06em .14em #0007,inset 0 0 0 .03em #d8bc83}
+.group-fx .stk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.group-fx .mantel {
+  width: calc(100% + 1.2em);
+  height: 0.22em;
+  background: linear-gradient(#8a5a33, #5e3b1f);
+  border-radius: 0.04em;
+  box-shadow: 0 0.06em 0.12em #0007;
+  position: relative;
+  z-index: 1;
+}
+.group-fx .mantel::after {
+  content: "";
+  position: absolute;
+  left: 0.2em;
+  right: 0.2em;
+  top: 0.16em;
+  height: 0.12em;
+  background: radial-gradient(circle, #ffe7a8 0 0.03em, #ffe7a800 0.05em) 0
+    0/0.32em 0.12em repeat-x;
+  filter: drop-shadow(0 0 0.04em #ffd76e);
+}
+.group-fx .stk-row {
+  display: flex;
+  gap: 0.15em;
+  padding: 0 0.3em;
+}
+.group-fx .stc {
+  position: relative;
+  width: 1em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.group-fx .stc .hook {
+  display: block;
+  width: 0.03em;
+  height: 0.12em;
+  background: #d8bc83;
+}
+.group-fx .sock {
+  width: 1em;
+  height: 1.56em;
+  transform-origin: 45% 0;
+}
+.group-fx .sock svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0.04em 0.06em #0006);
+}
+.group-fx .stag {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: 2;
+  opacity: 0;
+  background: #f4ecd6;
+  color: #163e33;
+  font:
+    800 0.78em/1.1 Manrope,
+    sans-serif;
+  padding: 0.05em 0.22em;
+  border-radius: 0.12em;
+  box-shadow:
+    0 0.06em 0.14em #0007,
+    inset 0 0 0 0.03em #d8bc83;
+}
 /* group: a wider peg for each stocking that holds a whole number */
-.group-fx .stc.wide{width:1.75em}
-.group-fx .stc.wide .stag{font-size:.6em;white-space:nowrap}
+.group-fx .stc.wide {
+  width: 1.75em;
+}
+.group-fx .stc.wide .stag {
+  font-size: 0.6em;
+  white-space: nowrap;
+}
 /* bare number in a scene (from the app) */
-.group-fx .card{display:inline-block;font-weight:800;line-height:1.1;letter-spacing:.015em;padding:.1em .36em .13em;border-radius:clamp(12px,2cqi,26px);font-variant-numeric:tabular-nums;white-space:nowrap}
-.group-fx .card.bare{background:none;border-color:transparent;box-shadow:none;color:#fff6dd;text-shadow:0 .03em .08em #0009}
-.group-fx .card.paper{background:#f4ecd6;color:#163e33;text-shadow:none;box-shadow:0 12px 28px #061f1a4d,inset 0 0 0 .02em #d8bc83}
+.group-fx .card {
+  display: inline-block;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.015em;
+  padding: 0.1em 0.36em 0.13em;
+  border-radius: clamp(12px, 2cqi, 26px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.group-fx .card.bare {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: #fff6dd;
+  text-shadow: 0 0.03em 0.08em #0009;
+}
+.group-fx .card.paper {
+  background: #f4ecd6;
+  color: #163e33;
+  text-shadow: none;
+  box-shadow:
+    0 12px 28px #061f1a4d,
+    inset 0 0 0 0.02em #d8bc83;
+}
 
 /* gift (from gift) */
-.group-fx .gift{position:relative;width:var(--s);height:var(--s)}
-.group-fx .gift-rays{position:absolute;left:50%;top:40%;width:260%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#ffe7a733 0 8deg,transparent 8deg 22deg);border-radius:50%;mask:radial-gradient(closest-side,#000 30%,transparent);opacity:0}
-.group-fx .gift-body{position:absolute;inset:0;transform-origin:50% 100%}
-.group-fx .gift-box{position:absolute;left:9%;right:9%;bottom:0;height:60%;background:linear-gradient(90deg,#5e4326,#8a6a3e 40%,#5e4326);border-radius:6px;z-index:2;box-shadow:0 18px 40px #0007}
-.group-fx .gift-lid{position:absolute;left:4%;right:4%;top:28%;height:15%;background:linear-gradient(#9a7a4a,#6a4e2c);border-radius:6px;z-index:3;box-shadow:0 6px 10px #0005}
-.group-fx .rib{position:absolute;left:50%;top:0;bottom:0;width:14%;transform:translateX(-50%);background:linear-gradient(90deg,#b89048,#f1d79a,#b89048)}
-.group-fx .bow{position:absolute;left:50%;bottom:92%;width:56%;height:62%;transform:translateX(-50%)}
-.group-fx .bow b{position:absolute;bottom:0;width:50%;height:100%;border:.6em solid #e2c17a;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
-.group-fx .bow b:first-child{left:0;transform:rotate(-28deg);transform-origin:100% 100%}
-.group-fx .bow b:last-child{right:0;transform:rotate(28deg);transform-origin:0 100%}
-.group-fx .gift-card{position:absolute;left:50%;top:62%;z-index:1;translate:-50% -50%}
-.group-fx .gift-row{display:flex;align-items:flex-end}
+.group-fx .gift {
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+}
+.group-fx .gift-rays {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 260%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(
+    #ffe7a733 0 8deg,
+    transparent 8deg 22deg
+  );
+  border-radius: 50%;
+  mask: radial-gradient(closest-side, #000 30%, transparent);
+  opacity: 0;
+}
+.group-fx .gift-body {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+.group-fx .gift-box {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: 0;
+  height: 60%;
+  background: linear-gradient(90deg, #5e4326, #8a6a3e 40%, #5e4326);
+  border-radius: 6px;
+  z-index: 2;
+  box-shadow: 0 18px 40px #0007;
+}
+.group-fx .gift-lid {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 28%;
+  height: 15%;
+  background: linear-gradient(#9a7a4a, #6a4e2c);
+  border-radius: 6px;
+  z-index: 3;
+  box-shadow: 0 6px 10px #0005;
+}
+.group-fx .rib {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #b89048, #f1d79a, #b89048);
+}
+.group-fx .bow {
+  position: absolute;
+  left: 50%;
+  bottom: 92%;
+  width: 56%;
+  height: 62%;
+  transform: translateX(-50%);
+}
+.group-fx .bow b {
+  position: absolute;
+  bottom: 0;
+  width: 50%;
+  height: 100%;
+  border: 0.6em solid #e2c17a;
+  border-radius: 50% 50% 50% 50%/60% 60% 40% 40%;
+}
+.group-fx .bow b:first-child {
+  left: 0;
+  transform: rotate(-28deg);
+  transform-origin: 100% 100%;
+}
+.group-fx .bow b:last-child {
+  right: 0;
+  transform: rotate(28deg);
+  transform-origin: 0 100%;
+}
+.group-fx .gift-card {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  z-index: 1;
+  translate: -50% -50%;
+}
+.group-fx .gift-row {
+  display: flex;
+  align-items: flex-end;
+}
 /* group: every other box green, so the row reads as a pile of presents */
-.group-fx .gift:nth-child(even) .gift-box{background:linear-gradient(90deg,#1f5a44,#2f7a5c 40%,#1f5a44)}
-.group-fx .gift:nth-child(even) .gift-lid{background:linear-gradient(#3a7d60,#1f5a44)}
+.group-fx .gift:nth-child(even) .gift-box {
+  background: linear-gradient(90deg, #1f5a44, #2f7a5c 40%, #1f5a44);
+}
+.group-fx .gift:nth-child(even) .gift-lid {
+  background: linear-gradient(#3a7d60, #1f5a44);
+}
 
 /* candles (from candles) */
-.group-fx .dimmer{position:absolute;inset:0;background:#03100cc4;opacity:0}
-.group-fx .candles{display:flex;gap:.9em;align-items:flex-end}
-.group-fx .cand{display:flex;flex-direction:column;align-items:center;position:relative}
-.group-fx .cdig{font-weight:800;font-size:2.3em;line-height:1;color:#f5e6c71f;margin-bottom:.15em;transition:color .5s,text-shadow .5s}
-.group-fx .lit .cdig{color:#fff3d6;text-shadow:0 0 .15em #ffb347,0 0 .5em #ffb34799}
-.group-fx .cflame{position:relative;width:.5em;height:.9em;opacity:0;transition:opacity .35s}
-.group-fx .lit .cflame{opacity:1}
-.group-fx .cflame i{position:absolute;inset:0;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 70%,#fff 0,#ffe9a8 25%,#ffb347 55%,#ff7a1a00 72%);animation:gfx-flicker .12s infinite alternate;transform-origin:50% 90%}
-.group-fx .cflame::after{content:"";position:absolute;left:50%;top:50%;width:5em;height:5em;translate:-50% -50%;background:radial-gradient(circle,#ffcf7a3d,transparent 60%);pointer-events:none}
-@keyframes gfx-flicker{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.92,1.08) rotate(2deg)}}
-.group-fx .cbody{width:1em;background:linear-gradient(90deg,#d9cfb8,#fff8ea 40%,#cfc3a8);border-radius:.12em .12em .05em .05em;position:relative}
-.group-fx .cand:nth-child(even) .cbody{background:linear-gradient(90deg,#a8864a,#d8bc83 40%,#96753c)}
-.group-fx .cbody::before{content:"";position:absolute;left:50%;top:-.22em;width:.06em;height:.24em;background:#3a2a1a;translate:-50% 0}
-.group-fx .cbase{width:1.5em;height:.28em;background:linear-gradient(#e7c98a,#9c7a3b);border-radius:.14em}
-.group-fx .cspark{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd76e 50%,#ffb34700 72%);box-shadow:0 0 16px #ffd76e;opacity:0}
+.group-fx .dimmer {
+  position: absolute;
+  inset: 0;
+  background: #03100cc4;
+  opacity: 0;
+}
+.group-fx .candles {
+  display: flex;
+  gap: 0.9em;
+  align-items: flex-end;
+}
+.group-fx .cand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.group-fx .cdig {
+  font-weight: 800;
+  font-size: 2.3em;
+  line-height: 1;
+  color: #f5e6c71f;
+  margin-bottom: 0.15em;
+  transition:
+    color 0.5s,
+    text-shadow 0.5s;
+}
+.group-fx .lit .cdig {
+  color: #fff3d6;
+  text-shadow:
+    0 0 0.15em #ffb347,
+    0 0 0.5em #ffb34799;
+}
+.group-fx .cflame {
+  position: relative;
+  width: 0.5em;
+  height: 0.9em;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.group-fx .lit .cflame {
+  opacity: 1;
+}
+.group-fx .cflame i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 50% 50%/60% 60% 40% 40%;
+  background: radial-gradient(
+    ellipse at 50% 70%,
+    #fff 0,
+    #ffe9a8 25%,
+    #ffb347 55%,
+    #ff7a1a00 72%
+  );
+  animation: gfx-flicker 0.12s infinite alternate;
+  transform-origin: 50% 90%;
+}
+.group-fx .cflame::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5em;
+  height: 5em;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #ffcf7a3d, transparent 60%);
+  pointer-events: none;
+}
+@keyframes gfx-flicker {
+  from {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  to {
+    transform: scale(0.92, 1.08) rotate(2deg);
+  }
+}
+.group-fx .cbody {
+  width: 1em;
+  background: linear-gradient(90deg, #d9cfb8, #fff8ea 40%, #cfc3a8);
+  border-radius: 0.12em 0.12em 0.05em 0.05em;
+  position: relative;
+}
+.group-fx .cand:nth-child(even) .cbody {
+  background: linear-gradient(90deg, #a8864a, #d8bc83 40%, #96753c);
+}
+.group-fx .cbody::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.22em;
+  width: 0.06em;
+  height: 0.24em;
+  background: #3a2a1a;
+  translate: -50% 0;
+}
+.group-fx .cbase {
+  width: 1.5em;
+  height: 0.28em;
+  background: linear-gradient(#e7c98a, #9c7a3b);
+  border-radius: 0.14em;
+}
+.group-fx .cspark {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, #ffd76e 50%, #ffb34700 72%);
+  box-shadow: 0 0 16px #ffd76e;
+  opacity: 0;
+}
 /* group: room above each candle for a whole number */
-.group-fx .cand.wide{width:4.5em}
+.group-fx .cand.wide {
+  width: 4.5em;
+}
 
 /* frosted window (from frost) */
-.group-fx .fwin{position:relative;padding:var(--fp,14px);border-radius:50% 50% 10px 10px/34% 34% 10px 10px;background:linear-gradient(#7a5230,#5c3b1c);box-shadow:0 20px 40px #0008,inset 0 0 0 3px #9b6a36}
-.group-fx .fglass{position:relative;width:100%;height:100%;border-radius:50% 50% 4px 4px/32% 32% 4px 4px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1f4a5c,#0b1e2a 75%);display:grid;place-items:center}
-.group-fx .fglass .card{position:relative}
-.group-fx .fwin::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-12px;height:22px;border-radius:12px;background:linear-gradient(#fff,#dfe8e6);box-shadow:0 6px 10px #0005}
-.group-fx .frow{display:flex;align-items:flex-end}
+.group-fx .fwin {
+  position: relative;
+  padding: var(--fp, 14px);
+  border-radius: 50% 50% 10px 10px/34% 34% 10px 10px;
+  background: linear-gradient(#7a5230, #5c3b1c);
+  box-shadow:
+    0 20px 40px #0008,
+    inset 0 0 0 3px #9b6a36;
+}
+.group-fx .fglass {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50% 50% 4px 4px/32% 32% 4px 4px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #1f4a5c, #0b1e2a 75%);
+  display: grid;
+  place-items: center;
+}
+.group-fx .fglass .card {
+  position: relative;
+}
+.group-fx .fwin::after {
+  content: "";
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -12px;
+  height: 22px;
+  border-radius: 12px;
+  background: linear-gradient(#fff, #dfe8e6);
+  box-shadow: 0 6px 10px #0005;
+}
+.group-fx .frow {
+  display: flex;
+  align-items: flex-end;
+}
 
 /* typewriter (from typewriter) */
-.group-fx .tw{display:flex;flex-direction:column;align-items:center;position:relative}
-.group-fx .tw-paper{position:relative;z-index:0;background:#fbf6e8;color:#163e33;padding:.35em 1.1em .7em;margin-bottom:-.45em;border-radius:.05em .05em 0 0;box-shadow:0 .05em .2em #0005;text-align:center;min-width:6em}
-.group-fx .tw-paper small{display:block;font:700 .26em/1.4 Manrope,"Noto Sans Thai",sans-serif;letter-spacing:.12em;color:#7a6a45;margin-bottom:.3em}
-.group-fx .tw-num{font-weight:800;line-height:1.1;font-family:Manrope,sans-serif;white-space:nowrap}
-.group-fx .tw-num span{display:inline-block;min-width:.62em;text-align:center;border-bottom:.035em solid #163e3330;margin:0 .02em}
-.group-fx .tw-num span.ghost{color:#163e3333}
-.group-fx .tw-body{position:relative;z-index:1;width:10em;box-sizing:border-box;padding:.55em .5em .5em;background:linear-gradient(#2f6b52,#1a4c3a);border-radius:.35em .35em .55em .55em;box-shadow:0 .15em .35em #0007,inset 0 0 0 .04em #d8bc83}
-.group-fx .tw-roller{position:absolute;left:-.35em;right:-.35em;top:-.2em;height:.38em;border-radius:.2em;background:linear-gradient(#4a4a4a,#151515);box-shadow:0 .04em .08em #0008}
-.group-fx .tw-keys{display:grid;grid-template-columns:repeat(10,1fr);gap:.16em .2em;padding:0 .1em}
-.group-fx .tw-keys i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffaf0,#d9cfb4);box-shadow:0 .08em 0 #0b2a20,0 0 0 .04em #d8bc83;transition:transform 40ms}
-.group-fx .tw-keys i.dn{transform:translateY(.06em);box-shadow:0 .02em 0 #0b2a20,0 0 0 .04em #d8bc83}
-.group-fx .tw-ding{position:absolute;right:-.4em;top:-.3em;font:700 .9em "Dancing Script",cursive;color:#ffe7a8;text-shadow:0 0 .3em #ffd76e;opacity:0}
+.group-fx .tw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.group-fx .tw-paper {
+  position: relative;
+  z-index: 0;
+  background: #fbf6e8;
+  color: #163e33;
+  padding: 0.35em 1.1em 0.7em;
+  margin-bottom: -0.45em;
+  border-radius: 0.05em 0.05em 0 0;
+  box-shadow: 0 0.05em 0.2em #0005;
+  text-align: center;
+  min-width: 6em;
+}
+.group-fx .tw-paper small {
+  display: block;
+  font:
+    700 0.26em/1.4 Manrope,
+    "Noto Sans Thai",
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: #7a6a45;
+  margin-bottom: 0.3em;
+}
+.group-fx .tw-num {
+  font-weight: 800;
+  line-height: 1.1;
+  font-family: Manrope, sans-serif;
+  white-space: nowrap;
+}
+.group-fx .tw-num span {
+  display: inline-block;
+  min-width: 0.62em;
+  text-align: center;
+  border-bottom: 0.035em solid #163e3330;
+  margin: 0 0.02em;
+}
+.group-fx .tw-num span.ghost {
+  color: #163e3333;
+}
+.group-fx .tw-body {
+  position: relative;
+  z-index: 1;
+  width: 10em;
+  box-sizing: border-box;
+  padding: 0.55em 0.5em 0.5em;
+  background: linear-gradient(#2f6b52, #1a4c3a);
+  border-radius: 0.35em 0.35em 0.55em 0.55em;
+  box-shadow:
+    0 0.15em 0.35em #0007,
+    inset 0 0 0 0.04em #d8bc83;
+}
+.group-fx .tw-roller {
+  position: absolute;
+  left: -0.35em;
+  right: -0.35em;
+  top: -0.2em;
+  height: 0.38em;
+  border-radius: 0.2em;
+  background: linear-gradient(#4a4a4a, #151515);
+  box-shadow: 0 0.04em 0.08em #0008;
+}
+.group-fx .tw-keys {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.16em 0.2em;
+  padding: 0 0.1em;
+}
+.group-fx .tw-keys i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffaf0, #d9cfb4);
+  box-shadow:
+    0 0.08em 0 #0b2a20,
+    0 0 0 0.04em #d8bc83;
+  transition: transform 40ms;
+}
+.group-fx .tw-keys i.dn {
+  transform: translateY(0.06em);
+  box-shadow:
+    0 0.02em 0 #0b2a20,
+    0 0 0 0.04em #d8bc83;
+}
+.group-fx .tw-ding {
+  position: absolute;
+  right: -0.4em;
+  top: -0.3em;
+  font:
+    700 0.9em "Dancing Script",
+    cursive;
+  color: #ffe7a8;
+  text-shadow: 0 0 0.3em #ffd76e;
+  opacity: 0;
+}
 /* group: a typed list, one numbered line per winner */
-.group-fx .tw-line{display:flex;align-items:baseline;justify-content:center;gap:.25em}
-.group-fx .tw-no{font:700 .36em Manrope,sans-serif;color:#7a6a45;min-width:1.4em;text-align:right}
+.group-fx .tw-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.25em;
+}
+.group-fx .tw-no {
+  font:
+    700 0.36em Manrope,
+    sans-serif;
+  color: #7a6a45;
+  min-width: 1.4em;
+  text-align: right;
+}
 
 /* pop-up card (from popup) */
-.group-fx .pop{position:relative;perspective:1400px}
-.group-fx .pop-in{position:absolute;inset:0;background:linear-gradient(90deg,#f6efdc 49.6%,#e6dcc2 50%,#f6efdc 50.4%);border-radius:.3em;box-shadow:0 .4em 1em #0006,inset 0 0 0 .25em #f6efdc,inset 0 0 0 .32em #d8bc83;perspective:900px}
-.group-fx .pop-in::before{content:"Season's Greetings";position:absolute;top:.7em;left:0;right:0;text-align:center;font:600 1.5em "Dancing Script",cursive;color:#1f5a44}
-.group-fx .pop-l{position:absolute;inset:0;transform-origin:50% 100%;transform:rotateX(88deg)}
-.group-fx .pop-l.hills{background:radial-gradient(40% 34% at 28% 100%,#ffffff 97%,#0000 100%),radial-gradient(45% 28% at 72% 100%,#e9f0ec 97%,#0000 100%)}
-.group-fx .pop-l.trees{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6% 10%}
-.group-fx .pop-l.trees i{display:block;width:2.4em;height:4.2em;background:linear-gradient(#3a7d60,#1f5a44);clip-path:polygon(50% 0,100% 100%,0 100%)}
-.group-fx .pop-l.trees i:nth-child(2),.group-fx .pop-l.trees i:nth-child(3){height:3.2em;width:1.9em;margin-bottom:.4em}
-.group-fx .pop-l.psign{display:flex;align-items:flex-end;justify-content:center;padding-bottom:16%}
-.group-fx .pop-l.psign .card span{display:inline-block}
-.group-fx .pop-cover{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;z-index:5}
-.group-fx .pop-cover>div{position:absolute;inset:0;backface-visibility:hidden}
-.group-fx .pc-f{border-radius:0 .3em .3em 0;background:linear-gradient(135deg,#2f6b52,#163e33);box-shadow:inset 0 0 0 .3em #163e33,inset 0 0 0 .38em #d8bc83;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f1d79a;font:600 1.9em/1.1 "Dancing Script",cursive}
-.group-fx .pc-f i{font-style:normal;font-size:.8em;margin-top:.2em}
-.group-fx .pc-b{background:#f6efdc;transform:rotateY(180deg);border-radius:.3em 0 0 .3em}
+.group-fx .pop {
+  position: relative;
+  perspective: 1400px;
+}
+.group-fx .pop-in {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #f6efdc 49.6%, #e6dcc2 50%, #f6efdc 50.4%);
+  border-radius: 0.3em;
+  box-shadow:
+    0 0.4em 1em #0006,
+    inset 0 0 0 0.25em #f6efdc,
+    inset 0 0 0 0.32em #d8bc83;
+  perspective: 900px;
+}
+.group-fx .pop-in::before {
+  content: "Season's Greetings";
+  position: absolute;
+  top: 0.7em;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font:
+    600 1.5em "Dancing Script",
+    cursive;
+  color: #1f5a44;
+}
+.group-fx .pop-l {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transform: rotateX(88deg);
+}
+.group-fx .pop-l.hills {
+  background:
+    radial-gradient(40% 34% at 28% 100%, #ffffff 97%, #0000 100%),
+    radial-gradient(45% 28% at 72% 100%, #e9f0ec 97%, #0000 100%);
+}
+.group-fx .pop-l.trees {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 6% 10%;
+}
+.group-fx .pop-l.trees i {
+  display: block;
+  width: 2.4em;
+  height: 4.2em;
+  background: linear-gradient(#3a7d60, #1f5a44);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.group-fx .pop-l.trees i:nth-child(2),
+.group-fx .pop-l.trees i:nth-child(3) {
+  height: 3.2em;
+  width: 1.9em;
+  margin-bottom: 0.4em;
+}
+.group-fx .pop-l.psign {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 16%;
+}
+.group-fx .pop-l.psign .card span {
+  display: inline-block;
+}
+.group-fx .pop-cover {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  z-index: 5;
+}
+.group-fx .pop-cover > div {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.group-fx .pc-f {
+  border-radius: 0 0.3em 0.3em 0;
+  background: linear-gradient(135deg, #2f6b52, #163e33);
+  box-shadow:
+    inset 0 0 0 0.3em #163e33,
+    inset 0 0 0 0.38em #d8bc83;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #f1d79a;
+  font:
+    600 1.9em/1.1 "Dancing Script",
+    cursive;
+}
+.group-fx .pc-f i {
+  font-style: normal;
+  font-size: 0.8em;
+  margin-top: 0.2em;
+}
+.group-fx .pc-b {
+  background: #f6efdc;
+  transform: rotateY(180deg);
+  border-radius: 0.3em 0 0 0.3em;
+}
 /* group: a row of signs */
-.group-fx .pop-l.psign.group{gap:.5em}
-
+.group-fx .pop-l.psign.group {
+  gap: 0.5em;
+}
 
 /* bauble (from bauble) */
-.group-fx .pend{position:absolute;left:50%;top:-2%;transform-origin:50% 0}
-.group-fx .pend .str{position:absolute;left:50%;top:0;width:2px;background:linear-gradient(#d8bc8300,#d8bc83);transform:translateX(-50%)}
-.group-fx .ball{position:absolute;left:0;bottom:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d9a0,#b8893f 35%,#6e4f1f 75%,#3b2a10);box-shadow:inset -.4em -.5em 1em #0006,0 20px 50px #0008;display:grid;place-items:center;overflow:hidden}
-.group-fx .ball::before{content:"";position:absolute;left:43%;top:-1%;width:14%;height:8%;background:linear-gradient(90deg,#9c7a3b,#f1d79a,#9c7a3b);border-radius:3px}
-.group-fx .ball .bnum{font-weight:800;color:#ffffff55;letter-spacing:.02em;filter:blur(1px)}
-.group-fx .ball .band{position:absolute;left:0;right:0;top:46%;height:10%;background:linear-gradient(#e7c98a,#b89048);opacity:.85}
-.group-fx .ball svg{position:absolute;inset:0;width:100%;height:100%}
-.group-fx .ball svg path{fill:none;stroke:#fff6;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1}
-.group-fx .shard{position:absolute;background:radial-gradient(circle at 30% 30%,#f3d9a0,#b8893f 60%,#5b4124)}
-.group-fx .flash{position:absolute;inset:0;background:radial-gradient(circle,#fff8 0,#ffe8b000 60%);opacity:0}
+.group-fx .pend {
+  position: absolute;
+  left: 50%;
+  top: -2%;
+  transform-origin: 50% 0;
+}
+.group-fx .pend .str {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  background: linear-gradient(#d8bc8300, #d8bc83);
+  transform: translateX(-50%);
+}
+.group-fx .ball {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #f3d9a0,
+    #b8893f 35%,
+    #6e4f1f 75%,
+    #3b2a10
+  );
+  box-shadow:
+    inset -0.4em -0.5em 1em #0006,
+    0 20px 50px #0008;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.group-fx .ball::before {
+  content: "";
+  position: absolute;
+  left: 43%;
+  top: -1%;
+  width: 14%;
+  height: 8%;
+  background: linear-gradient(90deg, #9c7a3b, #f1d79a, #9c7a3b);
+  border-radius: 3px;
+}
+.group-fx .ball .bnum {
+  font-weight: 800;
+  color: #ffffff55;
+  letter-spacing: 0.02em;
+  filter: blur(1px);
+}
+.group-fx .ball .band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46%;
+  height: 10%;
+  background: linear-gradient(#e7c98a, #b89048);
+  opacity: 0.85;
+}
+.group-fx .ball svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.group-fx .ball svg path {
+  fill: none;
+  stroke: #fff6;
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.group-fx .shard {
+  position: absolute;
+  background: radial-gradient(circle at 30% 30%, #f3d9a0, #b8893f 60%, #5b4124);
+}
+.group-fx .flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #fff8 0, #ffe8b000 60%);
+  opacity: 0;
+}
 /* group: green baubles between the gold ones, and a number left where each one broke */
-.group-fx .pend.g .ball{background:radial-gradient(circle at 35% 30%,#bfe3cf,#3a7d60 35%,#1f5a44 75%,#0f2e23)}
-.group-fx .pend.g .shard,.group-fx .shard.g{background:radial-gradient(circle at 30% 30%,#bfe3cf,#3a7d60 60%,#163e33)}
-.group-fx .bspot{position:absolute;translate:-50% -50%}
-.group-fx .bflash{position:absolute;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fff8 0,#ffe8b000 60%);opacity:0;pointer-events:none}
-
-/* bells (from bells) */
-.group-fx .bell{position:absolute;top:0;transform-origin:50% 4%;filter:drop-shadow(0 10px 18px #0008)}
-.group-fx .bell svg{width:100%;height:100%;display:block}
-.group-fx .bbow{position:absolute;left:0;top:-.9em;width:3em;height:1.3em;translate:-50% 0;z-index:2}
-.group-fx .bbow b{position:absolute;top:0;width:1.45em;height:1.1em;border:.28em solid #f1e4c3;border-radius:50%}
-.group-fx .bbow b:first-child{left:0;transform:rotate(-14deg)}
-.group-fx .bbow b:nth-child(2){right:0;transform:rotate(14deg)}
-.group-fx .bbow i{position:absolute;left:50%;top:.3em;width:.6em;height:.6em;translate:-50% 0;background:#d8bc83;border-radius:.15em}
-.group-fx .bban{display:flex;gap:.04em;padding:.06em .5em;background:linear-gradient(#f6ecd4,#e2cf9f);color:#163e33;box-shadow:0 10px 24px #0007;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
-.group-fx .bban span{display:inline-block;width:.68em;text-align:center;font-weight:800;opacity:.55}
-.group-fx .bban span.locked{opacity:1;text-shadow:0 0 .15em #fff}
-.group-fx .wave{position:absolute;border:3px solid #ffe7a8;border-radius:50%;pointer-events:none}
-.group-fx .note{position:absolute;color:#ffe7a8;text-shadow:0 0 8px #ffd76e;pointer-events:none}
-/* group: a garland of bells, each with its own banner below */
-.group-fx .bellrow{display:flex;align-items:flex-start}
-.group-fx .bcol{display:flex;flex-direction:column;align-items:center}
-.group-fx .bhang{position:relative}
-.group-fx .bhang .bbow{left:50%}
-.group-fx .bhang .bell{position:relative;display:block}
-.group-fx .bcord{position:absolute;left:50%;bottom:100%;width:2px;translate:-50% 0;background:linear-gradient(#d8bc8300,#d8bc83)}
+.group-fx .pend.g .ball {
+  background: radial-gradient(
+    circle at 35% 30%,
+    #bfe3cf,
+    #3a7d60 35%,
+    #1f5a44 75%,
+    #0f2e23
+  );
+}
+.group-fx .pend.g .shard,
+.group-fx .shard.g {
+  background: radial-gradient(circle at 30% 30%, #bfe3cf, #3a7d60 60%, #163e33);
+}
+.group-fx .bspot {
+  position: absolute;
+  translate: -50% -50%;
+}
+.group-fx .bflash {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8 0, #ffe8b000 60%);
+  opacity: 0;
+  pointer-events: none;
+}
 
 /* letter (from letter) */
-.group-fx .envw{position:relative;perspective:1200px}
-.group-fx .env-back{position:absolute;inset:0;background:#e3d4b4;border-radius:6px;z-index:1;box-shadow:0 20px 40px #0008}
-.group-fx .letter{position:absolute;left:6%;right:6%;top:6%;height:90%;z-index:2;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;background:#fffdf6 repeating-linear-gradient(transparent 0 22px,#ece4d1 22px 23px);box-shadow:0 4px 12px #0003}
-.group-fx .letter small{font:700 11px Manrope;letter-spacing:.3em;color:#8e6a2b}
-.group-fx .letter em{font:400 13px "Noto Sans Thai";color:#5a6b5f;font-style:normal}
-.group-fx .lnum{font-weight:800;line-height:1}
-.group-fx .env-front{position:absolute;inset:0;z-index:3;background:linear-gradient(160deg,#f3e7cc,#e2d2b0);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:6px}
-.group-fx .env-flap{position:absolute;left:0;right:0;top:0;height:58%;z-index:4;transform-origin:50% 0;background:linear-gradient(#efe2c4,#d8c59c);clip-path:polygon(0 0,100% 0,50% 100%)}
-.group-fx .seal{position:absolute;left:50%;top:56%;z-index:5;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0d48a,#b8913f 60%,#6e5320);color:#f6dea0;display:grid;place-items:center;box-shadow:0 3px 8px #0006}
+.group-fx .envw {
+  position: relative;
+  perspective: 1200px;
+}
+.group-fx .env-back {
+  position: absolute;
+  inset: 0;
+  background: #e3d4b4;
+  border-radius: 6px;
+  z-index: 1;
+  box-shadow: 0 20px 40px #0008;
+}
+.group-fx .letter {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 6%;
+  height: 90%;
+  z-index: 2;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  background: #fffdf6
+    repeating-linear-gradient(transparent 0 22px, #ece4d1 22px 23px);
+  box-shadow: 0 4px 12px #0003;
+}
+.group-fx .letter small {
+  font: 700 11px Manrope;
+  letter-spacing: 0.3em;
+  color: #8e6a2b;
+}
+.group-fx .letter em {
+  font: 400 13px "Noto Sans Thai";
+  color: #5a6b5f;
+  font-style: normal;
+}
+.group-fx .lnum {
+  font-weight: 800;
+  line-height: 1;
+}
+.group-fx .env-front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(160deg, #f3e7cc, #e2d2b0);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  border-radius: 6px;
+}
+.group-fx .env-flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58%;
+  z-index: 4;
+  transform-origin: 50% 0;
+  background: linear-gradient(#efe2c4, #d8c59c);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.group-fx .seal {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0d48a, #b8913f 60%, #6e5320);
+  color: #f6dea0;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px #0006;
+}
 /* group: a row of envelopes; the letter's small print scales with the envelope */
-.group-fx .envrow{display:flex;align-items:flex-end}
-.group-fx .envw.g .letter small{font-size:var(--sf);letter-spacing:.15em;white-space:nowrap}
-.group-fx .envw.g .letter em{font-size:var(--ef);white-space:nowrap}
+.group-fx .envrow {
+  display: flex;
+  align-items: flex-end;
+}
+.group-fx .envw.g .letter small {
+  font-size: var(--sf);
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+}
+.group-fx .envw.g .letter em {
+  font-size: var(--ef);
+  white-space: nowrap;
+}
 
 /* instant camera (from polaroid) */
-.group-fx .pl-cam{position:absolute;width:10em;height:7.5em;z-index:1}
-.group-fx .pl-cam svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 .25em .4em #0007)}
-.group-fx .pl-btn{transform-box:fill-box;transform-origin:center}
-.group-fx .pl-photo{position:absolute;inset:0;background:linear-gradient(160deg,#fdfbf5,#efe9dc);border-radius:.08em;box-shadow:0 .3em .7em #0006,inset 0 0 0 .02em #d9d0bd;overflow:hidden}
-.group-fx .pl-img{position:absolute;left:.5em;top:.5em;width:7.4em;height:7.4em;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 18% 22%,#ffd27acc 0 .22em,#ffd27a00 .5em),radial-gradient(circle at 78% 16%,#ff8a6b99 0 .28em,#ff8a6b00 .6em),radial-gradient(circle at 86% 64%,#ffe7a8aa 0 .2em,#ffe7a800 .48em),radial-gradient(circle at 12% 74%,#9be0b888 0 .24em,#9be0b800 .55em),radial-gradient(circle at 48% 90%,#ffd27a88 0 .18em,#ffd27a00 .45em),radial-gradient(circle at 60% 40%,#2c6a55 0,#123329 70%,#0b1f19);box-shadow:inset 0 0 .6em #0008}
-.group-fx .pl-bokeh{position:absolute;inset:0;background:radial-gradient(circle at 34% 12%,#fff1c466 0 .12em,#fff1c400 .3em),radial-gradient(circle at 66% 82%,#ff9d8a55 0 .14em,#ff9d8a00 .34em),radial-gradient(circle at 92% 36%,#fff1c455 0 .1em,#fff1c400 .26em)}
-.group-fx .pl-img .card{position:relative;text-shadow:0 .03em .08em #0009,0 0 .3em #ffd27a55}
-.group-fx .pl-dev{position:absolute;inset:0;background:#3f4d56}
-.group-fx .pl-sheen{position:absolute;inset:-10% 30%;opacity:0;background:linear-gradient(90deg,#fff0,#ffffff59,#fff0);pointer-events:none}
-.group-fx .pl-cap{position:absolute;left:0;right:0;bottom:.5em;text-align:center;font:600 .95em "Dancing Script",cursive;color:#33507a}
-.group-fx .pl-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 30%,#fffef8,#fff8e8cc 60%,#fff3d899);pointer-events:none}
+.group-fx .pl-cam {
+  position: absolute;
+  width: 10em;
+  height: 7.5em;
+  z-index: 1;
+}
+.group-fx .pl-cam svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 0.25em 0.4em #0007);
+}
+.group-fx .pl-btn {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.group-fx .pl-photo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #fdfbf5, #efe9dc);
+  border-radius: 0.08em;
+  box-shadow:
+    0 0.3em 0.7em #0006,
+    inset 0 0 0 0.02em #d9d0bd;
+  overflow: hidden;
+}
+.group-fx .pl-img {
+  position: absolute;
+  left: 0.5em;
+  top: 0.5em;
+  width: 7.4em;
+  height: 7.4em;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 18% 22%, #ffd27acc 0 0.22em, #ffd27a00 0.5em),
+    radial-gradient(circle at 78% 16%, #ff8a6b99 0 0.28em, #ff8a6b00 0.6em),
+    radial-gradient(circle at 86% 64%, #ffe7a8aa 0 0.2em, #ffe7a800 0.48em),
+    radial-gradient(circle at 12% 74%, #9be0b888 0 0.24em, #9be0b800 0.55em),
+    radial-gradient(circle at 48% 90%, #ffd27a88 0 0.18em, #ffd27a00 0.45em),
+    radial-gradient(circle at 60% 40%, #2c6a55 0, #123329 70%, #0b1f19);
+  box-shadow: inset 0 0 0.6em #0008;
+}
+.group-fx .pl-bokeh {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 34% 12%, #fff1c466 0 0.12em, #fff1c400 0.3em),
+    radial-gradient(circle at 66% 82%, #ff9d8a55 0 0.14em, #ff9d8a00 0.34em),
+    radial-gradient(circle at 92% 36%, #fff1c455 0 0.1em, #fff1c400 0.26em);
+}
+.group-fx .pl-img .card {
+  position: relative;
+  text-shadow:
+    0 0.03em 0.08em #0009,
+    0 0 0.3em #ffd27a55;
+}
+.group-fx .pl-dev {
+  position: absolute;
+  inset: 0;
+  background: #3f4d56;
+}
+.group-fx .pl-sheen {
+  position: absolute;
+  inset: -10% 30%;
+  opacity: 0;
+  background: linear-gradient(90deg, #fff0, #ffffff59, #fff0);
+  pointer-events: none;
+}
+.group-fx .pl-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.5em;
+  text-align: center;
+  font:
+    600 0.95em "Dancing Script",
+    cursive;
+  color: #33507a;
+}
+.group-fx .pl-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 30%,
+    #fffef8,
+    #fff8e8cc 60%,
+    #fff3d899
+  );
+  pointer-events: none;
+}
 /* group: one print per number, laid out in a row */
-.group-fx .plrow{display:flex;align-items:center}
-.group-fx .pl-g{position:relative;width:8.4em;height:10em;z-index:2}
+.group-fx .plrow {
+  display: flex;
+  align-items: center;
+}
+.group-fx .pl-g {
+  position: relative;
+  width: 8.4em;
+  height: 10em;
+  z-index: 2;
+}
 
-/* snow forming (from snowform) */
-.group-fx .sfrow{display:flex;align-items:center}
-.group-fx .sfrow span{font-weight:800;line-height:1.2;color:#f6f3e8;opacity:0;white-space:nowrap}
+/* darts, rubber stamp, sparkler, paper plane (from the same-named single animations) */
+/* Ink printed on paper (the stamp, the plane's note). */
+.group-fx .card.bare.ink {
+  color: #163e33;
+  text-shadow: none;
+}
+/* N25 dart into a balloon, seen from behind the thrower */
+.group-fx .dzw,
+.group-fx .spw {
+  position: relative;
+}
+.group-fx .dz-cam {
+  position: absolute;
+  inset: 0;
+  transform-origin: 10em 4.9em;
+}
+.group-fx .dz-spot {
+  position: absolute;
+  left: 1em;
+  top: -3em;
+  width: 18em;
+  height: 16em;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #ffe9b030,
+    #ffe9b010 60%,
+    #ffe9b000
+  );
+}
+.group-fx .dz-bal,
+.group-fx .dz-str,
+.group-fx .dz-arm,
+.group-fx .dz-dart {
+  position: absolute;
+}
+.group-fx :is(.dz-bal, .dz-str, .dz-arm, .dz-dart) svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.group-fx .dz-bal {
+  left: 7.4em;
+  top: 1.6em;
+  width: 5.2em;
+  height: 6.93em;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0.3em 0.4em #0006);
+}
+.group-fx .dz-str {
+  left: 9.75em;
+  top: 8.45em;
+  width: 0.5em;
+  height: 3.4em;
+  transform-origin: 50% 0;
+}
+.group-fx .dz-hold {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.group-fx .dz-arm {
+  left: 13em;
+  top: 7.4em;
+  width: 7em;
+  height: 7em;
+  transform-origin: 100% 100%;
+  filter: drop-shadow(0 0.2em 0.4em #0008);
+}
+.group-fx .dz-body {
+  position: absolute;
+  left: 6em;
+  top: 10em;
+  width: 14em;
+  height: 11.7em;
+  transform-origin: 50% 100%;
+  filter: blur(0.04em) drop-shadow(0 -0.1em 0.5em #0006);
+}
+.group-fx .dz-body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.group-fx .dz-dart {
+  left: 0;
+  top: 0;
+  width: 4em;
+  height: 1em;
+  transform-origin: 3.93em 0.5em;
+  filter: drop-shadow(0 0.12em 0.12em #0007);
+}
+.group-fx .dz-dart.ghost {
+  filter: blur(0.06em);
+}
+.group-fx .dz-flash,
+.group-fx .dz-ring {
+  position: absolute;
+  left: 10em;
+  top: 4.9em;
+  border-radius: 50%;
+  opacity: 0;
+}
+.group-fx .dz-flash {
+  width: 6em;
+  height: 6em;
+  margin: -3em 0 0 -3em;
+  background: radial-gradient(closest-side, #fffaf0, #ffe7a8cc 35%, #ffe7a800);
+}
+.group-fx .dz-ring {
+  width: 4em;
+  height: 4em;
+  margin: -2em 0 0 -2em;
+  border: 0.12em solid #fff3d0;
+}
+.group-fx .dz-shred {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* N27 rubber stamp on Christmas paper */
+.group-fx .sp-paper {
+  position: absolute;
+  left: 2.4em;
+  top: 2.6em;
+  width: 15.2em;
+  height: 9.4em;
+  background: #f6efdc;
+  border-radius: 0.2em;
+  box-shadow: 0 0.4em 1.1em #0008;
+}
+.group-fx .sp-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0.5em;
+  border: 0.08em dashed #c9b48a;
+  border-radius: 0.15em;
+}
+.group-fx .sp-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.55em;
+  text-align: center;
+  font:
+    600 1.4em "Dancing Script",
+    cursive;
+  color: #8e6a2b;
+}
+.group-fx .sp-frame {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.1em 0.45em;
+  border: 0.13em solid #163e33;
+  border-radius: 0.4em;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  opacity: 0;
+}
+.group-fx .sp-star {
+  font-style: normal;
+  font-size: 0.8em;
+  color: #163e33;
+}
+.group-fx .card.bare.ink.sp-ink {
+  padding: 0 0.08em;
+  opacity: 0.94;
+}
+.group-fx .sp-pad {
+  position: absolute;
+  border-radius: 0.3em;
+  background: linear-gradient(#a8823d, #6b5020);
+  box-shadow:
+    0 0.3em 0.5em #0007,
+    inset 0 0.08em 0 #e7c77a;
+}
+.group-fx .sp-pad::before {
+  content: "";
+  position: absolute;
+  inset: 0.2em 0.25em;
+  border-radius: 0.15em;
+  background: radial-gradient(ellipse at 40% 35%, #3a5a50, #142420 70%);
+}
+.group-fx .sp-stamp {
+  --sq: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  filter: drop-shadow(0 0.25em 0.35em #0008);
+}
+.group-fx .sp-stamp > i {
+  position: absolute;
+  font-style: normal;
+}
+.group-fx .sp-stamp > i:not(.sp-rubber) {
+  transform: translateY(calc(var(--sq) * 0.16em));
+}
+.group-fx .sp-rubber {
+  bottom: 0;
+  left: calc(var(--w) / -2);
+  width: var(--w);
+  height: 0.42em;
+  border-radius: 0.08em;
+  background: linear-gradient(#3a302a, #1e1915);
+  transform: scaleY(calc(1 - var(--sq) * 0.4));
+  transform-origin: 50% 100%;
+}
+.group-fx .sp-rubber.inked {
+  background: linear-gradient(#3d6457, #163e33 60%, #0e2620);
+}
+.group-fx .sp-block {
+  bottom: 0.4em;
+  left: calc(var(--w) / -2 - 0.2em);
+  width: calc(var(--w) + 0.4em);
+  height: var(--h);
+  display: grid;
+  place-items: center;
+  border-radius: 0.25em;
+  background: linear-gradient(
+    90deg,
+    #8a5d34,
+    #b8865a 30%,
+    #a87a4a 70%,
+    #7a5530
+  );
+  box-shadow:
+    inset 0 0.15em 0 #d6a874,
+    inset 0 -0.2em 0 #6b4423;
+}
+.group-fx .sp-block b {
+  font: 700 0.6em "Noto Sans Thai";
+  letter-spacing: 0.15em;
+  color: #f1d79a;
+  opacity: 0.85;
+}
+.group-fx .sp-neck {
+  bottom: calc(var(--h) + 0.35em);
+  left: -0.55em;
+  width: 1.1em;
+  height: 1.5em;
+  background: linear-gradient(90deg, #6b4423, #a87a4a 45%, #6b4423);
+}
+.group-fx .sp-knob {
+  bottom: calc(var(--h) + 1.7em);
+  left: -1.15em;
+  width: 2.3em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e6c48f, #a87a4a 55%, #6b4423);
+}
+/* N30 sparkler */
+.group-fx .spk-dim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 55%, #020a08b3, #010504e6 75%);
+}
+.group-fx .spk-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.group-fx .spk-lines svg {
+  display: block;
+  overflow: visible;
+}
+.group-fx .spk-lines path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.group-fx .card.bare.spk-card {
+  color: #fff8e6;
+  text-shadow:
+    0 0 0.05em #ffe2a0,
+    0 0 0.22em #ff9d2e99;
+}
+/* N32 paper plane */
+.group-fx .ppw {
+  position: relative;
+}
+.group-fx .ppw > canvas {
+  pointer-events: none;
+}
+.group-fx .pp-plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9em;
+  height: 6.1875em;
+  font-size: 1.25em;
+  transform-origin: 50% 50%;
+}
+.group-fx .pp-plane svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0.18em 0.25em #0006);
+}
+.group-fx .pp-note {
+  position: absolute;
+  left: 0.5625em;
+  top: 0.28125em;
+  width: 7.875em;
+  height: 5.625em;
+  opacity: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.06em;
+  background:
+    linear-gradient(
+      #0000 calc(50% - 0.02em),
+      #cdbf9c66 50%,
+      #0000 calc(50% + 0.03em)
+    ),
+    linear-gradient(
+        90deg,
+        #0000 calc(50% - 0.02em),
+        #d9cdb066 50%,
+        #0000 calc(50% + 0.03em)
+      )
+      0 100% / 100% 50% no-repeat,
+    linear-gradient(160deg, #fdf9ef, #f2e9d6);
+  box-shadow: 0 0.18em 0.4em #0006;
+}
+.group-fx .pp-hi {
+  margin: 0 0 0.05em;
+  font:
+    600 0.62em "Dancing Script",
+    cursive;
+  color: #a8322e;
+}

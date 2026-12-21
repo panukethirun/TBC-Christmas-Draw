@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { awardBand, bandPalette, numberLabel } from "../domain";
+import { awardBand, bandPalette, GROUP_DRAW_MS, numberLabel } from "../domain";
 import type { Award, DrawState } from "../domain";
 import {
   GROUP_ANIMATIONS,
@@ -15,8 +15,9 @@ import {
 import { animationForAward, GROUP_ANIMATION_BAG_KEY } from "./sequence";
 import "./groupShow.css";
 
-// The same limits as a single draw (see useDrawShow): each phase stays within 2 s.
-const MAX_DRAW_MS = 2000;
+// A group draw runs a fixed GROUP_DRAW_MS (longer than a single draw's 2 s cap);
+// a screen that opens late plays what is left of it, but never less than MIN_DRAW_MS.
+const MAX_DRAW_MS = GROUP_DRAW_MS;
 const MIN_DRAW_MS = 1200;
 const COLOR_LIMIT_MS = 2500;
 // The numbers rest in the row a moment before the colour forms the cards.
@@ -60,7 +61,7 @@ const LOOK_VARS = [
   "--look-bg-image",
   "--look-box-shadow",
 ];
-const bandOf =(a: Award) => bandPalette[awardBand(a)];
+const bandOf = (a: Award) => bandPalette[awardBand(a)];
 
 /** Plays the group draw show for each new pending group, on the Admin preview and the
     Presentation alike. The row of cards is the component's; this drives it. */
@@ -128,11 +129,10 @@ export function useGroupShow(state: DrawState) {
       await painted();
       if (cancelled) return;
       const cards = [
-        ...(rowRef.current?.querySelectorAll<HTMLElement>(".group-card") ??
-          []),
+        ...(rowRef.current?.querySelectorAll<HTMLElement>(".group-card") ?? []),
       ];
-      const numbers = cards.map(
-        (c) => c.querySelector<HTMLElement>(".winning-number")!,
+      const numbers = cards.map((c) =>
+        c.querySelector<HTMLElement>(".winning-number")!,
       );
       if (host && cards.length)
         await handoffGroup(finals, cards, numbers, host);

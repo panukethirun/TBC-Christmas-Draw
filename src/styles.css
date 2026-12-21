@@ -2705,15 +2705,13 @@ td {
   margin-bottom: 12px;
 }
 /* How many winners one draw picks: 1, or a group of up to 5. */
-.draw-mode-settings #group-size-label {
-  margin-top: 10px;
-}
 .mode-selector.group-size-selector {
   grid-template-columns: repeat(5, 1fr);
+  margin-bottom: 8px;
 }
 .draw-submit-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
 }
@@ -2732,6 +2730,10 @@ td {
 .draw-timing-toggle[aria-expanded="true"] {
   background: var(--admin-hover);
   border-color: var(--admin-gold);
+}
+.draw-timing-toggle[hidden],
+.draw-timing-panel[hidden] {
+  display: none;
 }
 .draw-timing-panel {
   grid-column: 1 / -1;

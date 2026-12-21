@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, FormEvent, Ref } from "react";
 import {
   ArrowDownToLine,
@@ -61,6 +61,7 @@ import {
   latestRound,
   MAX_DRAW_SECONDS,
   MAX_GROUP_SIZE,
+  GROUP_DRAW_MS,
   MAX_PARTICIPANTS,
   MIN_DRAW_SECONDS,
   modes,
@@ -363,7 +364,8 @@ function DrawDisplay({
     const size = state.pending.group?.length ?? 0;
     const tick = () => {
       setRolling(roll());
-      if (size) setRollingGroup(Array.from({ length: size }, () => roll().number));
+      if (size)
+        setRollingGroup(Array.from({ length: size }, () => roll().number));
     };
     tick();
     const timer = window.setInterval(tick, 75);
@@ -429,7 +431,11 @@ function DrawDisplay({
             key: a.id,
             number: rollingGroup[i] ?? a.number,
           }))
-        : round.map((a) => ({ key: a.id, number: a.number, band: awardBand(a) }));
+        : round.map((a) => ({
+            key: a.id,
+            number: a.number,
+            band: awardBand(a),
+          }));
   const groupBare = groupRevealed && groupShowing.phase !== "done";
   const groupAnnounced = groupRevealed
     ? groupShowing.phase === "done"
@@ -438,10 +444,14 @@ function DrawDisplay({
     : !spinning
       ? round
       : null;
-  const digits = Math.max(3, ...groupRow.map((r) => numberLabel(r.number).length));
+  const digits = Math.max(
+    3,
+    ...groupRow.map((r) => numberLabel(r.number).length),
+  );
   const groupSize = Math.max(1, groupRow.length);
-  // Sized so the whole row fits on one line of the stage.
-  const groupFontSize = `calc(min(16cqi, ${(88 / (groupSize * (digits * 0.62 + 0.72) + (groupSize - 1) * 0.3)).toFixed(3)}cqi))`;
+  // Up to 3 cards stand on one line; 4 and 5 take two (2 + 2, 3 + 2), set larger.
+  const perLine = groupSize > 3 ? Math.ceil(groupSize / 2) : groupSize;
+  const groupFontSize = `calc(min(${perLine < groupSize ? 12 : 16}cqi, ${(88 / (perLine * (digits * 0.62 + 0.72) + (perLine - 1) * 0.3)).toFixed(3)}cqi))`;
   if (groupMode) {
     return (
       <div
@@ -478,29 +488,29 @@ function DrawDisplay({
           {groupAnimating ? null : (
             <>
               {groupDrawing && (
-                <span className="winner-eyebrow">
-                  ใครจะเป็นผู้ได้รับรางวัลกลุ่มนี้?
-                </span>
+                <span className="winner-eyebrow">ใครจะเป็นผู้ได้รับรางวัลกลุ่มนี้?</span>
               )}
               <div
                 ref={group.rowRef}
                 className="group-row"
                 style={{ "--group-fs": groupFontSize } as CSSProperties}
               >
-                {groupRow.map((r) => (
-                  <div
-                    key={r.key}
-                    className={`result-card group-card ${groupBare ? "is-bare" : ""}`}
-                  >
+                {groupRow.map((r, i) => (
+                  <Fragment key={r.key}>
+                    {i === perLine && <i className="group-break" />}
                     <div
-                      className={`winning-number award-number ${groupBare ? "is-bare" : ""}`}
-                      data-testid="winning-number"
-                      data-band={r.band}
-                      style={r.band ? bandStyle(r.band) : undefined}
+                      className={`result-card group-card ${groupBare ? "is-bare" : ""}`}
                     >
-                      {numberLabel(r.number)}
+                      <div
+                        className={`winning-number award-number ${groupBare ? "is-bare" : ""}`}
+                        data-testid="winning-number"
+                        data-band={r.band}
+                        style={r.band ? bandStyle(r.band) : undefined}
+                      >
+                        {numberLabel(r.number)}
+                      </div>
                     </div>
-                  </div>
+                  </Fragment>
                 ))}
               </div>
             </>
@@ -542,9 +552,7 @@ function DrawDisplay({
           </span>
         )}
         <span className="round-label">
-          {drawing
-            ? "กำลังสุ่ม"
-            : `รอบที่ ${roundCount(state) + (winner ? 0 : 1)}`}
+          {drawing ? "กำลังสุ่ม" : `รอบที่ ${roundCount(state) + (winner ? 0 : 1)}`}
         </span>
       </div>
       {animating && (
@@ -1061,7 +1069,9 @@ function ConfirmDialog({
               <>
                 ผู้ได้รับรางวัลทั้ง {confirmation.round.length} คนของรอบนี้ หมายเลข{" "}
                 <strong>
-                  {confirmation.round.map((a) => numberLabel(a.number)).join(", ")}
+                  {confirmation.round
+                    .map((a) => numberLabel(a.number))
+                    .join(", ")}
                 </strong>{" "}
               </>
             ) : (
@@ -1257,6 +1267,8 @@ export default function App() {
   );
   const [showDrawTiming, setShowDrawTiming] = useState(false);
   const drawTimingButton = useRef<HTMLButtonElement>(null);
+  const [showDrawSize, setShowDrawSize] = useState(false);
+  const drawSizeButton = useRef<HTMLButtonElement>(null);
   const [guestWeightDraft, setGuestWeightDraft] = useState<string | null>(null);
   const guestWeightText = guestWeightDraft ?? String(state.allGuestWeight);
   const guestWeight = Number(guestWeightText);
@@ -2064,29 +2076,6 @@ export default function App() {
                             {currentMode.description}
                           </p>
                         )}
-                        <p className="field-label" id="group-size-label">
-                          จำนวนรางวัลต่อรอบ
-                        </p>
-                        <div
-                          className="mode-selector group-size-selector"
-                          role="group"
-                          aria-labelledby="group-size-label"
-                        >
-                          {Array.from(
-                            { length: MAX_GROUP_SIZE },
-                            (_, i) => i + 1,
-                          ).map((size) => (
-                            <button
-                              key={size}
-                              className={groupSize === size ? "selected" : ""}
-                              aria-pressed={groupSize === size}
-                              disabled={!!state.pending}
-                              onClick={() => changeGroupSize(size)}
-                            >
-                              {size} เบอร์
-                            </button>
-                          ))}
-                        </div>
                       </div>
                       <div className="draw-submit-row">
                         <button
@@ -2098,7 +2087,7 @@ export default function App() {
                             busy ||
                             !!state.pending ||
                             selectedLeft < groupSize ||
-                            !durationValid ||
+                            (groupSize === 1 && !durationValid) ||
                             !canDrawWithWeight ||
                             !!storageError
                           }
@@ -2114,7 +2103,26 @@ export default function App() {
                           {!state.pending && <ArrowRight size={21} />}
                         </button>
                         <button
+                          ref={drawSizeButton}
+                          className="button draw-timing-toggle draw-size-toggle"
+                          type="button"
+                          aria-label={`จำนวนรางวัลต่อรอบ ${groupSize} เบอร์`}
+                          aria-expanded={showDrawSize}
+                          aria-controls="draw-size-panel"
+                          title="จำนวนรางวัลต่อรอบ"
+                          disabled={!!state.pending}
+                          onClick={() => {
+                            closeDrawTiming();
+                            setShowDrawSize(!showDrawSize);
+                          }}
+                        >
+                          <Users size={16} aria-hidden="true" />
+                          {groupSize} เบอร์
+                        </button>
+                        {/* A group draw runs a fixed time, so its timing is not set here. */}
+                        <button
                           ref={drawTimingButton}
+                          hidden={groupSize > 1}
                           className="button draw-timing-toggle"
                           type="button"
                           aria-label="ตั้งเวลาแอนิเมชัน"
@@ -2122,6 +2130,7 @@ export default function App() {
                           aria-controls="draw-timing-panel"
                           title="ตั้งเวลาแอนิเมชัน"
                           onClick={() => {
+                            setShowDrawSize(false);
                             if (showDrawTiming) closeDrawTiming();
                             else setShowDrawTiming(true);
                           }}
@@ -2133,8 +2142,52 @@ export default function App() {
                         </button>
                         <div
                           className="draw-timing-panel"
+                          id="draw-size-panel"
+                          hidden={!showDrawSize}
+                          onKeyDown={(e) => {
+                            if (e.key === "Escape") {
+                              drawSizeButton.current?.focus();
+                              setShowDrawSize(false);
+                            }
+                          }}
+                        >
+                          <p className="field-label" id="group-size-label">
+                            จำนวนรางวัลต่อรอบ
+                          </p>
+                          <div
+                            className="mode-selector group-size-selector"
+                            role="group"
+                            aria-labelledby="group-size-label"
+                          >
+                            {Array.from(
+                              { length: MAX_GROUP_SIZE },
+                              (_, i) => i + 1,
+                            ).map((size) => (
+                              <button
+                                key={size}
+                                type="button"
+                                className={groupSize === size ? "selected" : ""}
+                                aria-pressed={groupSize === size}
+                                disabled={!!state.pending}
+                                onClick={() => {
+                                  changeGroupSize(size);
+                                  setShowDrawSize(false);
+                                  drawSizeButton.current?.focus();
+                                }}
+                              >
+                                {size} เบอร์
+                              </button>
+                            ))}
+                          </div>
+                          <p className="field-hint">
+                            มากกว่า 1 เบอร์ใช้แอนิเมชันกลุ่ม เวลาคงที่{" "}
+                            {GROUP_DRAW_MS / 1000} วินาที
+                          </p>
+                        </div>
+                        <div
+                          className="draw-timing-panel"
                           id="draw-timing-panel"
-                          hidden={!showDrawTiming}
+                          hidden={!showDrawTiming || groupSize > 1}
                         >
                           <label
                             className="field-label"

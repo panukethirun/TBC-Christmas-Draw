@@ -100,8 +100,11 @@ function makeCtx(texts, D) {
     loop(fn) {
       return new Promise((res) => {
         const t0 = performance.now();
+        let last = t0;
         const st = (now) => {
-          if (!alive() || fn(now - t0) === false) return res();
+          const dt = Math.min(50, now - last);
+          last = now;
+          if (!alive() || fn(now - t0, dt) === false) return res();
           requestAnimationFrame(st);
         };
         requestAnimationFrame(st);
@@ -115,65 +118,6 @@ function makeCtx(texts, D) {
 const A=[];
 // tempo: "one" = numbers appear one by one, "all" = together.
 const def=(id,name,desc,tempo,effect,celeb,run)=>A.push({id,name,desc,tempo,effect,celeb,run});
-
-/* ===== G1. North Pole departures — the split-flap board, one row per number ===== */
-function makeFlap(parent){
-  const el=document.createElement("div");el.className="flap";
-  el.innerHTML='<div class="h t s"><span></span></div><div class="h b s"><span></span></div><div class="h t f"><span></span></div><div class="h b f"><span></span></div>';
-  parent.append(el);const [ts,bs,tf,bf]=el.querySelectorAll("span");let cur="";
-  return {el,async flip(to,dur){ts.textContent=to;bs.textContent=cur;tf.textContent=cur;bf.textContent=to;
-    const a=tf.parentNode.animate([{transform:"rotateX(0)"},{transform:"rotateX(-90deg)"}],{duration:dur/2,easing:"ease-in",fill:"forwards"});await a.finished;
-    const b=bf.parentNode.animate([{transform:"rotateX(90deg)"},{transform:"rotateX(0)"}],{duration:dur/2,easing:"ease-out",fill:"forwards"});await b.finished;
-    bs.textContent=to;tf.textContent=to;a.cancel();b.cancel();cur=to}};
-}
-const DEST=["NORTH POLE","BETHLEHEM","SNOW HILL","ELF TOWN","STAR LANE"];
-def("departures","กระดานเที่ยวเลื่อนขั้วโลกเหนือ","ป้ายพลิกแบบสนามบินกลายเป็นตารางเที่ยวเลื่อนซานต้า ทุกแถวพลิกตัวเลขรัวพร้อมกัน แล้วล็อกทีละแถวจากบนลงล่าง สถานะเปลี่ยนเป็น READY","one","flip","confetti",async c=>{
-  const {W,SH,D,n,texts}=c;
-  const f=Math.min(W*.92/7.5,SH*.92/(n*1.3+1.05));
-  const b=c.el("div","flap-board",c.center());b.style.fontSize=f+"px";
-  b.style.setProperty("--cols","1em 2.62em 1.75em 1.15em");
-  c.el("div","flap-head dep-head",b,"<span>✦ NORTH POLE ✦</span><span>SLEIGH DEPARTURES</span>");
-  c.el("div","dep-cols",b,"<span>No.</span><span>GIFT</span><span>TO</span><span>STATUS</span>");
-  b.animate([{transform:"translateY(.3em) scale(.96)",opacity:0},{transform:"none",opacity:1}],{duration:260,easing:"ease-out"});
-  const locks=c.seq(.38,.86);
-  await Promise.all(texts.map(async(t,i)=>{
-    const r=c.el("div","dep-row",b);
-    c.el("span","dep-no",r,"0"+(i+1));
-    const row=c.el("div","flap-row",r);
-    c.el("span","dep-to",r,DEST[i%DEST.length]);
-    const st=c.el("span","dep-st",r,"BOARDING");
-    c.final(i,row,{box:true,color:"#ffe3a1",bg:"linear-gradient(#26392f,#16251f)"});
-    const tiles=[...t].map(()=>makeFlap(row));
-    await Promise.all(tiles.map(async(tile,j)=>{
-      const stop=locks[i]-(t.length-1-j)*90,t0=performance.now();
-      while(performance.now()-t0<stop-150){if(!c.alive())throw "abort";await tile.flip(c.label()[j],70)}
-      await tile.flip(t[j],150);tile.el.classList.add("locked","locked-flash");
-    }));
-    st.textContent="READY ✦";st.classList.add("go");
-  }));
-});
-
-/* ===== G2. Toy train — one long wagon per number, each carrying a present ===== */
-def("train","รถไฟของเล่นขนของขวัญ","รถไฟของเล่นลากตู้ของขวัญเข้ามาบนราง กล่องของขวัญแต่ละตู้สลับตัวเลขไปมา พอรถไฟจอด กล่องล็อกหมายเลขทีละตู้","one","scan","streamers",async c=>{
-  const {W,SH,D,n,texts}=c;
-  const U=Math.min(SH*.42,(W*.9)/(n*1.96+1.4)),wrap=c.el("div","trainw",c.center());
-  wrap.style.fontSize=U+"px";wrap.style.marginTop=SH*.1+"px";
-  c.el("i","rail",wrap);const tr=c.el("div","train",wrap);
-  const crates=texts.map((t,i)=>{const w=c.el("div","wag long"+(i===0?" last":""),tr);c.el("i","whl l",w);c.el("i","whl r",w);
-    const k=c.el("div","crate gift",w),num=c.el("b","",k,c.label());c.final(i,num,{bg:"#f4ecd6"});return num});
-  const eng=c.el("div","eng",tr,'<i class="cab"><b></b></i><i class="boil"></i><i class="chim"></i><i class="lamp"></i><i class="whl l"></i><i class="whl m"></i><i class="whl r"></i>');
-  const wheels=[...tr.querySelectorAll(".whl")],chim=eng.querySelector(".chim"),T1=D*.48;
-  c.seq(.52,.86).forEach((s,i)=>c.at(s,()=>{const b=crates[i];b.textContent=texts[i];b.classList.add("on");const k=b.parentNode;k.classList.add("locked-flash");
-    k.animate([{transform:"none"},{transform:"translateY(-.15em)"},{transform:"none"}],{duration:220,easing:"ease-out"})}));
-  const puff=(sz,dx)=>{const r=c.rel(chim),p=c.el("i","puff");p.style.width=p.style.height=sz+"px";const x=r.x-sz/2,y=r.y-r.h/2-sz/2;
-    p.animate([{transform:`translate(${x}px,${y}px) scale(.4)`,opacity:.95},{transform:`translate(${x+dx}px,${y-U*.9}px) scale(1.7)`,opacity:0}],{duration:800,easing:"ease-out",fill:"forwards"}).finished.then(()=>p.remove())};
-  let ang=0,px=-W;tr.style.transform=`translateX(${px}px)`;
-  await c.loop(t=>{if(t>D)return false;const p=Math.min(1,t/T1),x=-W*(1-easeOutCubic(p));
-    tr.style.transform=`translate(${x}px,${p<1?Math.abs(Math.sin(t/45))*-U*.02:0}px)`;
-    ang+=((x-px)/(U*.12))*57.3;px=x;wheels.forEach(w=>w.style.transform=`rotate(${ang}deg)`);
-    if(Math.random()<(p<1?.35:.08))puff(U*rand(.16,.26),p<1?-U*rand(.6,1.2):-U*.1);
-    crates.forEach(b=>{if(!b.classList.contains("on")&&Math.random()<.35)b.textContent=c.label()})});
-});
 
 /* ===== G3. Stockings on the mantel — a tag pops out of each one ===== */
 const STK_SHAPE="M12 20 H46 V60 Q46 66 52 70 L58 74 Q66 84 58 93 Q50 100 38 96 L16 86 Q6 80 8 66 Q10 58 12 50Z";
@@ -363,36 +307,6 @@ def("baubles","ลูกบอลคริสต์มาสแตก","ลู�
       if(q>0){o.cracks.forEach((pa,k)=>(pa.style.strokeDashoffset=clamp(1-(q*1.6-k*.12),0,1)));o.ball.style.transform=`translate(${rand(-1,1)*q*4}px,${rand(-1,1)*q*4}px)`}})});
 });
 
-/* ===== G10. Christmas bells (from bells) ===== */
-const BELL=`<svg viewBox="0 0 100 110"><defs><linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#9c7a3b"/><stop offset=".45" stop-color="#f6dea0"/><stop offset="1" stop-color="#8e6a2b"/></linearGradient></defs><circle cx="50" cy="99" r="8" fill="#b89048"/><path d="M50 8 C30 8 24 28 24 50 C24 70 16 78 8 88 L92 88 C84 78 76 70 76 50 C76 28 70 8 50 8Z" fill="url(#bg1)"/><rect x="6" y="86" width="88" height="7" rx="3.5" fill="#c9a24f"/><circle cx="50" cy="7" r="6" fill="none" stroke="#c9a24f" stroke-width="3"/></svg>`;
-def("bells","ระฆังคริสต์มาส","ระฆังทองแขวนเรียงกัน แกว่งแรงขึ้นเรื่อยๆ แต่ละใบดังพร้อมคลื่นเสียงและโน้ตเพลง แล้วป้ายใต้ระฆังล็อกหมายเลขทีละใบ","one","ripple","notes",async c=>{
-  const {W,SH,D,n,texts}=c;
-  const cw=W*.9/n,f=Math.min(cw*.86/3.1,SH*.17),B=Math.min(cw*.6,SH*.36),row=c.el("div","bellrow",c.center());
-  const R=texts.map((t,i)=>{
-    const col=c.el("div","bcol",row);col.style.width=cw+"px";
-    const hang=c.el("div","bhang",col);hang.style.cssText+=`width:${B}px;height:${B*1.1}px;font-size:${B/5}px;margin-top:${(i%2)*B*.2}px`;
-    c.el("i","bcord",hang).style.height=SH*.3+"px";
-    c.el("div","bbow",hang,"<b></b><b></b><i></i>");
-    const bell=c.el("div","bell",hang,BELL);bell.style.width=B+"px";bell.style.height=B*1.1+"px";
-    const ban=c.el("div","bban",col);ban.style.fontSize=f+"px";ban.style.marginTop=B*.22+"px";
-    const sp=[...t].map(()=>c.el("span","",ban,ri(0,9)));
-    c.final(i,ban,{bg:"linear-gradient(#f6ecd4,#e2cf9f)"});
-    return {bell,ban,sp,locked:false}});
-  const ding=b=>{const r=c.rel(b);
-    for(let k=0;k<2;k++){const w=c.el("div","wave");w.style.cssText+=`left:${r.x}px;top:${r.y+r.h*.25}px;width:${B*.8}px;height:${B*.8}px`;
-      w.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:.9},{transform:"translate(-50%,-50%) scale(2.6)",opacity:0}],{duration:700,delay:k*120,fill:"both"}).finished.then(()=>w.remove())}
-    for(let k=0;k<3;k++){const e=c.el("span","note",null,"♪♫♬"[k]);e.style.left=r.x+"px";e.style.top=r.y+"px";e.style.fontSize=B*.24+"px";
-      e.animate([{transform:"none",opacity:1},{transform:`translate(${rand(-1,1)*B}px,${-rand(.4,.9)*B}px) rotate(${rand(-30,30)}deg)`,opacity:0}],{duration:900,fill:"forwards"}).finished.then(()=>e.remove())}};
-  c.seq(.3,.86).forEach((s,i)=>c.at(s,()=>{const o=R[i];o.locked=true;
-    o.sp.forEach((e,j)=>{e.textContent=texts[i][j];e.classList.add("locked")});o.ban.classList.add("locked-flash");ding(o.bell)}));
-  let last=0;
-  await c.loop(t=>{const p=t/D;if(p>=1)return false;const per=150-50*p;
-    R.forEach((o,i)=>{o.bell.style.transform=`rotate(${Math.sin(t/per+i*1.6)*(o.locked?6:8+p*18)}deg)`;
-      if(!o.locked)o.sp.forEach(e=>{if(Math.random()<.3)e.textContent=ri(0,9)})});
-    const side=Math.sign(Math.cos(t/per));
-    if(side!==last){last=side;const free=R.filter(o=>!o.locked);if(free.length&&Math.random()<.3)ding(free[ri(0,free.length-1)].bell)}});
-});
-
 /* ===== G11. Letters from the North Pole (from letter) ===== */
 def("letter","จดหมายจากขั้วโลกเหนือ","ซองจดหมายบินเข้ามาเรียงกัน ตราประทับแตกทีละซอง ฝาซองเปิด แล้วจดหมายเลื่อนออกมาพร้อมหมายเลขผู้ได้รับรางวัล","one","stamp","streamers",async c=>{
   const {W,H,SH,D,n,texts}=c;
@@ -447,32 +361,364 @@ def("polaroid","กล้องโพลารอยด์","กล้องโ�
   await c.wait(D);
 });
 
-/* ===== G13. Snow forming the numbers (from snowform) ===== */
-def("snowform","หิมะก่อตัวเป็นตัวเลข","หิมะโปรยลงมา ลมหมุนวนรวบเกล็ดหิมะ แล้วเกาะตัวกันเป็นหมายเลขผู้ได้รับรางวัลทุกเบอร์พร้อมกัน","all","dissolve","snow",async c=>{
-  const {W,H,SH,D,n,texts}=c;
-  const F=Math.min(W*.9/(n*1.86+(n-1)*.55),SH*.42),row=c.el("div","sfrow",c.center());row.style.gap=F*.55+"px";
-  const sp=texts.map((t,i)=>{const e=c.el("span","",row,t);e.style.fontSize=F+"px";c.final(i,e,{color:"#f6f3e8"});return e});
-  const {g}=c.canvas(),off=document.createElement("canvas");off.width=W;off.height=H;
-  const o=off.getContext("2d");o.font=`800 ${F}px Manrope`;o.textAlign="center";o.textBaseline="middle";o.fillStyle="#fff";
-  sp.forEach(e=>{const r=c.rel(e);o.fillText(e.textContent,r.x,r.y+F*.04)});
-  const data=o.getImageData(0,0,W,H).data,step=Math.max(3,Math.round(F/30));let T=[];
-  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)if(data[(y*W+x)*4+3]>140)T.push([x+rand(-.6,.6),y+rand(-.6,.6)]);
-  shuffle(T);T=T.slice(0,2000);
-  const P=Array.from({length:T.length+260},(_,i)=>({x:rand(0,W),y:rand(-H,H),vy:rand(.4,1.3),s:rand(1.2,2.8),t:T[i]||null,ph:rand(0,6)}));
-  const t1=D*.28,t2=D*.52,t3=D*.88;let last=0;
-  await c.loop(t=>{if(t>D)return false;const k=Math.min(3,(t-last)/16);last=t;
-    g.clearRect(0,0,W,H);g.fillStyle="#f6f3e8";
-    for(const p of P){
-      if(t<t1||(!p.t&&t<t2)){p.y+=p.vy*k*1.5;p.x+=Math.sin(t/600+p.ph)*.4*k;if(p.y>H+5){p.y=-5;p.x=rand(0,W)}}
-      else if(t<t2){const dx=p.x-W/2,dy=p.y-H/2,d=Math.hypot(dx,dy)+1,sw=(t-t1)/(t2-t1);p.x+=((-dy/d)*6*sw-dx*.012*sw)*k;p.y+=((dx/d)*6*sw-dy*.012*sw)*k}
-      else if(p.t){if(p.sx==null){p.sx=p.x;p.sy=p.y}const q=easeInOut(clamp((t-t2)/(t3-t2),0,1)),s=(1-q)*40;
-        p.x=p.sx+(p.t[0]-p.sx)*q+Math.cos(q*8+p.ph)*s;p.y=p.sy+(p.t[1]-p.sy)*q+Math.sin(q*8+p.ph)*s}
-      else p.y+=p.vy*k*2;
-      g.globalAlpha=!p.t&&t>t2?clamp(1-(t-t2)/600,0,1):t>t3?.75+.25*Math.sin(t/120+p.ph):.9;
-      g.beginPath();g.arc(p.x,p.y,p.s*(p.t&&t>t2?.9:1),0,6.29);g.fill()}
-    g.globalAlpha=1});
+/* ===== Darts, rubber stamp, sparklers and paper planes ===== */
+/* Their props, copied from engine.js (darts, sparkler, plane). */
+const DZ_DART = `<svg viewBox="0 0 120 30"><path d="M2 4 L30 13 L30 17 L2 26 L10 15Z" fill="#3f7d5f"/><path d="M2 4 L30 13 L16 15Z" fill="#6aa585"/><rect x="28" y="13.2" width="24" height="3.6" rx="1.2" fill="#e8dcbc"/><path d="M50 10 Q54 8 60 9 L90 10.5 Q94 15 90 19.5 L60 21 Q54 22 50 20Z" fill="#c9a24f"/><path d="M60 9.5 L90 11 Q91 12.5 90.5 13 L60 12.5Z" fill="#f1d79a"/><path d="M62 10v10M68 10v10M74 10.3v9.4" stroke="#8e6a2b" stroke-width="1.6"/><path d="M90 13 L118 15 L90 17Z" fill="#dfe7ea" stroke="#9aa5a2" stroke-width=".8"/></svg>`;
+const DZ_BALLOON = `<svg viewBox="0 0 60 80"><path d="M30 3C12 3 3 19 3 36c0 20 15 34 25 38l-3 6h10l-3-6c10-4 25-18 25-38C57 19 48 3 30 3Z" fill="var(--c)"/><path d="M44 11c12 12 14 34 2 50-6 6-12 10-16 12 14-13 20-37 14-62Z" fill="#000" opacity=".14"/><ellipse cx="19" cy="23" rx="5.5" ry="10" fill="#fff" opacity=".45" transform="rotate(-22 19 23)"/></svg>`;
+const DZ_STRING = `<svg viewBox="0 0 10 60"><path d="M5 0q-5 8 0 16t0 16t0 16t0 12" stroke="#e8dcbc" stroke-width="1.4" fill="none"/></svg>`;
+// The thrower's right arm, seen from behind the shoulder: a knitted sleeve and the hand
+// pinching the dart at its top left.
+const DZ_ARM = `<svg viewBox="0 0 100 100"><path d="M100 50 L48 27 L29 47 L76 100 L100 100Z" fill="#24543f"/><path d="M100 62 L60 44M100 76 L52 54M92 92 L44 62" stroke="#1b4433" stroke-width="2.4" stroke-linecap="round"/><path d="M52 30 L43 22 L24 43 L33 51Z" fill="#efe2c2"/><path d="M44 26 L30 41" stroke="#d8c79f" stroke-width="2"/><path d="M40 22 Q30 10 18 14 Q10 18 14 28 Q18 38 28 40Z" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><path d="M18 15 Q14 9 19 7 Q24 7 26 13" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><path d="M20 22 Q24 25 28 24M22 29 Q26 31 31 29" stroke="#c9976b" stroke-width="1" fill="none"/></svg>`;
+// The thrower from behind: the back of a head in a knitted hat and the shoulders.
+const DZ_BODY = `<svg viewBox="0 0 120 100"><path d="M0 100 Q4 62 34 54 Q60 48 84 56 Q112 66 120 100Z" fill="#183c2f"/><path d="M38 57 Q60 66 82 58" stroke="#efe2c2" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="38" rx="4" ry="6" fill="#d9a87e"/><ellipse cx="80" cy="38" rx="4" ry="6" fill="#d9a87e"/><ellipse cx="58" cy="36" rx="22" ry="24" fill="#3a2a1e"/><path d="M36 28 Q38 3 60 3 Q82 3 82 28 Q60 20 36 28Z" fill="#2f6b52"/><rect x="34" y="23" width="50" height="9" rx="4.5" fill="#efe2c2"/><circle cx="59" cy="3" r="5" fill="#efe2c2"/></svg>`;
+const DZ_SHREDS = [
+  "polygon(0 20%,40% 0,100% 30%,80% 100%,20% 80%)",
+  "polygon(10% 0,100% 10%,70% 60%,90% 100%,0 70%)",
+  "polygon(0 0,60% 20%,100% 0,80% 100%,30% 70%)",
+];
+const PEN = {
+  0: "M30 4 C50 4 56 28 56 50 C56 74 48 96 30 96 C12 96 4 74 4 50 C4 28 10 4 30 4",
+  1: "M13 23 L37 5 L37 96",
+  2: "M7 25 C9 11 19 4 31 4 C45 4 54 13 54 26 C54 44 34 60 7 95 L57 95",
+  3: "M8 17 C13 8 21 4 30 4 C44 4 52 13 52 25 C52 38 42 46 26 47 C44 47 56 57 56 71 C56 87 44 96 29 96 C19 96 10 92 5 83",
+  4: "M43 96 L43 5 L4 67 L58 67",
+  5: "M52 6 L15 6 L10 46 C16 40 23 38 31 38 C47 38 56 51 56 66 C56 84 44 96 28 96 C18 96 10 92 5 84",
+  6: "M49 11 C44 6 37 4 31 4 C14 4 6 26 6 54 C6 82 16 96 31 96 C46 96 55 84 55 69 C55 54 45 44 31 44 C18 44 8 53 6 64",
+  7: "M4 6 L56 6 L23 96",
+  8: "M30 48 C17 48 9 40 9 27 C9 14 18 4 30 4 C42 4 51 14 51 27 C51 40 43 48 30 48 C15 48 5 58 5 72 C5 86 16 96 30 96 C44 96 55 86 55 72 C55 58 45 48 30 48",
+  9: "M54 36 C52 47 42 56 29 56 C15 56 6 46 6 31 C6 15 16 4 30 4 C46 4 54 18 54 40 C54 70 45 96 28 96 C20 96 13 93 9 87",
+};
+const PP_FROM = [
+  [
+    [152, 50],
+    [6, 44],
+    [62, 58],
+    [62, 58],
+  ],
+  [
+    [152, 50],
+    [62, 58],
+    [44, 86],
+    [44, 86],
+  ],
+  [
+    [152, 50],
+    [14, 14],
+    [62, 58],
+    [62, 58],
+  ],
+];
+const PP_TO = [
+  [
+    [80, 55],
+    [10, 55],
+    [10, 105],
+    [80, 105],
+  ],
+  [
+    [150, 55],
+    [80, 55],
+    [80, 105],
+    [150, 105],
+  ],
+  [
+    [150, 5],
+    [10, 5],
+    [10, 55],
+    [150, 55],
+  ],
+];
+const PP_COL = [
+  ["#e4d9bf", "#f7f0e0"],
+  ["#cdbf99", "#f3ebd8"],
+  ["#fffdf6", "#fbf6ea"],
+];
+const mixHex = (a, b, f) =>
+  "#" +
+  [1, 3, 5]
+    .map((i) =>
+      Math.round(
+        parseInt(a.slice(i, i + 2), 16) * (1 - f) +
+          parseInt(b.slice(i, i + 2), 16) * f,
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
+
+// A scene laid out in em, sized to fit the stage.
+function emWrap(c, cls, wEm, hEm, fw = 0.92) {
+  const u = Math.min((c.W * fw) / wEm, (c.SH * 0.95) / hEm),
+    wrap = c.el("div", cls, c.center());
+  wrap.style.cssText += `width:${wEm}em;height:${hEm}em;font-size:${u}px`;
+  return { wrap, u };
+}
+
+/* Darts: one thrower, seen from behind, pops a row of balloons one dart at a time. */
+def("darts","ปาลูกดอกใส่ลูกโป่ง","มองจากด้านหลังคนปา ลูกโป่งลอยเรียงกัน มือง้างแล้วปาลูกดอกใส่ทีละลูก ลูกโป่งแตกโพละ เศษยางกระจาย แล้วหมายเลขเด้งออกมาจากกลางลูกโป่งทีละลูก","one","burst","confetti",async c=>{
+  const n=c.n,D=c.D,GAP=5.4,Wem=Math.max(20,n*GAP+3),Hem=14;
+  const {wrap,u}=emWrap(c,"dzw",Wem,Hem);
+  const COL="#d9b45a",TY=4.6,BW=4.4,BH=BW*80/60,off=Wem/2-10;
+  const cam=c.el("div","dz-cam",wrap);cam.style.transformOrigin=`${Wem/2}em ${TY}em`;
+  c.el("i","dz-spot",cam).style.cssText+=`left:${Wem/2-9}em`;
+  const bx=c.texts.map((_,i)=>Wem/2+(i-(n-1)/2)*GAP);
+  const B=c.texts.map((t,i)=>{
+    const top=TY-BH*.476,str=c.el("div","dz-str",cam,DZ_STRING),bal=c.el("div","dz-bal",cam,DZ_BALLOON);
+    str.style.cssText+=`left:${bx[i]-.25}em;top:${top+BH*.988}em;height:${BH*.49}em`;
+    bal.style.cssText+=`left:${bx[i]-BW/2}em;top:${top}em;width:${BW}em;height:${BH}em`;
+    bal.style.setProperty("--c",COL);
+    const hold=c.el("div","dz-hold",cam);hold.style.left=bx[i]+"em";hold.style.top=TY+"em";
+    const card=c.card(hold,c.cfit(u*BW*.98),t);card.style.opacity=0;c.final(i,card);
+    const dart=c.el("div","dz-dart",cam,DZ_DART);dart.style.opacity=0;
+    return {str,bal,card,dart,ph:rand(0,6),R0:null,popped:false};
+  });
+  const body=c.el("div","dz-body",cam,DZ_BODY),arm=c.el("div","dz-arm",cam,DZ_ARM);
+  body.style.left=6+off+"em";arm.style.left=13+off+"em";
+  const O=[20+off,14.4],P0=[14.33+off,8.24];
+  const HIT=c.seq(.34,.8),FLY=.2*D,REL=HIT.map(h=>h-FLY),SNAP=.05*D;
+  const place=(e,x,y,a,sx,sy)=>{e.style.transform=`translate(${x-3.93}em,${y-.5}em) rotate(${a}rad) scale(${sx},${sy})`};
+  const fly=(o,i,q)=>{const R0=o.R0,ty=TY,C=[(R0[0]+bx[i])/2+.4,Math.min(R0[1],ty)-1.3],Bp=[bx[i],ty],m=1-q;
+    return {x:m*m*R0[0]+2*m*q*C[0]+q*q*Bp[0],y:m*m*R0[1]+2*m*q*C[1]+q*q*Bp[1],
+      a:Math.atan2(2*m*(C[1]-R0[1])+2*q*(Bp[1]-C[1]),2*m*(C[0]-R0[0])+2*q*(Bp[0]-C[0])),s:1-.55*q,q}};
+  // The arm: wind up, throw, and wind up again for the next dart; after the last it drops away.
+  const BACK=[.5,.7,8],FWD=[-.9,-1.1,-14];
+  const pose=t=>{
+    const k=REL.findIndex(r=>t<r+SNAP);
+    if(k<0){const q=easeInOut(clamp((t-REL[n-1]-SNAP)/(.22*D),0,1));return [-.9+.8*q,-1.1+9*q,-14+10*q]}
+    const r=REL[k];
+    if(t<r){const s0=k?REL[k-1]+SNAP:0,q=easeInOut(clamp((t-s0)/Math.max(1,r-s0),0,1)),from=k?FWD:[0,0,0];return from.map((f,j)=>f+(BACK[j]-f)*q)}
+    const q=easeOutCubic((t-r)/SNAP);return BACK.map((b,j)=>b+(FWD[j]-b)*q);
+  };
+  let shake=-1;
+  const pop=(o,i)=>{
+    o.popped=true;shake=performance.now();
+    const cur=o.bal.style.transform;
+    o.bal.animate([{transform:cur,opacity:1},{transform:cur+" scale(1.08,.93)",opacity:1,offset:.4},{transform:cur+" scale(1.3)",opacity:0}],{duration:120,easing:"ease-out",fill:"forwards"});
+    const fl=c.el("i","dz-flash",cam),rg=c.el("i","dz-ring",cam);
+    fl.style.cssText+=`left:${bx[i]}em;top:${TY}em`;rg.style.cssText+=`left:${bx[i]}em;top:${TY}em`;
+    fl.animate([{transform:"scale(.2)",opacity:1},{transform:"scale(1.3)",opacity:0}],{duration:300,easing:"ease-out",fill:"forwards"});
+    rg.animate([{transform:"scale(.3)",opacity:.9},{transform:"scale(2.4)",opacity:0}],{duration:420,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
+    for(let k=0;k<12;k++){const s=c.el("i","dz-shred",cam),a=rand(0,6.283),r0=rand(.5,2),d=rand(1.8,3.6),w=rand(.4,.95);
+      s.style.cssText+=`width:${w}em;height:${w*rand(.6,1.1)}em;background:${COL};clip-path:${DZ_SHREDS[k%3]}`;
+      const x0=bx[i]+Math.cos(a)*r0,y0=TY+Math.sin(a)*r0*1.2,x1=bx[i]+Math.cos(a)*(r0+d),y1=TY+Math.sin(a)*(r0+d)*1.1,rot=rand(-540,540);
+      s.animate([{transform:`translate(${x0}em,${y0}em) rotate(0deg)`,opacity:1},{transform:`translate(${(x0+x1)/2}em,${(y0+y1)/2-.4}em) rotate(${rot/2}deg) scale(.9)`,opacity:1,offset:.45},{transform:`translate(${x1}em,${y1+1.8}em) rotate(${rot}deg) scale(.7)`,opacity:0}],{duration:rand(480,760),easing:"cubic-bezier(.15,.7,.4,1)",fill:"forwards"})}
+    o.str.animate([{transform:o.str.style.transform,opacity:1},{transform:"translateY(3em) rotate(25deg)",opacity:0}],{duration:480,easing:"ease-in",fill:"forwards"});
+    const dc=o.dart.style.transform;
+    o.dart.animate([{transform:dc,opacity:1},{transform:dc,opacity:1,offset:.2},{transform:`translate(0.4em,3em) ${dc} rotate(70deg)`,opacity:0}],{duration:Math.max(300,D*.28),easing:"ease-in",fill:"forwards"});
+    o.card.animate([{opacity:0,transform:"scale(.2)"},{opacity:1,transform:"scale(1.12)",offset:.6},{opacity:1,transform:"none"}],{duration:Math.max(220,D*.18),easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"});
+  };
+  await c.loop(t=>{
+    if(t>D)return false;
+    B.forEach((o,i)=>{if(o.popped)return;const bob=Math.sin(t/300+o.ph)*.12,sway=Math.sin(t/430+o.ph)*2.5;
+      o.bal.style.transform=`translateY(${bob}em) rotate(${sway}deg)`;o.str.style.transform=`translateY(${bob}em) rotate(${-sway*1.5}deg)`});
+    const [dx,dy,r]=pose(t);
+    arm.style.transform=`translate(${dx}em,${dy}em) rotate(${r}deg)`;
+    const turn=easeInOut(clamp((t-REL[0]+.06*D)/(.1*D),0,1)),sink=easeInOut(clamp((t-REL[n-1]-SNAP)/(.28*D),0,1));
+    body.style.transform=`translate(${-.4*turn}em,${5*sink}em) rotate(${-4*turn}deg)`;
+    // The next dart waits in the hand; thrown ones fly to their balloon.
+    const rr=r*Math.PI/180,vx=P0[0]-O[0],vy=P0[1]-O[1],P=[O[0]+vx*Math.cos(rr)-vy*Math.sin(rr)+dx,O[1]+vx*Math.sin(rr)+vy*Math.cos(rr)+dy];
+    B.forEach((o,i)=>{
+      if(o.popped)return;
+      if(t<REL[i]){
+        if(i&&t<REL[i-1]+SNAP){o.dart.style.opacity=0;return}
+        const ux=bx[i]-P[0],uy=TY-.8-P[1],L=Math.hypot(ux,uy);
+        o.R0=[P[0]+ux/L*3.1,P[1]+uy/L*3.1];o.dart.style.opacity=1;
+        place(o.dart,o.R0[0],o.R0[1],Math.atan2(uy,ux),1,1);return;
+      }
+      if(!o.R0)return;
+      const k=clamp((t-REL[i])/FLY,0,1),f=fly(o,i,1-(1-k)**1.5);
+      o.dart.style.opacity=1;place(o.dart,f.x,f.y,f.a,f.s*(1-.3*f.q),f.s);
+      if(k>=1)pop(o,i);
+    });
+    const sh=shake<0?0:Math.max(0,1-(performance.now()-shake)/180);
+    cam.style.transform=`translate(${Math.sin(t*.11)*.12*sh}em,${Math.cos(t*.13)*.1*sh}em)`;
+  });
 });
 
+/* Stamp: one rubber stamp, inked once, prints each number in turn along a greeting sheet. */
+def("stamp","ตรายางปั๊มหมายเลข","ตรายางไม้จุ่มแท่นหมึก แล้วกระโดดปั๊มลงบนกระดาษอวยพรทีละช่องแรงๆ แต่ละครั้งที่ยกออก เห็นหมายเลขผู้ได้รับรางวัลประทับเป็นหมึกบนกระดาษ","one","stamp","confetti",async c=>{
+  const n=c.n,D=c.D,S=6.4,PWm=Math.max(15.2,n*S+1.4),Wem=PWm+4.8,Hem=13;
+  const {wrap,u}=emWrap(c,"spw",Wem,Hem);
+  const paper=c.el("div","sp-paper",wrap);paper.style.width=PWm+"em";
+  c.el("div","sp-title",paper,"Merry Christmas");
+  const CY=7.7,X=c.texts.map((_,i)=>2.4+PWm/2+(i-(n-1)/2)*S),TILT=[-3,2,-2,3,-1];
+  const cards=[];
+  const frames=c.texts.map((t,i)=>{const f=c.el("div","sp-frame",wrap);f.style.left=X[i]+"em";f.style.top=CY+"em";
+    f.style.transform=`translate(-50%,-50%) rotate(${TILT[i%5]}deg)`;
+    c.el("i","sp-star",f,"✦");const card=c.card(f,u*1.5,t);card.classList.add("ink","sp-ink");c.el("i","sp-star",f,"✦");
+    c.final(i,card,{bg:"#f6efdc"});cards.push(card);return f});
+  // Keep each print inside its own slot.
+  let fw=Math.max(...frames.map(f=>f.offsetWidth))/u;
+  if(fw>S*.9){const k=S*.9/fw;cards.forEach(e=>e.style.fontSize=parseFloat(e.style.fontSize)*k+"px");fw=Math.max(...frames.map(f=>f.offsetWidth))/u}
+  const fh=frames[0].offsetHeight/u,W=fw+.3,H=fh+.15,PW=W*.95+.6;
+  const pad=c.el("div","sp-pad",wrap);pad.style.cssText+=`left:0.4em;top:10.9em;width:${PW}em;height:1.3em`;
+  const stp=c.el("div","sp-stamp",wrap);
+  stp.innerHTML=`<i class="sp-knob"></i><i class="sp-neck"></i><i class="sp-block"><b>✦ NOEL ✦</b></i><i class="sp-rubber"></i>`;
+  stp.style.setProperty("--w",W+"em");stp.style.setProperty("--h",H+"em");
+  const rubber=stp.querySelector(".sp-rubber");
+  const PAD=[.4+PW/2,11.35],LIFT=[PAD[0],PAD[1]-1.6],PRESS=X.map(x=>[x,CY+fh/2+.05]),ABOVE=PRESS.map(p=>[p[0],p[1]-1.7]),EXIT=[Wem+1,.5];
+  const AT=c.seq(.34,.8),DN=.035*D,HD=.04*D;
+  const printed=[];
+  const print=i=>{printed[i]=true;const f=frames[i];f.style.opacity=1;
+    f.animate([{filter:"brightness(1.7) saturate(1.3)"},{filter:"none"}],{duration:D*.3,easing:"ease-out",fill:"forwards"});
+    paper.animate([{transform:"none"},{transform:"translateY(.07em) scale(.998)"},{transform:"none"}],{duration:160})};
+  await c.loop(t=>{
+    if(t>D)return false;
+    const p=t/D;let x,y,r=-3,sq=0;
+    if(p<.06){[x,y]=LIFT;r=0}
+    else if(p<.11){const q=((p-.06)/.05)**2;x=LIFT[0];y=LIFT[1]+(PAD[1]-LIFT[1])*q;r=0}
+    else if(p<.15){[x,y]=PAD;r=0;sq=Math.sin((p-.11)/.04*Math.PI);rubber.classList.add("inked")}
+    else{
+      const k=AT.findIndex(a=>t<a+HD);
+      if(k<0){const L=PRESS[n-1],a=easeOutCubic(clamp((t-AT[n-1]-HD)/(.08*D),0,1)),b=easeInOut(clamp((t-AT[n-1]-HD-.03*D)/(.16*D),0,1));
+        x=L[0]+(EXIT[0]-L[0])*b;y=L[1]-2.6*a+(EXIT[1]-L[1]+2.6)*b;r=-3+18*b}
+      else if(t<AT[k]-DN){const s0=k?AT[k-1]+HD:.15*D,from=k?PRESS[k-1]:PAD,q=easeInOut(clamp((t-s0)/Math.max(1,AT[k]-DN-s0),0,1));
+        x=from[0]+(ABOVE[k][0]-from[0])*q;y=from[1]+(ABOVE[k][1]-from[1])*q-(k?1.1:2.2)*Math.sin(q*Math.PI);r=-3+(k?4:7)*Math.sin(q*Math.PI)}
+      else if(t<AT[k]){const q=((t-(AT[k]-DN))/DN)**2;x=ABOVE[k][0];y=ABOVE[k][1]+(PRESS[k][1]-ABOVE[k][1])*q}
+      else{[x,y]=PRESS[k];sq=1-.4*clamp((t-AT[k])/HD,0,1);if(!printed[k])print(k)}
+    }
+    stp.style.setProperty("--sq",sq);
+    stp.style.transform=`translate(${x}em,${y}em) rotate(${r}deg)`;
+  });
+});
+
+/* Sparklers: one lit sparkler per number, all writing at once in the dark. */
+def("sparkler","ไฟเย็นเขียนตัวเลข","ไฟรอบตัวหรี่ลง ไฟเย็นหลายก้านลากเส้นแสงเขียนหมายเลขพร้อมกัน ก้านละหนึ่งเบอร์ สะเก็ดไฟแตกเป็นประกายดาว แล้วเส้นแสงค่อยๆ เย็นลงกลายเป็นหมายเลขผู้ได้รับรางวัล","all","lightup","glitter",async c=>{
+  const n=c.n,D=c.D,F=Math.min(c.W*.9/(n*(c.len*.62+.72)+(n-1)*.3),c.SH*.42),
+    font=`800 ${F}px Manrope, "Noto Sans Thai", sans-serif`;
+  await Promise.race([document.fonts.load(font,c.texts.join("")),c.wait(200)]);
+  if(!c.alive())throw "abort";
+  const dim=c.el("i","spk-dim"),row=c.el("div","",c.center());
+  row.style.cssText=`display:flex;gap:${.3*F}px`;
+  const cards=c.texts.map((t,i)=>{const e=c.card(row,F,t);e.classList.add("spk-card");e.style.opacity=0;c.final(i,e);return e});
+  const mg=document.createElement("canvas").getContext("2d");mg.font=font;
+  const m=mg.measureText("0123456789"),cap=m.actualBoundingBoxAscent,sp=.015*F,sy=cap/100;
+  const pens=c.texts.map((text,ci)=>{
+    const digits=[...text],len=digits.length,R=c.rel(cards[ci]),adv=mg.measureText(text).width/len+sp,
+      top=R.y-R.h/2+.1*F+(1.1*F-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent-cap,
+      left=R.x-R.w/2+.36*F,sx=Math.min(sy*1.3,(adv-sp)*.8/60),sw=(sx+sy)/2,
+      ox=i=>left+mg.measureText(text.slice(0,i)).width+i*sp+(mg.measureText(digits[i]).width-60*sx)/2;
+    return {digits,len,sx,sw,ox,top,R};
+  });
+  const lines=c.el("div","spk-lines",null,`<svg width="${c.W}" height="${c.H}">${pens.map(pn=>pn.digits.map((d,i)=>`<g transform="matrix(${pn.sx} 0 0 ${sy} ${pn.ox(i)} ${pn.top})"><path d="${PEN[d]}" stroke="#ff9d2e" stroke-opacity=".16" stroke-width="${.17*F/pn.sw}"/><path d="${PEN[d]}" stroke="#ffc46b" stroke-opacity=".42" stroke-width="${.075*F/pn.sw}"/><path d="${PEN[d]}" stroke="#fffaf0" stroke-width="${.03*F/pn.sw}"/></g>`).join("")).join("")}</svg>`);
+  const groups=[...lines.querySelectorAll("g")];let gi=0;
+  const W0=.08*D,W1=.66*D,OUT=W1+.22*D;
+  pens.forEach((pn,ci)=>{
+    pn.P=pn.digits.map((_,i)=>{const ps=[...groups[gi++].querySelectorAll("path")],L=ps[0].getTotalLength();
+      ps.forEach(e=>{e.style.strokeDasharray=`${L} ${L}`;e.style.strokeDashoffset=L});
+      const at=f=>{const q=ps[0].getPointAtLength(f*L);return [pn.ox(i)+pn.sx*q.x,pn.top+sy*q.y]};
+      return {ps,L,at,done:false}});
+    pn.seq=[];pn.P.forEach((o,i)=>{pn.seq.push({o,w:o.L*pn.sw});if(i<pn.len-1)pn.seq.push({from:o,to:pn.P[i+1],w:.4*F})});
+    pn.total=pn.seq.reduce((a,s)=>a+s.w,0);
+    pn.w0=W0+ci*.025*D;
+    pn.S0=[pn.R.x+.6*F,c.H*1.08];pn.S1=[pn.R.x+.9*F,c.H*1.18];pn.prev=pn.S0;
+  });
+  const pen=(pn,t)=>{
+    if(t<pn.w0){const q=easeOutCubic(clamp(t/pn.w0,0,1)),a=pn.P[0].at(0);return [pn.S0[0]+(a[0]-pn.S0[0])*q,pn.S0[1]+(a[1]-pn.S0[1])*q]}
+    if(t>=W1){pn.P.forEach(o=>o.ps.forEach(e=>e.style.strokeDashoffset=0));
+      const q=clamp((t-W1)/(OUT-W1),0,1)**2,a=pn.P[pn.len-1].at(1);return [a[0]+(pn.S1[0]-a[0])*q,a[1]+(pn.S1[1]-a[1])*q]}
+    let d=(t-pn.w0)/(W1-pn.w0)*pn.total;
+    for(const s of pn.seq){
+      if(d>s.w){d-=s.w;if(s.o&&!s.o.done){s.o.done=true;s.o.ps.forEach(e=>e.style.strokeDashoffset=0)}continue}
+      const f=d/s.w;
+      if(s.o){s.o.ps.forEach(e=>e.style.strokeDashoffset=s.o.L*(1-f));return s.o.at(f)}
+      const a=s.from.at(1),b=s.to.at(0),e=easeInOut(f);
+      return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e-Math.sin(Math.PI*f)*.16*F];
+    }
+    return pn.P[pn.len-1].at(1);
+  };
+  const {g}=c.canvas(),k=F/200,sparks=[],COLS=["#fffaf0","#ffe7a8","#ffc46b"],rate=.85/Math.sqrt(n);
+  await c.loop((t,dt)=>{
+    if(t>D)return false;
+    g.clearRect(0,0,c.W,c.H);
+    pens.forEach((pn,ci)=>{
+      const [x,y]=pen(pn,t),a=.98+Math.sin(t/260+ci)*.05,L=1.3*F,cx=Math.cos(a),cy=Math.sin(a);
+      g.globalCompositeOperation="source-over";g.lineCap="round";
+      g.strokeStyle="#c9ccc8";g.lineWidth=Math.max(1.2,.012*F);g.beginPath();g.moveTo(x+cx*L*.5,y+cy*L*.5);g.lineTo(x+cx*L,y+cy*L);g.stroke();
+      g.strokeStyle="#7f7b74";g.lineWidth=Math.max(2.4,.03*F);g.beginPath();g.moveTo(x+cx*.07*F,y+cy*.07*F);g.lineTo(x+cx*L*.5,y+cy*L*.5);g.stroke();
+      g.strokeStyle="#2a2420";g.beginPath();g.moveTo(x,y);g.lineTo(x+cx*.07*F,y+cy*.07*F);g.stroke();
+      g.globalCompositeOperation="lighter";
+      if(t<OUT){
+        const cnt=dt*rate*(t>OUT-.08*D?.5:1);
+        for(let j=0;j<cnt;j++){const f=Math.random(),an=rand(0,Math.PI*2),v=rand(.04,.4)*k;
+          sparks.push({x:pn.prev[0]+(x-pn.prev[0])*f,y:pn.prev[1]+(y-pn.prev[1])*f,vx:Math.cos(an)*v,vy:Math.sin(an)*v,age:0,life:rand(90,320),br:Math.random()<.2})}
+        const gl=g.createRadialGradient(x,y,0,x,y,.26*F);
+        gl.addColorStop(0,"rgba(255,236,190,.75)");gl.addColorStop(.25,"rgba(255,190,90,.3)");gl.addColorStop(1,"rgba(255,150,40,0)");
+        g.fillStyle=gl;g.fillRect(x-.26*F,y-.26*F,.52*F,.52*F);
+        g.fillStyle="#fff";g.beginPath();g.arc(x,y,Math.max(2,.022*F),0,Math.PI*2);g.fill();
+      }
+      pn.prev=[x,y];
+    });
+    g.globalCompositeOperation="lighter";g.lineWidth=Math.max(1,.008*F);
+    for(let j=sparks.length-1;j>=0;j--){const s=sparks[j];s.age+=dt;
+      if(s.age>s.life){sparks.splice(j,1);continue}
+      s.vy+=.0007*k*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;const q=s.age/s.life;
+      if(s.br&&q>.5){s.br=false;for(let b=0;b<4;b++){const an=rand(0,Math.PI*2),v=rand(.05,.14)*k;sparks.push({x:s.x,y:s.y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,age:0,life:rand(50,110),br:false})}}
+      g.globalAlpha=1-q;g.strokeStyle=COLS[q<.3?0:q<.6?1:2];g.beginPath();g.moveTo(s.x-s.vx*16,s.y-s.vy*16);g.lineTo(s.x,s.y);g.stroke()}
+    g.globalAlpha=1;g.globalCompositeOperation="source-over";
+    const co=easeInOut(clamp((t-.7*D)/(.18*D),0,1));cards.forEach(e=>e.style.opacity=co);
+    lines.style.opacity=1-easeInOut(clamp((t-.74*D)/(.2*D),0,1));
+    dim.style.opacity=Math.min(clamp(t/(.1*D),0,1),1-clamp((t-.84*D)/(.16*D),0,1));
+  });
+});
+
+/* Paper planes: one plane per number glides in, loops, lands in its place and unfolds. */
+def("plane","เครื่องบินกระดาษ","เครื่องบินกระดาษร่อนเข้ามาทีละลำ ตีลังกากลางอากาศ แล้วร่อนลงเรียงกัน จากนั้นแต่ละลำค่อยๆ คลี่ออกเป็นแผ่นกระดาษโน้ตที่เขียนหมายเลขผู้ได้รับรางวัลไว้","one","unwrap","streamers",async c=>{
+  const n=c.n,D=c.D,SL=7,Wem=Math.max(20,n*SL+2),Hem=12,K0=1.25,K=K0*Math.min(1,(SL-.5)/(7.875*K0));
+  const {wrap,u}=emWrap(c,"ppw",Wem,Hem,.94);
+  const {g}=c.canvasIn(wrap,Wem*u,Hem*u);
+  const CX=c.texts.map((_,i)=>Wem/2+(i-(n-1)/2)*SL),CY=6.6,LAG=[.22,0,.42];
+  // The single plane's path (ending at 10, 6.6), bent so each plane starts off the left
+  // edge and ends over its own place.
+  const BASE=[[-3.5,9.4],[.8,7.6],[4.4,6.2],[7.6,4.7],[8.6,2.5],[7.2,.9],[4.9,.9],[3.7,2.7],[4.6,4.9],[6.8,6.1],[9,6.55],[10,6.6]];
+  const path=i=>{
+    const pts=BASE.map((p,j)=>[p[0]+(CX[i]-10)*j/(BASE.length-1),p[1]]),curve=[];
+    for(let j=0;j<pts.length-1;j++){const p0=pts[Math.max(0,j-1)],p1=pts[j],p2=pts[j+1],p3=pts[Math.min(pts.length-1,j+2)];
+      for(let s=0;s<24;s++){const t=s/24,t2=t*t,t3=t2*t;
+        curve.push([0,1].map(k=>.5*(2*p1[k]+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)))}}
+    curve.push(pts[pts.length-1]);
+    const acc=[0];for(let j=1;j<curve.length;j++)acc.push(acc[j-1]+Math.hypot(curve[j][0]-curve[j-1][0],curve[j][1]-curve[j-1][1]));
+    const len=acc[acc.length-1];
+    const along=d=>{let j=1;while(j<acc.length-1&&acc[j]<d)j++;const f=(d-acc[j-1])/(acc[j]-acc[j-1]||1),a=curve[j-1],b=curve[j];
+      return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(b[1]-a[1],b[0]-a[0])]};
+    return {len,along};
+  };
+  const PL=c.texts.map((t,i)=>{
+    const plane=c.el("div","pp-plane",wrap,`<svg viewBox="0 0 160 110">${PP_FROM.map(()=>'<polygon stroke-linejoin="round"/>').join("")}</svg>`);
+    plane.style.fontSize=K+"em";
+    const polys=[...plane.querySelectorAll("polygon")],note=c.el("div","pp-note",plane);
+    c.el("p","pp-hi",note,"Merry Christmas");
+    const card=c.card(note,c.fit(7.875*K*u*.8),t);card.classList.add("ink");c.final(i,card,{bg:"#fbf6ea"});
+    const s=i*Math.min(.07,.28/Math.max(1,n-1))*D;
+    return {plane,polys,note,...path(i),s,FL:s+.4*D,U0:s+.43*D,U1:s+.64*D,ang:null,dist:0};
+  });
+  const shape=(o,f0)=>o.polys.forEach((p,i)=>{const f=easeInOut(clamp((f0-LAG[i])/.58,0,1));
+    p.setAttribute("points",PP_FROM[i].map((a,j)=>{const b=PP_TO[i][j];return `${a[0]+(b[0]-a[0])*f},${a[1]+(b[1]-a[1])*f}`}).join(" "));
+    p.setAttribute("fill",mixHex(PP_COL[i][0],PP_COL[i][1],f));p.setAttribute("stroke",mixHex("#c7b68c","#e6dcc4",f));p.setAttribute("stroke-width",1.2-.6*f)});
+  PL.forEach(o=>{shape(o,0);o.plane.style.opacity=0});
+  await c.loop(t=>{
+    if(t>D)return false;
+    g.clearRect(0,0,Wem*u,Hem*u);
+    PL.forEach(o=>{
+      if(t<o.s)return;
+      o.plane.style.opacity=1;
+      let x,y,sc,rot;
+      if(t<o.FL){const q=(t-o.s)/(o.FL-o.s);o.dist=o.len*(1-(1-q)**1.7);const [px,py,a]=o.along(o.dist);
+        if(o.ang==null)o.ang=a;o.ang+=Math.atan2(Math.sin(a-o.ang),Math.cos(a-o.ang));x=px;y=py;rot=o.ang;sc=(.3+.35*q*q)/K0}
+      else{const q=easeInOut(clamp((t-o.FL)/(o.U1-o.FL),0,1));x=o.along(o.len)[0];y=CY;
+        rot=o.ang*(1-easeOutCubic(clamp((t-o.FL)/(.07*D),0,1)));sc=(.65+(K0-.65)*q)/K0}
+      const f=clamp((t-o.U0)/(o.U1-o.U0),0,1);shape(o,f);
+      o.plane.style.transform=`translate(${(x-4.5*K)*u}px,${(y-3.09*K)*u}px) rotate(${rot}rad) scale(${sc}) scaleY(${1-Math.sin(Math.PI*f)*.12})`;
+      o.note.style.opacity=clamp((t-o.U1+.06*D)/(.1*D),0,1);
+      o.plane.firstChild.style.opacity=1-clamp((t-o.U1)/(.05*D),0,1);
+      // A faint vapour line behind the plane while it flies.
+      const fade=1-clamp((t-o.FL)/(.12*D),0,1);
+      if(fade>0){const head=Math.max(0,o.dist-2.2*sc*K),span=.38*o.len;g.lineCap="round";g.lineWidth=.05*u;let pr=null;
+        for(let k=0;k<=40;k++){const dd=head-span+span*k/40;if(dd<0)continue;const [px,py]=o.along(dd);
+          if(pr){g.strokeStyle=`rgba(255,246,221,${.4*fade*(k/40)**1.5})`;g.beginPath();g.moveTo(pr[0]*u,pr[1]*u);g.lineTo(px*u,py*u);g.stroke()}pr=[px,py]}}
+    });
+  });
+});
 
 /* ================= the result row ================= */
 const HANDOFF_MS = 900;
