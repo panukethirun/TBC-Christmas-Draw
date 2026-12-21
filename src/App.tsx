@@ -621,6 +621,18 @@ function Participants({
                     onChange={(e) =>
                       setDraftCounts({ ...counts, [color]: e.target.value })
                     }
+                    // A 0 clears on focus, so the count can be typed straight
+                    // in; left empty, it goes back to 0.
+                    onFocus={() =>
+                      setDraftCounts((c) =>
+                        /^0+$/.test(c[color]) ? { ...c, [color]: "" } : c,
+                      )
+                    }
+                    onBlur={() =>
+                      setDraftCounts((c) =>
+                        c[color].trim() === "" ? { ...c, [color]: "0" } : c,
+                      )
+                    }
                   />
                   <span>คน</span>
                 </div>
