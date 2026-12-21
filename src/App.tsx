@@ -39,6 +39,7 @@ import confetti from "canvas-confetti";
 import presentationStar from "./assets/presentation-christmas-star.png";
 import presentationRecent from "./assets/presentation-recent.png";
 import Snowfall from "./Snowfall";
+import { CardSnow, NightBackdrop, sceneClass, StageNight } from "./DrawScene";
 import { StandbyCollections } from "./StandbyCollections";
 import { BrightnessControl } from "./BrightnessControl";
 import { useAdminMusic } from "./Music";
@@ -82,6 +83,7 @@ import {
   setGroupSize,
   setPerformance,
   setStandbyStyle,
+  setDrawTheme,
   setBrightness,
   STORAGE_KEY,
 } from "./domain";
@@ -453,6 +455,29 @@ function Bauble({ variant }: { variant: "ruby" | "gold" }) {
         fill={`url(#${id}h)`}
       />
       <circle cx="44" cy="35" r="2.2" fill="#fff" fillOpacity="0.55" />
+      <g className="bauble-snow">
+        {ruby ? (
+          <>
+            <path
+              className="bauble-snow-shade"
+              d="M10 47C9 37 18 27 28 24C34 17 44 16 50 18C58 15 68 19 72 24C80 25 88 33 88 42Q84 34 76 31Q72 38 69 31Q60 25 50 26Q40 25 30 30Q26 36 22 34Q15 39 12 49Q10 49 10 47Z"
+              transform="translate(0 1.6)"
+            />
+            <path d="M10 47C9 37 18 27 28 24C34 17 44 16 50 18C58 15 68 19 72 24C80 25 88 33 88 42Q84 34 76 31Q72 38 69 31Q60 25 50 26Q40 25 30 30Q26 36 22 34Q15 39 12 49Q10 49 10 47Z" />
+            <path d="M39 11Q39.5 7 44 7.5Q50 5.5 56 7Q61 7.5 61 11Q58 12.5 55 11.5Q50 13 45 11.5Q41 13 39 11Z" />
+          </>
+        ) : (
+          <>
+            <path
+              className="bauble-snow-shade"
+              d="M20 34C24 26 34 20 44 20C52 16 62 17 70 22C80 22 90 30 93 44C94 50 90 52 88 48Q86 40 80 36Q70 30 60 28Q50 27 42 29Q36 30 32 31Q30 40 27 39Q25 34 22 36Q19 38 20 34Z"
+              transform="translate(0 1.6)"
+            />
+            <path d="M20 34C24 26 34 20 44 20C52 16 62 17 70 22C80 22 90 30 93 44C94 50 90 52 88 48Q86 40 80 36Q70 30 60 28Q50 27 42 29Q36 30 32 31Q30 40 27 39Q25 34 22 36Q19 38 20 34Z" />
+            <path d="M48 11Q50 7 55 7.5Q60 7 61.5 11Q61 13 58 12Q53 13 48 11Z" />
+          </>
+        )}
+      </g>
       <path
         className="bauble-glint"
         d="M30 30l1.6 6.4L38 38l-6.4 1.6L30 46l-1.6-6.4L22 38l6.4-1.6Z"
@@ -653,9 +678,10 @@ function DrawDisplay({
   if (groupMode) {
     return (
       <div
-        className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${groupDrawing ? "is-spinning" : ""} ${groupAnimating ? "is-animating" : ""} ${groupRow.length ? "has-result" : ""}`}
+        className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${groupDrawing ? "is-spinning" : ""} ${groupAnimating ? "is-animating" : ""} ${groupRow.length ? "has-result" : ""} ${sceneClass(state)}`}
       >
         <div className="display-grain" />
+        <StageNight />
         <Snowfall contained />
         <FestiveArt />
         <div ref={fxRef} className="draw-fx" aria-hidden="true" />
@@ -699,6 +725,7 @@ function DrawDisplay({
                       >
                         {numberLabel(r.number)}
                       </div>
+                      {r.band && <CardSnow seed={r.key} />}
                     </div>
                   </Fragment>
                 ))}
@@ -721,9 +748,10 @@ function DrawDisplay({
   }
   return (
     <div
-      className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${drawing ? "is-spinning" : ""} ${animating ? "is-animating" : ""} ${result ? "has-result" : ""}`}
+      className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${drawing ? "is-spinning" : ""} ${animating ? "is-animating" : ""} ${result ? "has-result" : ""} ${sceneClass(state)}`}
     >
       <div className="display-grain" />
+      <StageNight />
       <Snowfall contained />
       <FestiveArt />
       <div ref={fxRef} className="draw-fx" aria-hidden="true" />
@@ -776,6 +804,7 @@ function DrawDisplay({
               >
                 {numberLabel(result.number)}
               </div>
+              {announced && <CardSnow seed={announced.id} />}
             </div>
           </>
         ) : (
@@ -1751,6 +1780,8 @@ export default function App() {
     void run(() => transact((s) => setBrightness(s, brightness)));
   const pickStandby = (style: StandbyStyle) =>
     void run(() => transact((s) => setStandbyStyle(s, style)));
+  const toggleDrawTheme = () =>
+    void run(() => transact((s) => setDrawTheme(s, !s.drawTheme)));
   const backToDraw = () => {
     performer.stop();
     return run(() => transact((s) => setPerformance(s, null)));
@@ -2110,13 +2141,71 @@ export default function App() {
     );
   if (presentation)
     return (
-      <div className="presentation-shell">
+      <div className={`presentation-shell ${sceneClass(state)}`}>
+        <NightBackdrop />
         <Snowfall />
         {errorBanner}
         <main>
           <div className="presentation-heading">
             <h1 lang="en">
-              Happy Christmas
+              {/* Snow settled on the tops of the letters: a copy of the title
+                  through the filter below, which keeps only its upward edges. */}
+              <span className="title-snowy" data-text="Happy Christmas">
+                Happy Christmas
+              </span>
+              <svg className="title-snow-defs" aria-hidden="true">
+                <filter
+                  id="title-snow"
+                  x="-5%"
+                  y="-30%"
+                  width="110%"
+                  height="160%"
+                >
+                  <feOffset in="SourceAlpha" dy="2.4" result="down" />
+                  <feComposite
+                    in="SourceAlpha"
+                    in2="down"
+                    operator="out"
+                    result="edge"
+                  />
+                  {/* Keep only scattered patches: a light dusting, not a coat. */}
+                  <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency="0.04"
+                    numOctaves="2"
+                    seed="11"
+                    result="noise"
+                  />
+                  <feComponentTransfer in="noise" result="patches">
+                    <feFuncA
+                      type="discrete"
+                      tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1"
+                    />
+                  </feComponentTransfer>
+                  <feComposite
+                    in="edge"
+                    in2="patches"
+                    operator="in"
+                    result="dusted"
+                  />
+                  <feMorphology
+                    in="dusted"
+                    operator="dilate"
+                    radius="0.6"
+                    result="cap"
+                  />
+                  <feGaussianBlur in="cap" stdDeviation="0.35" result="soft" />
+                  <feFlood floodColor="#ffffff" />
+                  <feComposite in2="soft" operator="in" result="snow" />
+                  <feOffset in="soft" dy="0.9" result="under" />
+                  <feFlood floodColor="#7f9cc0" floodOpacity="0.6" />
+                  <feComposite in2="under" operator="in" result="shade" />
+                  <feMerge>
+                    <feMergeNode in="shade" />
+                    <feMergeNode in="snow" />
+                  </feMerge>
+                </filter>
+              </svg>
               <img
                 className="presentation-star"
                 src={presentationStar}
@@ -2280,6 +2369,19 @@ export default function App() {
                         <span className="live-dot" aria-hidden="true" />
                         LIVE DRAW
                       </h2>
+                      <button
+                        type="button"
+                        role="switch"
+                        className="theme-switch"
+                        aria-checked={state.drawTheme}
+                        onClick={toggleDrawTheme}
+                        title="หน้าจับรางวัลเปลี่ยนเป็นค่ำหรือหิมะตามภาพหน้าพักที่เลือก"
+                      >
+                        <span className="theme-switch-track" aria-hidden="true">
+                          <i />
+                        </span>
+                        ธีมตามหน้าพัก
+                      </button>
                       <div className="live-draw-actions">
                         <a
                           href={

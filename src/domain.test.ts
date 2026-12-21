@@ -22,6 +22,7 @@ import {
   setCounts,
   setPerformance,
   setBrightness,
+  setDrawTheme,
   setStandbyStyle,
 } from "./domain";
 import type { DrawState, Mode } from "./domain";
@@ -629,5 +630,16 @@ describe("group draws", () => {
   it("keeps counts from dropping below a pending group's numbers", () => {
     const s = beginDraw(group(populated(4, 0), 4), 0);
     expect(() => setCounts(s, { red: 3, blue: 0 })).toThrow();
+  });
+});
+
+describe("draw screen theme", () => {
+  it("follows the standby by default and keeps the switch when saved", () => {
+    expect(populated().drawTheme).toBe(true);
+    const off = setDrawTheme(populated(), false);
+    expect(off.drawTheme).toBe(false);
+    expect(parseState(JSON.stringify(off)).drawTheme).toBe(false);
+    const { drawTheme: _, ...old } = populated();
+    expect(parseState(JSON.stringify(old)).drawTheme).toBe(true);
   });
 });

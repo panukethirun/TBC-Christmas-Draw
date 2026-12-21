@@ -65,6 +65,9 @@ export interface DrawState {
   performance: StagePerformance | null;
   // Which picture the standby screen shows; kept for the next time it comes on.
   standby: StandbyStyle;
+  // Whether the draw screen takes the standby's time of day (night, snow) or
+  // keeps its own green.
+  drawTheme: boolean;
   // How bright the Presentation screen is, in percent: lowered for a dark room.
   brightness: number;
 }
@@ -93,6 +96,9 @@ export const isStandbyStyle = (value: unknown): value is StandbyStyle =>
   STANDBY_STYLES.includes(value as StandbyStyle);
 export function setStandbyStyle(s: DrawState, style: StandbyStyle): DrawState {
   return s.standby === style ? s : { ...s, standby: style };
+}
+export function setDrawTheme(s: DrawState, on: boolean): DrawState {
+  return s.drawTheme === on ? s : { ...s, drawTheme: on };
 }
 // The Presentation can be dimmed down to MIN_BRIGHTNESS, in BRIGHTNESS_STEP steps.
 export const MIN_BRIGHTNESS = 30;
@@ -169,6 +175,7 @@ export const initialState = (): DrawState => ({
   pending: null,
   performance: null,
   standby: "stable",
+  drawTheme: true,
   brightness: 100,
 });
 export const identity = (p: Pick<Award, "color" | "number">) =>
@@ -448,6 +455,7 @@ export function parseState(raw: string): DrawState {
     allSplit: isAllSplit(s.allSplit) ? s.allSplit : "ratio",
     performance: isStagePerformance(s.performance) ? s.performance : null,
     standby: isStandbyStyle(s.standby) ? s.standby : "stable",
+    drawTheme: typeof s.drawTheme === "boolean" ? s.drawTheme : true,
     brightness: isBrightness(s.brightness) ? s.brightness : 100,
     groupSize: isGroupSize(s.groupSize) ? s.groupSize : 1,
     // A bad animation choice is dropped, not fatal: the screens pick one themselves.
