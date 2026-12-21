@@ -1,5 +1,5 @@
 // @ts-nocheck -- ported verbatim from mockups/draw-animations.html; typed through engine.d.ts.
-/* Presentation draw animations: 41 draw animations, the zoom of the bare number, the card forming in the band colour and
+/* Presentation draw animations: the draw animations, the zoom of the bare number, the card forming in the band colour and
    the celebration. Rules: no casino imagery, number first then colour, each phase <= 2 s. */
 let fx = null;
 let runId = 0;
@@ -1917,228 +1917,6 @@ def(
   },
 );
 
-/* ===== N7. Snowman ===== */
-def(
-  "snowman",
-  "มนุษย์หิมะ",
-  "ลูกหิมะกลิ้งมาต่อกันเป็นมนุษย์หิมะ สวมหมวกพันผ้าพันคอ แล้วชูป้ายที่พลิกไปมาจนหยุดที่หมายเลขผู้ได้รับรางวัล",
-  async (c) => {
-    const U = Math.min(c.SH * 0.16, c.W * 0.075),
-      sm = c.el("div", "snowman", c.center());
-    sm.style.fontSize = U + "px";
-    const body = c.el("div", "sm-body", sm);
-    const b1 = c.el("div", "sb b1", body),
-      b2 = c.el("div", "sb b2", body, '<i class="btn"></i><i class="btn"></i>'),
-      b3 = c.el(
-        "div",
-        "sb b3",
-        body,
-        '<i class="eye l"></i><i class="eye r"></i><i class="nose"></i><i class="smile"></i>',
-      );
-    const scarf = c.el("div", "scarf", body),
-      hat = c.el("div", "hat", body),
-      aL = c.el("div", "arm l", body),
-      aR = c.el("div", "arm r", body);
-    const sign = c.el(
-        "div",
-        "sign",
-        sm,
-        `<div class="sign-board"></div><i class="sign-stick"></i>`,
-      ),
-      board = sign.firstChild;
-    board.style.fontSize = Math.min(1.15, 3.4 / (c.len * 0.66 + 0.72)) + "em";
-    board.textContent = c.label();
-    c.final(board);
-    const D = c.D,
-      o = { fill: "both" };
-    b1.animate(
-      [
-        { transform: `translateX(${-c.W * 0.6}px) rotate(-600deg)` },
-        { transform: "none" },
-      ],
-      { ...o, duration: D * 0.2, easing: "cubic-bezier(.2,.7,.3,1)" },
-    );
-    b2.animate(
-      [
-        { transform: `translate(${c.W * 0.6}px,1.85em) rotate(600deg)` },
-        { transform: "translate(0,1.85em)", offset: 0.6 },
-        { transform: "translateY(-.3em)", offset: 0.85 },
-        { transform: "none" },
-      ],
-      { ...o, duration: D * 0.2, delay: D * 0.1, easing: "ease-out" },
-    );
-    b3.animate(
-      [
-        { transform: `translateY(${-c.H * 0.7}px)` },
-        { transform: "none", offset: 0.75 },
-        { transform: "translateY(-.15em)", offset: 0.88 },
-        { transform: "none" },
-      ],
-      { ...o, duration: D * 0.13, delay: D * 0.25, easing: "ease-in" },
-    );
-    hat.animate(
-      [
-        { transform: `translateY(${-c.H * 0.6}px) rotate(-30deg)` },
-        { transform: "none" },
-      ],
-      {
-        ...o,
-        duration: D * 0.1,
-        delay: D * 0.36,
-        easing: "cubic-bezier(.4,0,.6,1.4)",
-      },
-    );
-    scarf.animate([{ transform: "scaleX(0)" }, { transform: "none" }], {
-      ...o,
-      duration: D * 0.08,
-      delay: D * 0.4,
-    });
-    aL.animate(
-      [
-        { transform: "rotate(25deg) scaleX(0)" },
-        { transform: "rotate(25deg)" },
-      ],
-      { ...o, duration: D * 0.08, delay: D * 0.4 },
-    );
-    aR.animate(
-      [
-        { transform: "rotate(20deg) scaleX(0)" },
-        { transform: "rotate(-38deg)" },
-      ],
-      { ...o, duration: D * 0.1, delay: D * 0.42 },
-    );
-    sign.animate(
-      [
-        { transform: "translateY(1.5em)", opacity: 0 },
-        { transform: "none", opacity: 1 },
-      ],
-      {
-        ...o,
-        duration: D * 0.08,
-        delay: D * 0.46,
-        easing: "cubic-bezier(.3,1.4,.5,1)",
-      },
-    );
-    const t0 = performance.now();
-    await c.wait(D * 0.54);
-    // Flip through numbers while there is still room for this flip and the final one
-    // (220 ms), so the sign settles on the winner within the draw time.
-    for (;;) {
-      if (!c.alive()) throw "abort";
-      const el = performance.now() - t0,
-        p = clamp((el - D * 0.54) / (D * 0.32), 0, 1),
-        d = 60 + p * 120;
-      if (el + d > D - 230) break;
-      await board.animate(
-        [{ transform: "rotateX(0)" }, { transform: "rotateX(90deg)" }],
-        { duration: d / 2 },
-      ).finished;
-      board.textContent = c.label();
-      await board.animate(
-        [{ transform: "rotateX(-90deg)" }, { transform: "none" }],
-        { duration: d / 2 },
-      ).finished;
-    }
-    await board.animate(
-      [{ transform: "rotateX(0)" }, { transform: "rotateX(90deg)" }],
-      { duration: 70 },
-    ).finished;
-    board.textContent = c.text;
-    board.classList.add("win");
-    await board.animate(
-      [
-        { transform: "rotateX(-90deg)" },
-        { transform: "rotateX(15deg)", offset: 0.7 },
-        { transform: "none" },
-      ],
-      { duration: 150 },
-    ).finished;
-    await c.wait(Math.max(0, D - (performance.now() - t0)));
-  },
-);
-
-/* ===== N8. Gingerbread cookies ===== */
-const PIPE = `<svg viewBox="0 0 40 70"><path d="M4 4 L36 4 L22 62 L18 62 Z" fill="#f4ecd6" stroke="#c9b48a" stroke-width="2"/><path d="M4 4 L36 4 L33 16 L7 16Z" fill="#d8bc83"/><path d="M18 62 L22 62 L21 69 L19 69Z" fill="#b99a5e"/></svg>`;
-def(
-  "cookies",
-  "คุกกี้ขนมปังขิง",
-  "ถาดคุกกี้ขนมปังขิงเลื่อนออกจากเตา ถุงไอซิ่งบีบเขียนตัวเลขลงบนคุกกี้ทีละชิ้น",
-  async (c) => {
-    const K = Math.min(c.SH * 0.42, (c.W * 0.62) / (c.len * 1.12 + 0.4)),
-      tray = c.el("div", "gtray", c.center());
-    tray.style.fontSize = K + "px";
-    const ck = c.digits.map((_, i) => {
-      const e = c.el("div", "gck", tray);
-      return c.el("b", "", e, c.rd(i));
-    });
-    c.final(ck);
-    const BW = K * 0.42,
-      bag = c.el("div", "gbag", c.root, PIPE);
-    bag.style.width = BW + "px";
-    bag.style.height = BW * 1.75 + "px";
-    let cur = { x: c.W + BW, y: c.H * 0.1 };
-    const tf = (p) =>
-      `translate(${p.x - BW / 2}px,${p.y - BW * 1.75}px) rotate(-12deg)`;
-    bag.style.transform = tf(cur);
-    const put = (p, dur, easing = "ease-in-out") => {
-      const a = bag.animate([{ transform: tf(cur) }, { transform: tf(p) }], {
-        duration: dur,
-        easing,
-        fill: "forwards",
-      });
-      cur = p;
-      return a.finished;
-    };
-    const t0 = performance.now();
-    let done = 0;
-    const cyc = setInterval(
-      () =>
-        ck.forEach((b, i) => {
-          if (i >= done) b.textContent = c.rd(i);
-        }),
-      70,
-    );
-    try {
-      await tray.animate(
-        [
-          { transform: `translateY(${c.H * 0.6}px)` },
-          { transform: "translateY(-.05em)", offset: 0.8 },
-          { transform: "none" },
-        ],
-        { duration: c.D * 0.22, easing: "cubic-bezier(.2,.7,.3,1)" },
-      ).finished;
-      const stops = c.stops(0.34, 0.96);
-      for (let i = 0; i < c.len; i++) {
-        const r = c.rel(ck[i].parentNode),
-          gap = stops[i] - (i ? stops[i - 1] : c.D * 0.22),
-          wd = Math.min(240, gap * 0.45),
-          mv = Math.min(260, gap * 0.4);
-        const lead = stops[i] - wd - mv - (performance.now() - t0);
-        if (lead > 0) await c.wait(lead);
-        await put({ x: r.x - r.w * 0.22, y: r.y - r.h * 0.05 }, mv);
-        if (!c.alive()) throw "abort";
-        done = i + 1;
-        const b = ck[i];
-        b.textContent = c.digits[i];
-        b.classList.add("on");
-        b.animate(
-          [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
-          { duration: wd, fill: "forwards" },
-        );
-        await put({ x: r.x + r.w * 0.22, y: r.y + r.h * 0.05 }, wd, "linear");
-        b.parentNode.classList.add("locked-flash");
-      }
-    } finally {
-      clearInterval(cyc);
-    }
-    put(
-      { x: c.W + BW, y: -BW * 2 },
-      Math.max(80, c.D - (performance.now() - t0) - 20),
-    );
-    await c.wait(Math.max(0, c.D - (performance.now() - t0)));
-  },
-);
-
 /* ===== N9. Toy train ===== */
 def(
   "train",
@@ -2485,32 +2263,119 @@ def(
 );
 
 /* ===== N13. Stockings ===== */
-const STOCK = (col) =>
-  `<svg viewBox="0 0 64 100"><path d="M12 20 H46 V60 Q46 66 52 70 L58 74 Q66 84 58 93 Q50 100 38 96 L16 86 Q6 80 8 66 Q10 58 12 50Z" fill="${col}"/><path d="M14 32 H44 M14 44 H44" stroke="#f4ecd6" stroke-width="2.5" stroke-dasharray="4 4" opacity=".55"/><rect x="6" y="4" width="46" height="20" rx="8" fill="#f4ecd6"/><circle cx="52" cy="13" r="3" fill="#d8bc83"/></svg>`;
+const STK_SHAPE =
+  "M12 20 H46 V60 Q46 66 52 70 L58 74 Q66 84 58 93 Q50 100 38 96 L16 86 Q6 80 8 66 Q10 58 12 50Z";
+const stkFlake = (x, y) =>
+  `<path transform="translate(${x} ${y})" d="M0 -6V6M-5.2 -3L5.2 3M-5.2 3L5.2 -3" stroke="#fffaf0" stroke-width="1.8" stroke-linecap="round"/>`;
+const STK_LOOKS = {
+  santa: [
+    "#c8312f",
+    `<path d="M40 70 Q52 66 60 78 Q64 90 54 96 Q44 100 36 95 Q46 86 40 70Z" fill="#fffaf0"/><path d="M6 64 Q14 60 22 62 Q18 76 24 90 L12 84 Q4 76 6 64Z" fill="#fffaf0"/>`,
+  ],
+  stripes: [
+    "#2f6b52",
+    [28, 40, 52, 64, 76, 88]
+      .map((y) => `<rect x="0" y="${y}" width="70" height="5" fill="#efe2c2"/>`)
+      .join(""),
+  ],
+  plaid: [
+    "#a8322e",
+    `<g fill="#173f30" opacity=".55"><rect x="18" y="0" width="8" height="100"/><rect x="36" y="0" width="8" height="100"/><rect x="0" y="40" width="70" height="8"/><rect x="0" y="70" width="70" height="8"/></g><path d="M31 0V100M0 59H70M0 88H70" stroke="#e7c77a" stroke-width="1" opacity=".7"/>`,
+  ],
+  snow: [
+    "#c9a24f",
+    stkFlake(24, 40) + stkFlake(38, 60) + stkFlake(20, 74) + stkFlake(50, 84),
+  ],
+  dots: [
+    "#24406b",
+    [
+      [18, 32],
+      [34, 38],
+      [24, 52],
+      [40, 58],
+      [16, 68],
+      [32, 76],
+      [48, 82],
+      [26, 90],
+    ]
+      .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fffaf0"/>`)
+      .join(""),
+  ],
+  zigzag: [
+    "#efe2c2",
+    [
+      [36, "#c8312f"],
+      [54, "#2f6b52"],
+      [72, "#c8312f"],
+      [88, "#2f6b52"],
+    ]
+      .map(
+        ([y, col]) =>
+          `<path d="M0 ${y} l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6" stroke="${col}" stroke-width="3.5" fill="none"/>`,
+      )
+      .join(""),
+  ],
+  berry: [
+    "#7a2232",
+    `<path d="M22 34l4 5-4 5-4-5zM38 48l4 5-4 5-4-5zM24 64l4 5-4 5-4-5zM44 78l4 5-4 5-4-5zM28 86l3 4-3 4-3-4z" fill="#e7c77a"/>`,
+  ],
+};
+let stkId = 0;
+function stocking(kind) {
+  const id = "stk" + ++stkId,
+    [fill, art] = STK_LOOKS[kind];
+  // Santa's stocking has a fluffy white cuff and a little gold bell; the others a knitted cuff.
+  const cuff =
+    kind === "santa"
+      ? `<rect x="5" y="5" width="48" height="18" rx="9" fill="#fffaf0"/>${[10, 18, 26, 34, 42, 50].map((x) => `<circle cx="${x}" cy="22" r="4" fill="#fffaf0"/>`).join("")}<circle cx="11" cy="27" r="3.4" fill="#e7c77a" stroke="#8e6a2b" stroke-width="1"/>`
+      : `<rect x="6" y="4" width="46" height="20" rx="8" fill="#f4ecd6"/><path d="M9 14 H49" stroke="#d8bc83" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  return `<svg viewBox="0 0 64 100"><defs><clipPath id="${id}"><path d="${STK_SHAPE}"/></clipPath></defs><path d="${STK_SHAPE}" fill="${fill}"/><g clip-path="url(#${id})">${art}<path d="M40 20 H46 V60 Q46 66 52 70 L58 74 Q66 84 58 93 Q50 100 38 96 Q50 88 44 74 Q40 66 40 56Z" fill="#000" opacity=".13"/></g>${cuff}<path d="M29 5 Q29 -2 35 -1" stroke="#d8bc83" stroke-width="2" fill="none"/></svg>`;
+}
 def(
   "stockings",
   "ถุงเท้าคริสต์มาส",
-  "ถุงเท้าแขวนบนเตาผิงสั่นดุ๊กดิ๊ก แล้วป้ายตัวเลขเด้งออกมาจากถุงเท้าทีละใบ",
+  "ถุงเท้าหลายสีหลายลาย รวมถุงเท้าแดงขอบขาวแบบซานตาคลอส แขวนเรียงบนเตาผิงแกว่งดุ๊กดิ๊ก แล้วป้ายตัวเลขเด้งออกมาจากถุงเท้าตรงกลางทีละใบ",
   async (c) => {
-    const Sw = Math.min((c.W * 0.62) / (c.len * 1.15 + 0.6), c.SH * 0.42),
+    const T = Math.max(7, c.len + 4),
+      Sw = Math.min((c.W * 0.86) / (T * 1.15 + 0.9), c.SH * 0.38),
       wrap = c.el("div", "stk", c.center());
     wrap.style.fontSize = Sw + "px";
     c.el("div", "mantel", wrap);
-    const row = c.el("div", "stk-row", wrap),
-      pal = ["#2f6b52", "#c9a24f", "#3a7d60", "#b08a3e"];
-    const S = c.digits.map((d, i) => {
-      const col = c.el("div", "stc", row);
+    const row = c.el("div", "stk-row", wrap);
+    // Santa's red stocking always hangs among them, beside stockings of mixed colours and patterns.
+    const kinds = shuffle([
+      "santa",
+      ...shuffle([
+        "stripes",
+        "plaid",
+        "snow",
+        "dots",
+        "zigzag",
+        "berry",
+        "santa",
+        "stripes",
+        "snow",
+        "dots",
+      ]).slice(0, T - 1),
+    ]);
+    // The number comes out of the stockings in the middle.
+    const first = Math.floor((T - c.len) / 2);
+    const S = kinds.map((k, j) => {
+      const col = c.el("div", "stc", row),
+        i = j - first;
       c.el("i", "hook", col);
       return {
-        sv: c.el("div", "sock", col, STOCK(pal[i % 4])),
-        tag: c.el("div", "stag", col, d),
+        sv: c.el("div", "sock", col, stocking(k)),
+        tag: i >= 0 && i < c.len ? c.el("div", "stag", col, c.digits[i]) : null,
+        ph: rand(0, 6.3),
         done: false,
       };
     });
-    c.final(S.map((o) => o.tag));
+    const N = S.filter((o) => o.tag);
+    c.final(N.map((o) => o.tag));
     c.stops(0.35, 0.93).forEach((s, i) =>
       c.at(s, () => {
-        const o = S[i];
+        const o = N[i];
         o.done = true;
         o.sv.style.transform = "";
         o.sv.animate(
@@ -2543,9 +2408,13 @@ def(
     await c.loop((t) => {
       if (t > c.D) return false;
       const p = t / c.D;
-      S.forEach((o, i) => {
-        if (!o.done)
-          o.sv.style.transform = `rotate(${Math.sin(t / (70 - p * 25) + i * 1.7) * (4 + p * 14)}deg)`;
+      // The stockings with a number shake harder as the draw goes on; the rest sway gently.
+      S.forEach((o) => {
+        if (o.done) return;
+        const a = o.tag
+          ? Math.sin(t / (70 - p * 25) + o.ph) * (4 + p * 14)
+          : Math.sin(t / 240 + o.ph) * 3;
+        o.sv.style.transform = `rotate(${a}deg)`;
       });
     });
   },
@@ -3995,246 +3864,2328 @@ def(
   },
 );
 
-/* ===== N25. Baking gingerbread ===== */
+/* ===== N25. Dart into a balloon ===== */
+const DZ_DART = `<svg viewBox="0 0 120 30"><path d="M2 4 L30 13 L30 17 L2 26 L10 15Z" fill="#3f7d5f"/><path d="M2 4 L30 13 L16 15Z" fill="#6aa585"/><rect x="28" y="13.2" width="24" height="3.6" rx="1.2" fill="#e8dcbc"/><path d="M50 10 Q54 8 60 9 L90 10.5 Q94 15 90 19.5 L60 21 Q54 22 50 20Z" fill="#c9a24f"/><path d="M60 9.5 L90 11 Q91 12.5 90.5 13 L60 12.5Z" fill="#f1d79a"/><path d="M62 10v10M68 10v10M74 10.3v9.4" stroke="#8e6a2b" stroke-width="1.6"/><path d="M90 13 L118 15 L90 17Z" fill="#dfe7ea" stroke="#9aa5a2" stroke-width=".8"/></svg>`;
+const DZ_BALLOON = `<svg viewBox="0 0 60 80"><path d="M30 3C12 3 3 19 3 36c0 20 15 34 25 38l-3 6h10l-3-6c10-4 25-18 25-38C57 19 48 3 30 3Z" fill="var(--c)"/><path d="M44 11c12 12 14 34 2 50-6 6-12 10-16 12 14-13 20-37 14-62Z" fill="#000" opacity=".14"/><ellipse cx="19" cy="23" rx="5.5" ry="10" fill="#fff" opacity=".45" transform="rotate(-22 19 23)"/></svg>`;
+const DZ_STRING = `<svg viewBox="0 0 10 60"><path d="M5 0q-5 8 0 16t0 16t0 16t0 12" stroke="#e8dcbc" stroke-width="1.4" fill="none"/></svg>`;
+// The thrower's right arm, seen from behind the shoulder: a knitted sleeve and the hand
+// pinching the dart at its top left.
+const DZ_ARM = `<svg viewBox="0 0 100 100"><path d="M100 50 L48 27 L29 47 L76 100 L100 100Z" fill="#24543f"/><path d="M100 62 L60 44M100 76 L52 54M92 92 L44 62" stroke="#1b4433" stroke-width="2.4" stroke-linecap="round"/><path d="M52 30 L43 22 L24 43 L33 51Z" fill="#efe2c2"/><path d="M44 26 L30 41" stroke="#d8c79f" stroke-width="2"/><path d="M40 22 Q30 10 18 14 Q10 18 14 28 Q18 38 28 40Z" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><path d="M18 15 Q14 9 19 7 Q24 7 26 13" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><path d="M20 22 Q24 25 28 24M22 29 Q26 31 31 29" stroke="#c9976b" stroke-width="1" fill="none"/></svg>`;
+// The thrower from behind: the back of a head in a knitted hat and the shoulders.
+const DZ_BODY = `<svg viewBox="0 0 120 100"><path d="M0 100 Q4 62 34 54 Q60 48 84 56 Q112 66 120 100Z" fill="#183c2f"/><path d="M38 57 Q60 66 82 58" stroke="#efe2c2" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="38" rx="4" ry="6" fill="#d9a87e"/><ellipse cx="80" cy="38" rx="4" ry="6" fill="#d9a87e"/><ellipse cx="58" cy="36" rx="22" ry="24" fill="#3a2a1e"/><path d="M36 28 Q38 3 60 3 Q82 3 82 28 Q60 20 36 28Z" fill="#2f6b52"/><rect x="34" y="23" width="50" height="9" rx="4.5" fill="#efe2c2"/><circle cx="59" cy="3" r="5" fill="#efe2c2"/></svg>`;
+const DZ_SHREDS = [
+  "polygon(0 20%,40% 0,100% 30%,80% 100%,20% 80%)",
+  "polygon(10% 0,100% 10%,70% 60%,90% 100%,0 70%)",
+  "polygon(0 0,60% 20%,100% 0,80% 100%,30% 70%)",
+];
 def(
-  "bake",
-  "อบขนมปังขิง",
-  "มองผ่านกระจกเตาอบ ก้อนแป้งขนมปังขิงค่อยๆ ฟูขึ้นและเปลี่ยนเป็นสีน้ำตาลจนเป็นตัวเลข แล้วนาฬิกาเตาอบดังติ๊ง",
+  "darts",
+  "ปาลูกดอกใส่ลูกโป่ง",
+  "มองจากด้านหลังคนปา มือง้างแล้วปาลูกดอกพุ่งเข้ากลางลูกโป่ง ลูกโป่งแตกโพละ เศษยางกระจาย แล้วหมายเลขผู้ได้รับรางวัลเด้งออกมาจากกลางลูกโป่ง",
   async (c) => {
-    const { wrap, u } = emScene(c, "bkw", 16, 13, 0.55);
-    const oven = c.el(
-      "div",
-      "bk-oven",
-      wrap,
-      '<i class="knob a"></i><i class="knob b"></i><i class="bar"></i>',
+    const { wrap, u } = emScene(c, "dzw", 20, 14, 0.8);
+    const TX = 10,
+      TY = 4.9,
+      COL = "#d9b45a";
+    // Everything sits in a camera that moves in behind the dart as it flies.
+    const cam = c.el("div", "dz-cam", wrap);
+    c.el("i", "dz-spot", cam);
+    const str = c.el("div", "dz-str", cam, DZ_STRING),
+      bal = c.el("div", "dz-bal", cam, DZ_BALLOON);
+    bal.style.setProperty("--c", COL);
+    const hold = c.el("div", "dz-hold", cam);
+    hold.style.left = TX + "em";
+    hold.style.top = TY + "em";
+    const card = c.card(hold, c.fit(u * 8.5));
+    card.style.opacity = 0;
+    c.final(card);
+    const body = c.el("div", "dz-body", cam, DZ_BODY),
+      arm = c.el("div", "dz-arm", cam, DZ_ARM);
+    const ghosts = [0.32, 0.18, 0.09].map((o) => {
+      const e = c.el("div", "dz-dart ghost", cam, DZ_DART);
+      e.style.opacity = 0;
+      return { e, o };
+    });
+    const dart = c.el("div", "dz-dart", cam, DZ_DART);
+    // The arm turns about its bottom right corner O; P0 is where the fingers pinch the dart.
+    const O = [20, 14.4],
+      P0 = [14.33, 8.24],
+      REL = 0.36,
+      HIT = 0.66;
+    const place = (e, x, y, a, sx, sy) => {
+      e.style.transform = `translate(${x - 3.93}em,${y - 0.5}em) rotate(${a}rad) scale(${sx},${sy})`;
+    };
+    let R0 = [0, 0],
+      popAt = -1;
+    // The flight: a curve up and into the distance, the dart shrinking and foreshortening.
+    const fly = (q, ty) => {
+      const C = [(R0[0] + TX) / 2 + 0.4, Math.min(R0[1], ty) - 1.3],
+        B = [TX, ty],
+        m = 1 - q;
+      return {
+        x: m * m * R0[0] + 2 * m * q * C[0] + q * q * B[0],
+        y: m * m * R0[1] + 2 * m * q * C[1] + q * q * B[1],
+        a: Math.atan2(
+          2 * m * (C[1] - R0[1]) + 2 * q * (B[1] - C[1]),
+          2 * m * (C[0] - R0[0]) + 2 * q * (B[0] - C[0]),
+        ),
+        s: 1 - 0.7 * q,
+        q,
+      };
+    };
+    const placeFly = (e, f) =>
+      place(e, f.x, f.y, f.a, f.s * (1 - 0.3 * f.q), f.s);
+    const pop = () => {
+      const cur = bal.style.transform;
+      bal.animate(
+        [
+          { transform: cur, opacity: 1 },
+          { transform: cur + " scale(1.08,.93)", opacity: 1, offset: 0.4 },
+          { transform: cur + " scale(1.3)", opacity: 0 },
+        ],
+        { duration: 120, easing: "ease-out", fill: "forwards" },
+      );
+      c.el("i", "dz-flash", cam).animate(
+        [
+          { transform: "scale(.2)", opacity: 1 },
+          { transform: "scale(1.5)", opacity: 0 },
+        ],
+        { duration: 300, easing: "ease-out", fill: "forwards" },
+      );
+      c.el("i", "dz-ring", cam).animate(
+        [
+          { transform: "scale(.3)", opacity: 0.9 },
+          { transform: "scale(2.8)", opacity: 0 },
+        ],
+        { duration: 420, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" },
+      );
+      for (let i = 0; i < 18; i++) {
+        const s = c.el("i", "dz-shred", cam),
+          a = rand(0, 6.283),
+          r0 = rand(0.6, 2.3),
+          d = rand(2.4, 5),
+          w = rand(0.45, 1.1);
+        s.style.cssText += `width:${w}em;height:${w * rand(0.6, 1.1)}em;background:${COL};clip-path:${DZ_SHREDS[i % 3]}`;
+        const x0 = TX + Math.cos(a) * r0,
+          y0 = TY + Math.sin(a) * r0 * 1.2,
+          x1 = TX + Math.cos(a) * (r0 + d),
+          y1 = TY + Math.sin(a) * (r0 + d) * 1.1,
+          rot = rand(-540, 540);
+        s.animate(
+          [
+            {
+              transform: `translate(${x0}em,${y0}em) rotate(0deg)`,
+              opacity: 1,
+            },
+            {
+              transform: `translate(${(x0 + x1) / 2}em,${(y0 + y1) / 2 - 0.4}em) rotate(${rot / 2}deg) scale(.9)`,
+              opacity: 1,
+              offset: 0.45,
+            },
+            {
+              transform: `translate(${x1}em,${y1 + 1.8}em) rotate(${rot}deg) scale(.7)`,
+              opacity: 0,
+            },
+          ],
+          {
+            duration: rand(520, 820),
+            easing: "cubic-bezier(.15,.7,.4,1)",
+            fill: "forwards",
+          },
+        );
+      }
+      str.animate(
+        [
+          { transform: str.style.transform, opacity: 1 },
+          { transform: "translateY(3.5em) rotate(25deg)", opacity: 0 },
+        ],
+        { duration: 520, easing: "ease-in", fill: "forwards" },
+      );
+      const dc = dart.style.transform;
+      dart.animate(
+        [
+          { transform: dc, opacity: 1 },
+          { transform: dc, opacity: 1, offset: 0.2 },
+          {
+            transform: `translate(0.4em,3.2em) ${dc} rotate(70deg)`,
+            opacity: 0,
+          },
+        ],
+        {
+          duration: Math.max(300, c.D * 0.32),
+          easing: "ease-in",
+          fill: "forwards",
+        },
+      );
+      card.animate(
+        [
+          { opacity: 0, transform: "scale(.2)" },
+          { opacity: 1, transform: "scale(1.12)", offset: 0.6 },
+          { opacity: 1, transform: "none" },
+        ],
+        {
+          duration: Math.max(220, c.D * 0.2),
+          easing: "cubic-bezier(.2,.9,.3,1)",
+          fill: "forwards",
+        },
+      );
+    };
+    await c.loop((t) => {
+      if (t > c.D) return false;
+      const p = t / c.D,
+        bob = Math.sin(t / 300) * 0.12,
+        sway = Math.sin(t / 430) * 2.5;
+      if (popAt < 0) {
+        bal.style.transform = `translateY(${bob}em) rotate(${sway}deg)`;
+        str.style.transform = `translateY(${bob}em) rotate(${-sway * 1.5}deg)`;
+      }
+      // Wind up, throw, follow through and drop out of the frame.
+      let dx, dy, r;
+      if (p < 0.3) {
+        const q = easeInOut(p / 0.3);
+        dx = 0.5 * q;
+        dy = 0.7 * q;
+        r = 8 * q;
+      } else if (p < 0.4) {
+        const q = easeOutCubic((p - 0.3) / 0.1);
+        dx = 0.5 - 1.4 * q;
+        dy = 0.7 - 1.8 * q;
+        r = 8 - 22 * q;
+      } else {
+        const q = easeInOut(clamp((p - 0.4) / 0.25, 0, 1));
+        dx = -0.9 + 0.8 * q;
+        dy = -1.1 + 9 * q;
+        r = -14 + 10 * q;
+      }
+      arm.style.transform = `translate(${dx}em,${dy}em) rotate(${r}deg)`;
+      // The thrower turns into the throw, then sinks out of the frame as the camera follows the dart.
+      const turn = easeInOut(clamp((p - 0.28) / 0.14, 0, 1)),
+        sink = easeInOut(clamp((p - 0.42) / 0.3, 0, 1));
+      body.style.transform = `translate(${-0.4 * turn}em,${0.3 * (1 - turn) * easeInOut(clamp(p / 0.3, 0, 1)) + 5 * sink}em) rotate(${-4 * turn}deg)`;
+      if (p < REL) {
+        const rr = (r * Math.PI) / 180,
+          vx = P0[0] - O[0],
+          vy = P0[1] - O[1],
+          P = [
+            O[0] + vx * Math.cos(rr) - vy * Math.sin(rr) + dx,
+            O[1] + vx * Math.sin(rr) + vy * Math.cos(rr) + dy,
+          ],
+          ux = TX - P[0],
+          uy = TY - 0.8 - P[1],
+          L = Math.hypot(ux, uy);
+        R0 = [P[0] + (ux / L) * 3.1, P[1] + (uy / L) * 3.1];
+        place(dart, R0[0], R0[1], Math.atan2(uy, ux), 1, 1);
+      } else if (popAt < 0) {
+        const k = clamp((p - REL) / (HIT - REL), 0, 1),
+          q = 1 - (1 - k) ** 1.5,
+          ty = TY + bob;
+        placeFly(dart, fly(q, ty));
+        ghosts.forEach((g, i) => {
+          const qq = q - 0.05 * (i + 1);
+          if (qq <= 0) return (g.e.style.opacity = 0);
+          placeFly(g.e, fly(qq, ty));
+          g.e.style.opacity = g.o;
+        });
+        if (k >= 1) {
+          popAt = t;
+          ghosts.forEach((g) => (g.e.style.opacity = 0));
+          pop();
+        }
+      }
+      const z =
+          1 + 0.13 * easeInOut(clamp((p - REL) / (HIT - REL + 0.04), 0, 1)),
+        sh = popAt < 0 ? 0 : Math.max(0, 1 - (t - popAt) / 180);
+      cam.style.transform = `translate(${Math.sin(t * 0.11) * 0.14 * sh}em,${Math.cos(t * 0.13) * 0.12 * sh}em) scale(${z})`;
+    });
+  },
+);
+
+/* ===== N26. Whack-a-mole ===== */
+const WM_MOLE = `<svg viewBox="0 0 60 64"><path d="M8 66 V36 Q8 13 30 13 Q52 13 52 36 V66Z" fill="#7a5530"/><path d="M14 66 V40 Q14 24 30 24 Q46 24 46 40 V66Z" fill="#8c6440"/><ellipse cx="30" cy="42" rx="13" ry="10" fill="#c49a6c"/><g class="wm-eyes"><circle cx="22" cy="32" r="3.2" fill="#1d130b"/><circle cx="38" cy="32" r="3.2" fill="#1d130b"/><circle cx="23" cy="31" r="1.1" fill="#fff"/><circle cx="39" cy="31" r="1.1" fill="#fff"/></g><g class="wm-x" stroke="#1d130b" stroke-width="2.2" stroke-linecap="round"><path d="M19 29l6 6M25 29l-6 6M35 29l6 6M41 29l-6 6"/></g><ellipse cx="30" cy="39" rx="4.6" ry="3.4" fill="#e59a8e"/><path d="M27 45h6v4.5h-6z" fill="#fff8e8"/><path d="M12 22 Q20 3 44 3 Q35 9 47 20Z" fill="#2f6b52"/><rect x="10" y="18" width="40" height="6" rx="3" fill="#efe2c2"/><circle cx="45" cy="4" r="4" fill="#efe2c2"/></svg>`;
+const WM_MALLET = `<svg viewBox="0 0 40 90"><rect x="17" y="24" width="6" height="66" rx="3" fill="#a87a4a"/><rect x="17" y="78" width="6" height="12" rx="2" fill="#5b4128"/><rect x="1" y="4" width="38" height="24" rx="6" fill="#b8865a"/><rect x="1" y="4" width="38" height="8" rx="4" fill="#d6a874"/><rect x="5" y="4" width="4" height="24" fill="#c9a24f"/><rect x="31" y="4" width="4" height="24" fill="#c9a24f"/></svg>`;
+def(
+  "whack",
+  "ทุบตัวตุ่น",
+  "ตัวตุ่นใส่หมวกเอลฟ์โผล่ขึ้นลงตามหลุมบนลานหิมะ ค้อนไม้ไล่ทุบ ทุบโดนตัวไหนตัวเลขก็เด้งขึ้นจากหลุมนั้นทีละหลัก",
+  async (c) => {
+    const { wrap, u } = emScene(c, "wmw", 20, 12, 0.82);
+    c.el("div", "wm-board", wrap);
+    const n = c.len,
+      gapX = Math.min(5, 16 / n);
+    const hole = (x, y, s) => {
+      const h = c.el("div", "wm-hole", wrap);
+      h.style.cssText += `left:${x}em;top:${y}em;transform:scale(${s})`;
+      c.el("i", "wm-pit", h);
+      const clip = c.el("div", "wm-clip", h),
+        mole = c.el("div", "wm-mole", clip, WM_MOLE);
+      c.el("i", "wm-rim", h);
+      return { x, y, s, mole };
+    };
+    const back = [hole(7.5, 6.3, 0.8), hole(12.5, 6.3, 0.8)];
+    const front = c.digits.map((_, i) =>
+      hole(10 + (i - (n - 1) / 2) * gapX, 9.3, 1),
     );
-    const dial = c.el("i", "bk-dial", oven),
-      win = c.el("div", "bk-win", oven);
-    c.el("i", "bk-coil t", win);
-    c.el("i", "bk-coil b", win);
-    const heat = c.el("i", "bk-heat", win),
-      hold = c.el("div", "bk-hold", win),
-      fs = c.fit(u * 10.5),
-      digits = c.digits.map((d) => {
-        const s = c.el("span", "bk-dough", hold, d);
-        s.style.fontSize = fs + "px";
-        return s;
+    const size = Math.min(u * 3.3, c.fit(u * 15));
+    const digs = front.map((h, i) => {
+      const d = c.el("div", "card bare ink wm-dg", wrap, c.digits[i]);
+      d.style.cssText += `font-size:${size}px;left:${h.x * u}px;top:${(h.y - 0.25) * u}px;opacity:0`;
+      return d;
+    });
+    c.final(digs);
+    const mal = c.el("div", "wm-mallet", wrap, WM_MALLET);
+    // The mallet turns about the end of its handle; L is from there to the middle of its head.
+    const L = 4.81;
+    const pivot = (h, hy) => [h.x + 0.883 * L, h.y - hy * h.s + 0.469 * L];
+    const gap = Math.min(0.54 / n, 0.18),
+      st = c.stops(0.3, 0.84);
+    const decoy = back[ri(0, 1)],
+      other = back[0] === decoy ? back[1] : back[0];
+    const strikes = [
+      { t: st[0] - gap * c.D, h: decoy, p: pivot(decoy, 0.5), hit: false },
+      ...front.map((h, i) => ({
+        t: st[i],
+        h,
+        i,
+        p: pivot(h, 2.4),
+        hit: true,
+      })),
+    ];
+    const APP = Math.max(0.05, Math.min(0.12, gap - 0.065)) * c.D,
+      SLAM = 0.045 * c.D,
+      HOLD = 0.025 * c.D,
+      REC = 0.035 * c.D;
+    const up = (h, at) =>
+      c.at(at, () =>
+        h.mole.animate(
+          [{ transform: "translateY(110%)" }, { transform: "translateY(0)" }],
+          {
+            duration: Math.max(70, c.D * 0.06),
+            easing: "cubic-bezier(.2,1.3,.4,1)",
+            fill: "forwards",
+          },
+        ),
+      );
+    const down = (h, at) =>
+      c.at(at, () =>
+        h.mole.animate(
+          [{ transform: "translateY(0)" }, { transform: "translateY(110%)" }],
+          {
+            duration: Math.max(60, c.D * 0.05),
+            easing: "ease-in",
+            fill: "forwards",
+          },
+        ),
+      );
+    const puff = (h, y) => {
+      for (let k = 0; k < 6; k++) {
+        const e = c.el("i", "wm-puff", wrap),
+          a = rand(3.4, 6.0),
+          d = rand(0.6, 1.4) * h.s;
+        e.style.left = h.x + "em";
+        e.style.top = y + "em";
+        e.animate(
+          [
+            { transform: "translate(-50%,-50%) scale(.4)", opacity: 0.9 },
+            {
+              transform: `translate(calc(-50% + ${Math.cos(a) * d * 1.6}em),calc(-50% + ${Math.sin(a) * d}em)) scale(1.3)`,
+              opacity: 0,
+            },
+          ],
+          { duration: rand(260, 380), easing: "ease-out", fill: "forwards" },
+        );
+      }
+    };
+    const stars = (h) => {
+      for (let k = 0; k < 6; k++) {
+        const e = c.el("i", "wm-star", wrap, "✦"),
+          a = -Math.PI * (0.1 + (0.8 * k) / 5),
+          d = rand(1.3, 2);
+        e.style.left = h.x + "em";
+        e.style.top = h.y - 2.4 * h.s + "em";
+        e.animate(
+          [
+            {
+              transform: "translate(-50%,-50%) scale(.3) rotate(0deg)",
+              opacity: 1,
+            },
+            {
+              transform: `translate(calc(-50% + ${Math.cos(a) * d}em),calc(-50% + ${Math.sin(a) * d}em)) scale(1) rotate(180deg)`,
+              opacity: 0,
+            },
+          ],
+          {
+            duration: 420,
+            easing: "cubic-bezier(.2,.8,.3,1)",
+            fill: "forwards",
+          },
+        );
+      }
+    };
+    // A mole peeks out of a front hole first, then the decoy taunts from the back row.
+    const early = front[ri(0, n - 1)];
+    up(early, c.D * 0.03);
+    down(early, c.D * 0.14);
+    up(decoy, strikes[0].t - c.D * 0.17);
+    down(decoy, strikes[0].t - c.D * 0.035);
+    up(other, strikes[0].t + c.D * 0.03);
+    down(other, strikes[0].t + c.D * 0.15);
+    c.at(strikes[0].t, () => puff(decoy, decoy.y));
+    strikes.slice(1).forEach((s) => {
+      up(s.h, s.t - Math.min(0.14, gap * 0.9) * c.D);
+      c.at(s.t, () => {
+        s.h.mole.classList.add("hit");
+        s.h.mole.animate(
+          [
+            { transform: "translateY(0) scale(1,1)" },
+            { transform: "translateY(12%) scale(1.15,.72)", offset: 0.25 },
+            { transform: "translateY(18%) scale(1.1,.8)", offset: 0.5 },
+            { transform: "translateY(110%) scale(1,1)" },
+          ],
+          {
+            duration: Math.max(200, c.D * 0.16),
+            easing: "ease-in",
+            fill: "forwards",
+          },
+        );
+        stars(s.h);
+        puff(s.h, s.h.y);
       });
-    c.el("i", "bk-shine", win);
-    c.final(digits);
-    // Dough colour to baked gingerbread, by how far each digit has baked.
-    const mix = (a, b, k) =>
-      `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
-    const DOUGH = [241, 220, 176],
-      BAKED = [196, 128, 66],
-      ends = c.stops(0.55, 0.85);
-    let dinged = false;
+      c.at(s.t + c.D * 0.03, () =>
+        digs[s.i].animate(
+          [
+            {
+              transform: "translate(-50%,-100%) translateY(.5em) scale(.4)",
+              opacity: 0,
+            },
+            {
+              transform: "translate(-50%,-100%) translateY(-.08em) scale(1.12)",
+              opacity: 1,
+              offset: 0.6,
+            },
+            { transform: "translate(-50%,-100%)", opacity: 1 },
+          ],
+          {
+            duration: Math.max(120, c.D * 0.12),
+            easing: "cubic-bezier(.2,.9,.3,1)",
+            fill: "forwards",
+          },
+        ),
+      );
+    });
+    const START = [24, 8],
+      HOVER = [17.5, 9],
+      EXIT = [23, 12.5],
+      last = strikes[strikes.length - 1];
+    await c.loop((t) => {
+      if (t > c.D) return false;
+      let k = -1;
+      strikes.forEach((s, j) => t >= s.t - APP && (k = j));
+      let px, py, th;
+      if (k < 0) {
+        const q = easeOutCubic(clamp(t / (c.D * 0.18), 0, 1));
+        px = START[0] + (HOVER[0] - START[0]) * q;
+        py = START[1] + (HOVER[1] - START[1]) * q;
+        th = -15 + Math.sin(t / 90) * 3;
+      } else {
+        const s = strikes[k],
+          prev = k ? strikes[k - 1].p : HOVER;
+        [px, py] = s.p;
+        if (t < s.t - SLAM) {
+          const q = easeInOut(clamp((t - (s.t - APP)) / (APP - SLAM), 0, 1));
+          px = prev[0] + (s.p[0] - prev[0]) * q;
+          py = prev[1] + (s.p[1] - prev[1]) * q;
+          th = -15 + 25 * q;
+        } else if (t < s.t) {
+          const q = (t - (s.t - SLAM)) / SLAM;
+          th = 10 - 72 * q * q;
+        } else if (t < s.t + HOLD) {
+          th = -62 + 3 * Math.sin(((t - s.t) / HOLD) * Math.PI);
+        } else {
+          th = -62 + 47 * easeOutCubic(clamp((t - s.t - HOLD) / REC, 0, 1));
+          if (s === last) {
+            const e = easeInOut(
+              clamp((t - s.t - HOLD - REC) / (c.D * 0.1), 0, 1),
+            );
+            px += (EXIT[0] - px) * e;
+            py += (EXIT[1] - py) * e;
+          }
+        }
+      }
+      mal.style.transform = `translate(${px - 1.3}em,${py - 5.85}em) rotate(${th}deg)`;
+    });
+  },
+);
+
+/* ===== N27. Rubber stamp ===== */
+def(
+  "stamp",
+  "ตรายางปั๊มหมายเลข",
+  "ตรายางไม้จุ่มแท่นหมึก ยกข้ามมากดลงบนกระดาษอวยพรแรงๆ แล้วยกออก เห็นหมายเลขผู้ได้รับรางวัลประทับเป็นหมึกบนกระดาษ",
+  async (c) => {
+    const { wrap, u } = emScene(c, "spw", 20, 13, 0.8);
+    const paper = c.el("div", "sp-paper", wrap);
+    c.el("div", "sp-title", paper, "Merry Christmas");
+    const CX = 10,
+      CY = 7.7;
+    const frame = c.el("div", "sp-frame", wrap);
+    frame.style.left = CX + "em";
+    frame.style.top = CY + "em";
+    c.el("i", "sp-star", frame, "✦");
+    const card = c.card(frame, c.fit(u * 7));
+    card.classList.add("ink", "sp-ink");
+    c.el("i", "sp-star", frame, "✦");
+    c.final(card);
+    const fw = frame.offsetWidth / u,
+      fh = frame.offsetHeight / u;
+    const W = fw + 0.3,
+      H = fh + 0.15,
+      PW = W * 0.95 + 0.6;
+    const pad = c.el("div", "sp-pad", wrap);
+    pad.style.cssText += `left:0.4em;top:10.9em;width:${PW}em;height:1.3em`;
+    const stp = c.el("div", "sp-stamp", wrap);
+    stp.innerHTML = `<i class="sp-knob"></i><i class="sp-neck"></i><i class="sp-block"><b>✦ NOEL ✦</b></i><i class="sp-rubber"></i>`;
+    stp.style.setProperty("--w", W + "em");
+    stp.style.setProperty("--h", H + "em");
+    const rubber = stp.querySelector(".sp-rubber");
+    // The rubber's bottom edge, where it meets the pad and then the paper.
+    const PAD = [0.4 + PW / 2, 11.35],
+      LIFT = [PAD[0], PAD[1] - 1.6],
+      PRESS = [CX, CY + fh / 2 + 0.05],
+      ABOVE = [PRESS[0], PRESS[1] - 2.4],
+      EXIT = [21, 0.5];
+    let printed = false;
+    const print = () => {
+      // The print shows only as the stamp lifts away: the wooden block hides it till then.
+      frame.style.opacity = 1;
+      frame.animate(
+        [{ filter: "brightness(1.7) saturate(1.3)" }, { filter: "none" }],
+        { duration: c.D * 0.35, easing: "ease-out", fill: "forwards" },
+      );
+      paper.animate(
+        [
+          { transform: "none" },
+          { transform: "translateY(.07em) scale(.997)" },
+          { transform: "none" },
+        ],
+        { duration: 160 },
+      );
+    };
     await c.loop((t) => {
       if (t > c.D) return false;
       const p = t / c.D;
-      digits.forEach((s, i) => {
-        const k = easeInOut(
-          clamp((t - c.D * 0.08) / (ends[i] - c.D * 0.08), 0, 1),
-        );
-        s.style.color = mix(DOUGH, BAKED, k);
-        s.style.filter = k < 1 ? `blur(${(1 - k) * fs * 0.13}px)` : "none";
-        s.style.transform =
-          k < 1 ? `scale(${1.25 - 0.25 * k},${0.5 + 0.5 * k})` : "none";
-        if (k >= 1 && !s.classList.contains("iced")) s.classList.add("iced");
+      let x,
+        y,
+        r = 0,
+        sq = 0;
+      if (p < 0.06) {
+        [x, y] = LIFT;
+      } else if (p < 0.11) {
+        const q = ((p - 0.06) / 0.05) ** 2;
+        x = LIFT[0];
+        y = LIFT[1] + (PAD[1] - LIFT[1]) * q;
+      } else if (p < 0.15) {
+        [x, y] = PAD;
+        sq = Math.sin(((p - 0.11) / 0.04) * Math.PI);
+        rubber.classList.add("inked");
+      } else if (p < 0.42) {
+        const q = easeInOut((p - 0.15) / 0.27);
+        x = PAD[0] + (ABOVE[0] - PAD[0]) * q;
+        y = PAD[1] + (ABOVE[1] - PAD[1]) * q - 2.2 * Math.sin(q * Math.PI);
+        r = -3 * q + 7 * Math.sin(q * Math.PI);
+      } else if (p < 0.49) {
+        const q = ((p - 0.42) / 0.07) ** 2;
+        x = ABOVE[0];
+        y = ABOVE[1] + (PRESS[1] - ABOVE[1]) * q;
+        r = -3;
+      } else if (p < 0.6) {
+        const q = (p - 0.49) / 0.11;
+        [x, y] = PRESS;
+        r = -3 + Math.sin(q * Math.PI * 2) * 1.2;
+        sq = 1 - 0.4 * q;
+        if (!printed) {
+          printed = true;
+          print();
+        }
+      } else {
+        const a = easeOutCubic(clamp((p - 0.6) / 0.1, 0, 1)),
+          b = easeInOut(clamp((p - 0.68) / 0.24, 0, 1));
+        x = PRESS[0] + (EXIT[0] - PRESS[0]) * b;
+        y = PRESS[1] - 2.6 * a + (EXIT[1] - PRESS[1] + 2.6) * b;
+        r = -3 + 18 * b;
+      }
+      stp.style.setProperty("--sq", sq);
+      stp.style.transform = `translate(${x}em,${y}em) rotate(${r}deg)`;
+    });
+  },
+);
+
+/* ===== N28. Sand brushed into the number ===== */
+const SD_HAND = `<svg viewBox="0 0 60 90"><rect x="16" y="74" width="34" height="18" rx="3" fill="#24543f"/><rect x="15" y="72" width="36" height="6" rx="3" fill="#efe2c2"/><path d="M12 40 Q12 31 19 31 L50 31 Q56 33 56 43 L54 64 Q52 76 34 77 Q17 77 13 65Z" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><rect x="15" y="7" width="8.5" height="31" rx="4.25" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><rect x="25" y="3" width="8.5" height="34" rx="4.25" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><rect x="35" y="4" width="8.5" height="33" rx="4.25" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><rect x="45" y="10" width="8" height="28" rx="4" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><path d="M13 49 Q3 41 4 31 Q5 25 10 28 Q15 35 19 43Z" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><path d="M53 40 Q56 52 53 66" stroke="#d9a476" stroke-width="2" fill="none"/></svg>`;
+def(
+  "sand",
+  "ปัดทรายเป็นตัวเลข",
+  "ผงทรายสีทองโปรยลงมาจนเต็มกระดาษ มือปัดทรายจากซ้ายไปขวา ทรายที่เหลือบนกระดาษกลายเป็นหมายเลขผู้ได้รับรางวัล",
+  async (c) => {
+    const born = performance.now();
+    const { wrap, u } = emScene(c, "sdw", 20, 12, 0.82);
+    c.el("div", "sd-paper", wrap);
+    const Wp = 20 * u,
+      Hp = 12 * u,
+      px = 1.5 * u,
+      py = 1.6 * u,
+      pw = 17 * u,
+      ph = 9.6 * u,
+      d = devicePixelRatio || 1;
+    const { cv, g } = c.canvas(wrap, Wp, Hp);
+    const hand = c.el("div", "sd-hand", wrap, SD_HAND);
+    const off = () => {
+      const e = document.createElement("canvas");
+      e.width = Wp * d;
+      e.height = Hp * d;
+      const x = e.getContext("2d");
+      x.setTransform(d, 0, 0, d, 0, 0);
+      return [e, x];
+    };
+    // The sand: a tile of grains in golds, repeated over the paper.
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = 160;
+    const tg = tile.getContext("2d"),
+      img = tg.createImageData(160, 160);
+    for (let k = 0; k < img.data.length; k += 4) {
+      const r = Math.random(),
+        f = r > 0.985 ? 1.45 : r < 0.05 ? 0.6 : 0.8 + Math.random() * 0.32;
+      img.data[k] = Math.min(255, 201 * f);
+      img.data[k + 1] = Math.min(255, 160 * f);
+      img.data[k + 2] = Math.min(255, 79 * f);
+      img.data[k + 3] = 255;
+    }
+    tg.putImageData(img, 0, 0);
+    const [S, sg] = off();
+    sg.setTransform(1, 0, 0, 1, 0, 0);
+    sg.fillStyle = sg.createPattern(tile, "repeat");
+    sg.fillRect(px * d, py * d, pw * d, ph * d);
+    // N: the paper with the number cut out, the sand the hand brushes away.
+    const F = Math.min(c.fit(pw * 0.86), ph * 0.78),
+      GX = px + pw / 2,
+      GY = py + ph * 0.53;
+    const font = `800 ${F}px Manrope, "Noto Sans Thai", sans-serif`;
+    // The canvas draws in Manrope only once the face is loaded.
+    await Promise.race([document.fonts.load(font, c.text), sleep(250)]);
+    if (!c.alive()) throw "abort";
+    const [N, ng] = off();
+    ng.fillRect(px, py, pw, ph);
+    ng.globalCompositeOperation = "destination-out";
+    ng.font = font;
+    ng.textAlign = "center";
+    ng.textBaseline = "middle";
+    ng.fillText(c.text, GX, GY);
+    const nd = ng.getImageData(0, 0, N.width, N.height).data,
+      sweepable = (x, y) =>
+        nd[(Math.round(y * d) * N.width + Math.round(x * d)) * 4 + 3] > 128;
+    const m = ng.measureText(c.text),
+      asc = m.actualBoundingBoxAscent,
+      desc = m.actualBoundingBoxDescent,
+      wr = c.rel(wrap);
+    c.final({
+      rect: {
+        x: wr.x - wr.w / 2 + GX - m.width / 2,
+        y: wr.y - wr.h / 2 + GY - asc,
+        w: m.width,
+        h: asc + desc,
+      },
+      el: cv,
+    });
+    // M: where sand has landed so far.
+    const [M, mg] = off();
+    const blob = document.createElement("canvas");
+    blob.width = blob.height = 64;
+    const bg = blob.getContext("2d"),
+      grad = bg.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "#000");
+    grad.addColorStop(0.6, "#000a");
+    grad.addColorStop(1, "#0000");
+    bg.fillStyle = grad;
+    bg.fillRect(0, 0, 64, 64);
+    const NP = 2400,
+      G = Array.from({ length: NP }, () => {
+        const t0 = rand(0, 0.3) * c.D;
+        return {
+          x: px + Math.random() * pw,
+          y: py + Math.random() * ph,
+          t0,
+          dur: rand(0.1, 0.18) * c.D,
+          r: rand(0.22, 0.45) * u,
+          col: ["#f1d79a", "#e7c77a", "#fff1c4", "#c9a24f"][ri(0, 3)],
+          done: false,
+        };
       });
-      heat.style.backgroundPositionY = -t / 12 + "px";
-      heat.style.opacity = p < 0.86 ? 0.8 : 0.8 * (1 - (p - 0.86) / 0.14);
-      dial.style.transform = `rotate(${-300 * Math.min(1, p / 0.88)}deg)`;
-      if (p >= 0.88 && !dinged) {
-        dinged = true;
-        dial.animate(
+    const fly = [];
+    const SW0 = 0.42,
+      SW1 = 0.82;
+    let prevEx = px - 0.5 * u;
+    // Setting up (the font, the sand, the cut-out) takes a moment: the pour starts that much in.
+    const lag = performance.now() - born;
+    await c.loop((t0, dt) => {
+      const t = t0 + lag;
+      if (t > c.D) return false;
+      const p = t / c.D;
+      // Sand lands: each grain leaves a soft patch, and the last of the pour fills the gaps.
+      G.forEach((s) => {
+        if (!s.done && t >= s.t0 + s.dur) {
+          s.done = true;
+          mg.drawImage(blob, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
+        }
+      });
+      if (p > 0.16) {
+        mg.globalAlpha = p > 0.4 ? 1 : 0.07;
+        mg.fillRect(px, py, pw, ph);
+        mg.globalAlpha = 1;
+      }
+      g.globalCompositeOperation = "source-over";
+      g.clearRect(0, 0, Wp, Hp);
+      g.drawImage(M, 0, 0, Wp, Hp);
+      g.globalCompositeOperation = "source-in";
+      g.drawImage(S, 0, 0, Wp, Hp);
+      g.globalCompositeOperation = "source-over";
+      const sq = easeInOut(clamp((p - SW0) / (SW1 - SW0), 0, 1)),
+        ex = px - 0.5 * u + (pw + 1.2 * u) * sq,
+        edge = (y) => ex + Math.sin(y / (1.1 * u) + 1.3) * 0.35 * u;
+      if (p > SW0) {
+        g.save();
+        g.beginPath();
+        g.moveTo(0, 0);
+        for (let y = 0; y <= Hp; y += Hp / 24) g.lineTo(edge(y), y);
+        g.lineTo(0, Hp);
+        g.closePath();
+        g.clip();
+        g.globalCompositeOperation = "destination-out";
+        g.drawImage(N, 0, 0, Wp, Hp);
+        g.restore();
+        if (sq < 1) {
+          // The sand piles up in a ridge ahead of the hand.
+          g.save();
+          g.beginPath();
+          g.rect(px, py, pw, ph);
+          g.clip();
+          const rg = g.createLinearGradient(ex - 0.2 * u, 0, ex + 0.9 * u, 0);
+          rg.addColorStop(0, "#fff1c400");
+          rg.addColorStop(0.3, "#fff1c470");
+          rg.addColorStop(1, "#fff1c400");
+          g.fillStyle = rg;
+          g.fillRect(ex - 0.2 * u, py, 1.1 * u, ph);
+          g.restore();
+          const speed = (ex - prevEx) / Math.max(1, dt);
+          for (let k = 0; k < 28 && fly.length < 700; k++) {
+            const y = py + Math.random() * ph,
+              x = edge(y) + rand(-0.1, 0.3) * u;
+            if (x < px || x > px + pw || !sweepable(x, y)) continue;
+            fly.push({
+              x,
+              y,
+              vx: speed * rand(0.9, 1.8),
+              vy: rand(-0.25, 0.25) * speed,
+              life: rand(260, 460),
+              age: 0,
+              col: ["#f1d79a", "#e7c77a", "#fff1c4"][ri(0, 2)],
+            });
+          }
+        }
+      }
+      prevEx = ex;
+      // Falling grains, with a short streak.
+      G.forEach((s) => {
+        if (t < s.t0 || s.done) return;
+        const q = (t - s.t0) / s.dur,
+          y = -0.4 * u + (s.y + 0.4 * u) * q * q;
+        g.fillStyle = s.col;
+        g.fillRect(s.x, y - 3, 1.6, 4);
+      });
+      for (let k = fly.length - 1; k >= 0; k--) {
+        const f = fly[k];
+        f.age += dt;
+        if (f.age > f.life) {
+          fly.splice(k, 1);
+          continue;
+        }
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        f.vx *= 0.94;
+        f.vy *= 0.94;
+        g.globalAlpha = 1 - f.age / f.life;
+        g.fillStyle = f.col;
+        g.fillRect(f.x, f.y, 2, 2);
+      }
+      g.globalAlpha = 1;
+      const ho =
+        clamp((p - (SW0 - 0.06)) / 0.06, 0, 1) *
+        (1 - clamp((p - SW1) / 0.08, 0, 1));
+      hand.style.opacity = ho;
+      hand.style.transform = `translate(${ex / u - 4.4 + (p > SW1 ? (p - SW1) * 30 : 0)}em,${2.6 + Math.sin(t / 110) * 0.12}em) rotate(-8deg)`;
+    });
+  },
+);
+
+/* ===== N29. Cracking an egg ===== */
+const EG_PATH =
+  "M50 4 C80 4 96 46 96 80 C96 110 76 128 50 128 C24 128 4 110 4 80 C4 46 20 4 50 4Z";
+const EG_ZIG = [
+  [0, 40],
+  [2, 39],
+  [12, 44],
+  [22, 37],
+  [32, 45],
+  [42, 36],
+  [52, 45],
+  [62, 36],
+  [72, 44],
+  [80, 34],
+  [86, 42],
+  [94, 37],
+  [100, 41],
+];
+const EG_LEFT =
+    "M80 34 L72 44 L62 36 L52 45 L42 36 L32 45 L22 37 L12 44 L2 39 L0 40",
+  EG_RIGHT = "M80 34 L86 42 L94 37 L100 41";
+const EG_SPOON = `<svg viewBox="0 0 140 32"><path d="M30 14 Q80 10 136 8 Q140 10 136 14 Q80 18 30 19Z" fill="#cfd6d4" stroke="#8f9a97" stroke-width="1"/><ellipse cx="17" cy="16" rx="16" ry="11" fill="#dfe7ea" stroke="#8f9a97" stroke-width="1.2"/><ellipse cx="13" cy="12" rx="7" ry="3.5" fill="#fff" opacity=".7"/></svg>`;
+const EG_CUP = `<svg viewBox="0 0 100 76"><defs><linearGradient id="egcup" x1="0" x2="1"><stop offset="0" stop-color="#8e6a2b"/><stop offset=".35" stop-color="#f1d79a"/><stop offset=".6" stop-color="#c9a24f"/><stop offset="1" stop-color="#7a5a24"/></linearGradient></defs><path d="M6 0 H94 Q92 40 60 52 L60 62 Q80 64 84 76 H16 Q20 64 40 62 L40 52 Q8 40 6 0Z" fill="url(#egcup)"/><path d="M6 0 H94 Q93 6 90 10 H10 Q7 6 6 0Z" fill="#fff1c4" opacity=".55"/></svg>`;
+let egId = 0;
+function eggPart(kind) {
+  const id = "eg" + ++egId,
+    zig = EG_ZIG.map((q) => q.join(" ")).join(" L"),
+    rev = [...EG_ZIG]
+      .reverse()
+      .map((q) => q.join(" "))
+      .join(" L"),
+    egg = `<clipPath id="${id}e"><path d="${EG_PATH}"/></clipPath>`;
+  if (kind === "crack")
+    return `<svg viewBox="0 0 100 132"><defs>${egg}</defs><g clip-path="url(#${id}e)" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="eg-glow" stroke="#ffe7a8" stroke-width="5" opacity="0"><path d="${EG_LEFT}"/><path d="${EG_RIGHT}"/></g><path class="eg-star" d="M80 34l-5-7M80 34l7-4M80 34l-1 8M80 34l-8 1" stroke="#6b5232" stroke-width="1.6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><path class="eg-l" d="${EG_LEFT}" stroke="#6b5232" stroke-width="1.8" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><path class="eg-r" d="${EG_RIGHT}" stroke="#6b5232" stroke-width="1.8" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></g></svg>`;
+  if (kind === "rim")
+    return `<svg viewBox="0 0 100 132"><defs>${egg}</defs><polyline clip-path="url(#${id}e)" points="${EG_ZIG.map((q) => q.join(",")).join(" ")}" fill="none" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  const top = kind === "top",
+    clip = top ? `M0 0 L100 0 L${rev} Z` : `M${zig} L100 132 L0 132 Z`;
+  return `<svg viewBox="0 0 100 132"><defs><clipPath id="${id}c"><path d="${clip}"/></clipPath><radialGradient id="${id}g" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#f3e8cf"/><stop offset="1" stop-color="#d2bf95"/></radialGradient></defs><g clip-path="url(#${id}c)"><path d="${EG_PATH}" fill="url(#${id}g)"/>${top ? '<ellipse cx="34" cy="24" rx="9" ry="13" fill="#fff" opacity=".6" transform="rotate(-18 34 24)"/>' : ""}</g></svg>`;
+}
+def(
+  "egg",
+  "ตอกไข่",
+  "ช้อนเคาะหัวไข่ในถ้วยไข่ เปลือกร้าวเพิ่มขึ้นทุกครั้งที่เคาะ จนแสงลอดรอยร้าว ฝาเปลือกหลุดกระเด็น แล้วหมายเลขผู้ได้รับรางวัลเด้งออกมาจากในไข่",
+  async (c) => {
+    const { wrap, u } = emScene(c, "egw", 14, 13, 0.6);
+    c.el("i", "eg-spot", wrap);
+    const box = c.el("div", "eg-box", wrap);
+    c.el("i", "eg-hollow", box);
+    const glow = c.el("i", "eg-burst", box);
+    const hold = c.el("div", "eg-hold", box);
+    const card = c.card(hold, c.fit(u * 7.5));
+    card.style.opacity = 0;
+    c.final(card);
+    c.el("div", "eg-part", box, eggPart("bottom"));
+    const rim = c.el("div", "eg-part eg-rim", box, eggPart("rim"));
+    const cap = c.el("div", "eg-part eg-cap", box, eggPart("top"));
+    const crack = c.el("div", "eg-part", box, eggPart("crack"));
+    c.el("div", "eg-cup", wrap, EG_CUP);
+    const spoon = c.el("div", "eg-spoon", wrap, EG_SPOON);
+    const cs = (q) => crack.querySelector(q);
+    // The spoon turns about the end of its handle: its bowl meets the shell at the tap point.
+    const T = [9.19, 3.81],
+      V = [0.85 - 6.8, 0.8 - 0.55],
+      Lv = Math.hypot(V[0], V[1]),
+      P = [T[0] + Lv * Math.cos(-0.44), T[1] + Lv * Math.sin(-0.44)],
+      HITA = Math.atan2(T[1] - P[1], T[0] - P[0]) - Math.atan2(V[1], V[0]),
+      UPA = HITA + 0.42;
+    spoon.style.left = P[0] - 6.8 + "em";
+    spoon.style.top = P[1] - 0.55 + "em";
+    const taps = [0.17, 0.31, 0.45].map((f) => f * c.D),
+      SW = 0.05 * c.D,
+      BACK = 0.06 * c.D,
+      SPLIT = taps[2] + 0.06 * c.D;
+    const reveal = (e, to, ms) =>
+      e.animate(
+        [
+          { strokeDashoffset: getComputedStyle(e).strokeDashoffset },
+          { strokeDashoffset: to },
+        ],
+        { duration: ms, easing: "ease-out", fill: "forwards" },
+      );
+    const flakes = (x, y, n, spread) => {
+      for (let k = 0; k < n; k++) {
+        const e = c.el("i", "eg-flake", wrap),
+          a = -Math.PI / 2 + rand(-spread, spread),
+          d = rand(1.2, 2.8),
+          s = rand(0.18, 0.42);
+        e.style.cssText += `width:${s}em;height:${s * rand(0.6, 1)}em`;
+        e.animate(
           [
-            { translate: "0 0" },
-            { translate: "-.08em 0" },
-            { translate: ".08em 0" },
-            { translate: "0 0" },
+            { transform: `translate(${x}em,${y}em) rotate(0deg)`, opacity: 1 },
+            {
+              transform: `translate(${x + Math.cos(a) * d}em,${y + Math.sin(a) * d}em) rotate(${rand(-200, 200)}deg)`,
+              opacity: 1,
+              offset: 0.55,
+            },
+            {
+              transform: `translate(${x + Math.cos(a) * d * 1.3}em,${y + Math.sin(a) * d + 2.2}em) rotate(${rand(-400, 400)}deg)`,
+              opacity: 0,
+            },
           ],
-          { duration: 160, iterations: 2 },
+          {
+            duration: rand(420, 640),
+            easing: "cubic-bezier(.2,.7,.4,1)",
+            fill: "forwards",
+          },
         );
-        const ding = c.el("i", "bk-ding", oven, "✦");
-        ding.animate(
+      }
+    };
+    taps.forEach((tp, k) =>
+      c.at(tp, () => {
+        box.animate(
           [
-            { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
-            { transform: "translate(-50%,-90%) scale(1.3)", opacity: 0 },
+            { transform: "none" },
+            { transform: "rotate(-3deg)" },
+            { transform: "rotate(1.6deg)" },
+            { transform: "none" },
           ],
-          { duration: 420, fill: "forwards" },
+          { duration: 220, easing: "ease-out" },
         );
+        if (k === 0) reveal(cs(".eg-star"), 0, 90);
+        reveal(cs(".eg-l"), [0.85, 0.45, 0][k], 110);
+        reveal(cs(".eg-r"), [0.7, 0.3, 0][k], 110);
+        if (k === 2)
+          cs(".eg-glow").animate([{ opacity: 0 }, { opacity: 0.75 }], {
+            duration: 120,
+            fill: "forwards",
+          });
+        flakes(T[0] - 0.2, T[1] + 0.3, 2 + k, 0.9);
+      }),
+    );
+    c.at(SPLIT, () => {
+      cap.animate(
+        [
+          { transform: "none", opacity: 1 },
+          {
+            transform: "translate(1.6em,-3.6em) rotate(38deg)",
+            opacity: 1,
+            offset: 0.7,
+          },
+          { transform: "translate(2em,-3.9em) rotate(46deg)", opacity: 0 },
+        ],
+        {
+          duration: c.D * 0.3,
+          easing: "cubic-bezier(.2,.7,.4,1)",
+          fill: "forwards",
+        },
+      );
+      crack.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 90,
+        fill: "forwards",
+      });
+      rim.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 90,
+        fill: "forwards",
+      });
+      glow.animate(
+        [
+          { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
+          {
+            transform: "translate(-50%,-50%) scale(1)",
+            opacity: 1,
+            offset: 0.4,
+          },
+          { transform: "translate(-50%,-50%) scale(1.25)", opacity: 0.55 },
+        ],
+        { duration: c.D * 0.4, easing: "ease-out", fill: "forwards" },
+      );
+      flakes(7, 4.9, 8, 1.3);
+      card.animate(
+        [
+          { opacity: 1, transform: `translateY(${u * 2.8}px) scale(.4)` },
+          {
+            opacity: 1,
+            transform: `translateY(${-u * 0.3}px) scale(1.1)`,
+            offset: 0.7,
+          },
+          { opacity: 1, transform: "none" },
+        ],
+        {
+          duration: c.D * 0.26,
+          easing: "cubic-bezier(.2,.9,.3,1)",
+          fill: "forwards",
+        },
+      );
+    });
+    await c.loop((t) => {
+      if (t > c.D) return false;
+      const p = t / c.D;
+      let a = UPA + Math.sin(t / 120) * 0.03;
+      taps.forEach((tp) => {
+        if (t >= tp - SW && t < tp)
+          a = UPA + (HITA - UPA) * ((t - (tp - SW)) / SW) ** 2;
+        else if (t >= tp && t < tp + BACK)
+          a = HITA + (UPA - HITA) * easeOutCubic((t - tp) / BACK);
+      });
+      const ox =
+        7 * (1 - easeOutCubic(clamp(t / (c.D * 0.12), 0, 1))) +
+        13 * easeInOut(clamp((p - 0.52) / 0.18, 0, 1));
+      spoon.style.transform = `translate(${ox}em,0) rotate(${a}rad)`;
+    });
+  },
+);
+
+/* ===== N30. Sparkler writing ===== */
+// One-stroke digits in a 60 x 100 box, written the way a hand writes them.
+const PEN = {
+  0: "M30 4 C50 4 56 28 56 50 C56 74 48 96 30 96 C12 96 4 74 4 50 C4 28 10 4 30 4",
+  1: "M13 23 L37 5 L37 96",
+  2: "M7 25 C9 11 19 4 31 4 C45 4 54 13 54 26 C54 44 34 60 7 95 L57 95",
+  3: "M8 17 C13 8 21 4 30 4 C44 4 52 13 52 25 C52 38 42 46 26 47 C44 47 56 57 56 71 C56 87 44 96 29 96 C19 96 10 92 5 83",
+  4: "M43 96 L43 5 L4 67 L58 67",
+  5: "M52 6 L15 6 L10 46 C16 40 23 38 31 38 C47 38 56 51 56 66 C56 84 44 96 28 96 C18 96 10 92 5 84",
+  6: "M49 11 C44 6 37 4 31 4 C14 4 6 26 6 54 C6 82 16 96 31 96 C46 96 55 84 55 69 C55 54 45 44 31 44 C18 44 8 53 6 64",
+  7: "M4 6 L56 6 L23 96",
+  8: "M30 48 C17 48 9 40 9 27 C9 14 18 4 30 4 C42 4 51 14 51 27 C51 40 43 48 30 48 C15 48 5 58 5 72 C5 86 16 96 30 96 C44 96 55 86 55 72 C55 58 45 48 30 48",
+  9: "M54 36 C52 47 42 56 29 56 C15 56 6 46 6 31 C6 15 16 4 30 4 C46 4 54 18 54 40 C54 70 45 96 28 96 C20 96 13 93 9 87",
+};
+def(
+  "sparkler",
+  "ไฟเย็นเขียนตัวเลข",
+  "ไฟรอบตัวหรี่ลง ไฟเย็นที่จุดอยู่ลากเส้นแสงเขียนหมายเลขทีละหลัก สะเก็ดไฟแตกเป็นประกายดาว แล้วเส้นแสงค่อยๆ เย็นลงกลายเป็นหมายเลขผู้ได้รับรางวัล",
+  async (c) => {
+    const F = Math.min(c.fit(c.W * 0.72), (c.SH * 0.6) / 0.74),
+      font = `800 ${F}px Manrope, "Noto Sans Thai", sans-serif`;
+    await Promise.race([document.fonts.load(font, c.text), sleep(200)]);
+    if (!c.alive()) throw "abort";
+    const D = c.D,
+      dim = c.el("i", "spk-dim"),
+      card = c.card(c.center(), F);
+    card.classList.add("spk-card");
+    card.style.opacity = 0;
+    c.final(card);
+    // Each stroke lies over its digit in the final number, so the light settles into the glyphs.
+    const mg = document.createElement("canvas").getContext("2d");
+    mg.font = font;
+    const m = mg.measureText("0123456789"),
+      cap = m.actualBoundingBoxAscent,
+      sp = 0.015 * F,
+      adv = mg.measureText(c.text).width / c.len + sp,
+      R = c.rel(card),
+      top =
+        R.y -
+        R.h / 2 +
+        0.1 * F +
+        (1.1 * F - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 +
+        m.fontBoundingBoxAscent -
+        cap,
+      left = R.x - R.w / 2 + 0.36 * F,
+      sy = cap / 100,
+      sx = Math.min(sy * 1.3, ((adv - sp) * 0.8) / 60),
+      sw = (sx + sy) / 2,
+      // Centre each stroke on its glyph as the card sets it.
+      ox = (i) =>
+        left +
+        mg.measureText(c.text.slice(0, i)).width +
+        i * sp +
+        (mg.measureText(c.digits[i]).width - 60 * sx) / 2;
+    const lines = c.el(
+      "div",
+      "spk-lines",
+      c.root,
+      `<svg width="${c.W}" height="${c.H}">${c.digits
+        .map(
+          (d, i) =>
+            `<g transform="matrix(${sx} 0 0 ${sy} ${ox(i)} ${top})"><path d="${PEN[d]}" stroke="#ff9d2e" stroke-opacity=".16" stroke-width="${(0.17 * F) / sw}"/><path d="${PEN[d]}" stroke="#ffc46b" stroke-opacity=".42" stroke-width="${(0.075 * F) / sw}"/><path d="${PEN[d]}" stroke="#fffaf0" stroke-width="${(0.03 * F) / sw}"/></g>`,
+        )
+        .join("")}</svg>`,
+    );
+    const P = [...lines.querySelectorAll("g")].map((gr, i) => {
+      const ps = [...gr.querySelectorAll("path")],
+        L = ps[0].getTotalLength();
+      ps.forEach((e) => {
+        e.style.strokeDasharray = `${L} ${L}`;
+        e.style.strokeDashoffset = L;
+      });
+      const at = (f) => {
+        const q = ps[0].getPointAtLength(f * L);
+        return [ox(i) + sx * q.x, top + sy * q.y];
+      };
+      return { ps, L, at, done: false };
+    });
+    // The pen's path: each digit, with a quick lift between digits.
+    const seq = [];
+    P.forEach((o, i) => {
+      seq.push({ o, w: o.L * sw });
+      if (i < c.len - 1) seq.push({ from: o, to: P[i + 1], w: 0.4 * F });
+    });
+    const total = seq.reduce((a, s) => a + s.w, 0);
+    const { g } = c.canvas(c.root),
+      k = F / 200,
+      sparks = [],
+      W0 = 0.08 * D,
+      W1 = 0.66 * D,
+      OUT = W1 + 0.22 * D,
+      S0 = [c.W * 0.8, c.H * 1.08],
+      S1 = [c.W * 0.92, c.H * 1.18];
+    let prev = S0;
+    const pen = (t) => {
+      if (t < W0) {
+        const q = easeOutCubic(t / W0),
+          a = P[0].at(0);
+        return [S0[0] + (a[0] - S0[0]) * q, S0[1] + (a[1] - S0[1]) * q];
+      }
+      if (t >= W1) {
+        P.forEach((o) => o.ps.forEach((e) => (e.style.strokeDashoffset = 0)));
+        const q = clamp((t - W1) / (OUT - W1), 0, 1) ** 2,
+          a = P[c.len - 1].at(1);
+        return [a[0] + (S1[0] - a[0]) * q, a[1] + (S1[1] - a[1]) * q];
+      }
+      let d = ((t - W0) / (W1 - W0)) * total;
+      for (const s of seq) {
+        if (d > s.w) {
+          d -= s.w;
+          if (s.o && !s.o.done) {
+            s.o.done = true;
+            s.o.ps.forEach((e) => (e.style.strokeDashoffset = 0));
+          }
+          continue;
+        }
+        const f = d / s.w;
+        if (s.o) {
+          s.o.ps.forEach((e) => (e.style.strokeDashoffset = s.o.L * (1 - f)));
+          return s.o.at(f);
+        }
+        const a = s.from.at(1),
+          b = s.to.at(0),
+          e = easeInOut(f);
+        return [
+          a[0] + (b[0] - a[0]) * e,
+          a[1] + (b[1] - a[1]) * e - Math.sin(Math.PI * f) * 0.16 * F,
+        ];
+      }
+      return P[c.len - 1].at(1);
+    };
+    const COLS = ["#fffaf0", "#ffe7a8", "#ffc46b"];
+    await c.loop((t, dt) => {
+      if (t > D) return false;
+      const [x, y] = pen(t);
+      g.clearRect(0, 0, c.W, c.H);
+      // The stick: a burnt tip, the grey coating, then bare wire to the hand.
+      const a = 0.98 + Math.sin(t / 260) * 0.05,
+        L = 1.3 * F,
+        cx = Math.cos(a),
+        cy = Math.sin(a);
+      g.lineCap = "round";
+      g.strokeStyle = "#c9ccc8";
+      g.lineWidth = Math.max(1.2, 0.012 * F);
+      g.beginPath();
+      g.moveTo(x + cx * L * 0.5, y + cy * L * 0.5);
+      g.lineTo(x + cx * L, y + cy * L);
+      g.stroke();
+      g.strokeStyle = "#7f7b74";
+      g.lineWidth = Math.max(2.4, 0.03 * F);
+      g.beginPath();
+      g.moveTo(x + cx * 0.07 * F, y + cy * 0.07 * F);
+      g.lineTo(x + cx * L * 0.5, y + cy * L * 0.5);
+      g.stroke();
+      g.strokeStyle = "#2a2420";
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + cx * 0.07 * F, y + cy * 0.07 * F);
+      g.stroke();
+      g.globalCompositeOperation = "lighter";
+      if (t < OUT) {
+        const n = dt * (t > OUT - 0.08 * D ? 0.4 : 0.85);
+        for (let j = 0; j < n; j++) {
+          const f = Math.random(),
+            an = rand(0, Math.PI * 2),
+            v = rand(0.04, 0.4) * k;
+          sparks.push({
+            x: prev[0] + (x - prev[0]) * f,
+            y: prev[1] + (y - prev[1]) * f,
+            vx: Math.cos(an) * v,
+            vy: Math.sin(an) * v,
+            age: 0,
+            life: rand(90, 320),
+            br: Math.random() < 0.2,
+          });
+        }
+        const gl = g.createRadialGradient(x, y, 0, x, y, 0.26 * F);
+        gl.addColorStop(0, "rgba(255,236,190,.75)");
+        gl.addColorStop(0.25, "rgba(255,190,90,.3)");
+        gl.addColorStop(1, "rgba(255,150,40,0)");
+        g.fillStyle = gl;
+        g.fillRect(x - 0.26 * F, y - 0.26 * F, 0.52 * F, 0.52 * F);
+        g.fillStyle = "#fff";
+        g.beginPath();
+        g.arc(x, y, Math.max(2, 0.022 * F), 0, Math.PI * 2);
+        g.fill();
+      }
+      prev = [x, y];
+      g.lineWidth = Math.max(1, 0.008 * F);
+      for (let j = sparks.length - 1; j >= 0; j--) {
+        const s = sparks[j];
+        s.age += dt;
+        if (s.age > s.life) {
+          sparks.splice(j, 1);
+          continue;
+        }
+        s.vy += 0.0007 * k * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const q = s.age / s.life;
+        // Some sparks burst into tiny stars halfway, as a real sparkler does.
+        if (s.br && q > 0.5) {
+          s.br = false;
+          for (let b = 0; b < 4; b++) {
+            const an = rand(0, Math.PI * 2),
+              v = rand(0.05, 0.14) * k;
+            sparks.push({
+              x: s.x,
+              y: s.y,
+              vx: Math.cos(an) * v,
+              vy: Math.sin(an) * v,
+              age: 0,
+              life: rand(50, 110),
+              br: false,
+            });
+          }
+        }
+        g.globalAlpha = 1 - q;
+        g.strokeStyle = COLS[q < 0.3 ? 0 : q < 0.6 ? 1 : 2];
+        g.beginPath();
+        g.moveTo(s.x - s.vx * 16, s.y - s.vy * 16);
+        g.lineTo(s.x, s.y);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = "source-over";
+      card.style.opacity = easeInOut(clamp((t - 0.7 * D) / (0.18 * D), 0, 1));
+      lines.style.opacity =
+        1 - easeInOut(clamp((t - 0.74 * D) / (0.2 * D), 0, 1));
+      dim.style.opacity = Math.min(
+        clamp(t / (0.1 * D), 0, 1),
+        1 - clamp((t - 0.84 * D) / (0.16 * D), 0, 1),
+      );
+    });
+  },
+);
+
+/* ===== N31. Instant camera ===== */
+let plN = 0;
+const plCam = (id) =>
+  `<svg viewBox="0 0 160 120"><defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f1e3"/><stop offset="1" stop-color="#d6c9ae"/></linearGradient><radialGradient id="${id}l" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#7593a3"/><stop offset=".45" stop-color="#1f2e37"/><stop offset="1" stop-color="#070b0e"/></radialGradient></defs><rect x="4" y="12" width="152" height="104" rx="16" fill="url(#${id}b)"/><path d="M4 46 V28 Q4 12 20 12 H140 Q156 12 156 28 V46Z" fill="#2c2a27"/><path d="M20 14 H140" stroke="#5a5650" stroke-width="2" stroke-linecap="round"/><rect x="4" y="46" width="152" height="5" fill="#c8312f"/><rect x="4" y="51" width="152" height="3" fill="#c9a24f"/><rect x="18" y="20" width="24" height="17" rx="4" fill="#0f1518" stroke="#4a4844" stroke-width="2"/><rect x="22" y="23" width="9" height="5" rx="2" fill="#5d7480" opacity=".6"/><rect x="110" y="19" width="34" height="19" rx="3" fill="#cfd8db" stroke="#4a4844" stroke-width="2"/><path d="M114 24H140M114 28.5H140M114 33H140" stroke="#9aa6aa" stroke-width="1.2"/><rect class="pl-flw" x="110" y="19" width="34" height="19" rx="3" fill="#fffef5" opacity="0"/><circle cx="80" cy="78" r="31" fill="#1b1a18"/><circle cx="80" cy="78" r="26" fill="#3d3b37" stroke="#57544e" stroke-width="1.5"/><circle cx="80" cy="78" r="19" fill="url(#${id}l)"/><circle cx="80" cy="78" r="7" fill="#05080a" opacity=".65"/><ellipse cx="72.5" cy="70.5" rx="6.5" ry="4" fill="#fff" opacity=".55" transform="rotate(-30 72.5 70.5)"/><circle class="pl-btn" cx="135" cy="78" r="7.5" fill="#c8312f" stroke="#8e1f1d" stroke-width="2"/><rect x="26" y="105" width="108" height="6" rx="3" fill="#121110"/></svg>`;
+def(
+  "polaroid",
+  "กล้องโพลารอยด์",
+  "กล้องโพลารอยด์กดชัตเตอร์ แฟลชสว่างวาบ รูปถ่ายค่อยๆ เลื่อนออกจากช่องใต้กล้อง ลอยมาตรงกลาง แล้วภาพค่อยๆ ชัดขึ้นจนเห็นหมายเลขผู้ได้รับรางวัล",
+  async (c) => {
+    const { wrap, u } = emScene(c, "plw", 16, 13, 0.7),
+      D = c.D,
+      id = "pl" + ++plN;
+    const clip = c.el("div", "pl-clip", wrap),
+      photo = c.el("div", "pl-photo", clip),
+      img = c.el("div", "pl-img", photo);
+    c.el("i", "pl-bokeh", img);
+    const card = c.card(img, c.fit(u * 7.4 * 0.88));
+    c.final(card);
+    const dev = c.el("i", "pl-dev", img),
+      sheen = c.el("i", "pl-sheen", photo);
+    c.el("div", "pl-cap", photo, "Christmas " + new Date().getFullYear());
+    const cam = c.el("div", "pl-cam", wrap, plCam(id)),
+      body = cam.firstChild,
+      flash = c.el("i", "pl-flash");
+    cam.animate(
+      [
+        { transform: "translateY(1.4em)", opacity: 0 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 0.12 * D, easing: "cubic-bezier(.2,.8,.3,1)" },
+    );
+    c.at(0.12 * D, () =>
+      cam
+        .querySelector(".pl-btn")
+        .animate(
+          [
+            { transform: "none" },
+            { transform: "scale(.72)" },
+            { transform: "none" },
+          ],
+          { duration: 0.08 * D },
+        ),
+    );
+    c.at(0.16 * D, () => {
+      flash.animate(
+        [{ opacity: 0 }, { opacity: 0.7, offset: 0.12 }, { opacity: 0 }],
+        { duration: Math.max(240, 0.22 * D), easing: "ease-out" },
+      );
+      cam
+        .querySelector(".pl-flw")
+        .animate(
+          [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 0 }],
+          {
+            duration: 0.2 * D,
+          },
+        );
+      body.animate(
+        [
+          { transform: "none" },
+          { transform: "translateY(.12em) scale(.985)" },
+          { transform: "none" },
+        ],
+        { duration: 0.12 * D, easing: "ease-out" },
+      );
+    });
+    // The print feeds out of the slot with the small judder of the motor.
+    photo.animate(
+      [
+        { transform: "translate(0,-100%)" },
+        { transform: "translate(.015em,-72%)", offset: 0.28 },
+        { transform: "translate(-.015em,-44%)", offset: 0.55 },
+        { transform: "translate(.01em,-16%)", offset: 0.8 },
+        { transform: "translate(0,0)" },
+      ],
+      {
+        delay: 0.22 * D,
+        duration: 0.26 * D,
+        easing: "cubic-bezier(.35,.1,.35,1)",
+        fill: "both",
+      },
+    );
+    c.at(0.48 * D, () => (clip.style.overflow = "visible"));
+    cam.animate(
+      [
+        { transform: "none", opacity: 1 },
+        { transform: "translateY(-3.4em) scale(.9)", opacity: 0 },
+      ],
+      {
+        delay: 0.45 * D,
+        duration: 0.11 * D,
+        easing: "cubic-bezier(.5,0,.75,.4)",
+        fill: "forwards",
+      },
+    );
+    // It comes up to the middle and is given a little shake while it develops.
+    clip.animate(
+      [
+        { transform: "translateY(4.45em) scale(.6)" },
+        {
+          transform: "translateY(-.3em) scale(1.03) rotate(-4deg)",
+          offset: 0.48,
+        },
+        { transform: "rotate(2.4deg)", offset: 0.66 },
+        { transform: "rotate(-1.1deg)", offset: 0.82 },
+        { transform: "none" },
+      ],
+      {
+        delay: 0.5 * D,
+        duration: 0.4 * D,
+        easing: "cubic-bezier(.3,.6,.35,1)",
+        fill: "both",
+      },
+    );
+    dev.animate(
+      [
+        { opacity: 1, backgroundColor: "#3f4d56" },
+        { opacity: 0.86, backgroundColor: "#4a4840", offset: 0.35 },
+        { opacity: 0, backgroundColor: "#6b5134" },
+      ],
+      {
+        delay: 0.4 * D,
+        duration: 0.46 * D,
+        easing: "cubic-bezier(.4,0,.6,1)",
+        fill: "both",
+      },
+    );
+    sheen.animate(
+      [
+        { transform: "translateX(-130%) skewX(-18deg)", opacity: 0 },
+        { opacity: 1, offset: 0.3 },
+        { transform: "translateX(130%) skewX(-18deg)", opacity: 0 },
+      ],
+      { delay: 0.74 * D, duration: 0.22 * D, easing: "ease-in-out" },
+    );
+    await c.wait(D);
+  },
+);
+
+/* ===== N32. Paper plane ===== */
+// The plane's three faces and the parts of the sheet each one unfolds into (160 x 110).
+const PP_FROM = [
+  [
+    [152, 50],
+    [6, 44],
+    [62, 58],
+    [62, 58],
+  ],
+  [
+    [152, 50],
+    [62, 58],
+    [44, 86],
+    [44, 86],
+  ],
+  [
+    [152, 50],
+    [14, 14],
+    [62, 58],
+    [62, 58],
+  ],
+];
+const PP_TO = [
+  [
+    [80, 55],
+    [10, 55],
+    [10, 105],
+    [80, 105],
+  ],
+  [
+    [150, 55],
+    [80, 55],
+    [80, 105],
+    [150, 105],
+  ],
+  [
+    [150, 5],
+    [10, 5],
+    [10, 55],
+    [150, 55],
+  ],
+];
+const PP_COL = [
+  ["#e4d9bf", "#f7f0e0"],
+  ["#cdbf99", "#f3ebd8"],
+  ["#fffdf6", "#fbf6ea"],
+];
+const mixHex = (a, b, f) =>
+  "#" +
+  [1, 3, 5]
+    .map((i) =>
+      Math.round(
+        parseInt(a.slice(i, i + 2), 16) * (1 - f) +
+          parseInt(b.slice(i, i + 2), 16) * f,
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
+def(
+  "plane",
+  "เครื่องบินกระดาษ",
+  "เครื่องบินกระดาษร่อนเข้ามา ตีลังกาหนึ่งรอบกลางอากาศ แล้วร่อนลงตรงกลาง จากนั้นค่อยๆ คลี่ออกเป็นแผ่นกระดาษโน้ตที่เขียนหมายเลขผู้ได้รับรางวัลไว้",
+  async (c) => {
+    const { wrap, u } = emScene(c, "ppw", 20, 12, 0.9),
+      D = c.D,
+      // The plane and its sheet are drawn at K times the scene's em.
+      K = 1.25;
+    const { g } = c.canvas(wrap, 20 * u, 12 * u);
+    const plane = c.el(
+        "div",
+        "pp-plane",
+        wrap,
+        `<svg viewBox="0 0 160 110">${PP_FROM.map(() => '<polygon stroke-linejoin="round"/>').join("")}</svg>`,
+      ),
+      polys = [...plane.querySelectorAll("polygon")];
+    const note = c.el("div", "pp-note", plane);
+    c.el("p", "pp-hi", note, "Merry Christmas");
+    const card = c.card(note, c.fit(7.875 * K * u * 0.8));
+    card.classList.add("ink");
+    c.final(card);
+    // The keel opens first, then the far wing, then the near wing: a fold at a time.
+    const LAG = [0.22, 0, 0.42];
+    const shape = (f0) =>
+      polys.forEach((p, i) => {
+        const f = easeInOut(clamp((f0 - LAG[i]) / 0.58, 0, 1));
+        p.setAttribute(
+          "points",
+          PP_FROM[i]
+            .map((a, j) => {
+              const b = PP_TO[i][j];
+              return `${a[0] + (b[0] - a[0]) * f},${a[1] + (b[1] - a[1]) * f}`;
+            })
+            .join(" "),
+        );
+        p.setAttribute("fill", mixHex(PP_COL[i][0], PP_COL[i][1], f));
+        p.setAttribute("stroke", mixHex("#c7b68c", "#e6dcc4", f));
+        p.setAttribute("stroke-width", 1.2 - 0.6 * f);
+      });
+    shape(0);
+    // The flight: a Catmull-Rom curve through these points (em), with a loop on the way.
+    const PTS = [
+      [-3.5, 9.4],
+      [0.8, 7.6],
+      [4.4, 6.2],
+      [7.6, 4.7],
+      [8.6, 2.5],
+      [7.2, 0.9],
+      [4.9, 0.9],
+      [3.7, 2.7],
+      [4.6, 4.9],
+      [6.8, 6.1],
+      [9, 6.55],
+      [10, 6.6],
+    ];
+    const curve = [];
+    for (let i = 0; i < PTS.length - 1; i++) {
+      const p0 = PTS[Math.max(0, i - 1)],
+        p1 = PTS[i],
+        p2 = PTS[i + 1],
+        p3 = PTS[Math.min(PTS.length - 1, i + 2)];
+      for (let s = 0; s < 24; s++) {
+        const t = s / 24,
+          t2 = t * t,
+          t3 = t2 * t;
+        curve.push(
+          [0, 1].map(
+            (k) =>
+              0.5 *
+              (2 * p1[k] +
+                (-p0[k] + p2[k]) * t +
+                (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 +
+                (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3),
+          ),
+        );
+      }
+    }
+    curve.push(PTS[PTS.length - 1]);
+    const acc = [0];
+    for (let i = 1; i < curve.length; i++)
+      acc.push(
+        acc[i - 1] +
+          Math.hypot(
+            curve[i][0] - curve[i - 1][0],
+            curve[i][1] - curve[i - 1][1],
+          ),
+      );
+    const len = acc[acc.length - 1];
+    const along = (d) => {
+      let i = 1;
+      while (i < acc.length - 1 && acc[i] < d) i++;
+      const f = (d - acc[i - 1]) / (acc[i] - acc[i - 1] || 1),
+        a = curve[i - 1],
+        b = curve[i];
+      return [
+        a[0] + (b[0] - a[0]) * f,
+        a[1] + (b[1] - a[1]) * f,
+        Math.atan2(b[1] - a[1], b[0] - a[0]),
+      ];
+    };
+    const FL = 0.5 * D,
+      U0 = 0.53 * D,
+      U1 = 0.76 * D;
+    let ang = null,
+      dist = 0;
+    await c.loop((t) => {
+      if (t > D) return false;
+      let x, y, sc, rot;
+      if (t < FL) {
+        const q = t / FL;
+        dist = len * (1 - (1 - q) ** 1.7);
+        const [px, py, a] = along(dist);
+        // Unwrap the heading so the loop turns smoothly through a full circle.
+        if (ang == null) ang = a;
+        ang += Math.atan2(Math.sin(a - ang), Math.cos(a - ang));
+        x = px;
+        y = py;
+        rot = ang;
+        sc = (0.3 + 0.35 * q * q) / K;
+      } else {
+        const q = easeInOut(clamp((t - FL) / (U1 - FL), 0, 1));
+        x = 10;
+        y = 6.6;
+        rot = ang * (1 - easeOutCubic(clamp((t - FL) / (0.07 * D), 0, 1)));
+        sc = (0.65 + (K - 0.65) * q) / K;
+      }
+      const f = clamp((t - U0) / (U1 - U0), 0, 1);
+      shape(f);
+      plane.style.transform = `translate(${(x - 4.5 * K) * u}px,${(y - 3.09 * K) * u}px) rotate(${rot}rad) scale(${sc}) scaleY(${1 - Math.sin(Math.PI * f) * 0.12})`;
+      const nf = clamp((t - 0.7 * D) / (0.1 * D), 0, 1);
+      note.style.opacity = nf;
+      plane.firstChild.style.opacity =
+        1 - clamp((t - 0.76 * D) / (0.05 * D), 0, 1);
+      // A faint vapour line along the path behind the plane, fading towards its start.
+      g.clearRect(0, 0, 20 * u, 12 * u);
+      const fade = 1 - clamp((t - FL) / (0.12 * D), 0, 1);
+      if (fade > 0) {
+        const head = Math.max(0, dist - 2.2 * sc * K),
+          span = 0.38 * len;
+        g.lineCap = "round";
+        g.lineWidth = 0.05 * u;
+        let pr = null;
+        for (let k = 0; k <= 40; k++) {
+          const dd = head - span + (span * k) / 40;
+          if (dd < 0) continue;
+          const [px, py] = along(dd);
+          if (pr) {
+            g.strokeStyle = `rgba(255,246,221,${0.4 * fade * (k / 40) ** 1.5})`;
+            g.beginPath();
+            g.moveTo(pr[0] * u, pr[1] * u);
+            g.lineTo(px * u, py * u);
+            g.stroke();
+          }
+          pr = [px, py];
+        }
       }
     });
   },
 );
 
-/* ===== N26. Out of the oven ===== */
-const GINGERMAN = `<svg viewBox="0 0 60 80"><path d="M30 3a12 12 0 0 1 8 21l14 6a5 5 0 0 1-3 9l-10-3 3 18 9 16a5 5 0 0 1-8 5L30 59 16 75a5 5 0 0 1-8-5l9-16 3-18-10 3a5 5 0 0 1-3-9l14-6a12 12 0 0 1 9-21Z" fill="#b5733a" stroke="#8a5025" stroke-width="1.5"/><circle cx="26" cy="13" r="1.8" fill="#3b2a18"/><circle cx="34" cy="13" r="1.8" fill="#3b2a18"/><path d="M25 18q5 4 10 0" stroke="#fff6e8" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M8 31q2 3 0 6M52 31q-2 3 0 6M13 66q3 2 6 0M41 66q3 2 6 0" stroke="#fff6e8" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
-const MITT = `<svg viewBox="0 0 60 72"><path d="M14 70V30q0-24 18-26 16-2 18 16l2 22q0 8-6 8l-6 0 0 20Z" fill="#2f6b52" stroke="#1c4a37" stroke-width="2"/><path d="M14 36q-12-4-12-14 0-8 8-8 6 0 8 10Z" fill="#2f6b52" stroke="#1c4a37" stroke-width="2"/><path d="M20 14l26 26M18 26l22 22M28 8l20 20M16 40l18 18" stroke="#3f7d5f" stroke-width="2"/><rect x="12" y="58" width="30" height="13" rx="3" fill="#e8dcbc" stroke="#c9a24f" stroke-width="2"/></svg>`;
+/* ===== N33. Proclamation scroll ===== */
+const SC_SEAL = `<svg viewBox="0 0 60 60"><path d="M30 3 C38 2 41 7 47 9 C54 12 53 19 56 25 C59 32 54 37 53 43 C51 51 44 51 38 55 C32 59 26 56 20 55 C12 53 11 46 7 41 C3 35 5 28 5 22 C6 14 13 12 18 8 C22 5 25 3 30 3Z" fill="#a3201d"/><circle cx="30" cy="30" r="17" fill="none" stroke="#7a1512" stroke-width="2.5"/><circle cx="30" cy="30" r="17" fill="none" stroke="#d0463f" stroke-width="1" transform="translate(-.8 -.8)"/><path d="M30 18 L32.6 27.4 L42 30 L32.6 32.6 L30 42 L27.4 32.6 L18 30 L27.4 27.4Z" fill="#7a1512"/><path d="M30 19 L32 28 L41 30 L32 32 L30 41 L28 32 L19 30 L28 28Z" fill="#e7c77a" opacity=".85"/><ellipse cx="20" cy="15" rx="7" ry="3.5" fill="#fff" opacity=".22" transform="rotate(-30 20 15)"/></svg>`;
 def(
-  "ovenout",
-  "เอาขนมปังขิงออกจากเตา",
-  "ฝาเตาอบเปิดลง ไอร้อนพุ่งออกมา ถุงมือกันร้อนดึงถาดขนมปังขิงออกมาข้างหน้า แล้วไอจางลงเผยหมายเลขที่บีบไอซิ่งไว้บนตัวขนมปังขิง",
+  "scroll",
+  "ม้วนประกาศข่าวดี",
+  "ม้วนกระดาษประกาศผูกริบบิ้นแดงและตราครั่ง ตราครั่งแตกออก ริบบิ้นหลุด แล้วกระดาษคลี่ม้วนลงมาจนเห็นหมายเลขผู้ได้รับรางวัล",
   async (c) => {
-    const { wrap, u } = emScene(c, "owk", 18, 13, 0.62);
-    const oven = c.el(
-        "div",
-        "ow-oven",
-        wrap,
-        '<i class="knob a"></i><i class="knob b"></i><i class="knob c"></i>',
-      ),
-      cav = c.el("i", "ow-cav", oven),
-      door = c.el("div", "ow-door", oven, "<i></i>");
-    const M = Math.min(4, 14 / c.len),
-      th = c.el("div", "ow-hold", wrap),
-      tray = c.el("div", "ow-tray", th);
-    tray.style.fontSize = M + "em";
-    const nums = c.digits.map((d) => {
-      const m = c.el("div", "ow-man", tray, GINGERMAN),
-        b = c.el("b", "", m, d);
-      b.style.opacity = 0;
-      return b;
-    });
-    c.el("i", "ow-mitt", tray, MITT);
-    const cloud = c.el("i", "ow-cloud", th);
-    c.final(nums);
-    const D = c.D,
-      opts = (dur, delay, easing = "cubic-bezier(.3,.7,.3,1)") => ({
-        duration: D * dur,
-        delay: D * delay,
-        easing,
-        fill: "both",
-      });
-    door.animate(
-      [{ transform: "rotateX(0)" }, { transform: "rotateX(-78deg)" }],
-      opts(0.18, 0.02, "cubic-bezier(.5,0,.6,1.2)"),
-    );
-    cav.animate(
-      [{ filter: "brightness(.6)" }, { filter: "brightness(1.4)" }],
-      opts(0.2, 0.04),
-    );
-    tray.animate(
-      [
-        {
-          transform: `translateY(${-4.6 / M}em) scale(.42)`,
-          filter: "brightness(.35)",
-          opacity: 0,
-        },
-        { opacity: 1, offset: 0.12 },
-        { transform: "none", filter: "brightness(1)", opacity: 1 },
-      ],
-      opts(0.42, 0.18),
-    );
-    oven.animate([{ opacity: 1 }, { opacity: 0.45 }], opts(0.3, 0.5));
-    cloud.animate(
-      [
-        { opacity: 0, transform: "scale(.6)" },
-        { opacity: 0.95, transform: "scale(1)", offset: 0.45 },
-        { opacity: 0.95, transform: "scale(1.05)", offset: 0.55 },
-        { opacity: 0, transform: "scale(1.3) translateY(-12%)" },
-      ],
-      opts(0.4, 0.5, "ease-in-out"),
-    );
-    // The icing is seen once the steam is thickest.
-    c.at(D * 0.7, () => nums.forEach((b) => (b.style.opacity = 1)));
-    const puff = (x, y, s) => {
-      const p = c.el("i", "ow-puff", wrap);
-      p.style.width = p.style.height = s + "em";
-      p.animate(
-        [
+    const { wrap, u } = emScene(c, "scw", 20, 13, 0.82),
+      D = c.D,
+      H = 9.6;
+    const all = c.el("div", "sc-all", wrap);
+    c.el("i", "sc-rod", all);
+    const paper = c.el("div", "sc-paper", all),
+      inner = c.el("div", "sc-in", paper);
+    c.el("p", "sc-t", inner, "Glad Tidings");
+    c.el("i", "sc-rule", inner);
+    const card = c.card(inner, c.fit(11 * u * 0.8));
+    card.classList.add("ink");
+    c.final(card);
+    c.el("i", "sc-rule", inner);
+    c.el("p", "sc-s", inner, "✦ ✦ ✦");
+    const shade = c.el("i", "sc-shade", all),
+      roll = c.el("div", "sc-roll", all),
+      rib = c.el("i", "sc-rib", all),
+      seal = c.el("div", "sc-seal", all),
+      halves = ["l", "r"].map((s) =>
+        c.el("div", "sc-half " + s, seal, SC_SEAL),
+      );
+    const CRACK = 0.17 * D,
+      U0 = 0.25 * D,
+      U1 = 0.62 * D;
+    c.at(CRACK, () => {
+      halves.forEach((e, i) => {
+        const s = i ? 1 : -1;
+        e.animate(
+          [
+            { transform: "none", opacity: 1 },
+            {
+              transform: `translate(${s * 0.35}em,-.15em) rotate(${s * 14}deg)`,
+              opacity: 1,
+              offset: 0.25,
+            },
+            {
+              transform: `translate(${s * 1.5}em,5.5em) rotate(${s * 80}deg)`,
+              opacity: 0,
+            },
+          ],
           {
-            transform: `translate(${x - s / 2}em,${y - s / 2}em) scale(.5)`,
-            opacity: 0.8,
+            duration: 0.27 * D,
+            easing: "cubic-bezier(.3,.1,.7,.6)",
+            fill: "forwards",
           },
+        );
+      });
+      for (let k = 0; k < 7; k++) {
+        const e = c.el("i", "sc-crumb", all),
+          a = rand(-2.6, -0.5);
+        e.animate(
+          [
+            { transform: "translate(10em,1.45em)", opacity: 1 },
+            {
+              transform: `translate(${10 + Math.cos(a) * rand(0.6, 1.4)}em,${1.45 + Math.sin(a) * 0.8 + rand(2, 3.5)}em) rotate(${rand(-200, 200)}deg)`,
+              opacity: 0,
+            },
+          ],
           {
-            transform: `translate(${x - s / 2 + rand(-1, 1)}em,${y - s / 2 - rand(2, 3.5)}em) scale(1.6)`,
+            duration: rand(0.3, 0.45) * D,
+            easing: "cubic-bezier(.3,.2,.6,1)",
+            fill: "forwards",
+          },
+        );
+      }
+      rib.animate(
+        [
+          { transform: "translateX(-50%)", opacity: 1 },
+          {
+            transform: "translate(-50%,3.2em) rotate(8deg) scaleY(.85)",
             opacity: 0,
           },
         ],
-        { duration: rand(600, 900), easing: "ease-out", fill: "forwards" },
+        {
+          duration: 0.26 * D,
+          delay: 0.03 * D,
+          easing: "cubic-bezier(.5,0,.8,.5)",
+          fill: "forwards",
+        },
       );
+    });
+    // The closed scroll waits in the middle, then rises as it opens.
+    all.animate(
+      [
+        { transform: "translateY(3.4em)", opacity: 0 },
+        { transform: "translateY(4.4em)", opacity: 1 },
+      ],
+      { duration: 0.12 * D, easing: "cubic-bezier(.2,.8,.3,1.2)" },
+    );
+    await c.loop((t) => {
+      if (t > D) return false;
+      let h = 0;
+      if (t >= U0 && t < U1) h = H * easeOutCubic((t - U0) / (U1 - U0));
+      else if (t >= U1) {
+        const b = clamp((t - U1) / (0.12 * D), 0, 1);
+        h = H - 0.3 * Math.sin(Math.PI * b) * (1 - b);
+      }
+      const rise = easeInOut(clamp((t - 0.2 * D) / (0.3 * D), 0, 1)),
+        rh = 1.5 - 0.45 * (h / H);
+      if (t > 0.12 * D)
+        all.style.transform = `translateY(${4.4 * (1 - rise)}em)`;
+      paper.style.clipPath = `inset(0 0 ${Math.max(0, H - h)}em 0)`;
+      roll.style.cssText = `top:${1.35 + h - rh / 2}em;height:${rh}em;background-position:0 ${-h * 1.6}em`;
+      shade.style.cssText = `top:${1.35 + h - rh / 2 - 0.7}em;opacity:${clamp(h / 1.2, 0, 1)}`;
+    });
+  },
+);
+
+/* ===== N34. Jack-in-the-box ===== */
+const JB_BOW = `<svg viewBox="0 0 60 30"><path d="M30 15 C20 2 4 2 6 13 C8 22 22 20 30 15Z M30 15 C40 2 56 2 54 13 C52 22 38 20 30 15Z" fill="#c8312f" stroke="#8e1f1d" stroke-width="1.5"/><path d="M27 16 L20 29 L25 27 L28 30Z M33 16 L40 29 L35 27 L32 30Z" fill="#a3201d"/><circle cx="30" cy="15" r="4.5" fill="#e04640" stroke="#8e1f1d" stroke-width="1.2"/></svg>`;
+let jbN = 0;
+const starPts = (cx, cy, R, r) =>
+  Array.from({ length: 10 }, (_, k) => {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5,
+      d = k % 2 ? r : R;
+    return `${(cx + Math.cos(a) * d).toFixed(3)},${(cy + Math.sin(a) * d).toFixed(3)}`;
+  }).join(" ");
+def(
+  "jackbox",
+  "แจ็คอินเดอะบ็อกซ์",
+  "หมุนมือหมุนกล่องของเล่นแจ็คอินเดอะบ็อกซ์ มีโน้ตดนตรีลอยออกมา กล่องเริ่มสั่น ฝาขยับลุ้นสองที แล้วฝาเด้งเปิด สปริงดีดป้ายหมายเลขผู้ได้รับรางวัลขึ้นมาเด้งดึ๋งๆ",
+  async (c) => {
+    const { wrap, u } = emScene(c, "jbw", 16, 13, 0.7),
+      D = c.D,
+      id = "jb" + ++jbN;
+    const all = c.el("div", "jb-all", wrap);
+    // The box in an oblique view: front face 6 x 4.2 em, depth drawn as (1.3, -0.8).
+    const box = c.el(
+      "div",
+      "jb-box",
+      all,
+      `<svg viewBox="0 0 16 13"><defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d83a35"/><stop offset="1" stop-color="#a3201d"/></linearGradient><linearGradient id="${id}h" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3a1110"/><stop offset="1" stop-color="#120403"/></linearGradient></defs><polygon points="5,8.4 11,8.4 12.3,7.6 6.3,7.6" fill="url(#${id}h)"/><polygon class="jb-lid" stroke-linejoin="round"/><polygon class="jb-lip"/><polygon points="5,8.4 11,8.4 11,12.6 5,12.6" fill="url(#${id}f)"/><rect x="5.35" y="8.75" width="5.3" height="3.5" rx=".15" fill="none" stroke="#e7c77a" stroke-width=".09"/><polygon points="${starPts(8, 10.55, 1.15, 0.47)}" fill="#f4ecd6" stroke="#c9a24f" stroke-width=".06"/><path d="M5 8.42 H11" stroke="#f1d79a" stroke-width=".08"/><polygon points="11,8.4 12.3,7.6 12.3,11.8 11,12.6" fill="#8a1d1b"/><polygon points="11.18,8.62 12.12,8.04 12.12,11.58 11.18,12.18" fill="none" stroke="#c9a24f" stroke-width=".07"/><path d="M11 8.4 V12.6" stroke="#5e1110" stroke-width=".06"/><line class="jb-shaft" x1="11.65" y1="10.1" x2="12.15" y2="10.1" stroke="#8e6a2b" stroke-width=".16" stroke-linecap="round"/><line class="jb-arm" stroke="#c9a24f" stroke-width=".16" stroke-linecap="round"/><line class="jb-knob" stroke="#7a4a24" stroke-width=".3" stroke-linecap="round"/><circle cx="12.15" cy="10.1" r=".14" fill="#e7c77a"/></svg>`,
+    );
+    const q = (s) => box.querySelector(s),
+      lid = q(".jb-lid"),
+      lip = q(".jb-lip"),
+      arm = q(".jb-arm"),
+      knob = q(".jb-knob");
+    // Above the front rim: the spring and the sign. Below it, inside the box, they are hidden.
+    const clip = c.el("div", "jb-clip", all),
+      spr = c.el(
+        "div",
+        "jb-spr",
+        clip,
+        `<svg viewBox="0 0 16 8.4"><path class="b" fill="none" stroke="#8d969a" stroke-width=".17" stroke-linecap="round"/><path class="h" fill="none" stroke="#f2f5f6" stroke-width=".05" stroke-linecap="round"/></svg>`,
+      ),
+      sprB = spr.querySelector(".b"),
+      sprH = spr.querySelector(".h"),
+      sign = c.el("div", "jb-sign", clip);
+    c.el("i", "jb-bow", sign, JB_BOW);
+    const card = c.card(sign, c.fit(u * 7));
+    card.classList.add("ink");
+    c.final(card);
+    const SH = sign.offsetHeight / u,
+      REST = 6.55,
+      Y0 = 8.4 + SH + 1.2,
+      BX = 8.65,
+      BY = 8.0,
+      POP = 0.44 * D;
+    const setLid = (deg) => {
+      const th = (deg * Math.PI) / 180,
+        ox = -1.3 * Math.cos(th),
+        oy = 0.8 * Math.cos(th) - 4.2 * Math.sin(th);
+      lid.setAttribute(
+        "points",
+        `6.3,7.6 12.3,7.6 ${12.3 + ox},${7.6 + oy} ${6.3 + ox},${7.6 + oy}`,
+      );
+      // Outside green with a gold edge while it faces up; the darker inside once it stands open.
+      const out = deg < 48;
+      lid.setAttribute("fill", out ? "#2f6b52" : "#1f4a39");
+      lid.setAttribute("stroke", out ? "#e7c77a" : "#c9a24f");
+      lid.setAttribute("stroke-width", ".08");
+      const lt = 0.24 * Math.max(0, Math.cos(th));
+      lip.setAttribute(
+        "points",
+        `${6.3 + ox},${7.6 + oy} ${12.3 + ox},${7.6 + oy} ${12.3 + ox},${7.6 + oy + lt} ${6.3 + ox},${7.6 + oy + lt}`,
+      );
+      lip.setAttribute("fill", "#245a44");
+    };
+    const setSpring = (top) => {
+      const N = 7,
+        n = N * 18;
+      let d = "";
+      for (let k = 0; k <= n; k++) {
+        const f = k / n,
+          a = f * N * Math.PI * 2;
+        d += `${k ? "L" : "M"}${(BX + 0.72 * Math.sin(a)).toFixed(3)} ${(BY + (top - BY) * f + 0.2 * Math.cos(a)).toFixed(3)}`;
+      }
+      sprB.setAttribute("d", d);
+      sprH.setAttribute("d", d);
+    };
+    setLid(0);
+    // A few notes drift up while the handle turns.
+    [0.05, 0.17, 0.29].forEach((f, k) =>
+      c.at(f * D, () => {
+        const e = c.el("i", "jb-note", all, k % 2 ? "♫" : "♪"),
+          dx = rand(0.6, 1.6);
+        e.animate(
+          [
+            { transform: "translate(12.7em,8.6em) scale(.6)", opacity: 0 },
+            { opacity: 1, offset: 0.25 },
+            {
+              transform: `translate(${12.7 + dx}em,5.6em) scale(1) rotate(${rand(-15, 15)}deg)`,
+              opacity: 0,
+            },
+          ],
+          { duration: 0.36 * D, easing: "ease-out", fill: "forwards" },
+        );
+      }),
+    );
+    c.at(POP, () => {
+      const cols = ["#c8312f", "#2f6b52", "#e7c77a", "#f4ecd6"];
+      for (let k = 0; k < 18; k++) {
+        const e = c.el("i", "jb-bit", all),
+          dx = rand(-4.2, 4.2),
+          up = rand(3, 6);
+        e.style.background = cols[k % 4];
+        e.animate(
+          [
+            { transform: `translate(${BX}em,7.9em) rotate(0)`, opacity: 1 },
+            {
+              transform: `translate(${BX + dx * 0.8}em,${7.9 - up}em) rotate(${rand(-300, 300)}deg)`,
+              opacity: 1,
+              offset: 0.45,
+            },
+            {
+              transform: `translate(${BX + dx}em,${7.9 - up + 3}em) rotate(${rand(-600, 600)}deg)`,
+              opacity: 0,
+            },
+          ],
+          {
+            duration: rand(0.4, 0.5) * D,
+            easing: "cubic-bezier(.2,.6,.4,1)",
+            fill: "forwards",
+          },
+        );
+      }
+    });
+    let prevY = Y0;
+    const frame = (t) => {
+      const p = t / D;
+      // The handle turns faster and faster until the lid gives.
+      const ph = Math.PI * 2 * 3.2 * Math.min(1, t / POP) ** 1.25,
+        ex = 12.15 + 0.95 * Math.sin(ph) * 0.3,
+        ey = 10.1 - 0.95 * Math.cos(ph) - 0.95 * Math.sin(ph) * 0.18;
+      arm.setAttribute("x1", 12.15);
+      arm.setAttribute("y1", 10.1);
+      arm.setAttribute("x2", ex);
+      arm.setAttribute("y2", ey);
+      knob.setAttribute("x1", ex);
+      knob.setAttribute("y1", ey);
+      knob.setAttribute("x2", ex + 0.5);
+      knob.setAttribute("y2", ey);
+      let deg = 0,
+        jx = 0,
+        jy = 0;
+      if (t < POP) {
+        const a = 0.07 * clamp((t - 0.12 * D) / (POP - 0.12 * D), 0, 1) ** 2;
+        jx = a * Math.sin(t / 17);
+        jy = a * 0.6 * Math.sin(t / 13);
+        // Two small lifts of the lid before it flies open.
+        [
+          [0.26, 6],
+          [0.355, 11],
+        ].forEach(([b, pk]) => {
+          const f = (p - b) / 0.055;
+          if (f > 0 && f < 1) deg = pk * Math.sin(Math.PI * f);
+        });
+        setSpring(BY);
+        spr.style.opacity = 0;
+        sign.style.top = Y0 + "em";
+      } else {
+        const tau = (t - POP) / D,
+          e = Math.exp(-7 * tau),
+          y = REST + (Y0 - REST) * e * Math.cos(Math.PI * 2 * 3.2 * tau),
+          v = Math.abs(y - prevY);
+        prevY = y;
+        deg =
+          108 - 108 * Math.exp(-16 * tau) * Math.cos(Math.PI * 2 * 2.2 * tau);
+        jy = 0.16 * Math.exp(-12 * tau) * Math.cos(Math.PI * 2 * 4 * tau);
+        const st = 1 + Math.min(0.14, v * 0.6);
+        spr.style.opacity = 1;
+        setSpring(y + 0.05);
+        sign.style.top = y + "em";
+        sign.style.transform = `translate(-50%,-100%) rotate(${5 * e * Math.sin(Math.PI * 2 * 2.4 * tau)}deg) scale(${1 / Math.sqrt(st)},${st})`;
+      }
+      setLid(deg);
+      all.style.transform = `translate(${jx}em,${jy}em)`;
+    };
+    await c.loop((t) => {
+      if (t > D) {
+        sign.style.top = REST + "em";
+        sign.style.transform = "translate(-50%,-100%)";
+        setSpring(REST + 0.05);
+        all.style.transform = "none";
+        return false;
+      }
+      frame(t);
+    });
+  },
+);
+
+/* ===== N35. Watercolour ===== */
+const IK_BRUSH = `<svg viewBox="0 0 40 170"><path d="M15.5 0 H24.5 L23.5 92 H16.5Z" fill="#a8322e"/><path d="M17 2 L17.6 90" stroke="#fff" stroke-width="1.2" opacity=".3"/><rect x="14" y="90" width="12" height="21" rx="2" fill="#c9a24f"/><path d="M14 96 H26 M14 104 H26" stroke="#8e6a2b" stroke-width="1"/><path d="M14 110 Q11 131 20 168 Q29 131 26 110Z" fill="#4a3826"/><path d="M15.6 136 Q16.5 152 20 168 Q23.5 152 24.4 136Z" fill="#1d5643"/></svg>`;
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+def(
+  "ink",
+  "พู่กันสีน้ำ",
+  "พู่กันจุ่มสีน้ำแตะลงบนกระดาษทีละจุด สีค่อยๆ ซึมบานออกเป็นวงอย่างสีน้ำจริง แล้วรวมกันเป็นหมายเลขผู้ได้รับรางวัล",
+  async (c) => {
+    const { wrap, u } = emScene(c, "ikw", 20, 12, 0.84),
+      D = c.D,
+      Wp = 20 * u,
+      Hp = 12 * u,
+      d = devicePixelRatio || 1;
+    c.el("div", "ik-paper", wrap);
+    const { cv, g } = c.canvas(wrap, Wp, Hp);
+    const brush = c.el("div", "ik-brush", wrap, IK_BRUSH);
+    const F = Math.min(c.fit(16 * u * 0.84), (9.6 * u * 0.64) / 0.74),
+      font = `800 ${F}px Manrope, "Noto Sans Thai", sans-serif`;
+    await Promise.race([document.fonts.load(font, c.text), sleep(250)]);
+    if (!c.alive()) throw "abort";
+    const off = () => {
+      const e = document.createElement("canvas");
+      e.width = Wp * d;
+      e.height = Hp * d;
+      const x = e.getContext("2d");
+      x.setTransform(d, 0, 0, d, 0, 0);
+      return [e, x];
+    };
+    const [M, mg] = off(),
+      [I, ig] = off();
+    mg.font = font;
+    const m = mg.measureText(c.text),
+      cap = mg.measureText("0123456789").actualBoundingBoxAscent,
+      GX = 10 * u,
+      GY = 6 * u,
+      x0 = GX - m.width / 2;
+    mg.textAlign = "center";
+    mg.fillText(c.text, GX, GY + cap / 2);
+    const md = mg.getImageData(0, 0, M.width, M.height).data,
+      inside = (x, y) =>
+        md[(Math.round(y * d) * M.width + Math.round(x * d)) * 4 + 3] > 200;
+    const wr = c.rel(wrap);
+    c.final({
+      rect: {
+        x: wr.x - wr.w / 2 + x0,
+        y: wr.y - wr.h / 2 + GY - cap / 2,
+        w: m.width,
+        h: cap,
+      },
+      el: cv,
+    });
+    // Where the brush touches: inside each digit, from its top to its bottom.
+    const per = c.len === 1 ? 3 : 2,
+      dabs = [];
+    c.digits.forEach((dg, i) => {
+      const lx = x0 + mg.measureText(c.text.slice(0, i)).width,
+        w = mg.measureText(dg).width;
+      for (let k = 0; k < per; k++) {
+        const y0 = GY - cap / 2 + (cap * k) / per,
+          y1 = y0 + cap / per;
+        let pt = null;
+        for (let n = 0; n < 300 && !pt; n++) {
+          const x = rand(lx + w * 0.1, lx + w * 0.9),
+            y = rand(y0 + cap * 0.06, y1 - cap * 0.06);
+          if (inside(x, y)) pt = [x, y];
+        }
+        dabs.push(pt || [lx + w / 2, (y0 + y1) / 2]);
+      }
+    });
+    const N = dabs.length,
+      SHADES = ["#1d5643", "#22634c", "#174a39", "#2a6e55"],
+      B = dabs.map(([x, y], k) => ({
+        x,
+        y,
+        t0: D * (0.1 + (0.42 * k) / Math.max(1, N - 1)),
+        R: F * rand(0.4, 0.5),
+        rgb: hexRgb(SHADES[k % 4]),
+        ph: [rand(0, 6.3), rand(0, 6.3), rand(0, 6.3)],
+      })),
+      FILL = hexRgb("#1d5643"),
+      rgba = (c3, a) => `rgba(${c3[0]},${c3[1]},${c3[2]},${a})`;
+    const blobPath = (x, b, r, t) => {
+      x.beginPath();
+      for (let k = 0; k <= 40; k++) {
+        const a = (k / 40) * Math.PI * 2,
+          rr =
+            r *
+            (1 +
+              0.13 * Math.sin(3 * a + b.ph[0]) +
+              0.08 * Math.sin(5 * a + b.ph[1]) +
+              0.05 * Math.sin(9 * a + b.ph[2] + t * 0.002));
+        x[k ? "lineTo" : "moveTo"](
+          b.x + Math.cos(a) * rr,
+          b.y + Math.sin(a) * rr,
+        );
+      }
+      x.closePath();
+    };
+    const out = [Wp + 3 * u, -5 * u],
+      last = B[N - 1].t0;
+    await c.loop((t) => {
+      if (t > D) return false;
+      g.clearRect(0, 0, Wp, Hp);
+      ig.clearRect(0, 0, Wp, Hp);
+      const fa = clamp((t - 0.5 * D) / (0.3 * D), 0, 1);
+      if (fa > 0) {
+        ig.fillStyle = rgba(FILL, 0.72 * easeInOut(fa));
+        ig.fillRect(0, 0, Wp, Hp);
+      }
+      B.forEach((b) => {
+        if (t < b.t0) return;
+        const r = b.R * (1 - (1 - clamp((t - b.t0) / (0.36 * D), 0, 1)) ** 3);
+        if (r < 1) return;
+        // A faint wet halo on the paper outside the digit.
+        blobPath(g, b, r * 1.08, t);
+        g.fillStyle = rgba(b.rgb, 0.022);
+        g.fill();
+        // The pigment: paler inside, darker where it dries at the edge.
+        const gr = ig.createRadialGradient(b.x, b.y, 0, b.x, b.y, r * 1.15);
+        gr.addColorStop(0, rgba(b.rgb, 0.55));
+        gr.addColorStop(0.7, rgba(b.rgb, 0.78));
+        gr.addColorStop(0.84, rgba(b.rgb, 0.96));
+        gr.addColorStop(1, rgba(b.rgb, 0.7));
+        blobPath(ig, b, r, t);
+        ig.fillStyle = gr;
+        ig.fill();
+      });
+      ig.globalCompositeOperation = "destination-in";
+      ig.drawImage(M, 0, 0, Wp, Hp);
+      ig.globalCompositeOperation = "source-over";
+      g.drawImage(I, 0, 0, Wp, Hp);
+      // The brush darts from dab to dab, pressing down at each one.
+      let bx, by;
+      const k = B.findIndex((b) => b.t0 > t);
+      if (k === 0) {
+        const f = easeOutCubic(t / B[0].t0);
+        bx = out[0] + (B[0].x - out[0]) * f;
+        by = out[1] + (B[0].y - out[1]) * f;
+      } else if (k > 0) {
+        const a = B[k - 1],
+          b = B[k],
+          f = easeInOut((t - a.t0) / (b.t0 - a.t0));
+        bx = a.x + (b.x - a.x) * f;
+        by = a.y + (b.y - a.y) * f - Math.sin(Math.PI * f) * 0.6 * u;
+      } else {
+        const f = clamp((t - last) / (0.14 * D), 0, 1) ** 2,
+          a = B[N - 1];
+        bx = a.x + (out[0] - a.x) * f;
+        by = a.y + (out[1] - a.y) * f;
+      }
+      let pr = 0;
+      B.forEach((b) => {
+        const f = Math.abs(t - b.t0) / (0.035 * D);
+        if (f < 1) pr = Math.max(pr, 1 - f * f);
+      });
+      const sh = 0.38 - 0.3 * pr;
+      brush.style.transform = `translate(${bx / u}em,${by / u}em) translate(-50%,-98.8%) rotate(24deg) scale(${1.04 - 0.07 * pr})`;
+      brush.style.filter = `drop-shadow(${sh}em ${sh * 0.8}em ${0.1 + sh * 0.3}em #0006)`;
+    });
+  },
+);
+
+/* ===== N36. Sky lanterns ===== */
+let lanN = 0;
+const lanSVG = (id) =>
+  `<svg viewBox="0 0 60 84"><defs><radialGradient id="${id}" cx=".5" cy=".9" r=".95"><stop offset="0" stop-color="#fff6d6"/><stop offset=".32" stop-color="#ffcf7a"/><stop offset=".7" stop-color="#ef8a38"/><stop offset="1" stop-color="#b9501f"/></radialGradient></defs><path d="M9 9 Q30 1 51 9 L45 69 Q30 75 15 69Z" fill="url(#${id})"/><path d="M21 6.5 L24 71 M39 6.5 L36 71 M30 4.5 V73" stroke="#a8461a" stroke-width=".9" opacity=".3"/><path d="M10 9.5 Q30 2 50 9.5" fill="none" stroke="#fff3d0" stroke-width="1.2" opacity=".55"/><ellipse cx="30" cy="70" rx="15" ry="3" fill="none" stroke="#6b2d12" stroke-width="1.6"/><path d="M17 70.5 L30 77 L43 70.5" fill="none" stroke="#6b2d12" stroke-width=".7" opacity=".7"/><ellipse class="lan-fl" cx="30" cy="77" rx="2.6" ry="4.2" fill="#fff6c9"/></svg>`;
+def(
+  "lantern",
+  "โคมลอยแห่งความหวัง",
+  "ท้องฟ้ามืดลง โคมกระดาษหลายดวงลอยขึ้นมาอย่างช้าๆ โคมที่มีตัวเลขลอยขึ้นมาเรียงกันกลางจอทีละดวง แสงไฟในโคมสว่างขึ้นจนเห็นหมายเลขผู้ได้รับรางวัล",
+  async (c) => {
+    const D = c.D,
+      dim = c.el("i", "lan-dim"),
+      sky = c.el("div", "lan-sky"),
+      w = Math.min((c.W * 0.62) / (c.len * 1.22), (c.SH * 0.5) / 1.4),
+      h = w * 1.4;
+    const make = (size, cls) => {
+      const e = c.el("div", "lan " + cls, sky);
+      e.style.cssText = `width:${size}px;height:${size * 1.4}px`;
+      const glow = c.el("i", "lan-glow", e);
+      c.el("div", "lan-body", e, lanSVG("lan" + ++lanN));
+      return { e, glow };
+    };
+    // Lanterns further away: smaller, dimmer, already on their way up.
+    const far = Array.from({ length: 11 }, () => {
+      const s = w * rand(0.28, 0.55),
+        o = make(s, "far");
+      o.e.style.opacity = rand(0.35, 0.7);
+      return Object.assign(o, {
+        s,
+        x: rand(0.04, 0.96) * c.W,
+        y0: rand(0.35, 1.25) * c.H,
+        v: rand(0.18, 0.32) * c.H,
+        ph: rand(0, 6.3),
+      });
+    });
+    const Yc = c.H * 0.52,
+      st = c.stops(0.16, 0.62);
+    const near = c.digits.map((dg, i) => {
+      const o = make(w, "near"),
+        dEl = c.el("div", "card bare lan-dg", o.e, dg);
+      dEl.style.fontSize = w * 0.58 + "px";
+      const s0 = Math.max(0, st[i] - 0.5 * D);
+      return Object.assign(o, {
+        dEl,
+        x: c.W / 2 + (i - (c.len - 1) / 2) * w * 1.22,
+        s0,
+        a: st[i],
+        ph: rand(0, 6.3),
+        ph2: rand(0, 6.3),
+        lit: false,
+      });
+    });
+    c.final(near.map((o) => o.dEl));
+    const place = (o, x, y, r, s) =>
+      (o.e.style.transform = `translate(${x - s / 2}px,${y - s * 0.7}px) rotate(${r}deg)`);
+    await c.loop((t) => {
+      if (t > D) return false;
+      dim.style.opacity = Math.min(
+        clamp(t / (0.15 * D), 0, 1),
+        1 - clamp((t - 0.9 * D) / (0.1 * D), 0, 1),
+      );
+      far.forEach((o) => {
+        const y = o.y0 - (o.v * t) / D;
+        place(
+          o,
+          o.x + Math.sin(t / 700 + o.ph) * o.s * 0.15,
+          y,
+          Math.sin(t / 800 + o.ph) * 3,
+          o.s,
+        );
+        o.glow.style.opacity = 0.7 + 0.2 * Math.sin(t / 110 + o.ph);
+      });
+      near.forEach((o) => {
+        const q = clamp((t - o.s0) / (o.a - o.s0), 0, 1),
+          e = easeOutCubic(q),
+          y0 = c.H + h * 0.75,
+          after = Math.max(0, t - o.a),
+          bob =
+            Math.sin(after / 320 + o.ph) * h * 0.025 * clamp(after / 300, 0, 1),
+          y = y0 + (Yc - y0) * e + bob,
+          sway = (1 - 0.75 * e) * w * 0.12 * Math.sin(t / 520 + o.ph),
+          r = (1 - 0.8 * e) * 5 * Math.sin(t / 600 + o.ph2);
+        place(o, o.x + sway, y, r, w);
+        if (q >= 1 && !o.lit) {
+          o.lit = true;
+          o.glow.animate(
+            [
+              { transform: "translate(-50%,-50%) scale(1)" },
+              { transform: "translate(-50%,-50%) scale(1.35)", offset: 0.3 },
+              { transform: "translate(-50%,-50%) scale(1.12)" },
+            ],
+            { duration: 0.3 * D, easing: "ease-out", fill: "forwards" },
+          );
+        }
+        o.glow.style.opacity =
+          0.78 +
+          0.12 * Math.sin(t / 90 + o.ph) +
+          0.08 * Math.sin(t / 37 + o.ph2);
+      });
+    });
+  },
+);
+
+/* ===== N37. Christmas play curtain ===== */
+const CU_VAL = (() => {
+  let d = "M0 0 H200 V8";
+  for (let k = 6; k > 0; k--) {
+    const x1 = (k * 200) / 6,
+      x0 = ((k - 1) * 200) / 6;
+    d += ` Q${(x0 + x1) / 2} 26 ${x0} 8`;
+  }
+  return `<svg viewBox="0 0 200 22" preserveAspectRatio="none"><defs><linearGradient id="cuv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e0f10"/><stop offset=".6" stop-color="#b3221f"/><stop offset="1" stop-color="#8a1615"/></linearGradient></defs><path d="${d}Z" fill="url(#cuv)"/><path d="${d.replace("M0 0 H200 V8", "M200 8")}" fill="none" stroke="#e7c77a" stroke-width="1.4"/></svg>`;
+})();
+def(
+  "curtain",
+  "ม่านเวทีละครคริสต์มาส",
+  "ไฟสปอตไลต์ส่องม่านกำมะหยี่แดงบนเวทีละครคริสต์มาส ม่านค่อยๆ แหวกออกสองข้าง เผยหมายเลขผู้ได้รับรางวัลกลางแสงไฟ แล้วไฟหน้าเวทีติดทีละดวง",
+  async (c) => {
+    const { wrap, u } = emScene(c, "cuw", 20, 12, 0.92),
+      D = c.D;
+    const stage = c.el("div", "cu-stage", wrap);
+    [
+      [4.2, 3.2, 0.9],
+      [15.6, 2.8, 0.75],
+      [7, 2.3, 0.55],
+      [13, 2.1, 0.6],
+    ].forEach(([x, len, s]) => {
+      const e = c.el("i", "cu-star", stage, "✦");
+      e.style.cssText = `left:${x}em;--len:${len}em;font-size:${s}em`;
+    });
+    const beam = c.el("i", "cu-beam", stage),
+      pool = c.el("i", "cu-pool", stage),
+      hold = c.el("div", "cu-hold", stage),
+      card = c.card(hold, c.fit(u * 11));
+    card.classList.add("cu-card");
+    c.final(card);
+    const foot = Array.from({ length: 9 }, (_, k) => {
+      const e = c.el("i", "cu-fl", stage);
+      e.style.left = 2.2 + k * 1.95 + "em";
+      return e;
+    });
+    const L = c.el("div", "cu-cur l", wrap),
+      R = c.el("div", "cu-cur r", wrap),
+      cspot = c.el("i", "cu-cspot", wrap);
+    c.el("div", "cu-val", wrap, CU_VAL);
+    c.el("i", "cu-frame", wrap);
+    const O0 = 0.17 * D,
+      O1 = 0.6 * D;
+    const drape = (o, sway) => {
+      // Gathered towards the side: the folds bunch up and the hem lifts into a swag.
+      const pts = [];
+      for (let k = 1; k <= 12; k++) {
+        const f = k / 12,
+          y = f * 100 - (k === 12 ? 7 * o : 0),
+          x = 100 - 44 * o * f ** 1.8 + sway * f * f;
+        pts.push([x, y]);
+      }
+      return pts;
+    };
+    const clipOf = (pts, mirror) => {
+      const X = (x) => (mirror ? 100 - x : x);
+      return `polygon(${X(0)}% 0%, ${X(100)}% 0%, ${pts.map(([x, y]) => `${X(x)}% ${y}%`).join(", ")}, ${X(0)}% 100%)`;
     };
     await c.loop((t) => {
       if (t > D) return false;
-      const p = t / D;
-      if (p > 0.08 && p < 0.3 && Math.random() < 0.5)
-        puff(9 + rand(-4, 4), 6.2, rand(1.2, 2.2));
-      if (p > 0.45 && p < 0.85 && Math.random() < 0.3)
-        puff(9 + rand(-5, 5), 7.5, rand(0.8, 1.5));
+      const q = clamp((t - O0) / (O1 - O0), 0, 1),
+        o = easeInOut(q),
+        after = Math.max(0, t - O1),
+        sway =
+          (q < 1 ? Math.sin(t / 140) * 1.2 * Math.sin(Math.PI * q) : 0) +
+          Math.exp(-after / (0.06 * D)) *
+            Math.sin(after / 70) *
+            2 *
+            (q >= 1 ? 1 : 0),
+        sx =
+          1 -
+          0.72 * o +
+          (q >= 1
+            ? 0.015 * Math.exp(-after / (0.07 * D)) * Math.sin(after / 60)
+            : 0),
+        pts = drape(o, sway);
+      L.style.transform = `scaleX(${sx})`;
+      R.style.transform = `scaleX(${sx})`;
+      L.style.clipPath = clipOf(pts, false);
+      R.style.clipPath = clipOf(pts, true);
+      L.style.backgroundPositionX = o * 0.5 + "em";
+      R.style.backgroundPositionX = -o * 0.5 + "em";
+      cspot.style.opacity = Math.min(
+        clamp(t / (0.12 * D), 0, 1),
+        1 - clamp((t - 0.24 * D) / (0.14 * D), 0, 1),
+      );
+      const lit = easeInOut(clamp((t - 0.24 * D) / (0.18 * D), 0, 1));
+      beam.style.opacity =
+        lit * (0.85 + 0.15 * clamp((t - 0.6 * D) / (0.15 * D), 0, 1));
+      pool.style.opacity = lit;
+      card.style.setProperty("--glow", clamp((t - 0.5 * D) / (0.25 * D), 0, 1));
+      foot.forEach((e, k) => {
+        e.style.opacity = clamp(
+          (t - (0.52 + k * 0.022) * D) / (0.05 * D),
+          0,
+          1,
+        );
+      });
     });
   },
 );
 
 /* ================= colour change: the card forms around the bare number in the Members / Guests colour ================= */
 const FX_NAMES = {
-  flip: "พลิกการ์ด",
   shutter: "ม่านสีเลื่อนลง",
-  unwrap: "ฉีกกระดาษห่อออก",
   burst: "สีระเบิดออกจากกลาง",
   dissolve: "เกล็ดหิมะละลายเป็นสี",
   drip: "สีหยดไหลลงมา",
-  lightup: "ไฟติดกะพริบ",
   scan: "เส้นสแกนเติมสี",
   sparkle: "ดาวลากเส้นสี",
   paint: "พู่กันมาระบายสี",
   ripple: "คลื่นวงสีแผ่ออก",
   stamp: "ประทับตราสี",
   fade: "ค่อยๆ เฟดเป็นสี",
+  paintcan: "ถังสีหล่นลงมาเทสี",
+  witch: "แม่มดขี่ไม้กวาดเสกสี",
+  wind: "ลมหมุนพัดสีมา",
+  raindrops: "ฝนตกแล้วสีซึม",
 };
 const EFFECT = {
-  flap: "flip",
+  flap: "shutter",
   odometer: "shutter",
-  gift: "unwrap",
+  gift: "burst",
   bauble: "burst",
   globe: "dissolve",
-  torch: "lightup",
-  rain: "drip",
-  spotlight: "lightup",
+  torch: "sparkle",
+  rain: "raindrops",
+  spotlight: "fade",
   fireworks: "burst",
   decode: "scan",
   sleigh: "sparkle",
-  tree: "lightup",
+  tree: "sparkle",
   warp: "ripple",
   advent: "paint",
   snowform: "dissolve",
   star: "sparkle",
-  candles: "lightup",
+  candles: "fade",
   bells: "ripple",
   letter: "stamp",
-  frost: "fade",
+  frost: "raindrops",
   book: "paint",
-  snowman: "paint",
-  cookies: "drip",
   train: "scan",
   knit: "shutter",
-  puzzle: "flip",
+  puzzle: "burst",
   typewriter: "stamp",
   stockings: "burst",
-  popup: "unwrap",
+  popup: "witch",
   chimney: "dissolve",
-  jar: "unwrap",
+  jar: "paintcan",
   balloons: "burst",
-  crane: "lightup",
+  crane: "burst",
   exam: "stamp",
   skate: "sparkle",
   cracker: "burst",
   snowflake: "dissolve",
   carol: "ripple",
   cocoa: "drip",
-  bake: "lightup",
-  ovenout: "fade",
+  darts: "burst",
+  whack: "ripple",
+  stamp: "stamp",
+  sand: "sparkle",
+  egg: "burst",
+  sparkler: "sparkle",
+  polaroid: "fade",
+  plane: "wind",
+  scroll: "paint",
+  jackbox: "burst",
+  ink: "drip",
+  lantern: "wind",
+  curtain: "shutter",
 };
+// A tin of paint in the band colour, drawn upright; it lands upside down.
+const CAN = `<svg viewBox="0 0 60 64"><path d="M9 19 C9 1 51 1 51 19" fill="none" stroke="#7d848c" stroke-width="2.4"/><ellipse cx="30" cy="59" rx="24" ry="4.5" fill="#8d949c"/><rect x="6" y="16" width="48" height="43" fill="#c3c9cf"/><rect x="6" y="16" width="9" height="43" fill="#dde2e6"/><rect x="45" y="16" width="9" height="43" fill="#a5acb3"/><rect x="6" y="27" width="48" height="21" fill="#f4ecd6"/><circle cx="30" cy="37.5" r="6.5" fill="var(--band)"/><path d="M26.5 35.2 A4.2 4.2 0 0 1 32.5 33" stroke="#fff9" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="6" y="27" width="48" height="1.6" fill="var(--band)"/><rect x="6" y="46.4" width="48" height="1.6" fill="var(--band)"/><ellipse cx="30" cy="16" rx="24" ry="5" fill="#9aa1a8"/><ellipse cx="30" cy="16" rx="21" ry="3.6" fill="var(--band)"/><ellipse cx="25" cy="15.2" rx="7" ry="1.1" fill="#fff4"/></svg>`;
+// A friendly witch on a broom, flying right; her wand's star is at (95, 28).
+const WITCH = `<svg viewBox="0 0 110 80"><path d="M40 52 C30 50 21 44 16 35 C27 40 34 40 43 44Z" fill="#432763"/><path d="M19 56 L3 49 L0 60 L3 71 L21 63Z" fill="#d9a441" stroke="#a8761f" stroke-width="1.2"/><path d="M5 54 L18 58 M4 60 L19 60 M5 66 L18 62" stroke="#b8862c" stroke-width="1"/><line x1="12" y1="59" x2="100" y2="47" stroke="#7a4a22" stroke-width="3.6" stroke-linecap="round"/><rect x="18" y="55.5" width="4" height="7" rx="1" fill="#a33b2f" transform="rotate(-8 20 59)"/><path d="M58 51 L61 62 L68 62.5 L66 57 L63 51Z" fill="#2b1a3d"/><path d="M38 54 C34 40 41 26 52 24 C61 26 65 38 67 52Z" fill="#5a3480"/><path d="M45 52 C44 42 48 32 53 28" stroke="#6d4597" stroke-width="2" fill="none"/><path d="M60 32 L80 31.5" stroke="#5a3480" stroke-width="5" stroke-linecap="round"/><circle cx="81.5" cy="31" r="2.6" fill="#f2c7a1"/><line x1="81" y1="31" x2="94" y2="28.3" stroke="#3a2615" stroke-width="1.7" stroke-linecap="round"/><path d="M95 23 L96.3 26.5 L100 26.6 L97 28.9 L98.1 32.5 L95 30.4 L91.9 32.5 L93 28.9 L90 26.6 L93.7 26.5Z" fill="#ffe58a" stroke="#f6c645" stroke-width=".6"/><circle cx="95" cy="28" r="7" fill="#ffe58a" opacity=".25"/><path d="M50 16 C43 18 38 25 35 30 C42 28 47 25 52 22Z" fill="#c9733a"/><circle cx="56" cy="20" r="7" fill="#f2c7a1"/><circle cx="59.6" cy="19.2" r=".95" fill="#2b1a3d"/><circle cx="60" cy="22.6" r="1.6" fill="#ec9a8a" opacity=".7"/><path d="M62.5 19.5 Q65 21 62.6 22" fill="#e8b48e"/><path d="M52 28 C46 30 42 34 37 34.5 C41 31 46 28.5 51 26.8Z" fill="#c0392b"/><path d="M50.5 26.5 L61.5 26.5 L60.5 30 L51.5 30Z" fill="#d64535"/><ellipse cx="55.5" cy="14" rx="12.5" ry="2.7" fill="#2c1c40"/><path d="M48 13.6 L63 13.6 C60 8 56 4 45 2 C50 6 50 9.5 48 13.6Z" fill="#2c1c40"/><path d="M48.6 11 L61.8 11 L62.6 13.4 L48.2 13.4Z" fill="#e3b341"/></svg>`;
+// Gusts of wind curling into a whirl; each stroke is drawn on as a moving streak.
+const SWIRL = `<svg viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-linecap="round"><path pathLength="1" stroke-dasharray=".55 2" stroke-dashoffset=".55" stroke-width="3.2" opacity=".85" d="M0 70 C40 70 70 60 90 48 C110 36 140 40 140 60 C140 80 110 86 96 74 C86 64 96 52 108 56"/><path pathLength="1" stroke-dasharray=".55 2" stroke-dashoffset=".55" stroke-width="2.4" opacity=".7" d="M10 40 C50 30 80 30 110 34 C150 40 170 70 150 90 C130 106 90 100 80 80"/><path pathLength="1" stroke-dasharray=".55 2" stroke-dashoffset=".55" stroke-width="2.6" opacity=".7" d="M0 96 C40 100 70 96 100 90 C130 84 160 70 164 50 C168 30 140 18 120 26"/><path pathLength="1" stroke-dasharray=".55 2" stroke-dashoffset=".55" stroke-width="1.8" opacity=".55" d="M30 20 C70 12 120 10 150 24 C170 32 176 50 166 62"/><path pathLength="1" stroke-dasharray=".55 2" stroke-dashoffset=".55" stroke-width="1.6" opacity=".5" d="M20 110 C60 116 120 112 170 96"/></svg>`;
 const BRUSH = `<svg viewBox="0 0 40 120"><rect x="16" y="46" width="8" height="70" rx="4" fill="#7a5530"/><rect x="14" y="34" width="12" height="16" rx="2" fill="#c9a24f"/><path d="M14 36 C12 20 16 6 20 0 C24 6 28 20 26 36Z" fill="var(--band)" stroke="#3b2a10" stroke-width="1.5"/></svg>`;
 let colorId = 0;
 // How much faster than first designed the card forms in its colour: every colour
 // effect's timings are divided by this.
 const COLOR_PACE = 1.3;
-/* Dark digits on a light band colour (yellow), white on the rest. Set only together
-   with --band, so nothing before the colour step can hint at the group. */
-export function inkFor(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#2b2004" : "#fff";
+/* The digits on every band colour: one soft warm white (as CARD_INK in domain.ts). Set
+   only together with --band, so nothing before the colour step can hint at the group. */
+export function inkFor() {
+  return "#fff4dc";
 }
 async function colorize(card, text, band, kind) {
   const my = ++colorId;
@@ -4309,25 +6260,6 @@ async function colorize(card, text, band, kind) {
         fill: "forwards",
       }).finished;
       break;
-    }
-    case "flip": {
-      await card.animate(
-        [
-          { transform: "perspective(800px) rotateX(0)" },
-          { transform: "perspective(800px) rotateX(90deg)" },
-        ],
-        { duration: ms(220), easing: "ease-in" },
-      ).finished;
-      layer();
-      await card.animate(
-        [
-          { transform: "perspective(800px) rotateX(-90deg)" },
-          { transform: "perspective(800px) rotateX(14deg)", offset: 0.7 },
-          { transform: "none" },
-        ],
-        { duration: ms(420), easing: "ease-out" },
-      ).finished;
-      return;
     }
     case "shutter": {
       const l = layer();
@@ -4452,31 +6384,6 @@ async function colorize(card, text, band, kind) {
           { clipPath: "circle(80% at 50% 50%)" },
         ],
         { duration: ms(1000), easing: "ease-out", fill: "forwards" },
-      ).finished;
-      break;
-    }
-    case "lightup": {
-      const l = layer();
-      card.animate(
-        [
-          { boxShadow: "0 0 0 #0000" },
-          { boxShadow: `0 0 .5em ${band}` },
-          { boxShadow: "0 12px 28px #061f1a4d" },
-        ],
-        { duration: ms(1000) },
-      );
-      await l.animate(
-        [
-          { opacity: 0 },
-          { opacity: 0.75, offset: 0.12 },
-          { opacity: 0.05, offset: 0.22 },
-          { opacity: 0.9, offset: 0.36 },
-          { opacity: 0.25, offset: 0.46 },
-          { opacity: 1, offset: 0.62 },
-          { opacity: 0.7, offset: 0.7 },
-          { opacity: 1 },
-        ],
-        { duration: ms(950), fill: "forwards" },
       ).finished;
       break;
     }
@@ -4624,61 +6531,407 @@ async function colorize(card, text, band, kind) {
       await a.finished;
       break;
     }
-    case "unwrap": {
-      layer();
-      const mk = (clip) => {
-        const h = cx("half", text);
-        h.style.clipPath = clip;
-        return h;
-      };
-      const zz = "52% 0,47% 18%,53% 36%,46% 54%,53% 72%,47% 88%,51% 100%";
-      const L = mk(`polygon(0 0,${zz},0 100%)`),
-        R = mk(`polygon(100% 0,${zz},100% 100%)`);
-      // The number stands bare: wrap it in paper first, then tear the paper away.
-      const wrapIn = (e, from) =>
-        e.animate(
-          [
-            { transform: `translateX(${from}%)`, opacity: 0 },
-            { transform: "none", opacity: 1 },
-          ],
+    case "paintcan": {
+      // A tin of paint tumbles down, lands upside down on the card and pours over it.
+      const l = layer(),
+        fs = parseFloat(getComputedStyle(card).fontSize),
+        cw = card.offsetWidth / fs,
+        can = cx("ccan", CAN),
+        pour = cx("cpour");
+      l.style.clipPath = "inset(0 0 100% 0)";
+      const T = (v) => ms(v);
+      await can.animate(
+        [
           {
-            duration: ms(260),
-            easing: "cubic-bezier(.3,.7,.3,1)",
-            fill: "both",
+            transform: `translate(-50%,-3.2em) rotate(-40deg)`,
+            opacity: 0,
           },
-        ).finished;
-      await Promise.all([wrapIn(L, -40), wrapIn(R, 40)]);
-      card.animate(
-        [
-          { transform: "rotate(-1deg)" },
-          { transform: "rotate(1deg)" },
-          { transform: "none" },
-        ],
-        { duration: ms(200) },
-      );
-      await sleep(ms(180));
-      L.animate(
-        [
-          { transform: "none", opacity: 1 },
-          { transform: "translate(-45%,25%) rotate(-28deg)", opacity: 0 },
+          { opacity: 1, offset: 0.15 },
+          {
+            transform: `translate(-50%,-.7em) rotate(180deg)`,
+            opacity: 1,
+          },
         ],
         {
-          duration: ms(650),
-          easing: "cubic-bezier(.3,.6,.4,1)",
-          fill: "forwards",
-        },
-      );
-      await R.animate(
-        [
-          { transform: "none", opacity: 1 },
-          { transform: "translate(45%,30%) rotate(24deg)", opacity: 0 },
-        ],
-        {
-          duration: ms(650),
-          easing: "cubic-bezier(.3,.6,.4,1)",
+          duration: T(380),
+          easing: "cubic-bezier(.5,0,.9,.6)",
           fill: "forwards",
         },
       ).finished;
+      card.animate(
+        [
+          { transform: "none" },
+          { transform: "scale(1.02,.97) translateY(.02em)" },
+          { transform: "none" },
+        ],
+        { duration: T(220), easing: "ease-out" },
+      );
+      // Splashes off the top edge as it lands.
+      for (let i = 0; i < 14; i++) {
+        const s = cx("csplash"),
+          side = i % 2 ? 1 : -1,
+          dx = side * rand(0.15, 0.9),
+          up = rand(0.25, 0.7);
+        s.style.width = s.style.height = rand(0.05, 0.11) + "em";
+        s.animate(
+          [
+            { transform: "translate(-50%,-50%)", opacity: 1 },
+            {
+              transform: `translate(calc(-50% + ${dx}em),calc(-50% - ${up}em))`,
+              opacity: 1,
+              offset: 0.45,
+            },
+            {
+              transform: `translate(calc(-50% + ${dx * 1.4}em),calc(-50% + ${0.3}em))`,
+              opacity: 0,
+            },
+          ],
+          {
+            duration: T(rand(420, 600)),
+            easing: "cubic-bezier(.2,.6,.5,1)",
+            fill: "forwards",
+          },
+        );
+      }
+      pour.animate(
+        [
+          { transform: "translateX(-50%) scaleY(0)", opacity: 1 },
+          { transform: "translateX(-50%) scaleY(1)", opacity: 1, offset: 0.35 },
+          { transform: "translateX(-50%) scaleY(1)", opacity: 1, offset: 0.7 },
+          { transform: "translateX(-50%) scaleY(.2)", opacity: 0 },
+        ],
+        { duration: T(520), fill: "forwards" },
+      );
+      // Once poured, the empty tin rolls off to the side.
+      can.animate(
+        [
+          { transform: `translate(-50%,-.7em) rotate(180deg)`, opacity: 1 },
+          {
+            transform: `translate(calc(-50% + ${0.25 * cw}em),-1em) rotate(200deg)`,
+            opacity: 1,
+            offset: 0.4,
+          },
+          {
+            transform: `translate(calc(-50% + ${0.5 * cw + 0.6}em),.4em) rotate(290deg)`,
+            opacity: 0,
+          },
+        ],
+        {
+          delay: T(380),
+          duration: T(520),
+          easing: "cubic-bezier(.3,.3,.6,1)",
+          fill: "forwards",
+        },
+      );
+      // The paint runs down from the middle, where it was poured, in drips.
+      const n = 24,
+        d = Array.from({ length: n + 1 }, () => rand(0, 0.22));
+      await run(T(820), (p) => {
+        const q = easeInOut(p),
+          pts = [];
+        for (let i = n; i >= 0; i--) {
+          const x = i / n,
+            lead = 0.38 * Math.exp(-(((x - 0.5) / 0.26) ** 2));
+          pts.push(
+            `${x * 100}% ${clamp(q * 1.6 - 0.6 + lead * (1 - q) - d[i] * (1 - q), 0, 1) * 100}%`,
+          );
+        }
+        l.style.clipPath = `polygon(0 0,100% 0,${pts.join(",")})`;
+      });
+      l.style.clipPath = "none";
+      // A wet sheen slides across the fresh paint.
+      const sh = cx("cgloss");
+      await sh.animate(
+        [
+          { backgroundPosition: "160% 0", opacity: 0 },
+          { opacity: 1, offset: 0.25 },
+          { backgroundPosition: "-60% 0", opacity: 0 },
+        ],
+        { duration: T(380), easing: "ease-in-out", fill: "forwards" },
+      ).finished;
+      break;
+    }
+    case "witch": {
+      // A friendly witch on a broom flies over the card; sparkles from her wand
+      // land on it and spread the colour where they fall.
+      const l = layer(),
+        fs = parseFloat(getComputedStyle(card).fontSize),
+        cw = card.offsetWidth,
+        ch = card.offsetHeight,
+        w = cx("cwitch", WITCH),
+        cv = document.createElement("canvas");
+      cv.width = 200;
+      cv.height = 80;
+      const g = cv.getContext("2d"),
+        blobs = [];
+      maskFrom(l, cv);
+      const FLY = ms(1150),
+        t0 = performance.now();
+      let lastSpark = 0;
+      await run(FLY + ms(260), (p) => {
+        const now = performance.now() - t0,
+          f = clamp(now / FLY, 0, 1),
+          e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2,
+          x = -1.9 * fs + (cw + 3.8 * fs) * (0.5 * f + 0.5 * e),
+          y =
+            -0.72 * fs -
+            Math.sin(Math.PI * f) * 0.12 * fs +
+            Math.sin(f * 14) * 0.035 * fs,
+          rot = -4 + Math.cos(f * 14) * 3;
+        w.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${rot}deg)`;
+        w.style.opacity = Math.min(
+          clamp(f / 0.08, 0, 1),
+          1 - clamp((f - 0.92) / 0.08, 0, 1),
+        );
+        // The wand tip, relative to the card.
+        const wx = x + 0.55 * fs,
+          wy = y - 0.16 * fs;
+        if (
+          f < 0.97 &&
+          wx > -0.1 * cw &&
+          wx < cw * 1.05 &&
+          now - lastSpark > ms(20)
+        ) {
+          lastSpark = now;
+          for (let k = 0; k < 2; k++) {
+            const s = cx(k ? "wspk" : "wspk s", k ? "" : "✦"),
+              tx = clamp(wx + rand(-0.25, 0.35) * fs, 0.02 * cw, 0.98 * cw),
+              ty = rand(0.12, 0.92) * ch,
+              dur = rand(150, 250);
+            s.style.left = wx + "px";
+            s.style.top = wy + "px";
+            s.animate(
+              [
+                { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+                {
+                  transform: `translate(calc(-50% + ${tx - wx}px),calc(-50% + ${ty - wy}px)) scale(.5)`,
+                  opacity: 0.9,
+                },
+              ],
+              {
+                duration: ms(dur),
+                easing: "cubic-bezier(.4,0,.8,.6)",
+                fill: "forwards",
+              },
+            ).finished.then(() => {
+              s.remove();
+              blobs.push({
+                x: (tx / cw) * 200,
+                y: (ty / ch) * 80,
+                t: performance.now() - t0,
+              });
+            });
+          }
+        }
+        g.clearRect(0, 0, 200, 80);
+        blobs.forEach((b) => {
+          const r = 40 * easeOutCubic(clamp((now - b.t) / ms(380), 0, 1)),
+            gr = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, r || 1);
+          gr.addColorStop(0, "#fff");
+          gr.addColorStop(0.7, "#fffe");
+          gr.addColorStop(1, "#fff0");
+          g.fillStyle = gr;
+          g.beginPath();
+          g.arc(b.x, b.y, r, 0, Math.PI * 2);
+          g.fill();
+        });
+        const all = clamp((now - FLY * 0.86) / ms(300), 0, 1);
+        if (all > 0) {
+          g.globalAlpha = easeInOut(all);
+          g.fillStyle = "#fff";
+          g.fillRect(0, 0, 200, 80);
+          g.globalAlpha = 1;
+        }
+        maskFrom(l, cv);
+      });
+      l.style.maskImage = l.style.webkitMaskImage = "none";
+      sparks(10);
+      break;
+    }
+    case "wind": {
+      // A gust blows in from the side, curls into a whirl over the card and swirls the colour in.
+      const l = layer(),
+        fs = parseFloat(getComputedStyle(card).fontSize),
+        sw = cx("cswirl", SWIRL),
+        cv = document.createElement("canvas");
+      cv.width = 200;
+      cv.height = 80;
+      const g = cv.getContext("2d"),
+        paths = [...sw.querySelectorAll("path")];
+      g.fillStyle = "#fff";
+      maskFrom(l, cv);
+      const flakes = Array.from({ length: 10 }, (_, k) => {
+        const e = cx(k % 3 ? "cflake" : "cflake big");
+        return { e, a: rand(0, 6.3), r0: rand(1.1, 1.6), s: rand(0.8, 1.3) };
+      });
+      card.animate(
+        [
+          { transform: "none" },
+          { transform: "rotate(-1.6deg)", offset: 0.35 },
+          { transform: "rotate(1.1deg)", offset: 0.65 },
+          { transform: "none" },
+        ],
+        { duration: ms(1200), easing: "ease-in-out" },
+      );
+      let prevA = 0;
+      await run(ms(1300), (p) => {
+        sw.style.opacity = Math.min(
+          clamp(p / 0.1, 0, 1),
+          1 - clamp((p - 0.8) / 0.2, 0, 1),
+        );
+        sw.style.transform = `translate(-50%,-50%) rotate(${-110 * easeInOut(p)}deg) scale(${1.2 - 0.3 * p})`;
+        paths.forEach((e, i) => {
+          const q = clamp(p * 1.25 - i * 0.07, 0, 1);
+          e.style.strokeDashoffset = 0.55 - q * 1.55;
+        });
+        flakes.forEach((f) => {
+          const r = f.r0 * (1 - 0.8 * p),
+            a = f.a - p * 7 * f.s;
+          f.e.style.transform = `translate(-50%,-50%) translate(${Math.cos(a) * r * 1.5 * fs}px,${Math.sin(a) * r * 0.75 * fs}px)`;
+          f.e.style.opacity = Math.min(
+            clamp(p / 0.12, 0, 1),
+            1 - clamp((p - 0.75) / 0.2, 0, 1),
+          );
+        });
+        // The colour swirls in from the middle, a widening spiral arm.
+        const q = clamp((p - 0.12) / 0.7, 0, 1),
+          A = q * Math.PI * 4.4,
+          R = 12 + q * 120;
+        if (A > prevA) {
+          g.beginPath();
+          g.moveTo(100, 40);
+          g.arc(100, 40, R, prevA - 0.25, A, false);
+          g.closePath();
+          g.fill();
+          prevA = A;
+        }
+        if (p > 0.78) {
+          g.globalAlpha = clamp((p - 0.78) / 0.15, 0, 1);
+          g.fillRect(0, 0, 200, 80);
+          g.globalAlpha = 1;
+        }
+        maskFrom(l, cv);
+      });
+      l.style.maskImage = l.style.webkitMaskImage = "none";
+      break;
+    }
+    case "raindrops": {
+      // Rain falls on the card; each drop that lands spreads the colour around it,
+      // and the drops run a little before the colour settles.
+      const l = layer(),
+        fs = parseFloat(getComputedStyle(card).fontSize),
+        cw = card.offsetWidth,
+        ch = card.offsetHeight,
+        cv = document.createElement("canvas");
+      cv.width = 200;
+      cv.height = 80;
+      const g = cv.getContext("2d"),
+        blobs = [],
+        beads = [],
+        t0 = performance.now(),
+        TOTAL = ms(1450);
+      maskFrom(l, cv);
+      // Streaks of rain across the card.
+      for (let i = 0; i < 34; i++) {
+        const s = cx("crain"),
+          x = rand(-0.05, 1.05) * cw;
+        s.style.left = x + "px";
+        s.animate(
+          [
+            {
+              transform: `translate(0,${-1.1 * fs}px) rotate(10deg)`,
+              opacity: 0,
+            },
+            { opacity: 0.85, offset: 0.2 },
+            {
+              transform: `translate(${-0.18 * fs}px,${ch + 0.1 * fs}px) rotate(10deg)`,
+              opacity: 0,
+            },
+          ],
+          {
+            delay: ms(rand(0, 900)),
+            duration: ms(rand(240, 320)),
+            easing: "linear",
+            fill: "both",
+          },
+        );
+      }
+      // Drops that land and stay as beads of water.
+      const land = Array.from({ length: 13 }, (_, k) => ({
+        t: ms(120 + (k / 12) * 760 + rand(-40, 40)),
+        x: rand(0.06, 0.94),
+        y: rand(0.12, 0.85),
+        done: false,
+      }));
+      await run(TOTAL, () => {
+        const now = performance.now() - t0;
+        land.forEach((d) => {
+          if (d.done || now < d.t) return;
+          d.done = true;
+          const b = cx("cbead"),
+            s = rand(0.08, 0.15);
+          b.style.cssText += `left:${d.x * cw}px;top:${d.y * ch}px;width:${s}em;height:${s * 1.08}em`;
+          b.animate(
+            [
+              { transform: "translate(-50%,-50%) scale(1.6,.3)", opacity: 0 },
+              {
+                transform: "translate(-50%,-50%) scale(.85,1.15)",
+                opacity: 1,
+                offset: 0.5,
+              },
+              { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+            ],
+            { duration: ms(200), easing: "ease-out", fill: "forwards" },
+          );
+          const ring = cx("cdroplet");
+          ring.style.cssText += `left:${d.x * cw}px;top:${d.y * ch}px`;
+          ring.animate(
+            [
+              { transform: "translate(-50%,-50%) scale(.2)", opacity: 0.8 },
+              { transform: "translate(-50%,-50%) scale(1.4)", opacity: 0 },
+            ],
+            { duration: ms(380), easing: "ease-out", fill: "forwards" },
+          );
+          beads.push({
+            e: b,
+            x: d.x,
+            y: d.y,
+            run: Math.random() < 0.4,
+            t: now,
+          });
+          blobs.push({ x: d.x * 200, y: d.y * 80, t: now });
+        });
+        // A few beads run down the card.
+        beads.forEach((b) => {
+          if (!b.run) return;
+          const k = clamp((now - b.t - ms(180)) / ms(600), 0, 1);
+          b.e.style.top = (b.y + 0.22 * easeInOut(k)) * ch + "px";
+        });
+        g.clearRect(0, 0, 200, 80);
+        blobs.forEach((b) => {
+          const r = 34 * easeOutCubic(clamp((now - b.t) / ms(650), 0, 1)),
+            gr = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, r || 1);
+          gr.addColorStop(0, "#fff");
+          gr.addColorStop(0.75, "#fffd");
+          gr.addColorStop(1, "#fff0");
+          g.fillStyle = gr;
+          g.beginPath();
+          g.arc(b.x, b.y, r, 0, Math.PI * 2);
+          g.fill();
+        });
+        const all = clamp((now - ms(900)) / ms(450), 0, 1);
+        if (all > 0) {
+          g.globalAlpha = easeInOut(all);
+          g.fillStyle = "#fff";
+          g.fillRect(0, 0, 200, 80);
+          g.globalAlpha = 1;
+        }
+        maskFrom(l, cv);
+        // The beads dry off as the colour settles.
+        const fade = 1 - clamp((now - ms(1150)) / ms(300), 0, 1);
+        beads.forEach((b) => (b.e.style.opacity = fade));
+      });
+      l.style.maskImage = l.style.webkitMaskImage = "none";
       break;
     }
   }
@@ -4697,10 +6950,8 @@ const CELEB_NAMES = {
   streamers: "ริบบิ้นสายรุ้งพุ่ง",
   glitter: "กากเพชรระยิบระยับ",
   notes: "โน้ตเพลงลอย",
-  embers: "ประกายไฟอุ่นลอยขึ้น",
   goldrain: "ฝนประกายทอง",
   lights: "ไฟประดับรอบการ์ด",
-  pixels: "พิกเซลแตกกระจาย",
 };
 const CELEB = {
   flap: "confetti",
@@ -4712,27 +6963,25 @@ const CELEB = {
   rain: "goldrain",
   spotlight: "stars",
   fireworks: "fireworks",
-  decode: "pixels",
+  decode: "glitter",
   sleigh: "stars",
   tree: "lights",
   warp: "fireworks",
   advent: "streamers",
   snowform: "snow",
   star: "stars",
-  candles: "embers",
+  candles: "goldrain",
   bells: "notes",
   letter: "streamers",
   frost: "snow",
   book: "glitter",
-  snowman: "snow",
-  cookies: "confetti",
   train: "streamers",
   knit: "snow",
-  puzzle: "pixels",
+  puzzle: "confetti",
   typewriter: "confetti",
   stockings: "stars",
   popup: "streamers",
-  chimney: "embers",
+  chimney: "snow",
   jar: "confetti",
   balloons: "streamers",
   crane: "lights",
@@ -4741,9 +6990,20 @@ const CELEB = {
   cracker: "confetti",
   snowflake: "snow",
   carol: "notes",
-  cocoa: "embers",
-  bake: "embers",
-  ovenout: "confetti",
+  cocoa: "snow",
+  darts: "confetti",
+  whack: "stars",
+  stamp: "confetti",
+  sand: "glitter",
+  egg: "streamers",
+  sparkler: "goldrain",
+  polaroid: "confetti",
+  plane: "streamers",
+  scroll: "glitter",
+  jackbox: "confetti",
+  ink: "glitter",
+  lantern: "goldrain",
+  curtain: "confetti",
 };
 const CELEB_MS = 2000;
 function shade(hex, f) {
@@ -5008,37 +7268,6 @@ function celebrate(cf, card, kind, band) {
         add({ s: 0, c: gold, shape: "ring", t0: k * 220, life: 900 });
       break;
     }
-    case "embers": {
-      under = (t) => {
-        const a =
-          Math.sin((Math.min(1, t / 400) * Math.PI) / 2) *
-          clamp(1 - (t - 1300) / 700, 0, 1) *
-          0.55;
-        const gr = g.createRadialGradient(cx, cy, cw * 0.1, cx, cy, cw * 0.95);
-        gr.addColorStop(0, "rgba(255,190,90,0)");
-        gr.addColorStop(0.5, "rgba(255,190,90,0)");
-        gr.addColorStop(0.62, `rgba(255,190,90,${a})`);
-        gr.addColorStop(1, "rgba(255,190,90,0)");
-        g.fillStyle = gr;
-        g.fillRect(0, 0, W, H);
-      };
-      for (let i = 0; i < 110; i++)
-        add({
-          x: cx + rand(-cw * 0.7, cw * 0.7),
-          y: cy + ch * rand(0.2, 0.9),
-          vx: rand(-0.5, 0.5),
-          vy: rand(-3.2, -1),
-          drag: 0.995,
-          s: rand(1.5, 3.6),
-          c: ["#ffd76e", "#ffb347", "#ff8a3d", bandL][i % 4],
-          shape: "ember",
-          blend: true,
-          life: rand(1200, 2000),
-          t0: rand(0, 700),
-          tw: rand(0, 6),
-        });
-      break;
-    }
     case "goldrain": {
       for (let i = 0; i < 190; i++)
         add({
@@ -5138,27 +7367,6 @@ function celebrate(cf, card, kind, band) {
       }
       break;
     }
-    case "pixels": {
-      const q = 6;
-      for (let i = 0; i < 170; i++) {
-        const e = onEdge(),
-          a = Math.atan2(e.y - cy, e.x - cx) + rand(-0.35, 0.35),
-          s = rand(2, 9);
-        add({
-          x: e.x,
-          y: e.y,
-          vx: Math.cos(a) * s,
-          vy: Math.sin(a) * s,
-          drag: 0.94,
-          s: q * ri(1, 2),
-          c: [band, bandL, gold, "#fff"][i % 4],
-          shape: "pixel",
-          life: rand(900, 1600),
-          t0: rand(0, 200),
-        });
-      }
-      break;
-    }
   }
   const star = (s) => {
     g.beginPath();
@@ -5247,17 +7455,6 @@ function celebrate(cf, card, kind, band) {
           g.fillRect(-l, -p.s / 2, l, p.s);
           break;
         }
-        case "ember": {
-          g.globalAlpha = fade * (0.6 + 0.4 * Math.sin(t / 60 + p.tw));
-          const gr = g.createRadialGradient(0, 0, 0, 0, 0, p.s * 3);
-          gr.addColorStop(0, p.c);
-          gr.addColorStop(1, "rgba(255,150,60,0)");
-          g.fillStyle = gr;
-          g.beginPath();
-          g.arc(0, 0, p.s * 3, 0, 6.29);
-          g.fill();
-          break;
-        }
         case "note":
           g.rotate(Math.sin(t / 250 + p.tw) * 0.3);
           g.font = `700 ${p.s}px Manrope,serif`;
@@ -5295,17 +7492,6 @@ function celebrate(cf, card, kind, band) {
           g.beginPath();
           g.arc(0, 0, p.s * 3, 0, 6.29);
           g.fill();
-          break;
-        }
-        case "pixel": {
-          g.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const q = 6;
-          g.fillRect(
-            Math.round(p.x / q) * q,
-            Math.round(p.y / q) * q,
-            p.s,
-            p.s,
-          );
           break;
         }
         case "ribbon": {
@@ -5354,8 +7540,6 @@ const ENDING = {
   letter: "push",
   frost: "through",
   book: "push",
-  snowman: "push",
-  cookies: "push",
   train: "push",
   knit: "push",
   puzzle: "swirl",
@@ -5372,8 +7556,19 @@ const ENDING = {
   snowflake: "swirl",
   carol: "lift",
   cocoa: "push",
-  bake: "through",
-  ovenout: "push",
+  darts: "lift",
+  whack: "push",
+  stamp: "push",
+  sand: "push",
+  egg: "lift",
+  sparkler: "lift",
+  polaroid: "push",
+  plane: "lift",
+  scroll: "push",
+  jackbox: "lift",
+  ink: "through",
+  lantern: "lift",
+  curtain: "push",
 };
 export const endingFor = (id) => ENDING[id] ?? "push";
 export const ANIMATIONS = A.map(({ id, name }) => ({ id, name }));

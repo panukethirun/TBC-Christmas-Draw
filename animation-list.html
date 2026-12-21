@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>รายการแอนิเมชันทั้งหมด · TBC Christmas Draw</title>
+<style>
+  :root {
+    --bg: #f6f3ea;
+    --card: #fffdf7;
+    --ink: #1f3329;
+    --muted: #6b7d72;
+    --line: #e4dfcf;
+    --green: #2f6b4f;
+    --green-soft: #e3efe7;
+    --red: #a8433f;
+    --red-soft: #f6e2df;
+    --gold: #b38a35;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.55 "Sarabun", "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #fffdf7f0;
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+  }
+  h1 { font-size: 20px; margin: 0; flex: 1 1 320px; }
+  .counts { display: flex; gap: 8px; font-size: 13px; }
+  .pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    white-space: nowrap;
+  }
+  .pill.keep { background: var(--green-soft); border-color: #bcd8c6; color: var(--green); }
+  .pill.drop { background: var(--red-soft); border-color: #e6c2bd; color: var(--red); }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.tool {
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button.tool:hover { border-color: var(--gold); }
+  button.tool.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  select.tool {
+    font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 80px; }
+  .lead { color: var(--muted); margin: 0 0 18px; max-width: 760px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 26px; }
+  nav.toc a {
+    font-size: 13px; text-decoration: none; color: var(--green);
+    padding: 3px 10px; border: 1px solid #cfe0d5; border-radius: 999px; background: #fff;
+  }
+  section { margin-bottom: 34px; scroll-margin-top: 90px; }
+  h2 { font-size: 18px; margin: 0 0 4px; display: flex; align-items: baseline; gap: 10px; }
+  h2 small { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .note { color: var(--muted); font-size: 13.5px; margin: 0 0 10px; max-width: 820px; }
+  .group-actions { display: flex; gap: 6px; margin: 0 0 10px; }
+  .group-actions button {
+    font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12.5px; font-weight: 600; color: var(--muted); background: #faf7ee; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { color: var(--muted); width: 38px; font-variant-numeric: tabular-nums; }
+  td.name { font-weight: 600; width: 22%; }
+  td.name code { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
+  td.desc { color: #34483d; }
+  td.meta { font-size: 12.5px; color: var(--muted); width: 19%; }
+  td.choice { width: 150px; white-space: nowrap; }
+  tr.is-keep { background: #f3f9f5; }
+  tr.is-drop { background: #fbf1ef; }
+  tr.is-drop td.name, tr.is-drop td.desc { text-decoration: line-through; text-decoration-color: #c98f88; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg label { cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span { display: block; padding: 4px 11px; font-size: 13px; color: var(--muted); background: #fff; }
+  .seg label + label span { border-left: 1px solid var(--line); }
+  .seg input:checked + span.k { background: var(--green); color: #fff; }
+  .seg input:checked + span.d { background: var(--red); color: #fff; }
+  .seg input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .hidden { display: none; }
+  dialog {
+    width: min(720px, 92vw); border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+    background: var(--card); color: var(--ink);
+  }
+  dialog textarea {
+    width: 100%; height: 340px; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fff; color: var(--ink);
+  }
+  dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+  @media print {
+    header .tools, .group-actions, nav.toc { display: none; }
+    header { position: static; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>รายการแอนิเมชันทั้งหมด · TBC Christmas Draw</h1>
+    <div class="counts">
+      <span class="pill" id="c-total"></span>
+      <span class="pill keep" id="c-keep"></span>
+      <span class="pill drop" id="c-drop"></span>
+      <span class="pill" id="c-open"></span>
+    </div>
+    <div class="tools">
+      <select class="tool" id="filter" aria-label="กรองรายการ">
+        <option value="all">แสดงทั้งหมด</option>
+        <option value="open">เฉพาะที่ยังไม่ได้เลือก</option>
+        <option value="keep">เฉพาะ "เอา"</option>
+        <option value="drop">เฉพาะ "ไม่เอา"</option>
+      </select>
+      <button class="tool primary" id="export">คัดลอกสรุปผล</button>
+      <button class="tool" id="reset">ล้างการเลือกทั้งหมด</button>
+    </div>
+  </div>
+</header>
+<main>
+  <p class="lead">
+    รวมแอนิเมชันทุกตัวในแอป ณ วันที่ 21 ธ.ค. 2026 แบ่งตามหน้าจอ
+    กด "เอา" หรือ "ไม่เอา" ในแต่ละแถว ระบบจำการเลือกไว้ในเบราว์เซอร์นี้
+    เลือกเสร็จแล้วกด "คัดลอกสรุปผล" แล้ววางให้ Claude เพื่อเอาตัวที่ "ไม่เอา" ออกจากโค้ด
+    ทุกตัวหยุดเองเมื่อ Windows ปิด "Animation effects"
+  </p>
+  <nav class="toc" id="toc"></nav>
+  <div id="groups"></div>
+</main>
+
+<dialog id="dlg">
+  <p style="margin:0 0 8px"><strong>สรุปผลการเลือก</strong> · คัดลอกข้อความนี้ไปวางให้ Claude</p>
+  <textarea id="out" readonly></textarea>
+  <div class="row">
+    <button class="tool" id="copy">คัดลอก</button>
+    <button class="tool primary" id="close">ปิด</button>
+  </div>
+</dialog>
+
+<script>
+/* ---------- Data ---------- */
+const FX = {
+  shutter: "ม่านสีเลื่อนลง",
+  burst: "สีระเบิดออกจากกลาง", dissolve: "เกล็ดหิมะละลายเป็นสี", drip: "สีหยดไหลลงมา",
+  scan: "เส้นสแกนเติมสี", sparkle: "ดาวลากเส้นสี",
+  paint: "พู่กันมาระบายสี", ripple: "คลื่นวงสีแผ่ออก", stamp: "ประทับตราสี", fade: "ค่อยๆ เฟดเป็นสี",
+  paintcan: "ถังสีหล่นลงมาเทสี", witch: "แม่มดขี่ไม้กวาดเสกสี",
+  wind: "ลมหมุนพัดสีมา", raindrops: "ฝนตกแล้วสีซึม",
+};
+const CELEB = {
+  confetti: "กระดาษสีโปรย", snow: "เกล็ดหิมะฟุ้ง", stars: "ดาวทองโปรย",
+  fireworks: "พลุดอกเล็กรอบการ์ด", streamers: "ริบบิ้นสายรุ้งพุ่ง", glitter: "กากเพชรระยิบระยับ",
+  notes: "โน้ตเพลงลอย", goldrain: "ฝนประกายทอง",
+  lights: "ไฟประดับรอบการ์ด",
+};
+const ENDING = {
+  push: ["กล้องเลื่อนเข้าหา", "กล้องเลื่อนเข้าหาสิ่งที่แสดงตัวเลข เช่น ป้าย บอร์ด หรือแถวตัวเลข"],
+  through: ["ทะลุกระจก", "กล้องเลื่อนทะลุกระจก หน้าต่าง หรือประตู ซึ่งเบลอหายไป"],
+  lift: ["ตัวเลขลอยขึ้น", "ตัวเลขลอยขึ้นจากฉาก ส่วนฉากจมหายไปด้านหลัง"],
+  swirl: ["หมุนเข้า", "กล้องหมุนพร้อมเลื่อนเข้า สำหรับฉากที่หมุนหรือหมุนวน"],
+};
+// id, ชื่อ, คำอธิบาย, สีตอนเผย, ฉลอง, ส่งเข้ากลางจอ
+const DRAWS = [
+  ["flap", "ป้ายสนามบิน", "ตัวเลขพลิกแผ่นแบบป้ายบอกเที่ยวบิน (split-flap) แล้วล็อกทีละหลัก", "shutter", "confetti", "push"],
+  ["odometer", "มิเตอร์หมุน", "ตัวเลขหมุนต่อเนื่องแบบมิเตอร์เครื่องกล หลักขวาหมุนเร็วสุด แล้วหยุดพร้อมกัน", "shutter", "confetti", "push"],
+  ["gift", "กล่องของขวัญ", "กล่องตกลงมา สั่นแรงขึ้นเรื่อยๆ ฝาเด้งออก แล้วตัวเลขลอยขึ้นจากกล่อง", "burst", "streamers", "lift"],
+  ["bauble", "ลูกบอลคริสต์มาสแตก", "ลูกบอลแขวนแกว่งไปมา เริ่มมีรอยร้าว แล้วแตกกระจายเผยตัวเลข", "burst", "glitter", "lift"],
+  ["globe", "ลูกแก้วหิมะ", "เขย่าลูกแก้ว หิมะหมุนวนจนมองไม่เห็น แล้วค่อยๆ ตกตะกอนจนเห็นตัวเลขชัด", "dissolve", "snow", "through"],
+  ["torch", "ไฟฉายส่องการ์ด", "ห้องมืดลง ไฟฉายส่องไล่ดูการ์ดหมายเลขทีละใบ จนแสงหยุดที่การ์ดของผู้ได้รับรางวัล", "sparkle", "glitter", "push"],
+  ["rain", "ฝนตัวเลข", "ตัวเลขและเกล็ดหิมะตกลงมาเป็นสาย หลักกลางจอสุ่มรัวแล้วล็อกทีละหลัก", "raindrops", "goldrain", "lift"],
+  ["spotlight", "สปอตไลต์ค้นหา", "ไฟดับทั้งเวที สปอตไลต์ไล่ส่องหมายเลขผู้เข้าร่วมจนหยุดที่ผู้ได้รับรางวัล", "fade", "stars", "push"],
+  ["fireworks", "พลุฉลอง", "พลุยิงขึ้นฟ้าระเบิดหลายลูก ลูกสุดท้ายระเบิดกลางจอแล้วเผยตัวเลข", "burst", "fireworks", "lift"],
+  ["decode", "ถอดรหัสผู้ได้รับรางวัล", "สัญลักษณ์สุ่มรัวแบบถอดรหัส มีเส้นสแกนวิ่ง ล็อกตัวเลขทีละหลักพร้อมแถบความคืบหน้า", "scan", "glitter", "push"],
+  ["sleigh", "เลื่อนซานต้า", "เลื่อนซานต้าลากป้ายตัวเลขบินผ่าน แล้วบินกลับมาหย่อนกล่องของขวัญที่กลายเป็นตัวเลข", "sparkle", "stars", "lift"],
+  ["tree", "ไฟต้นคริสต์มาส", "ไฟบนต้นคริสต์มาสกะพริบไล่จังหวะเร็วขึ้น ลูกบอลบนต้นล็อกตัวเลขทีละลูก แล้วดาวยอดต้นสว่างวาบ", "sparkle", "lights", "push"],
+  ["warp", "วาร์ปตัวเลข", "หมายเลขนับร้อยพุ่งเข้าหาผู้ชมแบบวาร์ปอวกาศ เร็วขึ้นแล้วช้าลง จนหมายเลขผู้ได้รับรางวัลลอยมาหยุดกลางจอ", "ripple", "fireworks", "swirl"],
+  ["advent", "ปฏิทินแอดเวนต์", "ประตูปฏิทินแอดเวนต์ 24 บานเปิดปิดสุ่มอย่างรวดเร็ว แล้วประตูใหญ่กลางจอเปิดออกเผยตัวเลข", "paint", "streamers", "through"],
+  ["snowform", "หิมะก่อตัวเป็นตัวเลข", "หิมะโปรยลงมา ลมหมุนวนรวบเกล็ดหิมะ แล้วเกาะตัวกันเป็นหมายเลขผู้ได้รับรางวัล", "dissolve", "snow", "swirl"],
+  ["star", "ดาวนำทาง", "ท้องฟ้ามืดลง ดาวดวงใหญ่เคลื่อนผ่านฟ้าทิ้งประกาย แล้วหยุดส่องแสงลงมาเผยตัวเลขทีละหลัก", "sparkle", "stars", "lift"],
+  ["candles", "เทียนแห่งความหวัง", "ไฟบนเวทีหรี่ลง ประกายไฟเดินไปจุดเทียนทีละเล่ม แสงเทียนเผยตัวเลขทีละหลัก", "fade", "goldrain", "push"],
+  ["bells", "ระฆังคริสต์มาส", "ระฆังทองคู่แกว่งแรงขึ้น ทุกครั้งที่ระฆังดังมีคลื่นเสียงและโน้ตเพลงลอยออกมา แล้วล็อกตัวเลขทีละหลัก", "ripple", "notes", "lift"],
+  ["letter", "จดหมายจากขั้วโลกเหนือ", "ซองจดหมายบินเข้ามา ตราประทับแตก ฝาซองเปิด จดหมายเลื่อนออกมาพร้อมหมายเลขผู้ได้รับรางวัล", "stamp", "streamers", "push"],
+  ["frost", "หน้าต่างฝ้าน้ำแข็ง", "ไอเย็นเกาะหน้าต่างจนเป็นฝ้า แล้วฝ้าค่อยๆ ละลายจากกลางกระจกเผยหมายเลขด้านใน", "raindrops", "snow", "through"],
+  ["book", "หนังสือนิทานคริสต์มาส", "หนังสือนิทานเปิดออก หน้ากระดาษพลิกเร็วแล้วช้าลง จนถึงหน้าสุดท้ายที่มีหมายเลขผู้ได้รับรางวัล", "paint", "glitter", "push"],
+  ["train", "รถไฟของเล่น", "รถไฟของเล่นแล่นเข้ามาบนราง ตู้สินค้าบรรทุกกล่องตัวเลขที่สลับไปมา พอรถไฟจอด กล่องล็อกตัวเลขทีละตู้", "scan", "streamers", "push"],
+  ["knit", "ไหมพรมถักลาย", "เข็มถักไหมพรมถักทีละแถวจากล่างขึ้นบน ลายเกล็ดหิมะและตัวเลขค่อยๆ ปรากฏบนผืนไหมพรม", "shutter", "snow", "push"],
+  ["puzzle", "จิ๊กซอว์คริสต์มาส", "ชิ้นจิ๊กซอว์ปลิวเข้ามาจากรอบเวที หมุนเข้าที่ทีละคอลัมน์จนต่อเป็นการ์ดหมายเลขผู้ได้รับรางวัล", "burst", "confetti", "swirl"],
+  ["typewriter", "เครื่องพิมพ์ดีดของเอลฟ์", "เครื่องพิมพ์ดีดรัวแป้นพิมพ์ แล้วตอกตัวเลขลงใบประกาศทีละหลัก ปิดท้ายด้วยเสียงกระดิ่ง ติ๊ง!", "stamp", "confetti", "push"],
+  ["stockings", "ถุงเท้าคริสต์มาส", "ถุงเท้าหลายสีหลายลาย รวมถุงเท้าแดงขอบขาวแบบซานตาคลอส แขวนบนเตาผิงแกว่งดุ๊กดิ๊ก แล้วป้ายตัวเลขเด้งออกมาจากถุงเท้าตรงกลางทีละใบ", "burst", "stars", "lift"],
+  ["popup", "การ์ดอวยพรป๊อปอัพ", "การ์ดอวยพรเปิดออก ฉากกระดาษป๊อปอัพตั้งขึ้นทีละชั้น ทั้งเนินหิมะ ต้นสน และป้ายหมายเลขตรงกลาง", "witch", "streamers", "through"],
+  ["chimney", "ควันปล่องไฟ", "ปล่องไฟพ่นควันเป็นก้อนลอยขึ้นฟ้า ก้อนควันลอยไปเรียงกันเป็นหมายเลขผู้ได้รับรางวัล", "dissolve", "snow", "lift"],
+  ["jar", "มือล้วงโหลใส", "มือล้วงลงไปในโหลแก้วใส คนม้วนกระดาษไปมา แล้วหยิบม้วนหนึ่งขึ้นมาคลี่ออกเป็นหมายเลขผู้ได้รับรางวัล", "paintcan", "confetti", "lift"],
+  ["balloons", "ยิงลูกโป่ง", "ปืนจุกก๊อกยิงลูกโป่งแตกทีละลูก ลูกสุดท้ายตรงกลางแตกออกเผยหมายเลขผู้ได้รับรางวัล", "burst", "streamers", "lift"],
+  ["crane", "ตู้คีบลูกบอล", "ก้ามคีบในตู้กระจกลงไปคีบลูกบอลขึ้นมา แล้วลูกบอลแยกออกเผยหมายเลขผู้ได้รับรางวัล", "burst", "lights", "through"],
+  ["exam", "ข้อสอบคณิตศาสตร์", "กระดาษข้อสอบมีตัวเลือก A B C D ดินสอลังเลไปมา แล้ววงคำตอบที่ถูก ซึ่งคือหมายเลขผู้ได้รับรางวัล", "stamp", "stars", "push"],
+  ["skate", "ลานสเกตน้ำแข็ง", "รองเท้าสเกตร่อนวนบนลานน้ำแข็ง แล้วลากใบมีดสลักหมายเลขผู้ได้รับรางวัลลงบนน้ำแข็ง", "sparkle", "snow", "push"],
+  ["cracker", "แครกเกอร์คริสต์มาส", "สองมือดึงแครกเกอร์จนดังป๊อกขาดกลาง มงกุฎกระดาษกับหมายเลขผู้ได้รับรางวัลเด้งออกมา", "burst", "confetti", "lift"],
+  ["snowflake", "ตัดกระดาษเกล็ดหิมะ", "กรรไกรตัดกระดาษที่พับเป็นสามเหลี่ยม แล้วกระดาษคลี่ออกเป็นเกล็ดหิมะ มีหมายเลขอยู่ตรงกลาง", "dissolve", "snow", "swirl"],
+  ["carol", "โน้ตเพลงคริสต์มาส", "แผ่นโน้ตเพลงคลี่ออก ตัวโน้ตกระโดดตามจังหวะ แล้วโน้ตบางตัวลอยขึ้นพลิกเป็นหมายเลขทีละหลัก", "ripple", "notes", "lift"],
+  ["cocoa", "โกโก้ร้อนโรยผง", "แก้วโกโก้ฟองนมหมุนวน วางแผ่นฉลุ ร่อนผงโกโก้ แล้วยกแผ่นฉลุออกเผยหมายเลขบนฟองนม", "drip", "snow", "push"],
+  ["darts", "ปาลูกดอกใส่ลูกโป่ง", "มองจากด้านหลังคนปา มือง้างแล้วปาลูกดอกพุ่งเข้ากลางลูกโป่ง ลูกโป่งแตกโพละ เศษยางกระจาย หมายเลขเด้งออกมาจากกลางลูกโป่ง", "burst", "confetti", "lift"],
+  ["whack", "ทุบตัวตุ่น", "ตัวตุ่นใส่หมวกเอลฟ์โผล่ขึ้นลงตามหลุมบนลานหิมะ ค้อนไม้ไล่ทุบ ทุบโดนตัวไหนตัวเลขก็เด้งขึ้นจากหลุมนั้นทีละหลัก", "ripple", "stars", "push"],
+  ["stamp", "ตรายางปั๊มหมายเลข", "ตรายางไม้จุ่มแท่นหมึก ยกมากดลงบนกระดาษอวยพร แล้วยกออก เห็นหมายเลขประทับเป็นหมึกบนกระดาษ", "stamp", "confetti", "push"],
+  ["sand", "ปัดทรายเป็นตัวเลข", "ผงทรายสีทองโปรยลงจนเต็มกระดาษ มือปัดทรายจากซ้ายไปขวา ทรายที่เหลือกลายเป็นหมายเลข", "sparkle", "glitter", "push"],
+  ["egg", "ตอกไข่", "ช้อนเคาะหัวไข่ในถ้วยไข่ เปลือกร้าวเพิ่มทุกครั้งที่เคาะจนแสงลอดรอยร้าว ฝาเปลือกหลุดกระเด็น แล้วหมายเลขเด้งออกมาจากในไข่", "burst", "streamers", "lift"],
+  ["sparkler", "ไฟเย็นเขียนตัวเลข", "ไฟรอบตัวหรี่ลง ไฟเย็นที่จุดอยู่ลากเส้นแสงเขียนหมายเลขทีละหลัก สะเก็ดไฟแตกเป็นประกายดาว แล้วเส้นแสงค่อยๆ เย็นลงกลายเป็นหมายเลข", "sparkle", "goldrain", "lift"],
+  ["polaroid", "กล้องโพลารอยด์", "กดชัตเตอร์ แฟลชสว่างวาบ รูปถ่ายค่อยๆ เลื่อนออกจากกล้อง ลอยมาตรงกลาง แล้วภาพค่อยๆ ชัดขึ้นจนเห็นหมายเลข", "fade", "confetti", "push"],
+  ["plane", "เครื่องบินกระดาษ", "เครื่องบินกระดาษร่อนเข้ามา ตีลังกาหนึ่งรอบ ร่อนลงตรงกลาง แล้วคลี่ออกทีละพับเป็นแผ่นโน้ตที่เขียนหมายเลขไว้", "wind", "streamers", "lift"],
+  ["scroll", "ม้วนประกาศข่าวดี", "ม้วนกระดาษผูกริบบิ้นแดงและตราครั่ง ตราครั่งแตก ริบบิ้นหลุด แล้วกระดาษคลี่ม้วนลงมาจนเห็นหมายเลข", "paint", "glitter", "push"],
+  ["jackbox", "แจ็คอินเดอะบ็อกซ์", "หมุนมือหมุนกล่องของเล่น โน้ตดนตรีลอยออกมา กล่องสั่น ฝาขยับลุ้นสองที แล้วฝาเด้งเปิด สปริงดีดป้ายหมายเลขขึ้นมาเด้งดึ๋งๆ", "burst", "confetti", "lift"],
+  ["ink", "พู่กันสีน้ำ", "พู่กันจุ่มสีน้ำแตะกระดาษทีละจุด สีซึมบานออกเป็นวงอย่างสีน้ำจริง แล้วรวมกันเป็นหมายเลข", "drip", "glitter", "through"],
+  ["lantern", "โคมลอยแห่งความหวัง", "ท้องฟ้ามืดลง โคมกระดาษหลายดวงลอยขึ้น โคมที่มีตัวเลขลอยมาเรียงกันกลางจอทีละดวง แล้วแสงในโคมสว่างขึ้น", "wind", "goldrain", "lift"],
+  ["curtain", "ม่านเวทีละครคริสต์มาส", "สปอตไลต์ส่องม่านกำมะหยี่แดง ม่านแหวกออกสองข้าง เผยหมายเลขกลางแสงไฟ แล้วไฟหน้าเวทีติดทีละดวง", "shutter", "confetti", "push"],
+];
+
+const usedBy = (field, key) =>
+  DRAWS.filter((d) => d[field] === key).map((d) => d[1]).join(", ");
+
+// id, ชื่อ, คำอธิบาย, ข้อมูลเพิ่ม
+const GROUPS = [
+  {
+    id: "draw",
+    title: "จับรางวัล · แอนิเมชันตอนสุ่ม",
+    note: "เล่นบน Presentation และหน้าตัวอย่างของ Admin ทุกครั้งที่กดจับรางวัล ระบบสุ่มแบบไม่ซ้ำจนครบทุกแบบแล้วเริ่มรอบใหม่ แต่ละแบบจบด้วยสีกลุ่ม การฉลอง และวิธีส่งหมายเลขเข้ากลางจอตามตารางถัดไป",
+    metaHead: "สีตอนเผย · ฉลอง · ส่งเข้ากลางจอ",
+    rows: DRAWS.map(([id, name, desc, fx, celeb, end]) => [
+      "draw:" + id, name, desc, `${FX[fx]} · ${CELEB[celeb]} · ${ENDING[end][0]}`, id,
+    ]),
+  },
+  {
+    id: "fx",
+    title: "จับรางวัล · การเผยสีกลุ่ม",
+    note: "ตอนท้ายของแต่ละแอนิเมชัน การ์ดหมายเลขเปลี่ยนเป็นสีของกลุ่ม (Wristband) ด้วยวิธีเหล่านี้ ถ้าไม่เอาวิธีไหน แอนิเมชันที่ใช้วิธีนั้นจะต้องเปลี่ยนไปใช้วิธีอื่น",
+    metaHead: "ใช้กับแอนิเมชัน",
+    rows: Object.entries(FX).map(([k, v]) => ["fx:" + k, v, "", usedBy(3, k) || "ค่าเริ่มต้นเมื่อไม่ได้กำหนด", k]),
+  },
+  {
+    id: "celeb",
+    title: "จับรางวัล · การฉลองหลังได้ผล",
+    note: "เล่นรอบการ์ดหมายเลขประมาณ 2 วินาทีหลังเผยผล",
+    metaHead: "ใช้กับแอนิเมชัน",
+    rows: Object.entries(CELEB).map(([k, v]) => ["celeb:" + k, v, "", usedBy(4, k), k]),
+  },
+  {
+    id: "ending",
+    title: "จับรางวัล · การส่งหมายเลขเข้ากลางจอ",
+    note: "ช่วงสุดท้ายของแอนิเมชัน ก่อนหมายเลขไปอยู่บนการ์ดผลกลางจอ",
+    metaHead: "ใช้กับแอนิเมชัน",
+    rows: Object.entries(ENDING).map(([k, [n, d]]) => ["ending:" + k, n, d, usedBy(5, k), k]),
+  },
+  {
+    id: "drawui",
+    title: "หน้าจับรางวัล · ส่วนอื่น",
+    note: "แอนิเมชันประกอบหน้าจับรางวัลทั้งฝั่ง Presentation และ Admin",
+    metaHead: "อยู่ที่",
+    rows: [
+      ["ui:result-in", "การ์ดผลเด้งขึ้น", "การ์ดหมายเลขผู้ได้รับรางวัลเด้งขยายเข้ามาเมื่อมีผลใหม่", "Presentation, ตัวอย่างใน Admin", "draw-result-in"],
+      ["ui:baubles", "ลูกบอลแขวนแกว่ง", "ลูกบอลคริสต์มาสที่แขวนบนจอจับรางวัลแกว่งช้าๆ และมีแสงวาบเป็นระยะ", "จอจับรางวัล", "bauble-sway, bauble-glint"],
+      ["ui:snow", "หิมะตก", "เกล็ดหิมะตกตลอดเวลาบนพื้นหลัง ซ่อนระหว่างการแสดง", "Presentation", "snowfall"],
+      ["ui:live", "จุด LIVE กะพริบ", "จุดสีแดงข้างคำว่า LIVE กะพริบช้าๆ หยุดเมื่อยังไม่ได้ตั้งจำนวนผู้เข้าร่วม", "Admin", "live-blink"],
+      ["ui:spin", "ตัวเลขรัว (สำรอง)", "ตัวเลขกะพริบรัวและการ์ดขยายเข้าออก ใช้เฉพาะเครื่องที่เล่นแอนิเมชันตอนสุ่มไม่ได้", "Presentation, Admin", "number-flash, breathe"],
+      ["ui:confetti", "กระดาษสีโปรย (สำรอง)", "กระดาษสีพุ่งจากกลางจอ ใช้เฉพาะเครื่องที่เล่นแอนิเมชันตอนสุ่มไม่ได้", "Admin", "canvas-confetti"],
+      ["ui:pool", "แถบจำนวนคงเหลือ", "แถบสีแสดงสัดส่วนหมายเลขที่เหลือในแต่ละกลุ่ม ยืดหดนุ่มๆ เมื่อค่าเปลี่ยน", "Admin", "transition width 0.4s"],
+    ],
+  },
+  {
+    id: "perf",
+    title: "การแสดง · ส่วนที่ใช้ร่วมกันทุกการแสดง",
+    note: "ใช้ในการแสดง 1–4 ทั้งบน Presentation และตัวอย่างใน Admin",
+    metaHead: "หมายเหตุ",
+    rows: [
+      ["perf:enter", "ฉากค่อยๆ ปรากฏ", "เมื่อสลับระหว่างจับรางวัล การแสดง และหน้าพัก ฉากใหม่ค่อยๆ เฟดเข้ามา", "ทุกฉาก รวมหน้าพัก", "perf-enter"],
+      ["perf:glow", "แสงหายใจตามเพลง", "แสงพื้นหลังสว่างขึ้นลงตามความดังของเพลง", "ทำงานตามเสียงจริง", "--level"],
+      ["perf:notes", "โน้ตดนตรีลอยขึ้น", "ตัวโน้ตลอยขึ้นจากด้านล่างตลอดเพลง หยุดเมื่อหยุดเพลง", "", "perf-note"],
+      ["perf:eq", "แถบวัดระดับเสียง", "แท่งระดับเสียงด้านล่างขยับตามเพลง ขยับเองเบาๆ เมื่อไม่มีเสียง", "การแสดง 2–4", "perf-eq-idle"],
+      ["perf:title", "ชื่อเพลงขึ้นจอ", "ชื่อเพลงค่อยๆ ขึ้นมาและค้างไว้ระหว่างเพลงที่ไม่มีเนื้อร้อง", "การแสดง 2–4", "perf-title"],
+    ],
+  },
+  {
+    id: "p1",
+    title: "การแสดง 1 · I am a C",
+    note: "ฉากเนื้อเพลง ทุกคำขึ้นตรงกับจังหวะเพลง",
+    metaHead: "หมายเหตุ",
+    rows: [
+      ["p1:title", "ชื่อการแสดงก่อนเริ่มร้อง", "ชื่อการแสดงและชื่อเพลงขึ้นมาก่อนเริ่มร้อง", "", "lyric-title"],
+      ["p1:word", "คำลอยขึ้น", "แต่ละคำของเนื้อเพลงเด้งลอยขึ้นตรงจังหวะที่ร้อง", "", "lyric-rise"],
+      ["p1:exit", "เนื้อเพลงท่อนเก่าออก", "ท่อนที่ร้องจบแล้วจางออกก่อนท่อนใหม่", "", "lyric-exit"],
+      ["p1:spell", "ตัวอักษรสะกดหล่นลงมา", "คำที่สะกดทีละตัว (เช่น H-E-A-R-T) ตัวอักษรหล่นลงมาทีละตัว", "", "lyric-drop"],
+      ["p1:spark", "ประกายตอนตัวอักษรตก", "มีประกายเล็กๆ ตรงที่ตัวอักษรแต่ละตัวตกลง", "", "lyric-spark"],
+      ["p1:dash", "ขีดคั่นระหว่างตัวอักษร", "ขีดคั่นค่อยๆ ปรากฏระหว่างตัวอักษรที่สะกด", "", "lyric-fade"],
+      ["p1:underline", "เส้นใต้คำสะกด", "เส้นใต้ลากใต้คำที่สะกดครบ", "", "lyric-underline"],
+      ["p1:done", "คำสะกดเรืองแสงเมื่อครบ", "คำที่สะกดครบเรืองแสงวาบหนึ่งครั้ง", "", "lyric-done"],
+      ["p1:heart", "หัวใจวาด เติมสี แล้วเต้น", "หัวใจเหนือ H-E-A-R-T วาดเส้นเอง เติมสี แล้วเต้นตามเพลง", "", "lyric-draw, lyric-fill"],
+      ["p1:crown", "มงกุฎลงมาครอบ", "มงกุฎลงมาครอบคำ L-I-V-E E-T-E-R-N-A-L-L-Y แล้วลอยขึ้นลงเบาๆ", "", "lyric-crown, perf-bob"],
+      ["p1:piano", "คีย์เปียโนกดตามเพลง", "ช่วง 18 วินาทีแรก คีย์เปียโนด้านล่างกดตามโน้ตในเพลง แล้วเปียโนจมหายไป", "ไม่มีเพลงจะไล่บันไดเสียงเอง", "iac-press"],
+    ],
+  },
+  {
+    id: "p2",
+    title: "การแสดง 2 · Lift Up Your Voice",
+    note: "ฉากแสงเทียนและดาว",
+    metaHead: "หมายเหตุ",
+    rows: [
+      ["p2:rays", "รัศมีหมุน", "รัศมีแสงด้านหลังดาวหมุนช้าๆ (80 วินาทีต่อรอบ)", "", "perf-spin"],
+      ["p2:star", "ดาวส่องแสง", "ดาวกลางฉากสว่างขึ้นลงเป็นจังหวะ", "", "perf-shine"],
+      ["p2:flame", "เปลวเทียนไหว", "เปลวเทียนแต่ละเล่มไหวเร็วๆ", "", "perf-flicker"],
+      ["p2:candleglow", "แสงเทียนตามเพลง", "แสงรอบเปลวเทียนสว่างขึ้นเมื่อเพลงดัง", "ทำงานตามเสียงจริง", "--level"],
+      ["p2:sparks", "ประกายไฟลอยขึ้น", "ประกายเล็กๆ ลอยขึ้นจากเทียน", "", "perf-spark"],
+    ],
+  },
+  {
+    id: "p3",
+    title: "การแสดง 3 · Sleigh Ride",
+    note: "ฉากพระจันทร์ กระดิ่ง และเลื่อนซานต้าบนฟ้า",
+    metaHead: "หมายเหตุ",
+    rows: [
+      ["p3:bells", "กระดิ่งแกว่ง", "กระดิ่งคู่แกว่งไปมาตลอด และแกว่งแรงขึ้นตามจังหวะเพลง", "", "perf-swing"],
+      ["p3:sleigh", "เลื่อนบินผ่านฟ้า", "เลื่อนซานต้าบินข้ามฟ้า 19 วินาทีต่อรอบ", "", "perf-fly"],
+      ["p3:bob", "เลื่อนโยกขึ้นลง", "ตัวเลื่อนโยกขึ้นลงเร็วๆ ขณะบิน", "", "perf-bob"],
+      ["p3:trail", "ประกายท้ายเลื่อน", "ประกายดาวที่ลากตามหลังเลื่อนกะพริบ", "", "perf-twinkle"],
+    ],
+  },
+  {
+    id: "p4",
+    title: "การแสดง 4 · Celebration",
+    note: "ฉากพลุ",
+    metaHead: "หมายเหตุ",
+    rows: [
+      ["p4:flash", "พลุแสงวาบ", "จุดกลางพลุแต่ละลูกสว่างวาบ (3.8 วินาทีต่อลูก)", "", "perf-flash"],
+      ["p4:rays", "เส้นประกายพลุกระจาย", "เส้นประกายพุ่งออกจากกลางพลุแล้วจางหาย", "", "perf-ray"],
+    ],
+  },
+  {
+    id: "sb1",
+    title: "หน้าพัก · คอกพระกุมาร",
+    note: "ฉากแรกของ Collections",
+    metaHead: "หมายเหตุ",
+    rows: [
+      ["sb1:heading", "ชื่องานค่อยๆ ลอยขึ้น", "ชื่อโบสถ์ คำอวยพร และวันที่ค่อยๆ ลอยขึ้นเมื่อฉากเปิด", "ใช้ทุกฉากหน้าพัก", "sb-rise"],
+      ["sb1:ornaments", "ของประดับแขวนแกว่ง", "ของประดับ 13 ชิ้นที่แขวนด้านบนแกว่งไปมาช้าๆ", "", "sb-sway"],
+      ["sb1:lantern", "ตะเกียงแขวน เปลวไฟไหว", "เปลวไฟในตะเกียงที่แขวนไหว และแสงตะเกียงสว่างขึ้นลง", "", "sb-flicker, sb-glow"],
+      ["sb1:nose", "จมูกเรนเดียร์เรืองแสง", "จมูกแดงของเรนเดียร์ที่แขวนสว่างขึ้นลง", "", "sb-glow"],
+      ["sb1:sparkle", "ประกายดาวสีทอง", "ประกายสี่แฉกสีทอง 7 ดวงบนฟ้ากะพริบ", "", "sb-twinkle"],
+      ["sb1:stablestar", "ดาวบนหลังคาคอก", "ดาวเหนือหลังคาคอกกะพริบ", "", "sb-twinkle"],
+      ["sb1:manger", "แสงจากรางหญ้า", "แสงในคอกและรัศมีรอบพระกุมารสว่างขึ้นลง", "", "sb-glow"],
+      ["sb1:lamb", "ลูกแกะหายใจ พยักหน้า กระดิกหู กะพริบตา", "ลูกแกะหน้าคอกหายใจ พยักหน้าเป็นพักๆ กระดิกหู และกะพริบตา", "", "sb-breathe, sb-nod, sb-ear, sb-lamb-blink"],
+      ["sb1:treelights", "ไฟต้นคริสต์มาสกะพริบ", "ไฟบนต้นใหญ่กะพริบสลับกัน ต้นด้านหลังกะพริบเบากว่า", "", "sb-blink, sb-far-blink"],
+      ["sb1:treestar", "ดาวยอดต้นคริสต์มาส", "ดาวยอดต้นกะพริบ", "", "sb-twinkle"],
+    ],
+  },
+  {
+    id: "sb2",
+    title: "หน้าพัก · คอกพระกุมาร · ยามค่ำ",
+    note: "ฉากแรกทุกชิ้นพร้อมแอนิเมชันเดิมทั้งหมดในตารางก่อนหน้า บวกกับรายการนี้ แสงเงากลางคืนเป็นภาพนิ่ง ไม่ขยับ",
+    metaHead: "หมายเหตุ",
+    rows: [
+      ["sb2:stars", "ดาวระยิบระยับ", "ดาวสีขาว 64 ดวงบนท้องฟ้ากลางคืนกะพริบ", "", "sb-twinkle"],
+      ["sb2:shoot", "ดาวตก", "ดาวตกผ่านฟ้าเป็นครั้งคราว (ทุก 11 วินาที)", "", "sbn-shoot"],
+      ["sb2:mangerspill", "แสงรางหญ้าส่องออกมา", "แสงอุ่นจากรางหญ้าที่ส่องโดนตัวละครและพื้นหน้าคอกสว่างขึ้นลง", "", "sb-glow"],
+      ["sb2:treeglow", "แสงเรืองจากไฟต้นไม้", "แสงนวลจากไฟประดับที่ส่องโดนต้นไม้และกล่องของขวัญสว่างขึ้นลง", "", "sb-glow"],
+    ],
+  },
+  {
+    id: "sb3",
+    title: "หน้าพัก · คอกพระกุมาร · กลางคืน",
+    note: "คอกมืดที่มีแสงจากรางหญ้าและตะเกียง ดาวเบธเลเฮมเหนือหลังคา และทางเดินมีตะเกียง",
+    metaHead: "หมายเหตุ",
+    rows: [
+      ["sb3:stars", "ดาวระยิบระยับ", "ดาวสีขาว 70 ดวงกะพริบ", "", "sb-twinkle"],
+      ["sb3:shoot", "ดาวตก", "ดาวตกผ่านฟ้าเป็นครั้งคราว", "", "sbn-shoot"],
+      ["sb3:star", "ดาวเบธเลเฮมเต้นแสง", "แสงรอบดาวเบธเลเฮมขยายและหดเป็นจังหวะ", "", "sbn-pulse"],
+      ["sb3:beam", "ลำแสงจากดาว", "ลำแสงจากดาวลงมาที่หลังคาคอกสว่างขึ้นลง", "", "sb-glow"],
+      ["sb3:manger", "แสงจากรางหญ้า", "แสงในคอก รัศมีพระกุมาร และแสงที่ส่องโดนตัวละครสว่างขึ้นลง", "", "sb-glow"],
+      ["sb3:lantern", "ตะเกียงในคอก", "เปลวไฟในตะเกียงไหว แสงตะเกียงและแสงที่ส่องโดนวัวสว่างขึ้นลง", "", "sb-flicker, sbs-lantern"],
+      ["sb3:motes", "ฝุ่นเรืองแสงลอยขึ้น", "ฝุ่นเรืองแสง 9 จุดลอยขึ้นช้าๆ ในแสงไฟในคอก", "", "sbs-mote"],
+      ["sb3:floor", "แสงบนพื้นหน้าคอก", "แสงที่ตกบนพื้นหน้าคอกสว่างขึ้นลง", "", "sb-glow"],
+      ["sb3:pathlanterns", "ตะเกียงตามทางเดิน", "ตะเกียง 9 ดวงตามทางเดิน เปลวไฟไหวและแสงรอบตัวสว่างขึ้นลง", "", "sb-flicker, sbs-lantern"],
+    ],
+  },
+  {
+    id: "sb4",
+    title: "หน้าพัก · คืนดาว",
+    note: "ดาวเหนือเมืองเบธเลเฮม โหราจารย์ขี่อูฐข้ามเนิน",
+    metaHead: "หมายเหตุ",
+    rows: [
+      ["sb4:stars", "ดาวระยิบระยับ", "ดาว 54 ดวงกะพริบ", "", "sb-twinkle"],
+      ["sb4:shoot", "ดาวตก", "ดาวตกผ่านฟ้าเป็นครั้งคราว", "", "sbn-shoot"],
+      ["sb4:star", "ดาวเบธเลเฮมเต้นแสง", "แสงรอบดาวขยายและหดเป็นจังหวะ", "", "sbn-pulse"],
+      ["sb4:beam", "ลำแสงจากดาว", "ลำแสงจางๆ จากดาวสว่างขึ้นลง", "", "sb-glow"],
+      ["sb4:windows", "หน้าต่างเมืองกะพริบ", "หน้าต่างบ้านในเมืองเบธเลเฮมสว่างขึ้นลงเหมือนแสงตะเกียง", "", "sbn-flicker"],
+      ["sb4:caravan", "ขบวนอูฐข้ามเนิน", "โหราจารย์ 3 องค์ขี่อูฐข้ามจอจากซ้ายไปขวา 80 วินาทีต่อรอบ", "", "sbn-cross"],
+      ["sb4:walk", "ขาอูฐก้าวเดิน", "ขาอูฐก้าวทีละข้างและตัวอูฐโยกขึ้นลงตามจังหวะก้าว", "", "sbn-thigh, sbn-shin, sbn-pace-bob"],
+      ["sb4:censer", "กระถางกำยานแกว่งและควัน", "กระถางกำยานของแคสปาร์แกว่ง มีควันจางๆ ลอยขึ้น", "", "sbn-swing, sbn-smoke"],
+      ["sb4:cape", "ผ้าคลุมพลิ้ว", "ผ้าคลุมของบัลธาซาร์พลิ้วตามลม", "", "sbn-cape"],
+    ],
+  },
+  {
+    id: "admin",
+    title: "Admin · หน้าต่างและปุ่ม",
+    note: "แอนิเมชันเล็กๆ ของหน้าควบคุม ไม่แสดงบน Presentation ยกเว้นม่านหรี่แสง",
+    metaHead: "อยู่ที่",
+    rows: [
+      ["admin:collections", "แผง Collections เปิด", "แผงเลือกแบบหน้าพักเลื่อนขึ้นและจางเข้าเมื่อกดปุ่ม Collections", "Admin", "sc-open"],
+      ["admin:brightness", "แผงความสว่างเปิด", "แผงปรับความสว่าง Presentation เลื่อนเข้าเมื่อกดปุ่ม", "Admin", "brightness-open"],
+      ["admin:veil", "ม่านหรี่แสงเปลี่ยนนุ่มๆ", "เมื่อปรับความสว่าง ม่านดำบน Presentation ค่อยๆ เข้มหรือจางลง", "Presentation", "transition opacity 0.3s"],
+      ["admin:toast", "ข้อความแจ้งเตือนเลื่อนเข้า", "กล่องข้อความแจ้งเตือนเลื่อนเข้ามาจากขอบจอ", "Admin", "toast-in"],
+    ],
+  },
+];
+
+/* ---------- State ---------- */
+const KEY = "tbc-animation-choices-v1";
+let choices = {};
+try { choices = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { choices = {}; }
+const save = () => localStorage.setItem(KEY, JSON.stringify(choices));
+
+/* ---------- Render ---------- */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const toc = document.getElementById("toc");
+const root = document.getElementById("groups");
+let n = 0;
+for (const g of GROUPS) {
+  toc.insertAdjacentHTML("beforeend", `<a href="#${g.id}">${esc(g.title)} (${g.rows.length})</a>`);
+  const rows = g.rows.map(([key, name, desc, meta, code]) => {
+    n++;
+    return `<tr data-key="${key}">
+      <td class="num">${n}</td>
+      <td class="name">${esc(name)}<code>${esc(code)}</code></td>
+      <td class="desc">${esc(desc)}</td>
+      <td class="meta">${esc(meta)}</td>
+      <td class="choice"><div class="seg" role="radiogroup" aria-label="${esc(name)}">
+        <label><input type="radio" name="${key}" value="keep"><span class="k">เอา</span></label>
+        <label><input type="radio" name="${key}" value="drop"><span class="d">ไม่เอา</span></label>
+      </div></td>
+    </tr>`;
+  }).join("");
+  root.insertAdjacentHTML("beforeend", `<section id="${g.id}">
+    <h2>${esc(g.title)} <small>${g.rows.length} รายการ</small></h2>
+    <p class="note">${esc(g.note)}</p>
+    <div class="group-actions">
+      <button data-all="keep" data-group="${g.id}">เอาทั้งหมวด</button>
+      <button data-all="drop" data-group="${g.id}">ไม่เอาทั้งหมวด</button>
+      <button data-all="" data-group="${g.id}">ล้างหมวดนี้</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>แอนิเมชัน</th><th>ทำอะไร</th><th>${esc(g.metaHead)}</th><th>ตัดสินใจ</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </section>`);
+}
+
+const allRows = () => [...document.querySelectorAll("tr[data-key]")];
+function paint() {
+  let keep = 0, drop = 0;
+  for (const tr of allRows()) {
+    const v = choices[tr.dataset.key] || "";
+    tr.classList.toggle("is-keep", v === "keep");
+    tr.classList.toggle("is-drop", v === "drop");
+    tr.querySelectorAll("input").forEach((i) => (i.checked = i.value === v));
+    if (v === "keep") keep++;
+    if (v === "drop") drop++;
+  }
+  const total = allRows().length;
+  document.getElementById("c-total").textContent = `ทั้งหมด ${total}`;
+  document.getElementById("c-keep").textContent = `เอา ${keep}`;
+  document.getElementById("c-drop").textContent = `ไม่เอา ${drop}`;
+  document.getElementById("c-open").textContent = `ยังไม่เลือก ${total - keep - drop}`;
+  applyFilter();
+}
+function applyFilter() {
+  const f = document.getElementById("filter").value;
+  for (const tr of allRows()) {
+    const v = choices[tr.dataset.key] || "";
+    const show = f === "all" || (f === "open" ? !v : v === f);
+    tr.classList.toggle("hidden", !show);
+  }
+  for (const s of document.querySelectorAll("section")) {
+    s.classList.toggle("hidden", !s.querySelector("tr[data-key]:not(.hidden)"));
+  }
+}
+
+root.addEventListener("change", (e) => {
+  const i = e.target;
+  if (i.type !== "radio") return;
+  choices[i.name] = i.value;
+  save();
+  paint();
+});
+// Clicking the chosen option again clears it.
+root.addEventListener("click", (e) => {
+  const label = e.target.closest(".seg label");
+  if (label) {
+    const i = label.querySelector("input");
+    if (choices[i.name] === i.value) {
+      e.preventDefault();
+      delete choices[i.name];
+      save();
+      paint();
+    }
+    return;
+  }
+  const b = e.target.closest("button[data-group]");
+  if (!b) return;
+  for (const tr of document.querySelectorAll(`#${b.dataset.group} tr[data-key]`)) {
+    if (b.dataset.all) choices[tr.dataset.key] = b.dataset.all;
+    else delete choices[tr.dataset.key];
+  }
+  save();
+  paint();
+});
+document.getElementById("filter").addEventListener("change", applyFilter);
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("ล้างการเลือกทั้งหมด?")) return;
+  choices = {};
+  save();
+  paint();
+});
+
+function summary() {
+  const lines = ["สรุปการเลือกแอนิเมชัน · TBC Christmas Draw", ""];
+  const label = { keep: "เอา", drop: "ไม่เอา", "": "ยังไม่เลือก" };
+  for (const want of ["drop", "keep", ""]) {
+    const picked = [];
+    for (const g of GROUPS) {
+      const items = g.rows.filter(([k]) => (choices[k] || "") === want);
+      if (items.length) picked.push(`[${g.title}]`, ...items.map(([k, name, , , code]) => `- ${name} (${k}; ${code})`));
+    }
+    lines.push(`== ${label[want]} ==`, ...(picked.length ? picked : ["- (ไม่มี)"]), "");
+  }
+  return lines.join("\n");
+}
+const dlg = document.getElementById("dlg");
+document.getElementById("export").addEventListener("click", () => {
+  document.getElementById("out").value = summary();
+  dlg.showModal();
+});
+document.getElementById("close").addEventListener("click", () => dlg.close());
+document.getElementById("copy").addEventListener("click", async () => {
+  const t = document.getElementById("out");
+  try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand("copy"); }
+  document.getElementById("copy").textContent = "คัดลอกแล้ว";
+  setTimeout(() => (document.getElementById("copy").textContent = "คัดลอก"), 1500);
+});
+
+paint();
+</script>
+</body>
+</html>

@@ -1,17 +1,19 @@
 export type Color = "red" | "blue";
 export type Mode = "all" | "members" | "guests";
 export type Counts = Record<Color, number>;
-/* ink: the digits on a card of that colour. Yellow is light enough to read as yellow,
-   so its numbers are dark; every other colour keeps white numbers. */
+/* ink: the digits on a card. Every colour uses the same soft warm white, so the numbers
+   look alike on all cards; each colour is deep enough for that white to read clearly
+   (orange and yellow included). inkFor in the draw show returns the same value. */
+const CARD_INK = "#fff4dc";
 export const bandPalette = {
-  red: { label: "สีแดง", hex: "#a83a50", ink: "#fff" },
-  blue: { label: "สีน้ำเงิน", hex: "#305f9c", ink: "#fff" },
-  green: { label: "สีเขียว", hex: "#327452", ink: "#fff" },
-  purple: { label: "สีม่วง", hex: "#754f93", ink: "#fff" },
-  orange: { label: "สีส้ม", hex: "#a55632", ink: "#fff" },
-  pink: { label: "สีชมพู", hex: "#a04471", ink: "#fff" },
-  yellow: { label: "สีเหลือง", hex: "#e9b824", ink: "#2b2004" },
-  teal: { label: "สีฟ้าอมเขียว", hex: "#206f77", ink: "#fff" },
+  red: { label: "สีแดง", hex: "#a83a50", ink: CARD_INK },
+  blue: { label: "สีน้ำเงิน", hex: "#305f9c", ink: CARD_INK },
+  green: { label: "สีเขียว", hex: "#327452", ink: CARD_INK },
+  purple: { label: "สีม่วง", hex: "#754f93", ink: CARD_INK },
+  orange: { label: "สีส้ม", hex: "#cc5f17", ink: CARD_INK },
+  pink: { label: "สีชมพู", hex: "#a04471", ink: CARD_INK },
+  yellow: { label: "สีเหลือง", hex: "#d6a20a", ink: CARD_INK },
+  teal: { label: "สีฟ้าอมเขียว", hex: "#206f77", ink: CARD_INK },
 } as const;
 export type BandColor = keyof typeof bandPalette;
 export type BandColors = Record<Color, BandColor>;

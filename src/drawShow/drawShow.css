@@ -1261,187 +1261,6 @@
   font: 400 0.9em "Noto Sans Thai";
   color: #5a6b5f;
 }
-/* N7 snowman */
-.draw-fx .snowman {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.2em;
-}
-.draw-fx .sm-body {
-  position: relative;
-  width: 3em;
-  height: 4.6em;
-  flex: none;
-}
-.draw-fx .sb {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #e8eef0 55%, #b9c8cc);
-  box-shadow:
-    inset -0.1em -0.12em 0.2em #0002,
-    0 0.1em 0.2em #0003;
-}
-.draw-fx .sb.b1 {
-  width: 2.2em;
-  height: 2.2em;
-  left: 0.4em;
-  bottom: 0;
-}
-.draw-fx .sb.b2 {
-  width: 1.6em;
-  height: 1.6em;
-  left: 0.7em;
-  bottom: 1.85em;
-}
-.draw-fx .sb.b3 {
-  width: 1.15em;
-  height: 1.15em;
-  left: 0.925em;
-  bottom: 3.25em;
-}
-.draw-fx .btn {
-  position: absolute;
-  left: 50%;
-  width: 0.14em;
-  height: 0.14em;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: #2a2a2a;
-}
-.draw-fx .btn:first-child {
-  top: 0.45em;
-}
-.draw-fx .btn:nth-child(2) {
-  top: 0.85em;
-}
-.draw-fx .eye {
-  position: absolute;
-  top: 0.38em;
-  width: 0.12em;
-  height: 0.12em;
-  border-radius: 50%;
-  background: #222;
-}
-.draw-fx .eye.l {
-  left: 0.33em;
-}
-.draw-fx .eye.r {
-  right: 0.33em;
-}
-.draw-fx .nose {
-  position: absolute;
-  left: 50%;
-  top: 0.52em;
-  width: 0;
-  height: 0;
-  border-left: 0.42em solid #e8742a;
-  border-top: 0.07em solid transparent;
-  border-bottom: 0.07em solid transparent;
-}
-.draw-fx .smile {
-  position: absolute;
-  left: 30%;
-  width: 40%;
-  top: 0.6em;
-  height: 0.22em;
-  border-bottom: 0.05em dotted #333;
-  border-radius: 50%;
-}
-.draw-fx .scarf {
-  position: absolute;
-  left: 0.85em;
-  bottom: 3.17em;
-  width: 1.3em;
-  height: 0.24em;
-  background: #8a6a3e;
-  border-radius: 0.1em;
-}
-.draw-fx .scarf::after {
-  content: "";
-  position: absolute;
-  right: 0.15em;
-  top: 0.15em;
-  width: 0.24em;
-  height: 0.65em;
-  background: #6f5430;
-  border-radius: 0.06em;
-}
-.draw-fx .hat {
-  position: absolute;
-  left: 1.05em;
-  bottom: 4.25em;
-  width: 0.9em;
-  height: 0.72em;
-  background: linear-gradient(#2b2b2b, #111);
-  border-radius: 0.05em;
-}
-.draw-fx .hat::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.08em;
-  height: 0.14em;
-  background: #8a6a3e;
-}
-.draw-fx .hat::after {
-  content: "";
-  position: absolute;
-  left: -0.22em;
-  right: -0.22em;
-  bottom: -0.08em;
-  height: 0.12em;
-  background: #111;
-  border-radius: 0.06em;
-}
-.draw-fx .arm {
-  position: absolute;
-  height: 0.07em;
-  background: #5c3b1c;
-  border-radius: 0.04em;
-}
-.draw-fx .arm.l {
-  width: 0.9em;
-  left: -0.25em;
-  bottom: 2.7em;
-  transform-origin: 100% 50%;
-  transform: rotate(25deg);
-}
-.draw-fx .arm.r {
-  width: 2em;
-  left: 2.25em;
-  bottom: 2.85em;
-  transform-origin: 0 50%;
-  transform: rotate(-38deg);
-}
-.draw-fx .sign {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-bottom: 3.4em;
-  perspective: 600px;
-}
-.draw-fx .sign-board {
-  padding: 0.06em 0.3em;
-  border-radius: 0.1em;
-  background: linear-gradient(#c89a5e, #9b6a36);
-  color: #3b2a10;
-  font-weight: 800;
-  line-height: 1.15;
-  box-shadow: 0 0.08em 0.2em #0006;
-  white-space: nowrap;
-}
-.draw-fx .sign-board.win {
-  background: #f4ecd6;
-  color: #163e33;
-}
-.draw-fx .sign-stick {
-  display: block;
-  width: 0.08em;
-  height: 0.9em;
-  margin-left: 0.7em;
-  background: #6b4423;
-}
 /* The number in the scene: bare cream with a plain shadow, no frame, so no card shows
    before the colour step. The result card copies whatever look a scene gives it. */
 .draw-fx .card.bare {
@@ -1480,20 +1299,6 @@
   position: absolute;
   pointer-events: none;
   z-index: 2;
-}
-.result-card .cx.half {
-  inset: 0;
-  padding: inherit;
-  border-radius: inherit;
-  background: #f4ecd6;
-  color: #163e33;
-  text-align: center;
-  box-shadow: inset 0 0 0 0.02em #d8bc83;
-  background-image: repeating-linear-gradient(
-    45deg,
-    #0000 0 0.18em,
-    #d8bc8326 0.18em 0.36em
-  );
 }
 .result-card .scanline {
   left: -4%;
@@ -1574,59 +1379,122 @@
   height: 100%;
   display: block;
 }
-/* N8 cookies */
-.draw-fx .gtray {
-  display: flex;
-  gap: 0.12em;
-  padding: 0.14em 0.2em;
-  background: linear-gradient(#a8b0b4, #737c80);
-  border-radius: 0.06em;
-  box-shadow:
-    0 0.08em 0.2em #0008,
-    inset 0 0 0 0.02em #d6dcdf;
-}
-.draw-fx .gck {
-  width: 1em;
-  height: 1em;
-  border-radius: 50%;
-  position: relative;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 38% 32%, #d9945a, #b06a33 62%, #8a4c1f);
-  box-shadow: inset 0 -0.04em 0.06em #0004;
-}
-.draw-fx .gck::before {
-  content: "";
-  position: absolute;
-  inset: 0.07em;
-  border-radius: 50%;
-  border: 0.025em dashed #fff6e6;
-}
-.draw-fx .gck b {
-  font:
-    800 0.58em/1 Manrope,
-    sans-serif;
-  color: #fffaf0;
-  text-shadow:
-    0 0.04em 0 #d9c7a8,
-    0 0 0.08em #6b3a1580;
-  opacity: 0.22;
-}
-.draw-fx .gck b.on {
-  opacity: 1;
-}
-.draw-fx .gbag {
-  position: absolute;
-  left: 0;
+/* Colour effects: paint can, witch, wind and rain */
+.result-card .ccan {
+  left: 50%;
   top: 0;
-  z-index: 4;
-  filter: drop-shadow(0 4px 6px #0006);
-  pointer-events: none;
+  width: 0.78em;
+  height: 0.84em;
+  filter: drop-shadow(0 0.04em 0.06em #0006);
 }
-.draw-fx .gbag svg {
+.result-card :is(.ccan, .cwitch, .cswirl) svg {
   width: 100%;
   height: 100%;
   display: block;
+}
+.result-card .cpour {
+  opacity: 0;
+  left: 50%;
+  top: -0.08em;
+  width: 0.15em;
+  height: 0.55em;
+  border-radius: 0 0 0.08em 0.08em;
+  background: linear-gradient(
+    90deg,
+    var(--band),
+    color-mix(in srgb, var(--band) 70%, white) 40%,
+    var(--band)
+  );
+  transform-origin: 50% 0;
+}
+.result-card .csplash {
+  left: 50%;
+  top: 0;
+  border-radius: 50%;
+  background: var(--band);
+  box-shadow: inset 0.01em 0.01em 0 #fff5;
+}
+.result-card .cgloss {
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, #fff0 40%, #ffffff59 50%, #fff0 60%) 160%
+    0 / 250% 100% no-repeat;
+}
+.result-card .cwitch {
+  left: 0;
+  top: 0;
+  width: 1.5em;
+  height: 1.1em;
+  filter: drop-shadow(0 0.04em 0.05em #0007);
+}
+.result-card .wspk {
+  left: 0;
+  top: 0;
+  width: 0.055em;
+  height: 0.055em;
+  border-radius: 50%;
+  background: #fff1b8;
+  box-shadow:
+    0 0 0.06em #ffd76e,
+    0 0 0.14em var(--band);
+}
+.result-card .wspk.s {
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  font-size: 0.2em;
+  line-height: 1;
+  color: #fff6c8;
+  text-shadow:
+    0 0 0.3em #ffd76e,
+    0 0 0.6em #ffd76e;
+}
+.result-card .cswirl {
+  left: 50%;
+  top: 50%;
+  width: 3.3em;
+  height: 2em;
+  filter: drop-shadow(0 0 0.03em #fffa);
+}
+.result-card .cflake {
+  left: 50%;
+  top: 50%;
+  width: 0.05em;
+  height: 0.05em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0.04em #fff;
+}
+.result-card .cflake.big {
+  width: 0.08em;
+  height: 0.08em;
+}
+.result-card .crain {
+  top: 0;
+  width: 0.022em;
+  height: 0.3em;
+  border-radius: 0.02em;
+  background: linear-gradient(#dff3ff00, #e8f6ffd9);
+}
+.result-card .cbead {
+  border-radius: 50% 50% 48% 48%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #ffffffe6 0 14%,
+    #ffffff3d 32%,
+    #ffffff12 62%,
+    #ffffff30 100%
+  );
+  box-shadow:
+    inset -0.01em -0.014em 0.02em #00000040,
+    0 0.012em 0.02em #00000033;
+}
+.result-card .cdroplet {
+  width: 0.34em;
+  height: 0.26em;
+  border: 0.014em solid #ffffffa6;
+  border-radius: 50%;
 }
 /* N9 train */
 .draw-fx .trainw {
@@ -1938,6 +1806,18 @@
   position: relative;
   z-index: 1;
 }
+/* String lights along the mantel. */
+.draw-fx .mantel::after {
+  content: "";
+  position: absolute;
+  left: 0.2em;
+  right: 0.2em;
+  top: 0.16em;
+  height: 0.12em;
+  background: radial-gradient(circle, #ffe7a8 0 0.03em, #ffe7a800 0.05em) 0 0 /
+    0.32em 0.12em repeat-x;
+  filter: drop-shadow(0 0 0.04em #ffd76e);
+}
 .draw-fx .stk-row {
   display: flex;
   gap: 0.15em;
@@ -1976,7 +1856,7 @@
   background: #f4ecd6;
   color: #163e33;
   font:
-    800 0.62em/1.1 Manrope,
+    800 0.78em/1.1 Manrope,
     sans-serif;
   padding: 0.05em 0.22em;
   border-radius: 0.12em;
@@ -3072,272 +2952,1159 @@
   transform: rotate(-35deg);
   transform-origin: 0 50%;
 }
-/* N25 baking gingerbread / N26 out of the oven: a cream enamel oven */
-.draw-fx .bkw,
-.draw-fx .owk {
+/* N25 dart into a balloon, seen from behind the thrower */
+.draw-fx .dzw,
+.draw-fx .wmw,
+.draw-fx .spw,
+.draw-fx .sdw,
+.draw-fx .egw {
   position: relative;
 }
-.draw-fx .bk-oven,
-.draw-fx .ow-oven {
-  position: absolute;
-  border-radius: 0.7em;
-  background: linear-gradient(180deg, #f4ecd6, #ddd0b0);
-  box-shadow:
-    inset 0 0 0 0.15em #c9a24f,
-    0 0.4em 1em #0008;
-}
-.draw-fx .bk-oven {
-  inset: 0;
-}
-.draw-fx :is(.bk-oven, .ow-oven) .knob {
-  position: absolute;
-  top: 0.5em;
-  width: 1.1em;
-  height: 1.1em;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f6e2a8, #b08a3e);
-  box-shadow: 0 0.06em 0.1em #0006;
-}
-.draw-fx .bk-oven .knob.a {
-  left: 1.2em;
-}
-.draw-fx .bk-oven .knob.b {
-  left: 2.8em;
-}
-.draw-fx .bk-oven .bar {
-  position: absolute;
-  left: 3em;
-  right: 3em;
-  top: 2.5em;
-  height: 0.35em;
-  border-radius: 0.2em;
-  background: #c9a24f;
-  box-shadow: 0 0.08em 0.1em #0005;
-}
-/* The timer: a dial whose pointer winds back to zero, then rings. */
-.draw-fx .bk-dial {
-  position: absolute;
-  right: 1.2em;
-  top: 0.3em;
-  width: 1.6em;
-  height: 1.6em;
-  border-radius: 50%;
-  background:
-    linear-gradient(#5b4128, #5b4128) 50% 12% / 0.12em 0.6em no-repeat,
-    radial-gradient(circle, #fffaf0 55%, #c9a24f 57%);
-  box-shadow: 0 0.06em 0.1em #0006;
-}
-.draw-fx .bk-ding {
-  position: absolute;
-  right: 0.6em;
-  top: 0.2em;
-  font-size: 1.4em;
-  color: #c9a24f;
-}
-.draw-fx .bk-win {
-  position: absolute;
-  left: 1.4em;
-  right: 1.4em;
-  top: 3.3em;
-  bottom: 1.2em;
-  overflow: hidden;
-  border-radius: 0.7em;
-  background: radial-gradient(
-    ellipse at 50% 60%,
-    #6a3e1c,
-    #3a2210 70%,
-    #24150a
-  );
-  box-shadow:
-    inset 0 0 0 0.25em #3b2a18,
-    inset 0 0 1.4em #000a;
-}
-.draw-fx .bk-coil {
-  position: absolute;
-  left: 0.8em;
-  right: 0.8em;
-  height: 0.22em;
-  border-radius: 0.11em;
-  background: #d9773a;
-  box-shadow: 0 0 0.5em #ff9d4d99;
-}
-.draw-fx .bk-coil.t {
-  top: 0.6em;
-}
-.draw-fx .bk-coil.b {
-  bottom: 0.9em;
-  background: #5b4128;
-  box-shadow: none;
-  height: 0.18em;
-}
-.draw-fx .bk-heat {
+.draw-fx .dz-cam {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(
-    180deg,
-    transparent 0 0.8em,
-    #ffd9a014 0.9em,
-    transparent 1.2em
-  );
+  transform-origin: 10em 4.9em;
 }
-.draw-fx .bk-hold {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 52%;
-  height: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.draw-fx .bk-dough {
-  display: inline-block;
-  font:
-    800 1em/1.1 Manrope,
-    sans-serif;
-  text-shadow: 0 0.05em 0 #6b3a18;
-}
-/* Baked: a white icing line around each gingerbread digit. */
-/* Drawn as shadows, not a stroke, so the zoom carries the icing over. */
-.draw-fx .bk-dough.iced {
-  text-shadow:
-    0.022em 0 #fff6e8,
-    -0.022em 0 #fff6e8,
-    0 0.022em #fff6e8,
-    0 -0.022em #fff6e8,
-    0 0.06em 0.02em #3b2a18;
-}
-.draw-fx .bk-shine {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 30%,
-    #ffffff18 34% 40%,
-    transparent 44%
-  );
-}
-.draw-fx .ow-oven {
-  left: 3em;
-  top: 0;
-  width: 12em;
-  height: 8.6em;
-  perspective: 20em;
-}
-.draw-fx .ow-oven .knob.a {
-  left: 1.2em;
-}
-.draw-fx .ow-oven .knob.b {
-  left: 2.8em;
-}
-.draw-fx .ow-oven .knob.c {
-  right: 1.2em;
-}
-.draw-fx .ow-cav,
-.draw-fx .ow-door {
+.draw-fx .dz-spot {
   position: absolute;
   left: 1em;
-  right: 1em;
-  top: 2.2em;
-  bottom: 0.8em;
-  border-radius: 0.5em;
-}
-.draw-fx .ow-cav {
+  top: -3em;
+  width: 18em;
+  height: 16em;
+  border-radius: 50%;
   background: radial-gradient(
-    ellipse at 50% 70%,
-    #8a4f22,
-    #3a2210 70%,
-    #1c1008
+    closest-side,
+    #ffe9b030,
+    #ffe9b010 60%,
+    #ffe9b000
   );
 }
-.draw-fx .ow-door {
-  transform-origin: 50% 100%;
-  background: linear-gradient(180deg, #efe6cf, #d8cba9);
-  box-shadow: inset 0 0 0 0.12em #c9a24f;
-}
-.draw-fx .ow-door i {
+.draw-fx .dz-bal,
+.draw-fx .dz-str,
+.draw-fx .dz-arm,
+.draw-fx .dz-dart {
   position: absolute;
-  inset: 1em 1.2em 0.9em;
-  border-radius: 0.4em;
-  background: linear-gradient(135deg, #3a2210, #1c1008);
-  box-shadow: inset 0 0 0 0.15em #3b2a18;
 }
-.draw-fx .ow-hold {
+.draw-fx
+  :is(
+    .dz-bal,
+    .dz-str,
+    .dz-arm,
+    .dz-dart,
+    .wm-mole,
+    .wm-mallet,
+    .sd-hand,
+    .eg-part,
+    .eg-cup,
+    .eg-spoon
+  )
+  svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.draw-fx .dz-bal {
+  left: 7.4em;
+  top: 1.6em;
+  width: 5.2em;
+  height: 6.93em;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0.3em 0.4em #0006);
+}
+.draw-fx .dz-str {
+  left: 9.75em;
+  top: 8.45em;
+  width: 0.5em;
+  height: 3.4em;
+  transform-origin: 50% 0;
+}
+.draw-fx .dz-hold {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.draw-fx .dz-arm {
+  left: 13em;
+  top: 7.4em;
+  width: 7em;
+  height: 7em;
+  transform-origin: 100% 100%;
+  filter: drop-shadow(0 0.2em 0.4em #0008);
+}
+.draw-fx .dz-body {
+  position: absolute;
+  left: 6em;
+  top: 10em;
+  width: 14em;
+  height: 11.7em;
+  transform-origin: 50% 100%;
+  filter: blur(0.04em) drop-shadow(0 -0.1em 0.5em #0006);
+}
+.draw-fx .dz-body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.draw-fx .dz-dart {
+  left: 0;
+  top: 0;
+  width: 4em;
+  height: 1em;
+  transform-origin: 3.93em 0.5em;
+  filter: drop-shadow(0 0.12em 0.12em #0007);
+}
+.draw-fx .dz-dart.ghost {
+  filter: blur(0.06em);
+}
+.draw-fx .dz-flash,
+.draw-fx .dz-ring {
+  position: absolute;
+  left: 10em;
+  top: 4.9em;
+  border-radius: 50%;
+  opacity: 0;
+}
+.draw-fx .dz-flash {
+  width: 6em;
+  height: 6em;
+  margin: -3em 0 0 -3em;
+  background: radial-gradient(closest-side, #fffaf0, #ffe7a8cc 35%, #ffe7a800);
+}
+.draw-fx .dz-ring {
+  width: 4em;
+  height: 4em;
+  margin: -2em 0 0 -2em;
+  border: 0.12em solid #fff3d0;
+}
+.draw-fx .dz-shred {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* N26 whack-a-mole on a snowy board */
+.draw-fx .wm-board {
+  position: absolute;
+  left: 1em;
+  top: 4.4em;
+  width: 18em;
+  height: 7.4em;
+  border: 0.35em solid #7a5530;
+  border-radius: 1.2em;
+  background: linear-gradient(#f3f7f5, #d4e2dc);
+  box-shadow:
+    0 0.5em 1em #0008,
+    inset 0 -0.45em 0 #b9cbc4;
+  box-sizing: border-box;
+}
+.draw-fx .wm-hole {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.draw-fx .wm-pit {
+  position: absolute;
+  left: -1.9em;
+  top: -0.6em;
+  width: 3.8em;
+  height: 1.2em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, #0f0904, #2e1f12 75%);
+}
+.draw-fx .wm-clip {
+  position: absolute;
+  left: -1.8em;
+  top: -3.6em;
+  width: 3.6em;
+  height: 3.6em;
+  overflow: hidden;
+}
+.draw-fx .wm-mole {
+  position: absolute;
+  left: 0.3em;
+  bottom: -0.25em;
+  width: 3em;
+  height: 3.2em;
+  transform: translateY(110%);
+  transform-origin: 50% 100%;
+}
+.draw-fx .wm-mole .wm-x,
+.draw-fx .wm-mole.hit .wm-eyes {
+  display: none;
+}
+.draw-fx .wm-mole.hit .wm-x {
+  display: inline;
+}
+.draw-fx .wm-rim {
+  position: absolute;
+  left: -2.05em;
+  top: -0.05em;
+  width: 4.1em;
+  height: 0.75em;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: #eaf1ee;
+  box-shadow: inset 0 0.12em 0.1em #9fb3ab;
+}
+.draw-fx .wm-dg {
+  position: absolute;
+  transform: translate(-50%, -100%);
+}
+.draw-fx .card.bare.ink.wm-dg {
+  padding: 0 0.12em;
+  text-shadow: 0 0.04em 0 #ffffff;
+}
+.draw-fx .wm-mallet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.6em;
+  height: 5.85em;
+  transform-origin: 1.3em 5.85em;
+  filter: drop-shadow(0 0.25em 0.3em #0007);
+}
+.draw-fx .wm-puff {
+  position: absolute;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffffee, #ffffff00);
+}
+.draw-fx .wm-star {
+  position: absolute;
+  font-style: normal;
+  font-size: 0.9em;
+  color: #ffe7a8;
+  text-shadow: 0 0 0.3em #ffd76e;
+}
+/* N27 rubber stamp on Christmas paper */
+.draw-fx .sp-paper {
+  position: absolute;
+  left: 2.4em;
+  top: 2.6em;
+  width: 15.2em;
+  height: 9.4em;
+  background: #f6efdc;
+  border-radius: 0.2em;
+  box-shadow: 0 0.4em 1.1em #0008;
+}
+.draw-fx .sp-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0.5em;
+  border: 0.08em dashed #c9b48a;
+  border-radius: 0.15em;
+}
+.draw-fx .sp-title {
   position: absolute;
   left: 0;
   right: 0;
-  top: 8.4em;
-  height: 0;
+  top: 0.55em;
+  text-align: center;
+  font:
+    600 1.4em "Dancing Script",
+    cursive;
+  color: #8e6a2b;
+}
+.draw-fx .sp-frame {
+  position: absolute;
   display: flex;
-  justify-content: center;
   align-items: center;
+  gap: 0.25em;
+  padding: 0.1em 0.45em;
+  border: 0.13em solid #163e33;
+  border-radius: 0.4em;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  opacity: 0;
 }
-.draw-fx .ow-tray {
-  position: relative;
-  display: flex;
-  gap: 0.1em;
-  padding: 0.15em 0.3em;
-  border-radius: 0.12em;
-  background: linear-gradient(180deg, #8f969a, #5f676b);
+.draw-fx .sp-star {
+  font-style: normal;
+  font-size: 0.8em;
+  color: #163e33;
+}
+.draw-fx .card.bare.ink.sp-ink {
+  padding: 0 0.08em;
+  opacity: 0.94;
+}
+.draw-fx .sp-pad {
+  position: absolute;
+  border-radius: 0.3em;
+  background: linear-gradient(#a8823d, #6b5020);
   box-shadow:
-    inset 0 0 0 0.04em #c4cacd,
-    0 0.08em 0.15em #0008;
+    0 0.3em 0.5em #0007,
+    inset 0 0.08em 0 #e7c77a;
 }
-.draw-fx .ow-man {
+.draw-fx .sp-pad::before {
+  content: "";
+  position: absolute;
+  inset: 0.2em 0.25em;
+  border-radius: 0.15em;
+  background: radial-gradient(ellipse at 40% 35%, #3a5a50, #142420 70%);
+}
+.draw-fx .sp-stamp {
+  --sq: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  filter: drop-shadow(0 0.25em 0.35em #0008);
+}
+.draw-fx .sp-stamp > i {
+  position: absolute;
+  font-style: normal;
+}
+.draw-fx .sp-stamp > i:not(.sp-rubber) {
+  transform: translateY(calc(var(--sq) * 0.16em));
+}
+.draw-fx .sp-rubber {
+  bottom: 0;
+  left: calc(var(--w) / -2);
+  width: var(--w);
+  height: 0.42em;
+  border-radius: 0.08em;
+  background: linear-gradient(#3a302a, #1e1915);
+  transform: scaleY(calc(1 - var(--sq) * 0.4));
+  transform-origin: 50% 100%;
+}
+.draw-fx .sp-rubber.inked {
+  background: linear-gradient(#3d6457, #163e33 60%, #0e2620);
+}
+.draw-fx .sp-block {
+  bottom: 0.4em;
+  left: calc(var(--w) / -2 - 0.2em);
+  width: calc(var(--w) + 0.4em);
+  height: var(--h);
+  display: grid;
+  place-items: center;
+  border-radius: 0.25em;
+  background: linear-gradient(
+    90deg,
+    #8a5d34,
+    #b8865a 30%,
+    #a87a4a 70%,
+    #7a5530
+  );
+  box-shadow:
+    inset 0 0.15em 0 #d6a874,
+    inset 0 -0.2em 0 #6b4423;
+}
+.draw-fx .sp-block b {
+  font: 700 0.6em "Noto Sans Thai";
+  letter-spacing: 0.15em;
+  color: #f1d79a;
+  opacity: 0.85;
+}
+.draw-fx .sp-neck {
+  bottom: calc(var(--h) + 0.35em);
+  left: -0.55em;
+  width: 1.1em;
+  height: 1.5em;
+  background: linear-gradient(90deg, #6b4423, #a87a4a 45%, #6b4423);
+}
+.draw-fx .sp-knob {
+  bottom: calc(var(--h) + 1.7em);
+  left: -1.15em;
+  width: 2.3em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e6c48f, #a87a4a 55%, #6b4423);
+}
+/* N28 golden sand brushed off dark paper */
+.draw-fx .sd-paper {
+  position: absolute;
+  left: 1.5em;
+  top: 1.6em;
+  width: 17em;
+  height: 9.6em;
+  border-radius: 0.3em;
+  background: radial-gradient(ellipse at 50% 40%, #1f4d3c, #12332a);
+  box-shadow:
+    0 0.4em 1em #0008,
+    inset 0 0 0 0.12em #c9a24f80;
+}
+.draw-fx .sd-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5em;
+  height: 7.5em;
+  opacity: 0;
+  filter: drop-shadow(0 0.3em 0.4em #0007);
+}
+/* N29 cracking an egg in an egg cup */
+.draw-fx .eg-spot {
+  position: absolute;
+  left: -1em;
+  top: -1em;
+  width: 16em;
+  height: 14em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffe9b02a, #ffe9b000);
+}
+.draw-fx .eg-box {
+  position: absolute;
+  left: 4em;
+  top: 2.4em;
+  width: 6em;
+  height: 7.92em;
+  transform-origin: 50% 100%;
+}
+.draw-fx .eg-part {
+  position: absolute;
+  inset: 0;
+}
+.draw-fx .eg-part:first-of-type {
+  filter: drop-shadow(0 0.25em 0.35em #0006);
+}
+.draw-fx .eg-rim {
+  opacity: 0;
+}
+.draw-fx .eg-cap {
+  transform-origin: 80% 40%;
+}
+.draw-fx .eg-hollow {
+  position: absolute;
+  left: 0.7em;
+  top: 2em;
+  width: 4.6em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 70%, #b9a170, #8f7849 75%);
+}
+.draw-fx .eg-burst {
+  position: absolute;
+  left: 3em;
+  top: 2.4em;
+  width: 7em;
+  height: 7em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff6dd, #ffe7a899 40%, #ffe7a800);
+  opacity: 0;
+}
+.draw-fx .eg-hold {
+  position: absolute;
+  left: 3em;
+  top: 0.45em;
+  transform: translate(-50%, -50%);
+}
+.draw-fx .eg-cup {
+  position: absolute;
+  left: 4.4em;
+  top: 9em;
+  width: 5.2em;
+  height: 3.95em;
+  filter: drop-shadow(0 0.3em 0.4em #0007);
+}
+.draw-fx .eg-spoon {
+  position: absolute;
+  width: 7em;
+  height: 1.6em;
+  transform-origin: 6.8em 0.55em;
+  filter: drop-shadow(0 0.15em 0.2em #0007);
+}
+.draw-fx .eg-flake {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: #fbf4e2;
+  border: 0.02em solid #d2bf95;
+  clip-path: polygon(0 30%, 60% 0, 100% 50%, 40% 100%);
+}
+/* N30 sparkler */
+.draw-fx .spk-dim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 55%, #020a08b3, #010504e6 75%);
+}
+.draw-fx .spk-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.draw-fx .spk-lines svg {
+  display: block;
+  overflow: visible;
+}
+.draw-fx .spk-lines path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.draw-fx .card.bare.spk-card {
+  color: #fff8e6;
+  text-shadow:
+    0 0 0.05em #ffe2a0,
+    0 0 0.22em #ff9d2e99;
+}
+/* N31 instant camera */
+.draw-fx .plw {
   position: relative;
-  width: 1em;
-  height: 1.333em;
 }
-.draw-fx .ow-man svg,
-.draw-fx .ow-mitt svg {
+.draw-fx .pl-cam {
+  position: absolute;
+  left: 3em;
+  top: -0.8em;
+  width: 10em;
+  height: 7.5em;
+  z-index: 2;
+}
+.draw-fx .pl-cam svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 0.25em 0.4em #0007);
+}
+.draw-fx .pl-btn {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.draw-fx .pl-clip {
+  position: absolute;
+  left: 3.8em;
+  top: 1.5em;
+  width: 8.4em;
+  height: 10em;
+  overflow: hidden;
+  transform-origin: 50% 0;
+  transform: translateY(4.45em) scale(0.6);
+}
+.draw-fx .pl-photo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #fdfbf5, #efe9dc);
+  border-radius: 0.08em;
+  box-shadow:
+    0 0.3em 0.7em #0006,
+    inset 0 0 0 0.02em #d9d0bd;
+  overflow: hidden;
+}
+.draw-fx .pl-img {
+  position: absolute;
+  left: 0.5em;
+  top: 0.5em;
+  width: 7.4em;
+  height: 7.4em;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 18% 22%, #ffd27acc 0 0.22em, #ffd27a00 0.5em),
+    radial-gradient(circle at 78% 16%, #ff8a6b99 0 0.28em, #ff8a6b00 0.6em),
+    radial-gradient(circle at 86% 64%, #ffe7a8aa 0 0.2em, #ffe7a800 0.48em),
+    radial-gradient(circle at 12% 74%, #9be0b888 0 0.24em, #9be0b800 0.55em),
+    radial-gradient(circle at 48% 90%, #ffd27a88 0 0.18em, #ffd27a00 0.45em),
+    radial-gradient(circle at 60% 40%, #2c6a55 0, #123329 70%, #0b1f19);
+  box-shadow: inset 0 0 0.6em #0008;
+}
+.draw-fx .pl-bokeh {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 34% 12%, #fff1c466 0 0.12em, #fff1c400 0.3em),
+    radial-gradient(circle at 66% 82%, #ff9d8a55 0 0.14em, #ff9d8a00 0.34em),
+    radial-gradient(circle at 92% 36%, #fff1c455 0 0.1em, #fff1c400 0.26em);
+}
+.draw-fx .pl-img .card {
+  position: relative;
+  text-shadow:
+    0 0.03em 0.08em #0009,
+    0 0 0.3em #ffd27a55;
+}
+.draw-fx .pl-dev {
+  position: absolute;
+  inset: 0;
+  background: #3f4d56;
+}
+.draw-fx .pl-sheen {
+  position: absolute;
+  inset: -10% 30%;
+  opacity: 0;
+  background: linear-gradient(90deg, #fff0, #ffffff59, #fff0);
+  pointer-events: none;
+}
+.draw-fx .pl-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.5em;
+  text-align: center;
+  font:
+    600 0.95em "Dancing Script",
+    cursive;
+  color: #33507a;
+}
+.draw-fx .pl-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 30%,
+    #fffef8,
+    #fff8e8cc 60%,
+    #fff3d899
+  );
+  pointer-events: none;
+}
+/* N32 paper plane */
+.draw-fx .ppw {
+  position: relative;
+}
+.draw-fx .ppw > canvas {
+  pointer-events: none;
+}
+.draw-fx .pp-plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9em;
+  height: 6.1875em;
+  font-size: 1.25em;
+  transform-origin: 50% 50%;
+}
+.draw-fx .pp-plane svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0.18em 0.25em #0006);
+}
+.draw-fx .pp-note {
+  position: absolute;
+  left: 0.5625em;
+  top: 0.28125em;
+  width: 7.875em;
+  height: 5.625em;
+  opacity: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.06em;
+  background:
+    linear-gradient(
+      #0000 calc(50% - 0.02em),
+      #cdbf9c66 50%,
+      #0000 calc(50% + 0.03em)
+    ),
+    linear-gradient(
+        90deg,
+        #0000 calc(50% - 0.02em),
+        #d9cdb066 50%,
+        #0000 calc(50% + 0.03em)
+      )
+      0 100% / 100% 50% no-repeat,
+    linear-gradient(160deg, #fdf9ef, #f2e9d6);
+  box-shadow: 0 0.18em 0.4em #0006;
+}
+.draw-fx .pp-hi {
+  margin: 0 0 0.05em;
+  font:
+    600 0.62em "Dancing Script",
+    cursive;
+  color: #a8322e;
+}
+/* N33 proclamation scroll */
+.draw-fx .scw {
+  position: relative;
+}
+.draw-fx .sc-all {
+  position: absolute;
+  inset: 0;
+  transform: translateY(4.4em);
+}
+.draw-fx .sc-rod,
+.draw-fx .sc-roll {
+  position: absolute;
+  left: 4.2em;
+  width: 11.6em;
+  border-radius: 0.5em;
+}
+.draw-fx .sc-rod {
+  top: 1em;
+  height: 0.72em;
+  background: linear-gradient(#a86e3c, #6e4320 55%, #4c2c13);
+  box-shadow: 0 0.12em 0.2em #0006;
+  z-index: 2;
+}
+.draw-fx .sc-rod::before,
+.draw-fx .sc-rod::after,
+.draw-fx .sc-roll::before,
+.draw-fx .sc-roll::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0.62em;
+  height: 0.62em;
+  margin-top: -0.31em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1c4, #c9a24f 45%, #7a5a24);
+}
+.draw-fx .sc-rod::before,
+.draw-fx .sc-roll::before {
+  left: -0.42em;
+}
+.draw-fx .sc-rod::after,
+.draw-fx .sc-roll::after {
+  right: -0.42em;
+}
+.draw-fx .sc-paper {
+  position: absolute;
+  left: 4.5em;
+  top: 1.35em;
+  width: 11em;
+  height: 9.6em;
+  clip-path: inset(0 0 9.6em 0);
+  background:
+    radial-gradient(ellipse at 50% 45%, #0000 55%, #b08a4a33),
+    linear-gradient(
+      90deg,
+      #d9c08a,
+      #f5e7c4 8%,
+      #f8ecd0 50%,
+      #f5e7c4 92%,
+      #d9c08a
+    );
+  box-shadow: 0 0.3em 0.6em #0005;
+}
+.draw-fx .sc-in {
+  position: absolute;
+  inset: 0.9em 0.6em 0.6em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.draw-fx .sc-t {
+  margin: 0;
+  font:
+    600 1.15em "Dancing Script",
+    cursive;
+  color: #8a2a23;
+}
+.draw-fx .sc-rule {
+  display: block;
+  width: 7em;
+  height: 0.06em;
+  background: linear-gradient(90deg, #c9a24f00, #c9a24f, #c9a24f00);
+}
+.draw-fx .sc-s {
+  margin: 0;
+  font-size: 0.6em;
+  letter-spacing: 0.4em;
+  color: #b08a3e;
+}
+.draw-fx .sc-in .card.bare.ink {
+  color: #2a2014;
+  text-shadow: 0 0.01em 0 #fff6;
+}
+.draw-fx .sc-roll {
+  left: 4.3em;
+  width: 11.4em;
+  z-index: 2;
+  background:
+    linear-gradient(#0000, #fff4 25%, #0000 45%, #0003 80%, #0005),
+    repeating-linear-gradient(
+      #efdcae 0 0.22em,
+      #e2c991 0.22em 0.27em,
+      #f3e3bd 0.27em 0.5em
+    ),
+    #f1e0b6;
+  box-shadow:
+    0 0.18em 0.3em #0006,
+    inset 0.35em 0 0.3em -0.2em #9c7a4255,
+    inset -0.35em 0 0.3em -0.2em #9c7a4255;
+}
+.draw-fx .sc-shade {
+  position: absolute;
+  left: 4.5em;
+  width: 11em;
+  height: 0.7em;
+  background: linear-gradient(#0000, #6b4a2b40);
+  opacity: 0;
+  z-index: 1;
+}
+.draw-fx .sc-rib {
+  position: absolute;
+  left: 10em;
+  top: 0.55em;
+  width: 0.7em;
+  height: 1.85em;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #8e1f1d, #c8312f 40%, #a3201d);
+  box-shadow: 0 0.05em 0.1em #0005;
+  z-index: 3;
+}
+.draw-fx .sc-seal {
+  position: absolute;
+  left: 9.15em;
+  top: 0.6em;
+  width: 1.7em;
+  height: 1.7em;
+  z-index: 4;
+}
+.draw-fx .sc-half {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0.06em 0.08em #0007);
+}
+.draw-fx .sc-half svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.draw-fx .sc-half.l {
+  clip-path: polygon(
+    0 0,
+    53% 0,
+    46% 22%,
+    56% 41%,
+    44% 60%,
+    54% 79%,
+    47% 100%,
+    0 100%
+  );
+}
+.draw-fx .sc-half.r {
+  clip-path: polygon(
+    53% 0,
+    100% 0,
+    100% 100%,
+    47% 100%,
+    54% 79%,
+    44% 60%,
+    56% 41%,
+    46% 22%
+  );
+}
+.draw-fx .sc-crumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.16em;
+  height: 0.12em;
+  background: #a3201d;
+  border-radius: 0.03em;
+  z-index: 4;
+}
+/* N34 jack-in-the-box */
+.draw-fx .jbw {
+  position: relative;
+}
+.draw-fx .jb-all,
+.draw-fx .jb-box {
+  position: absolute;
+  inset: 0;
+}
+.draw-fx .jb-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 0.25em 0.35em #0007);
+}
+.draw-fx .jb-clip {
+  position: absolute;
+  left: -2em;
+  right: -2em;
+  top: -3em;
+  height: 11.4em;
+  overflow: hidden;
+}
+.draw-fx .jb-spr {
+  position: absolute;
+  left: 2em;
+  top: 3em;
+  width: 16em;
+  height: 8.4em;
+}
+.draw-fx .jb-spr svg {
   width: 100%;
   height: 100%;
   display: block;
   overflow: visible;
 }
-/* Icing on the gingerbread's belly; the tight brown box matches the body, so the zoom keeps it. */
-.draw-fx .ow-man b {
+.draw-fx .jb-sign {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 1.1em;
-  width: fit-content;
-  margin: 0 auto;
-  background: #b5733a;
-  text-align: center;
-  font:
-    800 0.46em/1 Manrope,
-    sans-serif;
-  color: #fff6e8;
-  text-shadow: 0 0.04em 0 #6b3a18;
+  left: 10.65em;
+  margin-top: 3em;
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  padding: 0.35em 0.5em 0.3em;
+  background: linear-gradient(#fbf5e6, #efe3c6);
+  border-radius: 0.3em;
+  box-shadow:
+    0 0.2em 0.45em #0006,
+    inset 0 0 0 0.07em #c9a24f,
+    inset 0 0 0 0.16em #fbf5e6,
+    inset 0 0 0 0.2em #e7c77a;
 }
-.draw-fx .ow-mitt {
+.draw-fx .jb-bow {
   position: absolute;
-  right: -0.55em;
-  top: 0.15em;
-  width: 0.75em;
-  height: 0.9em;
-  transform: rotate(-12deg);
-  filter: drop-shadow(0 0.05em 0.06em #0007);
+  left: 50%;
+  top: -0.7em;
+  width: 2em;
+  height: 1em;
+  transform: translateX(-50%);
 }
-.draw-fx .ow-cloud {
-  position: absolute;
-  width: 17em;
-  height: 7em;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    #fffaf0f2,
-    #fffaf0b0 55%,
-    #fffaf000
-  );
-  filter: blur(0.3em);
-  opacity: 0;
+.draw-fx .jb-bow svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
-.draw-fx .ow-puff {
+.draw-fx .jb-sign .card {
+  position: relative;
+}
+.draw-fx .jb-note {
   position: absolute;
   left: 0;
   top: 0;
+  font: 700 0.9em/1 serif;
+  color: #e7c77a;
+  font-style: normal;
+  text-shadow: 0 0.05em 0.1em #0006;
+}
+.draw-fx .jb-bit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.22em;
+  height: 0.13em;
+  border-radius: 0.03em;
+}
+/* N35 watercolour */
+.draw-fx .ikw {
+  position: relative;
+}
+.draw-fx .ik-paper {
+  position: absolute;
+  left: 2em;
+  top: 1.2em;
+  width: 16em;
+  height: 9.6em;
+  border-radius: 0.15em;
+  background:
+    radial-gradient(ellipse at 50% 40%, #0000 60%, #c9b99018),
+    repeating-radial-gradient(
+      circle at 30% 40%,
+      #0000 0 0.05em,
+      #b8a67a0d 0.06em 0.08em
+    ),
+    linear-gradient(170deg, #fdfaf1, #f4eddc);
+  box-shadow:
+    0 0.3em 0.7em #0006,
+    inset 0 0 0 0.04em #e2d8bf;
+}
+.draw-fx .ik-brush {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.15em;
+  height: 4.9em;
+  transform-origin: 50% 98.8%;
+}
+.draw-fx .ik-brush svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* N36 sky lanterns */
+.draw-fx .lan-dim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 60%, #08141bb3, #03080ce6 80%);
+}
+.draw-fx .lan-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.draw-fx .lan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 60%;
+}
+.draw-fx .lan-glow {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 220%;
+  height: 190%;
+  transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(closest-side, #fffaf0cc, #fffaf000);
+  mix-blend-mode: screen;
+  background: radial-gradient(#ffc87a59, #ffa04a1f 45%, #ffa04a00 70%);
+}
+.draw-fx .lan.far .lan-glow {
+  background: radial-gradient(#ffb85a44, #ff9d2e00 65%);
+}
+.draw-fx .lan-body {
+  position: absolute;
+  inset: 0;
+}
+.draw-fx .lan-body svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.draw-fx .card.bare.lan-dg {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  color: #5c1a0a;
+  text-shadow: 0 0 0.18em #fff1c4aa;
+}
+/* N37 Christmas play curtain */
+.draw-fx .cuw {
+  position: relative;
+}
+.draw-fx .cu-stage {
+  position: absolute;
+  inset: 0.3em 0.3em 0;
+  overflow: hidden;
+  border-radius: 0.2em 0.2em 0 0;
+  background:
+    linear-gradient(#0000 78%, #4a2e1a 78%, #6b4426 80%, #3a2312),
+    radial-gradient(ellipse at 50% 40%, #3b1d17, #160a08 72%);
+}
+.draw-fx .cu-stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  background: repeating-linear-gradient(
+    90deg,
+    #0000 0 2.4em,
+    #0000002e 2.4em 2.46em
+  );
+}
+.draw-fx .cu-star {
+  position: absolute;
+  top: 0;
+  color: #e7c77a;
+  font-style: normal;
+  line-height: 1;
+  padding-top: var(--len);
+  text-shadow: 0 0 0.3em #ffd27a88;
+}
+.draw-fx .cu-star::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0.03em;
+  height: var(--len);
+  background: #c9a24f88;
+}
+.draw-fx .cu-beam {
+  position: absolute;
+  left: 4.2em;
+  top: -0.3em;
+  width: 11em;
+  height: 11em;
+  opacity: 0;
+  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+  background: linear-gradient(#fff6d84d, #fff6d814 85%, #fff6d800);
+}
+.draw-fx .cu-pool {
+  position: absolute;
+  left: 4.5em;
+  top: 8.6em;
+  width: 10.4em;
+  height: 2.4em;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(#fff3d066, #fff3d000 70%);
+}
+.draw-fx .cu-hold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1.6em;
+  bottom: 1.9em;
+  display: grid;
+  place-items: center;
+}
+.draw-fx .card.bare.cu-card {
+  --glow: 0;
+  text-shadow:
+    0 0.03em 0.08em #0009,
+    0 0 calc(0.1em + var(--glow) * 0.3em) #ffd27a88;
+}
+.draw-fx .cu-fl {
+  position: absolute;
+  bottom: 0.1em;
+  width: 0.5em;
+  height: 0.22em;
+  opacity: 0;
+  border-radius: 0.25em 0.25em 0 0;
+  background: #fff1c4;
+  box-shadow:
+    0 0 0.3em 0.1em #ffd27a,
+    0 -0.6em 1.2em 0.2em #ffd27a33;
+}
+.draw-fx .cu-cur {
+  position: absolute;
+  top: 0.3em;
+  width: 10.6em;
+  height: 11.7em;
+  background:
+    linear-gradient(#0008, #0000 22%, #0000 80%, #0006),
+    repeating-linear-gradient(
+      90deg,
+      #6a0f10 0,
+      #a51d1d 0.38em,
+      #d0403a 0.72em,
+      #a51d1d 1.06em,
+      #6a0f10 1.44em
+    );
+  box-shadow: inset 0 -0.35em 0 #c9a24f;
+}
+.draw-fx .cu-cur.l {
+  left: 0;
+  transform-origin: 0 0;
+}
+.draw-fx .cu-cur.r {
+  right: 0;
+  transform-origin: 100% 0;
+}
+.draw-fx .cu-cspot {
+  position: absolute;
+  left: 5.5em;
+  top: 3em;
+  width: 9em;
+  height: 6.5em;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(#fff3d059, #fff3d000 68%);
+}
+.draw-fx .cu-val {
+  position: absolute;
+  left: -0.2em;
+  right: -0.2em;
+  top: 0;
+  height: 1.9em;
+}
+.draw-fx .cu-val svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0.15em 0.2em #0007);
+}
+.draw-fx .cu-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.2em 0.2em 0 0;
+  box-shadow:
+    inset 0 0 0 0.3em #2a1410,
+    inset 0 0 0 0.38em #c9a24f;
+  pointer-events: none;
 }

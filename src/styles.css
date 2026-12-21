@@ -1230,6 +1230,7 @@ td {
   background: var(--band-color, #123a30);
   border: 1px solid #ffffff28;
   color: var(--band-ink, #fff);
+  text-shadow: 0 1px 1px #00000040;
 }
 .winning-number {
   font-size: calc(clamp(64px, 20cqi, 230px) * var(--digit-scale, 1));
@@ -2932,6 +2933,10 @@ td {
   isolation: isolate;
 }
 .result-card :is(.winning-number[data-band], .cl) {
+  /* A soft dark edge keeps the warm white digits clear on the lighter colours. */
+  text-shadow:
+    0 0.025em 0.05em #0000004d,
+    0 0 0.12em #0000001f;
   box-shadow:
     0 12px 28px #061f1a4d,
     inset 0 0 0 0.05em var(--g),
@@ -2964,8 +2969,7 @@ td {
   rotate: 162deg;
 }
 /* Colour layers sit beside the number (not inside it) and match its box. */
-.result-card .cl,
-.result-card .cx.half {
+.result-card .cl {
   padding: var(--card-pad, 0.1em 0.36em 0.13em);
   border: 1px solid transparent;
   font-family: "Manrope", sans-serif;
