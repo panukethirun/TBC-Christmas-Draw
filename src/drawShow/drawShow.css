@@ -358,13 +358,44 @@
   position: relative;
   border-radius: 50%;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, #2a6a55, #123b30 70%);
+  background: radial-gradient(
+    circle at 50% 30%,
+    #2f6f86,
+    #18425a 55%,
+    #0d2638 85%
+  );
   box-shadow:
-    inset 0 0 0 3px #d8bc8366,
-    inset 0 -20px 40px #0006,
-    0 20px 40px #0007;
+    inset 0 0 0 3px #e8d9a866,
+    inset 0 -22px 44px #0007,
+    inset 0 18px 36px #9fd6ff22,
+    0 22px 44px #0008;
   display: grid;
   place-items: center;
+}
+.draw-fx .globe .globe-stars {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #fff9 0 1px, transparent 1.6px) 0 0 / 23px 19px,
+    radial-gradient(circle, #fff6 0 1px, transparent 1.6px) 11px 7px / 31px 27px;
+  -webkit-mask-image: linear-gradient(#000 20%, transparent 62%);
+  mask-image: linear-gradient(#000 20%, transparent 62%);
+  opacity: 0.7;
+}
+.draw-fx .globe .globe-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14%;
+  height: 34%;
+}
+.draw-fx .globe .globe-scene svg,
+.draw-fx .globe .gloss svg,
+.draw-fx .globe-base svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 .draw-fx .globe canvas {
   position: absolute;
@@ -376,9 +407,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 25%, #fff4, transparent 28%),
-    radial-gradient(circle at 70% 85%, #fff1, transparent 30%);
+  background: radial-gradient(circle at 30% 25%, #fff3, transparent 30%);
 }
 .draw-fx .globe .hill {
   position: absolute;
@@ -387,15 +416,62 @@
   bottom: -30%;
   height: 48%;
   border-radius: 50%;
-  background: #e9efe7;
+  background: radial-gradient(
+    ellipse at 40% 20%,
+    #ffffff,
+    #dde7e2 60%,
+    #c3d1cb
+  );
 }
 .draw-fx .globe-base {
-  margin-top: -8%;
-  background: linear-gradient(90deg, #5c3b1c, #9b6a36 45%, #5c3b1c);
-  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
-  border-radius: 6px;
+  margin-top: -9%;
   position: relative;
   z-index: -1;
+  filter: drop-shadow(0 0.6em 1em #0008);
+}
+/* 20 snowballs at the screen */
+.draw-fx .sb-layer {
+  position: absolute;
+  inset: 0;
+}
+.draw-fx .sb-splat,
+.draw-fx .sb-ball,
+.draw-fx .sb-glint {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.draw-fx .sb-splat {
+  filter: drop-shadow(0 0.4em 0.5em #0006);
+}
+.draw-fx .sb-splat svg,
+.draw-fx .sb-ball svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.draw-fx .sb-ball {
+  width: 6em;
+  height: 6em;
+  font-size: min(2.2vw, 3.6vh);
+  filter: drop-shadow(0 0.3em 0.4em #0007);
+}
+.draw-fx .sb-glint {
+  width: 14px;
+  height: 14px;
+  background: #f2fbff;
+  clip-path: polygon(
+    50% 0,
+    60% 40%,
+    100% 50%,
+    60% 60%,
+    50% 100%,
+    40% 60%,
+    0 50%,
+    40% 40%
+  );
+  filter: drop-shadow(0 0 4px #bfe6ff);
 }
 /* 8 torch */
 .draw-fx .torch-card {
@@ -653,8 +729,8 @@
 .draw-fx .tree-wrap svg {
   position: absolute;
   left: 50%;
-  top: 6%;
-  height: 90%;
+  top: 11%;
+  height: 86%;
   translate: -50% 0;
   overflow: visible;
 }
@@ -675,33 +751,61 @@
   font-weight: 800;
   font-size: 1em;
   color: #fff;
+  text-shadow: 0 0.03em 0.06em #0007;
   position: relative;
 }
+/* A glass bauble: deep colour, a soft window highlight and a gold band of dots. */
 .draw-fx .tb::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff0c2, #c9a24f 45%, #6e4f1f);
-  box-shadow: 0 8px 18px #0008;
+  background:
+    radial-gradient(ellipse 22% 14% at 32% 24%, #fffc, transparent),
+    radial-gradient(circle, #f3d98e 0 0.018em, transparent 0.026em) 0 81% /
+      0.1em 0.1em repeat-x,
+    linear-gradient(
+      transparent 76%,
+      #e2bf6a 76% 79%,
+      transparent 79% 84%,
+      #e2bf6a 84% 87%,
+      transparent 87%
+    ),
+    radial-gradient(circle at 36% 30%, #ff8f8f, #c8202b 48%, #6a0c13);
+  box-shadow:
+    0 0.1em 0.22em #0008,
+    inset 0 -0.06em 0.12em #0005;
   z-index: -1;
 }
-.draw-fx .tb:nth-child(even)::before {
-  background: radial-gradient(circle at 35% 30%, #fff1c4, #c9a24f 45%, #6e5420);
+.draw-fx .tb.g::before {
+  background:
+    radial-gradient(ellipse 22% 14% at 32% 24%, #fffc, transparent),
+    radial-gradient(circle, #f3d98e 0 0.018em, transparent 0.026em) 0 81% /
+      0.1em 0.1em repeat-x,
+    linear-gradient(
+      transparent 76%,
+      #e2bf6a 76% 79%,
+      transparent 79% 84%,
+      #e2bf6a 84% 87%,
+      transparent 87%
+    ),
+    radial-gradient(circle at 36% 30%, #8fe3ad, #1f8a52 48%, #0b3f24);
 }
 .draw-fx .tb span {
   font-size: 0.6em;
 }
+/* The gold cap and its little hanging loop. */
 .draw-fx .tb::after {
   content: "";
   position: absolute;
   left: 50%;
-  top: -9%;
-  width: 20%;
-  height: 10%;
+  top: -10%;
+  width: 22%;
+  height: 12%;
   translate: -50% 0;
-  background: #d8bc83;
-  border-radius: 2px;
+  background: linear-gradient(90deg, #9c7a34, #f3d98e 45%, #8a6a2a);
+  border-radius: 0.03em 0.03em 0.01em 0.01em;
+  box-shadow: 0 -0.05em 0 -0.015em #d8bc83;
 }
 .draw-fx .tb.locked {
   filter: drop-shadow(0 0 0.2em #ffd76e);
@@ -1117,7 +1221,8 @@
   box-sizing: border-box;
   border: 0.32em solid transparent;
   background:
-    radial-gradient(circle, #cdb88f 0.045em, transparent 0.07em) 0 0 / 0.62em 0.62em padding-box,
+    radial-gradient(circle, #cdb88f 0.045em, transparent 0.07em) 0 0 / 0.62em
+      0.62em padding-box,
     linear-gradient(160deg, #f3e7cc, #e2d2b0) padding-box,
     repeating-linear-gradient(
         -45deg,
@@ -1130,7 +1235,8 @@
 }
 .draw-fx .env-flap {
   background:
-    radial-gradient(circle, #c9b083 0.05em, transparent 0.075em) 0 0 / 0.62em 0.62em,
+    radial-gradient(circle, #c9b083 0.05em, transparent 0.075em) 0 0 / 0.62em
+      0.62em,
     linear-gradient(#efe2c4, #d8c59c);
 }
 .draw-fx .env-deco {
@@ -1162,7 +1268,12 @@
   height: 1.8em;
   padding: 0.11em;
   box-sizing: border-box;
-  background: radial-gradient(circle, transparent 0.055em, #fbf6e8 0.065em) -0.09em -0.09em / 0.18em 0.18em;
+  background: radial-gradient(
+      circle,
+      transparent 0.055em,
+      #fbf6e8 0.065em
+    ) -0.09em -0.09em /
+    0.18em 0.18em;
   filter: drop-shadow(0 0.02em 0.04em #0004);
   rotate: 4deg;
 }
@@ -1188,7 +1299,9 @@
 }
 .draw-fx .env-stamp small {
   bottom: 0.22em;
-  font: 800 0.3em/1 Manrope, sans-serif;
+  font:
+    800 0.3em/1 Manrope,
+    sans-serif;
 }
 /* the postmark across the stamp */
 .draw-fx .env-pm {
@@ -1825,7 +1938,14 @@
   width: 0.86em;
   height: 0.55em;
   background:
-    linear-gradient(90deg, transparent 0.26em, #e7c77a 0.26em 0.3em, transparent 0.3em 0.56em, #e7c77a 0.56em 0.6em, transparent 0.6em),
+    linear-gradient(
+      90deg,
+      transparent 0.26em,
+      #e7c77a 0.26em 0.3em,
+      transparent 0.3em 0.56em,
+      #e7c77a 0.56em 0.6em,
+      transparent 0.6em
+    ),
     linear-gradient(#d44a44, #a82325 70%, #8a1c1e);
   border-radius: 0 0.27em 0.27em 0;
   box-shadow: inset 0 0 0 0.03em #e7c77a;
@@ -2343,10 +2463,10 @@
 }
 .draw-fx .jar-glass {
   position: absolute;
-  left: 3em;
-  top: 5em;
-  width: 8em;
-  height: 9em;
+  left: 2.8em;
+  top: 1.9em;
+  width: 10.4em;
+  height: 11.7em;
 }
 .draw-fx .jar-glass svg {
   width: 100%;
@@ -2361,32 +2481,36 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 1.25em;
-  height: 0.42em;
-  margin: -0.21em 0 0 -0.625em;
-  border-radius: 0.21em;
-  background: linear-gradient(180deg, #fffaf0, #e8dcbc);
+  width: 1.9em;
+  height: 0.78em;
+  margin: -0.39em 0 0 -0.95em;
+  border-radius: 0.08em;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #fffdf6, #efe6cf);
   box-shadow:
-    inset 0 0 0 0.03em #c9b48a,
-    0 0.04em 0.06em #0004;
+    inset 0 0 0 0.03em #cdbb92,
+    0 0.05em 0.08em #0005;
 }
 .draw-fx .jar-slip.g {
-  background: linear-gradient(180deg, #f7e3a6, #d8bc83);
+  background: linear-gradient(180deg, #ffffff, #e4e9e6);
 }
-.draw-fx .jar-slip::after {
-  content: "";
-  position: absolute;
-  left: 44%;
-  width: 12%;
-  top: 0;
-  bottom: 0;
-  background: #c9a24f;
+.draw-fx .jar-slip.m {
+  background: linear-gradient(180deg, #eef7ef, #d3e6d6);
+}
+.draw-fx .jar-slip b {
+  font-size: 0.52em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #24382f;
+  font-variant-numeric: tabular-nums;
 }
 .draw-fx .jar-slip.held {
   left: 50%;
   top: auto;
   bottom: 0.1em;
-  margin: 0 0 0 -0.625em;
+  margin: 0 0 0 -0.95em;
   transform: rotate(8deg);
   opacity: 0;
 }
@@ -2394,23 +2518,40 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 2.4em;
-  height: 30em;
+  width: 2.8em;
+  height: 10em;
+  /* A short forearm that fades out above the jar instead of running off the stage. */
+  -webkit-mask-image: linear-gradient(transparent, #000 38%);
+  mask-image: linear-gradient(transparent, #000 38%);
 }
 .draw-fx .jar-arm .sleeve {
   position: absolute;
-  left: 0.3em;
-  right: 0.3em;
+  left: 0.32em;
+  right: 0.32em;
   top: 0;
-  bottom: 3em;
-  background: linear-gradient(90deg, #1f4d3b, #2f6b52 45%, #1f4d3b);
+  bottom: 3.6em;
+  border-radius: 0 0 0.3em 0.3em;
+  background: linear-gradient(90deg, #8f2128, #b83a3c 45%, #8f2128);
+}
+.draw-fx .jar-arm .cuff {
+  position: absolute;
+  left: 0.22em;
+  right: 0.22em;
+  bottom: 3.55em;
+  height: 0.6em;
+  border-radius: 0.2em;
+  background: repeating-linear-gradient(
+    90deg,
+    #f6efe0 0 0.18em,
+    #e6dcc6 0.18em 0.3em
+  );
 }
 .draw-fx .jar-arm svg {
   position: absolute;
   left: 0;
   bottom: 0;
   width: 100%;
-  height: 3.36em;
+  height: 3.92em;
   display: block;
 }
 .draw-fx .jar-hold,
@@ -2425,7 +2566,7 @@
   align-items: center;
 }
 .draw-fx .jar-hold {
-  top: 2.4em;
+  top: 1em;
 }
 .draw-fx .jar-note {
   position: relative;
@@ -2539,11 +2680,14 @@
   top: 0;
   height: 2em;
   border-radius: 0.7em 0.7em 0.2em 0.2em;
-  background: linear-gradient(180deg, #2f6b52, #163e33);
-  box-shadow: inset 0 0 0 0.12em #c9a24f;
+  background: linear-gradient(180deg, #ff4b55, #c8162a);
+  box-shadow:
+    inset 0 0 0 0.12em #fff4dc,
+    0 0.15em 0.35em #0006;
   display: grid;
   place-items: center;
-  color: #f1d79a;
+  color: #fffaf0;
+  text-shadow: 0 0.06em 0.1em #7a0a16;
 }
 .draw-fx .cr-top span {
   font:
@@ -2554,13 +2698,14 @@
   content: "";
   position: absolute;
   inset: 0.28em 0.38em;
-  border: 0.14em dotted #ffe7a8;
+  border: 0.14em dotted #fff6c8;
   border-radius: 0.5em 0.5em 0.1em 0.1em;
+  filter: drop-shadow(0 0 0.12em #fff3b0);
   animation: dfx-crBlink 0.32s steps(1) infinite;
 }
 @keyframes dfx-crBlink {
   50% {
-    border-color: #b08a3e;
+    border-color: #ffb0b6;
   }
 }
 .draw-fx .cr-glass {
@@ -2571,10 +2716,13 @@
   width: 11em;
   height: 10.6em;
   overflow: hidden;
-  background: linear-gradient(180deg, #0d1c17ee, #163e33dd);
+  background:
+    radial-gradient(ellipse at 50% 0%, #ffffff55, transparent 60%),
+    linear-gradient(180deg, #bfe6ff, #7cc4f0 55%, #4f9fd6);
   box-shadow:
-    inset 0 0 0 0.2em #5b4128,
-    inset 0 0 1.2em #0009;
+    inset 0 0 0 0.2em #e8edf2,
+    inset 0 0 0 0.32em #c8162a,
+    inset 0 0 1em #0004;
 }
 .draw-fx .cr-shine {
   position: absolute;
@@ -2583,9 +2731,9 @@
   background: linear-gradient(
     115deg,
     transparent 30%,
-    #ffffff14 31% 38%,
+    #ffffff40 31% 38%,
     transparent 39% 60%,
-    #ffffff0d 61% 64%,
+    #ffffff2e 61% 64%,
     transparent 65%
   );
 }
@@ -2595,8 +2743,8 @@
   right: 0.2em;
   top: 0.2em;
   height: 0.25em;
-  background: #c9a24f;
-  box-shadow: 0 0.05em 0.1em #0008;
+  background: linear-gradient(#ffffff, #b9c3cc);
+  box-shadow: 0 0.05em 0.1em #0005;
 }
 .draw-fx .cr-ball,
 .draw-fx .cr-half {
@@ -2605,10 +2753,12 @@
   height: 1.3em;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 35% 30%, #fffa 0, #fff0 35%), var(--c, #d9b45a);
+    radial-gradient(circle at 35% 30%, #fffc 0, #fff0 32%),
+    radial-gradient(circle at 70% 75%, #ffffff33 0, #fff0 30%),
+    var(--c, #ff3d6e);
   box-shadow:
-    inset -0.14em -0.18em 0.3em #0006,
-    0 0.06em 0.1em #0007;
+    inset -0.14em -0.18em 0.3em #0004,
+    0 0.06em 0.1em #0005;
 }
 .draw-fx .cr-claw {
   position: absolute;
@@ -2630,7 +2780,7 @@
   left: calc(50% - 0.05em);
   bottom: 100%;
   width: 0.1em;
-  background: #d8bc83;
+  background: #e8edf2;
 }
 .draw-fx .cr-claw .cable::before {
   content: "";
@@ -2640,8 +2790,8 @@
   width: 1.2em;
   height: 0.45em;
   border-radius: 0.1em;
-  background: #8e6a2b;
-  box-shadow: inset 0 0 0 0.06em #c9a24f;
+  background: #c8162a;
+  box-shadow: inset 0 0 0 0.06em #fff4dc;
 }
 .draw-fx .cr-claw .cr-ball.held {
   left: 0.55em;
@@ -2655,8 +2805,16 @@
   top: 12.6em;
   height: 2.4em;
   border-radius: 0.2em 0.2em 0.5em 0.5em;
-  background: linear-gradient(180deg, #5b4128, #3b2a18);
-  box-shadow: inset 0 0.12em 0 #c9a24f;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 0.45em,
+      #ffffff2e 0.45em 0.8em
+    ),
+    linear-gradient(180deg, #ff4b55, #b3121f);
+  box-shadow:
+    inset 0 0.12em 0 #fff4dc,
+    0 0.2em 0.4em #0006;
 }
 .draw-fx .cr-base .slot {
   position: absolute;
@@ -2665,8 +2823,10 @@
   width: 2.6em;
   height: 1.3em;
   border-radius: 0.2em;
-  background: #0d1c17;
-  box-shadow: inset 0 0 0 0.08em #c9a24f;
+  background: #1b2430;
+  box-shadow:
+    inset 0 0 0 0.08em #e8edf2,
+    inset 0 0.2em 0.3em #000a;
 }
 .draw-fx .cr-stick {
   position: absolute;
@@ -2674,7 +2834,7 @@
   top: 0.55em;
   width: 0.22em;
   height: 1.1em;
-  background: #cfd6d4;
+  background: linear-gradient(90deg, #9aa6b0, #f4f7fb, #9aa6b0);
   transform-origin: 50% 100%;
 }
 .draw-fx .cr-stick b {
@@ -2685,7 +2845,7 @@
   height: 0.8em;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 35% 30%, #fff8, transparent 45%), #c9a24f;
+    radial-gradient(circle at 35% 30%, #fffb, transparent 45%), #22c55e;
 }
 .draw-fx .cr-btn {
   position: absolute;
@@ -2694,8 +2854,10 @@
   width: 0.9em;
   height: 0.9em;
   border-radius: 50%;
-  background: #e6c98c;
-  box-shadow: inset 0 -0.1em 0 #8e6a2b;
+  background: radial-gradient(circle at 40% 35%, #b4f0ff, #06c3d8 60%);
+  box-shadow:
+    inset 0 -0.1em 0 #04798a,
+    0 0 0.3em #7fe8ff;
 }
 .draw-fx .cr-half {
   margin: -0.65em 0 0 -0.65em;
@@ -2705,6 +2867,13 @@
 }
 .draw-fx .cr-half.b {
   clip-path: inset(50% 0 0 0);
+}
+/* The number pops out over the light glass, so it gets a deep outline to stay legible. */
+.draw-fx .cr-hold .card.bare {
+  text-shadow:
+    0 0.04em 0.1em #0b3c6b,
+    0 0 0.25em #0b3c6bb3,
+    0 0 0.04em #0b3c6b;
 }
 .draw-fx .cr-glow {
   position: absolute;
@@ -4412,4 +4581,56 @@
     inset 0 0 0 0.3em #2a1410,
     inset 0 0 0 0.38em #c9a24f;
   pointer-events: none;
+}
+
+/* N50 ring of sparks */
+.draw-fx .mr-wrap {
+  position: relative;
+}
+.draw-fx .mr-ring {
+  position: absolute;
+  inset: 0;
+  color: #ffd58a;
+}
+.draw-fx .mr-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.draw-fx .mr-ring .mr-l {
+  /* The rings are drawn around the user-space origin, the middle of the view box. */
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.draw-fx .mr-ring .mr-d {
+  stroke-dasharray: 1;
+}
+.draw-fx .mr-ring .mr-mid .mr-d[stroke-dasharray] {
+  stroke-dasharray: 0.02 0.015;
+}
+.draw-fx .mr-ring .mr-sq,
+.draw-fx .mr-ring .mr-in {
+  color: #fff1c9;
+}
+.draw-fx .mr-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 90%;
+  height: 90%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff4d0cc,
+    #ffcf7a55 35%,
+    transparent 65%
+  );
+  opacity: 0;
+}
+.draw-fx .mr-hold {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
 }

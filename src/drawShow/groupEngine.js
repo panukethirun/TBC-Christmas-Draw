@@ -159,7 +159,8 @@ function stocking(kind){
     :`<rect x="6" y="4" width="46" height="20" rx="8" fill="#f4ecd6"/><path d="M9 14 H49" stroke="#d8bc83" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   return `<svg viewBox="0 0 64 100"><defs><clipPath id="${id}"><path d="${STK_SHAPE}"/></clipPath></defs><path d="${STK_SHAPE}" fill="${fill}"/><g clip-path="url(#${id})">${art}<path d="M40 20 H46 V60 Q46 66 52 70 L58 74 Q66 84 58 93 Q50 100 38 96 Q50 88 44 74 Q40 66 40 56Z" fill="#000" opacity=".13"/></g>${cuff}<path d="M29 5 Q29 -2 35 -1" stroke="#d8bc83" stroke-width="2" fill="none"/></svg>`;
 }
-def("stockings","ถุงเท้าบนเตาผิง","ถุงเท้าหลายสีหลายลาย มีถุงเท้าซานต้าอยู่ด้วย แขวนเรียงบนเตาผิง สั่นดุ๊กดิ๊กแรงขึ้นเรื่อยๆ แล้วป้ายหมายเลขเด้งออกมาจากถุงเท้าทีละใบ","one","burst","stars",async c=>{
+let stkLast=[];
+def("stockings","ถุงเท้าบนเตาผิง","ถุงเท้าหลายสีหลายลาย มีถุงเท้าซานต้าอยู่ด้วย แขวนเรียงบนเตาผิง ถุงเท้าที่มีหมายเลขสุ่มตำแหน่งใหม่ทุกรอบ สั่นดุ๊กดิ๊กแรงขึ้นเรื่อยๆ แล้วป้ายหมายเลขเด้งออกมาจากถุงเท้าทีละใบ","one","burst","stars",async c=>{
   const {W,SH,D,texts,cols,rows}=c,side=cols<=2?2:cols<=3?1:0;
   const Sw=Math.min(W*.88/(cols*1.9+side*2*1.15+.9),SH*(rows>1?.21:.4));
   // A mantel for each line of stockings.
@@ -169,7 +170,12 @@ def("stockings","ถุงเท้าบนเตาผิง","ถุงเท
   c.lines.forEach(line=>{
     const wrap=c.el("div","stk",hold);wrap.style.fontSize=Sw+"px";c.el("div","mantel",wrap);const row=c.el("div","stk-row",wrap);
     const kinds=shuffle(["santa",...shuffle(["stripes","plaid","snow","dots","zigzag","berry","santa","stripes","snow","dots"]).slice(0,line.length+side*2-1)]);
-    kinds.forEach((k,j)=>{const li=j-side,has=li>=0&&li<line.length,i=line[li],col=c.el("div","stc"+(has?" wide":""),row);c.el("i","hook",col);
+    // Which stockings hold the numbers: random places along the mantel, read left to
+    // right, and never the same places as the last draw.
+    const T=kinds.length;let at;
+    do at=shuffle([...Array(T).keys()]).slice(0,line.length).sort((a,b)=>a-b);while(T>line.length&&at.join()===stkLast[c.lines.indexOf(line)]);
+    stkLast[c.lines.indexOf(line)]=at.join();
+    kinds.forEach((k,j)=>{const li=at.indexOf(j),has=li>=0,i=line[li],col=c.el("div","stc"+(has?" wide":""),row);c.el("i","hook",col);
       const o={sv:c.el("div","sock",col,stocking(k)),tag:has?c.el("div","stag",col,texts[i]):null,ph:rand(0,6.3),done:false};
       if(has)c.final(i,o.tag,{bg:"#f4ecd6"});S.push(o)})});
   const N=S.filter(o=>o.tag);
@@ -183,29 +189,14 @@ def("stockings","ถุงเท้าบนเตาผิง","ถุงเท
 });
 
 /* ===== G4. Pile of presents (from gift) ===== */
-// Five wrapping papers, one per box, each colour with its own print, all with the
-// same gold ribbon. Print sizes are in em: the gift's font size is S/17.
-const svgTile=(w,h,body)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${body}</svg>`)}")`;
-const FLAKE=c=>`<g stroke='${c}' stroke-width='1.6' stroke-linecap='round'><path d='M10 3v14M3.9 6.5l12.2 7M3.9 13.5l12.2-7'/><path d='M10 3l-2 2M10 3l2 2M10 17l-2-2M10 17l2-2' stroke-width='1.2'/></g>`;
-const GIFT_PRINT=[
-  // red: cream polka dots
-  ["radial-gradient(circle,#f6e3c4 0 .55em,transparent .62em) 0 0/2.6em 2.6em,radial-gradient(circle,#f6e3c4 0 .55em,transparent .62em) 1.3em 1.3em/2.6em 2.6em"],
-  // green: candy stripes, cream and red
-  ["repeating-linear-gradient(45deg,transparent 0 1.3em,#f3e6c8b0 1.3em 1.9em,transparent 1.9em 2.5em,#c8312fa0 2.5em 2.9em)"],
-  // blue: snowflakes
-  [`${svgTile(20,20,FLAKE("#e9f1ff"))} 0 0/3.4em 3.4em,${svgTile(20,20,FLAKE("#b9cff0"))} 1.7em 1.7em/2.2em 2.2em`],
-  // plum: gold tartan
-  ["repeating-linear-gradient(90deg,transparent 0 1.6em,#e7c77a55 1.6em 2em,transparent 2em 2.4em,#e7c77a2e 2.4em 2.6em),repeating-linear-gradient(0deg,transparent 0 1.6em,#e7c77a55 1.6em 2em,transparent 2em 2.4em,#e7c77a2e 2.4em 2.6em)"],
-  // kraft: little red and green stars
-  [`${svgTile(30,30,"<path d='M8 2l1.6 4.2 4.4.2-3.5 2.7 1.3 4.3L8 11 4.2 13.4l1.3-4.3L2 6.4l4.4-.2z' fill='#c8312f'/><path d='M23 17l1.6 4.2 4.4.2-3.5 2.7 1.3 4.3L23 26l-3.8 2.4 1.3-4.3-3.5-2.7 4.4-.2z' fill='#2f7a5c'/>")} 0 0/3.6em 3.6em`],
-];
+// Five plain wrapping papers, one colour per box, all with the same gold ribbon.
 const GIFT_WRAP=[
   ["linear-gradient(90deg,#7a1f22,#a8322e 40%,#7a1f22)","linear-gradient(#b8443c,#7a1f22)"],
   ["linear-gradient(90deg,#1f5a44,#2f7a5c 40%,#1f5a44)","linear-gradient(#3a7d60,#1f5a44)"],
   ["linear-gradient(90deg,#1d3557,#2f5689 40%,#1d3557)","linear-gradient(#3c67a0,#1d3557)"],
   ["linear-gradient(90deg,#4a2450,#6e3a76 40%,#4a2450)","linear-gradient(#7d4787,#4a2450)"],
   ["linear-gradient(90deg,#5e4326,#8a6a3e 40%,#5e4326)","linear-gradient(#9a7a4a,#6a4e2c)"],
-].map(([box,lid],k)=>[`${GIFT_PRINT[k][0]},${box}`,`${GIFT_PRINT[k][0]},${lid}`]);
+];
 def("gifts","กองของขวัญ","กล่องของขวัญหล่นลงมาเรียงกันทีละกล่อง สั่นแรงขึ้นเรื่อยๆ แล้วฝาเด้งออกทีละกล่อง หมายเลขลอยขึ้นจากในกล่อง","one","burst","streamers",async c=>{
   const {W,H,SH,D,n,texts}=c;
   const S=Math.min(W*.86/(c.cols*1.12),SH*(c.rows>1?.31:.5)),R=c.rowEls("gift-row",S*.05);
@@ -254,7 +245,7 @@ def("candles","เทียนแห่งความหวัง","ไฟบ�
 /* ===== G9. Fireworks — one rocket per number, launched in turn, each bursting into its number ===== */
 // Spark colours for every burst, the same each draw (nothing points at a winner).
 const FW_COLS=["#ffe7a8","#ffffff","#ff6b6b","#7ee0a8","#8fc2ff","#ffd36e"];
-def("fireworks","พลุฉลอง","ไฟรอบตัวหรี่ลง พลุยิงขึ้นจากด้านล่างทีละลูก ลากหางประกายไฟ แล้วระเบิดออกเป็นดอกไม้ไฟ ตรงกลางเป็นหมายเลขผู้ได้รับรางวัล ประกายค่อยๆ ร่วงระยิบระยับ","one","sparkle","glitter",async c=>{
+def("fireworks","พลุฉลอง","ไฟรอบตัวหรี่ลง พลุยิงขึ้นจากด้านล่างทีละลูก ลากหางประกายไฟ แล้วระเบิดเป็นดอกไม้ไฟคนละแบบ ทั้งทรงกลม ทรงหลิว วงแหวน ดาว ประกายแตก และเปลี่ยนสี ตรงกลางเป็นหมายเลขผู้ได้รับรางวัล","one","sparkle","glitter",async c=>{
   const {W,H,SH,D,texts,cols,rows,len}=c;
   const F=Math.min(W*.8/(cols*(len*.62+.72)+(cols-1)*.7),SH*(rows>1?.22:.3)),XS=F*(len*.62+.72)+F*.7;
   const YS=rows>1?[H*.33,H*.63]:[H*.45];
@@ -267,11 +258,30 @@ def("fireworks","พลุฉลอง","ไฟรอบตัวหรี่ล
     const card=c.card(spot,F,t);card.style.opacity=0;c.final(i,card);
     return {x,y,x0:x+rand(-.25,.25)*XS,lock:locks[i],go:locks[i]-RISE,card,burst:false,wob:rand(0,6)}});
   const P=[];
+  // Every rocket in a draw bursts in its own shape: a full peony, a drooping gold
+  // willow, a tilted ring, a five-point star, a crackling glitter ball, or a
+  // chrysanthemum that changes colour as it falls.
+  const TYPES=shuffle(["peony","willow","ring","star","crackle","chrys"]);
+  R.forEach((o,i)=>{o.type=TYPES[i%TYPES.length];const cs=shuffle([...FW_COLS]);o.c1=cs[0];o.c2=cs[1]});
+  const spark=(o,vx,vy,x={})=>P.push({x:o.x,y:o.y,vx,vy,life:0,max:rand(1100,1700),col:o.c1,r:F*rand(.035,.06),tw:false,drag:2.2,grav:1,...x});
+  const starR=a=>{// distance to a five-point star's outline at angle a (outer 1, inner .45)
+    const u=((a+Math.PI/2)/(Math.PI*2)*10%10+10)%10,k=Math.floor(u),f=u-k,r0=k%2?.45:1,r1=k%2?1:.45,
+      a0=k/10*Math.PI*2,a1=(k+1)/10*Math.PI*2,x=r0*Math.cos(a0)+(r1*Math.cos(a1)-r0*Math.cos(a0))*f,y=r0*Math.sin(a0)+(r1*Math.sin(a1)-r0*Math.sin(a0))*f;return Math.hypot(x,y)};
   const burst=o=>{o.burst=true;
-    const k=Math.round(90/Math.sqrt(texts.length))+30,sp=F*rand(6.2,7.4);
-    for(let j=0;j<k;j++){const a=j/k*6.283+rand(-.05,.05),v=sp*rand(.55,1),col=FW_COLS[(j+(o.lock|0))%FW_COLS.length];
-      P.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,max:rand(1100,1700),col,r:F*rand(.035,.06),tw:Math.random()<.4,drag:2.2})}
-    for(let j=0;j<18;j++){const a=rand(0,6.283),v=F*rand(.6,1.6);P.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,max:rand(500,800),col:"#fff6dd",r:F*.05,tw:false,drag:3})}
+    const sp=F*rand(6.2,7.4),k=Math.round(90/Math.sqrt(texts.length))+30;
+    if(o.type==="peony"){for(let j=0;j<k;j++){const a=j/k*6.283+rand(-.05,.05),v=sp*rand(.55,1);spark(o,Math.cos(a)*v,Math.sin(a)*v,{tw:Math.random()<.3})}
+      for(let j=0;j<k*.35;j++){const a=rand(0,6.283),v=sp*rand(.2,.4);spark(o,Math.cos(a)*v,Math.sin(a)*v,{col:o.c2})}}
+    else if(o.type==="willow"){for(let j=0;j<k;j++){const a=rand(0,6.283),v=sp*rand(.35,.75);
+      spark(o,Math.cos(a)*v,Math.sin(a)*v-sp*.1,{col:j%5?"#ffd27a":"#fff3cf",max:rand(2000,2700),drag:1.5,grav:.8,streak:true,r:F*rand(.025,.04)})}}
+    else if(o.type==="ring"){const tilt=rand(-.6,.6),ct=Math.cos(tilt),st=Math.sin(tilt);
+      for(let j=0;j<k;j++){const a=j/k*6.283,v=sp*rand(.82,.9),x=Math.cos(a)*v,y=Math.sin(a)*v*.42;spark(o,x*ct-y*st,x*st+y*ct,{r:F*.05})}
+      for(let j=0;j<16;j++){const a=rand(0,6.283),v=sp*rand(.05,.2);spark(o,Math.cos(a)*v,Math.sin(a)*v,{col:o.c2,max:rand(700,1000)})}}
+    else if(o.type==="star"){const rot=rand(-.3,.3);
+      for(let j=0;j<k*1.2;j++){const a=j/(k*1.2)*6.283,v=sp*.95*starR(a);spark(o,Math.cos(a+rot)*v,Math.sin(a+rot)*v,{r:F*.05,drag:2.6,grav:.6})}}
+    else if(o.type==="crackle"){for(let j=0;j<k*1.3;j++){const a=rand(0,6.283),v=sp*rand(.3,1);
+      spark(o,Math.cos(a)*v,Math.sin(a)*v,{col:j%3?"#fff6dd":"#ffe7a8",r:F*rand(.02,.035),tw:true,crackle:true,max:rand(1000,1400)})}}
+    else{for(let j=0;j<k;j++){const a=j/k*6.283+rand(-.04,.04),v=sp*rand(.6,1);spark(o,Math.cos(a)*v,Math.sin(a)*v,{col2:o.c2,streak:true,r:F*.04})}}
+    for(let j=0;j<18;j++){const a=rand(0,6.283),v=F*rand(.6,1.6);P.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,max:rand(500,800),col:"#fff6dd",r:F*.05,tw:false,drag:3,grav:1})}
     const fl=c.el("i","fw-flash");fl.style.cssText+=`left:${o.x}px;top:${o.y}px;width:${F*6}px;height:${F*6}px`;
     fl.animate([{opacity:0},{opacity:1,offset:.15},{opacity:0}],{duration:650,fill:"forwards"});
     o.card.animate([{transform:"scale(.2)",opacity:0,filter:"brightness(3)"},{transform:"scale(1.12)",opacity:1,offset:.55},{transform:"none",opacity:1,filter:"none"}],{duration:Math.min(600,D*.25),easing:"ease-out",fill:"forwards"})};
@@ -285,9 +295,13 @@ def("fireworks","พลุฉลอง","ไฟรอบตัวหรี่ล
       const gr=g.createRadialGradient(x,y,0,x,y,F*.22);gr.addColorStop(0,"rgba(255,250,235,1)");gr.addColorStop(.4,"rgba(255,214,140,.6)");gr.addColorStop(1,"rgba(255,180,90,0)");
       g.fillStyle=gr;g.beginPath();g.arc(x,y,F*.22,0,7);g.fill()});
     for(let j=P.length-1;j>=0;j--){const q=P[j];q.life+=dt;if(q.life>q.max){P.splice(j,1);continue}
-      const f=q.life/q.max,dr=Math.exp(-q.drag*s);q.vx*=dr;q.vy=q.vy*dr+F*1.1*s;q.x+=q.vx*s;q.y+=q.vy*s;
+      const f=q.life/q.max,dr=Math.exp(-q.drag*s);q.vx*=dr;q.vy=q.vy*dr+F*1.1*(q.grav??1)*s;q.x+=q.vx*s;q.y+=q.vy*s;
+      // Crackle: halfway through, each glitter spark pops into a few tiny ones.
+      if(q.crackle&&f>.55){q.crackle=false;for(let m=0;m<3;m++){const a=rand(0,6.283),v=F*rand(.6,1.4);P.push({x:q.x,y:q.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,max:rand(220,380),col:"#ffffff",r:F*.022,tw:false,drag:3,grav:.3})}}
       let a=1-f*f;if(q.tw&&f>.4)a*=.4+.6*Math.abs(Math.sin(q.life/45+j));
-      g.globalAlpha=a;g.fillStyle=q.col;g.beginPath();g.arc(q.x,q.y,q.r*(1-f*.5),0,7);g.fill()}
+      const col=q.col2&&f>.5?q.col2:q.col;g.globalAlpha=a;
+      if(q.streak){g.strokeStyle=col;g.lineWidth=q.r*1.6*(1-f*.4);g.lineCap="round";g.beginPath();g.moveTo(q.x-q.vx*.05,q.y-q.vy*.05);g.lineTo(q.x,q.y);g.stroke()}
+      else{g.fillStyle=col;g.beginPath();g.arc(q.x,q.y,q.r*(1-f*.5),0,7);g.fill()}}
     g.globalAlpha=1;g.globalCompositeOperation="source-over"});
 });
 
@@ -343,7 +357,7 @@ def("lanterns","ปล่อยโคมลอย","ท้องฟ้ายา�
 /* ===== G12. Instant camera (from polaroid) ===== */
 const plCam=id=>`<svg viewBox="0 0 160 120"><defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f1e3"/><stop offset="1" stop-color="#d6c9ae"/></linearGradient><radialGradient id="${id}l" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#7593a3"/><stop offset=".45" stop-color="#1f2e37"/><stop offset="1" stop-color="#070b0e"/></radialGradient></defs><rect x="4" y="12" width="152" height="104" rx="16" fill="url(#${id}b)"/><path d="M4 46 V28 Q4 12 20 12 H140 Q156 12 156 28 V46Z" fill="#2c2a27"/><path d="M20 14 H140" stroke="#5a5650" stroke-width="2" stroke-linecap="round"/><rect x="4" y="46" width="152" height="5" fill="#c8312f"/><rect x="4" y="51" width="152" height="3" fill="#c9a24f"/><rect x="18" y="20" width="24" height="17" rx="4" fill="#0f1518" stroke="#4a4844" stroke-width="2"/><rect x="22" y="23" width="9" height="5" rx="2" fill="#5d7480" opacity=".6"/><rect x="110" y="19" width="34" height="19" rx="3" fill="#cfd8db" stroke="#4a4844" stroke-width="2"/><path d="M114 24H140M114 28.5H140M114 33H140" stroke="#9aa6aa" stroke-width="1.2"/><rect class="pl-flw" x="110" y="19" width="34" height="19" rx="3" fill="#fffef5" opacity="0"/><circle cx="80" cy="78" r="31" fill="#1b1a18"/><circle cx="80" cy="78" r="26" fill="#3d3b37" stroke="#57544e" stroke-width="1.5"/><circle cx="80" cy="78" r="19" fill="url(#${id}l)"/><circle cx="80" cy="78" r="7" fill="#05080a" opacity=".65"/><ellipse cx="72.5" cy="70.5" rx="6.5" ry="4" fill="#fff" opacity=".55" transform="rotate(-30 72.5 70.5)"/><circle class="pl-btn" cx="135" cy="78" r="7.5" fill="#c8312f" stroke="#8e1f1d" stroke-width="2"/><rect x="26" y="105" width="108" height="6" rx="3" fill="#121110"/></svg>`;
 let plN=0;
-def("polaroid","กล้องโพลารอยด์","กล้องโพลารอยด์กดชัตเตอร์ แฟลชสว่างวาบ รูปถ่ายเลื่อนออกจากกล้องทีละใบ ลอยไปเรียงกัน แล้วภาพค่อยๆ ชัดขึ้นจนเห็นหมายเลขผู้ได้รับรางวัล","one","fade","confetti",async c=>{
+def("polaroid","กล้องโพลารอยด์","กล้องโพลารอยด์ถ่ายทีละรูป กดชัตเตอร์ แฟลชวาบ รูปเลื่อนออกจากกล้องแล้วลอยไปเรียงทีละใบ ภาพค่อยๆ ชัดจนเห็นหมายเลข แล้วการ์ดล้างสีออกมาตามลำดับรูป","one","develop","confetti",async c=>{
   const {W,H,SH,D,n,texts}=c,id="gpl"+ ++plN;
   const u=Math.min(W*.9/(c.cols*8.4+(c.cols-1)*1.2),SH*.92/(c.rows*10+(c.rows-1)*1.2)),R=c.rowEls("plrow",1.2*u);
   R.forEach(r=>r.style.cssText+=`font-size:${u}px;gap:${1.2*u}px`);
@@ -355,18 +369,21 @@ def("polaroid","กล้องโพลารอยด์","กล้องโ�
   cam.style.cssText+=`font-size:${cu}px;left:${W/2-5*cu}px;top:${H*.5-3.75*cu}px`;
   const flash=c.el("i","pl-flash"),slot={x:W/2,y:H*.5-3.75*cu+7.2*cu};
   cam.animate([{transform:"translateY(1.4em)",opacity:0},{transform:"none",opacity:1}],{duration:.12*D,easing:"cubic-bezier(.2,.8,.3,1)"});
-  c.at(.12*D,()=>cam.querySelector(".pl-btn").animate([{transform:"none"},{transform:"scale(.72)"},{transform:"none"}],{duration:.08*D}));
-  c.at(.16*D,()=>{flash.animate([{opacity:0},{opacity:.7,offset:.12},{opacity:0}],{duration:Math.max(240,.22*D),easing:"ease-out"});
-    cam.querySelector(".pl-flw").animate([{opacity:0},{opacity:1,offset:.1},{opacity:0}],{duration:.2*D});
-    body.animate([{transform:"none"},{transform:"translateY(.12em) scale(.985)"},{transform:"none"}],{duration:.12*D,easing:"ease-out"})});
-  cam.animate([{transform:"none",opacity:1},{transform:"translateY(-3em) scale(.9)",opacity:0}],{delay:.5*D,duration:.15*D,easing:"cubic-bezier(.5,0,.75,.4)",fill:"forwards"});
-  c.seq(.2,.44).forEach((s,i)=>{const o=P[i],r=c.rel(o.g),dx=slot.x-r.x,dy=slot.y-r.y;
-    // Out of the slot, then up into its place in the row with a little wobble while it develops.
-    o.g.animate([{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:0},{transform:`translate(${dx}px,${dy+u*1.5}px) scale(.4)`,opacity:1,offset:.18},
-      {transform:`translate(${dx*.1}px,${-u*.4}px) scale(1.03) rotate(${o.rot-3}deg)`,offset:.7},{transform:`rotate(${o.rot}deg)`}],
-      {delay:s,duration:.3*D,easing:"cubic-bezier(.3,.6,.35,1)",fill:"both"});
-    o.dev.animate([{opacity:1,backgroundColor:"#3f4d56"},{opacity:.86,backgroundColor:"#4a4840",offset:.35},{opacity:0,backgroundColor:"#6b5134"}],{delay:s+.1*D,duration:.32*D,easing:"cubic-bezier(.4,0,.6,1)",fill:"both"});
-    o.sheen.animate([{transform:"translateX(-130%) skewX(-18deg)",opacity:0},{opacity:1,offset:.3},{transform:"translateX(130%) skewX(-18deg)",opacity:0}],{delay:s+.36*D,duration:.16*D,easing:"ease-in-out"})});
+  // One shot per photo: press, flash, and the print slides out of the slot and up into
+  // its place in the row while it develops. The camera leaves after the last shot.
+  const shots=c.seq(.14,.6),btn=cam.querySelector(".pl-btn"),flw=cam.querySelector(".pl-flw"),FLY=.27*D;
+  shots.forEach((s,i)=>{const o=P[i];
+    c.at(Math.max(0,s-90),()=>btn.animate([{transform:"none"},{transform:"scale(.72)"},{transform:"none"}],{duration:180}));
+    c.at(s,()=>{flash.animate([{opacity:0},{opacity:.6,offset:.12},{opacity:0}],{duration:260,easing:"ease-out"});
+      flw.animate([{opacity:0},{opacity:1,offset:.1},{opacity:0}],{duration:240});
+      body.animate([{transform:"none"},{transform:"translateY(.12em) scale(.985)"},{transform:"none"}],{duration:200,easing:"ease-out"})});
+    const r=c.rel(o.g),dx=slot.x-r.x,dy=slot.y-r.y;
+    o.g.animate([{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:0},{transform:`translate(${dx}px,${dy+u*1.5}px) scale(.4)`,opacity:1,offset:.2},
+      {transform:`translate(${dx*.1}px,${-u*.4}px) scale(1.03) rotate(${o.rot-3}deg)`,offset:.72},{transform:`rotate(${o.rot}deg)`}],
+      {delay:s+60,duration:FLY,easing:"cubic-bezier(.3,.6,.35,1)",fill:"both"});
+    o.dev.animate([{opacity:1,backgroundColor:"#3f4d56"},{opacity:.86,backgroundColor:"#4a4840",offset:.35},{opacity:0,backgroundColor:"#6b5134"}],{delay:s+.08*D,duration:.24*D,easing:"cubic-bezier(.4,0,.6,1)",fill:"both"});
+    o.sheen.animate([{transform:"translateX(-130%) skewX(-18deg)",opacity:0},{opacity:1,offset:.3},{transform:"translateX(130%) skewX(-18deg)",opacity:0}],{delay:s+.3*D,duration:.14*D,easing:"ease-in-out"})});
+  cam.animate([{transform:"none",opacity:1},{transform:"translateY(-3em) scale(.9)",opacity:0}],{delay:shots[shots.length-1]+.1*D,duration:.13*D,easing:"cubic-bezier(.5,0,.75,.4)",fill:"forwards"});
   await c.wait(D);
 });
 
@@ -466,25 +483,35 @@ function emWrap(c, cls, wEm, hEm, fw = 0.92) {
   return { wrap, u };
 }
 
-/* Darts: one thrower, seen from behind, pops a row of balloons one dart at a time. */
-def("darts","ปาลูกดอกใส่ลูกโป่ง","มองจากด้านหลังคนปา ลูกโป่งลอยเรียงกัน มือง้างแล้วปาลูกดอกใส่ทีละลูก ลูกโป่งแตกโพละ เศษยางกระจาย แล้วหมายเลขเด้งออกมาจากกลางลูกโป่งทีละลูก","one","burst","confetti",async c=>{
-  const n=c.n,D=c.D,GAP=c.rows>1?6.6:5.4,COLS=shuffle([...DZ_COLS]),BW=4.4,BH=BW*80/60,
-    // Two lines of balloons push the thrower down by dy.
-    dy=c.rows>1?4.8:0,Wem=Math.max(20,c.cols*GAP+3),Hem=14+dy;
+/* Darts: one thrower, seen from behind, pops balloons picked at random from a field. */
+let dzLast="";
+def("darts","ปาลูกดอกใส่ลูกโป่ง","มองจากด้านหลังคนปา ลูกโป่งหลากสีลอยอยู่เต็มฉาก มือง้างแล้วปาลูกดอกใส่ทีละลูก สุ่มลูกที่โดนปาไม่ซ้ำกันทุกรอบ ลูกโป่งแตกโพละ เศษยางกระจาย แล้วหมายเลขเด้งออกมาจากกลางลูกโป่ง","one","burst","confetti",async c=>{
+  const n=c.n,D=c.D,BW=3.9,BH=BW*80/60;
+  // A field of balloons in two staggered rows; n of them, picked at random each draw
+  // (never the same set twice running), hold the numbers.
+  const PER=[5,4],GAP=4.5,dy=5.4,Wem=Math.max(22,PER[0]*GAP+2),Hem=14+dy;
   const {wrap,u}=emWrap(c,"dzw",Wem,Hem);
-  const off=Wem/2-10,TYs=c.rows>1?[3.4,3.4+BH*1.02]:[4.6];
-  const cam=c.el("div","dz-cam",wrap);cam.style.transformOrigin=`${Wem/2}em ${TYs[0]}em`;
+  const off=Wem/2-10,ROWY=[3.1,3.1+BH*.95];
+  const cam=c.el("div","dz-cam",wrap);cam.style.transformOrigin=`${Wem/2}em ${ROWY[0]}em`;
   c.el("i","dz-spot",cam).style.cssText+=`left:${Wem/2-9}em`;
-  const bx=c.texts.map((_,i)=>{const {k,m}=c.spot(i);return Wem/2+(k-(m-1)/2)*GAP}),by=c.texts.map((_,i)=>TYs[c.line(i)]);
-  const B=c.texts.map((t,i)=>{
-    const TY=by[i],top=TY-BH*.476,str=c.el("div","dz-str",cam,DZ_STRING),bal=c.el("div","dz-bal",cam,DZ_BALLOON);
-    str.style.cssText+=`left:${bx[i]-.25}em;top:${top+BH*.988}em;height:${BH*.49}em`;
-    bal.style.cssText+=`left:${bx[i]-BW/2}em;top:${top}em;width:${BW}em;height:${BH}em`;
-    bal.style.setProperty("--c",COLS[i%COLS.length]);
-    const hold=c.el("div","dz-hold",cam);hold.style.left=bx[i]+"em";hold.style.top=TY+"em";
-    const card=c.card(hold,c.cfit(u*BW*(c.rows>1?1.3:.98)),t);card.style.opacity=0;c.final(i,card);
+  const spots=[];PER.forEach((m,r)=>{for(let k=0;k<m;k++)spots.push([Wem/2+(k-(m-1)/2)*GAP+rand(-.25,.25),ROWY[r]+rand(-.25,.25)])});
+  let pick;do pick=shuffle(spots.map((_,j)=>j)).slice(0,n);while(spots.length>n&&pick.slice().sort().join()===dzLast);
+  dzLast=pick.slice().sort().join();
+  const COLS=shuffle([...BL_BRIGHT]);
+  const balloon=(x,TY,col)=>{const top=TY-BH*.476,str=c.el("div","dz-str",cam,DZ_STRING),bal=c.el("div","dz-bal",cam,DZ_BALLOON);
+    str.style.cssText+=`left:${x-.25}em;top:${top+BH*.988}em;height:${BH*.49}em`;
+    bal.style.cssText+=`left:${x-BW/2}em;top:${top}em;width:${BW}em;height:${BH}em`;bal.style.setProperty("--c",col);return {str,bal}};
+  // Back row first so the front row overlaps it.
+  const made=spots.map(([x,y],j)=>({j,...balloon(x,y,COLS[j%COLS.length]),col:COLS[j%COLS.length],ph:rand(0,6)}));
+  const decoys=made.filter(m=>!pick.includes(m.j));
+  // The balloons nobody hit drift off before the numbers move to the row.
+  c.at(D*.86,()=>decoys.forEach(m=>[m.bal,m.str].forEach(e=>e.animate([{opacity:1},{opacity:0,translate:"0 -1.2em"}],{duration:300,fill:"forwards"}))));
+  const bx=pick.map(j=>spots[j][0]),by=pick.map(j=>spots[j][1]);
+  const B=c.texts.map((t,i)=>{const m=made[pick[i]];
+    const hold=c.el("div","dz-hold",cam);hold.style.left=bx[i]+"em";hold.style.top=by[i]+"em";
+    const card=c.card(hold,c.cfit(u*GAP*.94),t);card.style.opacity=0;c.final(i,card);
     const dart=c.el("div","dz-dart",cam,DZ_DART);dart.style.opacity=0;
-    return {str,bal,card,dart,ph:rand(0,6),R0:null,popped:false};
+    return {str:m.str,bal:m.bal,col:m.col,card,dart,ph:m.ph,R0:null,popped:false};
   });
   const body=c.el("div","dz-body",cam,DZ_BODY),arm=c.el("div","dz-arm",cam,DZ_ARM);
   body.style.left=6+off+"em";arm.style.left=13+off+"em";body.style.top=10+dy+"em";arm.style.top=7.4+dy+"em";
@@ -513,7 +540,7 @@ def("darts","ปาลูกดอกใส่ลูกโป่ง","มอง�
     fl.animate([{transform:"scale(.2)",opacity:1},{transform:"scale(1.3)",opacity:0}],{duration:300,easing:"ease-out",fill:"forwards"});
     rg.animate([{transform:"scale(.3)",opacity:.9},{transform:"scale(2.4)",opacity:0}],{duration:420,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
     for(let k=0;k<12;k++){const s=c.el("i","dz-shred",cam),a=rand(0,6.283),r0=rand(.5,2),d=rand(1.8,3.6),w=rand(.4,.95);
-      s.style.cssText+=`width:${w}em;height:${w*rand(.6,1.1)}em;background:${COLS[i%COLS.length]};clip-path:${DZ_SHREDS[k%3]}`;
+      s.style.cssText+=`width:${w}em;height:${w*rand(.6,1.1)}em;background:${o.col};clip-path:${DZ_SHREDS[k%3]}`;
       const x0=bx[i]+Math.cos(a)*r0,y0=TY+Math.sin(a)*r0*1.2,x1=bx[i]+Math.cos(a)*(r0+d),y1=TY+Math.sin(a)*(r0+d)*1.1,rot=rand(-540,540);
       s.animate([{transform:`translate(${x0}em,${y0}em) rotate(0deg)`,opacity:1},{transform:`translate(${(x0+x1)/2}em,${(y0+y1)/2-.4}em) rotate(${rot/2}deg) scale(.9)`,opacity:1,offset:.45},{transform:`translate(${x1}em,${y1+1.8}em) rotate(${rot}deg) scale(.7)`,opacity:0}],{duration:rand(480,760),easing:"cubic-bezier(.15,.7,.4,1)",fill:"forwards"})}
     o.str.animate([{transform:o.str.style.transform,opacity:1},{transform:"translateY(3em) rotate(25deg)",opacity:0}],{duration:480,easing:"ease-in",fill:"forwards"});
@@ -523,6 +550,8 @@ def("darts","ปาลูกดอกใส่ลูกโป่ง","มอง�
   };
   await c.loop(t=>{
     if(t>D)return false;
+    decoys.forEach(o=>{const bob=Math.sin(t/300+o.ph)*.12,sway=Math.sin(t/430+o.ph)*2.5;
+      o.bal.style.transform=`translateY(${bob}em) rotate(${sway}deg)`;o.str.style.transform=`translateY(${bob}em) rotate(${-sway*1.5}deg)`});
     B.forEach((o,i)=>{if(o.popped)return;const bob=Math.sin(t/300+o.ph)*.12,sway=Math.sin(t/430+o.ph)*2.5;
       o.bal.style.transform=`translateY(${bob}em) rotate(${sway}deg)`;o.str.style.transform=`translateY(${bob}em) rotate(${-sway*1.5}deg)`});
     const [dx,dy,r]=pose(t);
@@ -607,6 +636,140 @@ def("stamp","ตรายางปั๊มหมายเลข","ตราย�
     }
     stp.style.setProperty("--sq",sq);
     stp.style.transform=`translate(${x}em,${y}em) rotate(${r}deg)`;
+  });
+});
+
+/* Shooting gallery: a cluster of bright balloons; a toy pop gun aims at one at a time
+   and fires a cork, and each balloon it pops leaves a number behind. */
+// Bright party colours, none of them the wristband orange or yellow.
+const BL_BRIGHT=["#ff3d6e","#2f9bff","#22c55e","#a855f7","#ff6ec7","#06c3d8","#e8304a","#5b6cff","#14b88a","#f472d0","#38bdf8","#c026d3"];
+const GB_BALLOON=`<svg viewBox="0 0 60 110"><path d="M30 3C12 3 3 19 3 36c0 20 15 34 25 38l-3 6h10l-3-6c10-4 25-18 25-38C57 19 48 3 30 3Z" fill="var(--c)"/><path d="M44 11c12 12 14 34 2 50-6 6-12 10-16 12 14-13 20-37 14-62Z" fill="#000" opacity=".16"/><ellipse cx="19" cy="23" rx="6" ry="11" fill="#fff" opacity=".55" transform="rotate(-22 19 23)"/><circle cx="25" cy="40" r="2.2" fill="#fff" opacity=".45"/><path d="M30 80q-5 7 0 14t0 14" stroke="#f3ead2" stroke-width="1.4" fill="none"/></svg>`;
+const GB_GUN=`<svg viewBox="0 0 40 120"><rect x="14" y="6" width="12" height="60" rx="3" fill="#c9a24f"/><rect x="12" y="6" width="16" height="7" rx="2" fill="#f1d79a"/><rect x="13" y="38" width="14" height="4" fill="#8e6a2b"/><rect class="cork" x="15" y="0" width="10" height="8" rx="2.5" fill="#e8dcbc"/><path d="M7 62h26v22H7z" fill="#5b4128"/><path d="M33 70q8 0 8 11" stroke="#c9a24f" stroke-width="3" fill="none"/><path d="M10 82h20l5 36H5z" fill="#7a5530"/><path d="M10 82h20l1 6H9z" fill="#c9a24f"/></svg>`;
+const GB_CROSS=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#fff4d0" stroke-width="2.5"/><path d="M20 1v11M20 28v11M1 20h11M28 20h11" stroke="#fff4d0" stroke-width="2.5"/><circle cx="20" cy="20" r="2" fill="#fff4d0"/></svg>`;
+def("gallery","ยิงลูกโป่ง","ลูกโป่งสีสดใสลอยเป็นกลุ่ม ปืนจุกก๊อกเล็งแล้วยิงทีละลูก ลูกโป่งที่ถูกยิงแตกโพละ เศษยางกระจาย แล้วหมายเลขผู้ได้รับรางวัลเด้งออกมาแทนที่ทีละลูก","one","pop","confetti",async c=>{
+  const {D,texts,cols,rows}=c,GAP=rows>1?5:4.6,BW=rows>1?2.9:3.3,BH=BW*110/60;
+  const Wem=Math.max(20,cols*GAP+4),TYs=rows>1?[3.2,3.2+BH*.98]:[3.8],Hem=TYs[TYs.length-1]+9.2;
+  const {wrap,u}=emWrap(c,"gbw",Wem,Hem);
+  const pal=shuffle([...BL_BRIGHT]);
+  const tx=texts.map((_,i)=>{const {k,m}=c.spot(i);return Wem/2+(k-(m-1)/2)*GAP}),ty=texts.map((_,i)=>TYs[c.line(i)]);
+  // Smaller decoy balloons fill the gaps behind and around the ones that hold numbers.
+  const decoys=[];
+  c.lines.forEach((ln,r)=>{const xs=ln.map(i=>tx[i]),y=TYs[r];
+    const at=[xs[0]-GAP*.62,...xs.slice(1).map((x,j)=>(x+xs[j])/2),xs[xs.length-1]+GAP*.62];
+    at.forEach((x,j)=>decoys.push([x+rand(-.3,.3),y+(j%2?-1.5:1.3)+rand(-.3,.3),rand(.62,.78)]))});
+  decoys.push([Wem/2-GAP*.3,TYs[0]-2.4,.6],[Wem/2+GAP*.35,TYs[0]-2.2,.58]);
+  const mk=(x,cy,w,col,cls)=>{const h=w*110/60,e=c.el("div","gb-bal "+cls,wrap,GB_BALLOON);
+    e.style.cssText+=`left:${x-w/2}em;top:${cy-h*.345}em;width:${w}em;height:${h}em;--c:${col}`;return e};
+  const dec=decoys.map(([x,y,s],j)=>({e:mk(x,y,BW*s,pal[(texts.length+j)%pal.length],"far"),ph:rand(0,6)}));
+  const B=texts.map((t,i)=>{const col=pal[i%pal.length],e=mk(tx[i],ty[i],BW,col,"");
+    const hold=c.el("div","gb-hold",wrap);hold.style.left=tx[i]+"em";hold.style.top=ty[i]+"em";
+    const card=c.card(hold,c.cfit(u*GAP*.92),t);card.style.opacity=0;c.final(i,card);
+    return {e,col,card,x:tx[i],y:ty[i],ph:rand(0,6),popped:false}});
+  const bob=(o,t)=>Math.sin(t/380+o.ph)*.16;
+  const GX=Wem/2,GY=Hem-.1,GL=4.59;
+  const gun=c.el("div","gb-gun",wrap,GB_GUN),cork=gun.querySelector(".cork");
+  gun.style.left=GX-.9+"em";gun.style.top=GY-GL+"em";
+  const aim=c.el("div","gb-aim",wrap,GB_CROSS);
+  // Shots in a random order: each lands at its lock time, after the sight glides over.
+  const order=shuffle(texts.map((_,i)=>i)),locks=c.seq(.3,.86),FLY=Math.min(130,D*.045),GLIDE=Math.min(240,(locks[1]-locks[0]||400)*.55);
+  const hit={};order.forEach((i,k)=>hit[i]=locks[k]);
+  let fired=-1e9,now=0;
+  const pop=o=>{
+    o.popped=true;const y=o.y+bob(o,now);
+    o.e.animate([{transform:o.e.style.transform,opacity:1},{transform:o.e.style.transform+" scale(1.3)",opacity:0}],{duration:100,fill:"forwards"});
+    const fl=c.el("i","gb-flash",wrap);fl.style.left=o.x+"em";fl.style.top=y+"em";
+    fl.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-50%) scale(1.5) rotate(20deg)",opacity:0}],{duration:280,fill:"forwards"});
+    for(let k=0;k<14;k++){const s=c.el("i","gb-shred",wrap),a=rand(0,6.28),d=rand(1,2.4)*BW/2.6;s.style.background=o.col;
+      s.animate([{transform:`translate(${o.x}em,${y}em)`,opacity:1},{transform:`translate(${o.x+Math.cos(a)*d}em,${y+Math.sin(a)*d+.9}em) rotate(${rand(-300,300)}deg)`,opacity:0}],{duration:rand(420,640),easing:"cubic-bezier(.2,.7,.4,1)",fill:"forwards"})}
+    o.card.animate([{opacity:0,transform:"scale(.3)"},{opacity:1,transform:"scale(1.1)",offset:.6},{opacity:1,transform:"none"}],{duration:Math.max(240,D*.1),easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"});
+  };
+  order.forEach(i=>c.at(Math.max(0,hit[i]-FLY),()=>{
+    const o=B[i],th=Math.atan2(o.x-GX,GY-o.y),mx=GX+Math.sin(th)*GL,my=GY-Math.cos(th)*GL;
+    fired=now;cork.style.opacity=0;
+    const f=c.el("i","gb-cork",wrap);
+    f.animate([{transform:`translate(${mx}em,${my}em)`},{transform:`translate(${o.x}em,${o.y+bob(o,now)}em)`}],{duration:FLY,fill:"forwards"});
+    c.at(hit[i],()=>{f.remove();pop(o)});
+    c.at(hit[i]+90,()=>cork.style.opacity=1);
+  }));
+  aim.animate([{opacity:0},{opacity:1}],{duration:300,delay:D*.12,fill:"backwards"});
+  await c.loop(t=>{
+    if(t>D)return false;now=t;
+    [...dec,...B].forEach(o=>{if(!o.popped)o.e.style.transform=`translateY(${bob(o,t)}em) rotate(${Math.sin(t/520+o.ph)*3}deg)`});
+    // The sight rests low, then glides to each balloon in turn and steadies before the shot.
+    let ax=GX,ay=TYs[TYs.length-1]+3,px=ax,py=ay;
+    for(const i of order){const o=B[i],st=hit[i]-FLY-GLIDE,ox=o.x,oy=o.y+bob(o,t);
+      if(t<st)break;const q=easeInOut(clamp((t-st)/GLIDE,0,1));ax=px+(ox-px)*q;ay=py+(oy-py)*q;px=ox;py=oy;if(q<1)break}
+    aim.style.transform=`translate(${ax-1}em,${ay-1}em)`;
+    const done=order.every(i=>B[i].popped);aim.style.visibility=done?"hidden":"";
+    const th=Math.atan2(ax-GX,GY-ay),kick=Math.max(0,1-(t-fired)/140)*.35;
+    gun.style.transform=`rotate(${th*180/Math.PI}deg) translateY(${kick}em)`;
+  });
+});
+
+/* Window cleaning: the numbers are painted on a grimy, fogged window pane. A cloth
+   rubs each one clean in turn, a glint shows it polished, then a shine runs across
+   the whole glass. */
+const CLOTH=`<svg viewBox="0 0 100 80"><path d="M14 22 Q8 6 30 8 Q48 2 62 10 Q86 6 90 26 Q98 44 84 58 Q78 76 54 72 Q32 80 18 64 Q2 52 10 38Z" fill="#3f93d1"/><path d="M14 22 Q8 6 30 8 Q48 2 62 10 Q86 6 90 26 Q70 18 50 24 Q30 30 14 22Z" fill="#6ab4e6"/><path d="M24 34 Q44 28 70 36M20 48 Q42 42 78 50M30 62 Q50 56 70 62" fill="none" stroke="#2a73ac" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M28 16 Q44 12 60 16" stroke="#b5dcf5" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const HOLLY=`<svg viewBox="0 0 60 40"><path d="M30 22 C22 14 10 16 4 24 C10 24 12 28 10 32 C18 32 26 30 30 22Z" fill="#2f7a4f"/><path d="M30 22 C38 14 50 16 56 24 C50 24 48 28 50 32 C42 32 34 30 30 22Z" fill="#256644"/><circle cx="27" cy="20" r="4" fill="#d2333a"/><circle cx="33" cy="19" r="3.6" fill="#e04048"/><circle cx="30" cy="25" r="3.6" fill="#c42a31"/></svg>`;
+def("window","เช็ดกระจก","ทั้งจอเป็นกระจกหน้าต่างที่เลอะฝุ่นและคราบทึบจนแทบมองไม่เห็น ผ้าเช็ดกระจกถูทีละจุดจนเห็นหมายเลขที่ติดอยู่บนกระจก ประกายวิ้งขึ้นตรงที่ขัดเงาแล้ว สุดท้ายแสงเงาวับวิ่งผ่านกระจกทั้งบาน","one","polish","glitter",async c=>{
+  const {W,H,D,texts,cols,rows}=c;
+  // The whole stage is the glass. In em: each number has a cell on it, laid out round
+  // the stage's centre line, where the result row also sits.
+  const CW=6.4,CH=3.8,G=.6;
+  const u=Math.min(W*.8/(cols*CW+(cols-1)*G),H*.6/(rows*CH+(rows-1)*G)),PW=W/u,PH=H/u;
+  const wrap=c.el("div","wn full");wrap.style.fontSize=u+"px";
+  const pane=c.el("div","wn-pane",wrap);
+  c.el("div","wn-holly",wrap,HOLLY);
+  const blockH=rows*CH+(rows-1)*G,top=PH*.55-blockH/2;
+  const cell=i=>{const {k,m}=c.spot(i),r=c.line(i),lineW=m*CW+(m-1)*G;return {x:(PW-lineW)/2+k*(CW+G)+CW/2,y:top+r*(CH+G)+CH/2}};
+  const P=texts.map((t,i)=>{const p=cell(i),h=c.el("div","wn-num",pane);h.style.cssText=`left:${p.x}em;top:${p.y}em`;
+    const card=c.card(h,c.cfit(u*CW*.92),t);c.final(i,card);return {...p,card}});
+  // The grime: a thick coat of grey dust over the whole pane, with darker smears,
+  // dried drip streaks, old wipe marks and specks, so the numbers barely show.
+  const pw=W,ph=H,{cv,g}=c.canvasIn(pane,pw,ph);cv.classList.add("wn-fog");
+  const base=g.createLinearGradient(0,0,0,ph);base.addColorStop(0,"rgba(186,190,180,.95)");base.addColorStop(1,"rgba(160,158,144,.97)");
+  g.fillStyle=base;g.fillRect(0,0,pw,ph);
+  for(let k=0;k<60;k++){const x=rand(0,pw),y=rand(0,ph),r=rand(.8,3.2)*u,gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,`rgba(${k%3?"118,108,90":"214,216,206"},${k%3?.32:.35})`);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+  g.lineCap="round";
+  for(let k=0;k<14;k++){const x=rand(0,pw),y=rand(0,ph),r=rand(1.5,4)*u;g.strokeStyle="rgba(206,208,198,.13)";g.lineWidth=rand(.5,1.1)*u;g.beginPath();g.arc(x,y,r,rand(0,3),rand(3.5,6));g.stroke()}
+  g.strokeStyle="rgba(110,100,84,.3)";
+  for(let k=0;k<50;k++){const x=rand(0,pw),y=rand(0,ph*.8);g.lineWidth=rand(.05,.16)*u;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+rand(-.3,.3)*u,y+u,x+rand(-.2,.2)*u,y+rand(1.5,4)*u);g.stroke()}
+  for(let k=0;k<500;k++){g.fillStyle=k%2?"rgba(90,80,64,.35)":"rgba(236,236,228,.4)";g.beginPath();g.arc(rand(0,pw),rand(0,ph),rand(.02,.07)*u,0,7);g.fill()}
+  const rub=(x,y,r,a=.5)=>{g.save();g.globalCompositeOperation="destination-out";const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(.7,`rgba(0,0,0,${a*.6})`);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()};
+  const cloth=c.el("div","wn-cloth",pane,CLOTH);
+  // One cloth works along the numbers: it moves to each one, rubs it in loops, and
+  // the number is clean by its lock time.
+  const locks=c.seq(.3,.84),gap=texts.length>1?locks[1]-locks[0]:D*.5,WIPE=Math.min(620,gap*.88),MOVE=Math.min(160,WIPE*.25);
+  const start={x:PW*.5+CW*cols*.5+2,y:PH+1.5};
+  const where=t=>{
+    for(let i=0;i<P.length;i++){const o=P[i],a=o.lock-WIPE;
+      if(t<a){const prev=i?P[i-1]:start,q=easeInOut(clamp((t-(a-MOVE))/MOVE,0,1));if(!i&&t<a-MOVE)return {...start,rub:false};return {x:prev.x+(o.x-prev.x)*q,y:prev.y+(o.y-prev.y)*q,rub:false}}
+      if(t<o.lock){const q=(t-a)/WIPE,ph=q*Math.PI*2*2.6;return {x:o.x+Math.sin(ph)*CW*.38*(1-.2*q),y:o.y+Math.cos(ph*.5)*CH*.3,rub:true,i}}}
+    const last=P[P.length-1],q=easeInOut(clamp((t-last.lock)/300,0,1));return {x:last.x+(PW+2-last.x)*q,y:last.y+(-3-last.y)*q,rub:false};
+  };
+  P.forEach((o,i)=>o.lock=locks[i]);
+  P.forEach(o=>c.at(o.lock,()=>{
+    // The last few smears go, the number comes clean with a glint.
+    g.save();g.globalCompositeOperation="destination-out";g.translate(o.x*u,o.y*u);g.scale(CW/CH,1);
+    const r=CH*.62*u,gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,"#000");gr.addColorStop(.72,"#000");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore();
+    o.card.animate([{filter:"brightness(1)"},{filter:"brightness(1.6) drop-shadow(0 0 .12em #fff)",offset:.35},{filter:"none"}],{duration:520});
+    for(const [dx,dy,s] of [[.32,-.26,1],[-.3,.22,.6]]){const st=c.el("i","wn-glint",pane);st.style.cssText+=`left:${o.x+dx*CW}em;top:${o.y+dy*CH}em`;
+      st.animate([{transform:"translate(-50%,-50%) scale(0) rotate(0deg)",opacity:1},{transform:`translate(-50%,-50%) scale(${s}) rotate(45deg)`,opacity:1,offset:.4},{transform:"translate(-50%,-50%) scale(0) rotate(90deg)",opacity:0}],{duration:560,fill:"forwards"})}
+  }));
+  // When every number is clean, a shine sweeps the whole pane.
+  c.at(Math.min(D-300,locks[locks.length-1]+260),()=>{const sh=c.el("i","wn-shine",pane);
+    sh.animate([{transform:"translateX(-60%) skewX(-20deg)",opacity:0},{opacity:1,offset:.25},{transform:"translateX(260%) skewX(-20deg)",opacity:0}],{duration:620,easing:"ease-in-out",fill:"forwards"})});
+  cloth.animate([{opacity:0},{opacity:1}],{duration:200,delay:Math.max(0,locks[0]-WIPE-MOVE-200),fill:"backwards"});
+  let prev=null;
+  await c.loop(t=>{
+    if(t>D)return false;
+    const w=where(t);
+    cloth.style.transform=`translate(${w.x}em,${w.y}em) translate(-50%,-40%) rotate(${Math.sin(t/120)*10}deg)`;
+    if(w.rub){const x=w.x*u,y=w.y*u;
+      // Rub along the path since the last frame, so fast strokes leave no gaps.
+      if(prev){const d=Math.hypot(x-prev[0],y-prev[1]),k=Math.max(1,Math.ceil(d/(u*.35)));for(let j=1;j<=k;j++)rub(prev[0]+(x-prev[0])*j/k,prev[1]+(y-prev[1])*j/k,u*1.25,.32)}
+      prev=[x,y]}else prev=null;
   });
 });
 
@@ -796,9 +959,10 @@ def("grill","ย่างหมูบนเตา","ชิ้นหมูวา�
   const PW=7.2,PH=4.5,RIM=1.1,TOP=1.2;
   const POS=[[[0,0]],[[-3.8,0],[3.8,0]],[[-3.8,-2.6],[3.8,-2.6],[0,2.8]],[[-3.8,-2.6],[3.8,-2.6],[-3.8,2.6],[3.8,2.6]],[[-3.9,-4.2],[3.9,-4.2],[0,0],[-3.9,4.2],[3.9,4.2]]][texts.length-1];
   const R=Math.max(6.2,...POS.map(([x,y])=>Math.hypot(Math.abs(x)+PW*.4,Math.abs(y)+PH*.36)+.35)),S=2*(R+RIM),GW=S,GH=S,BODY=0;
-  const u=Math.min(W*.9/(S+.8),SH*.95/(S+TOP));
+  // The stove takes most of the stage height, reaching up past the usual scene area.
+  const u=Math.min(W*.9/(S+.4),c.H*.86/S);
   const wrap=c.el("div","grl round",c.center());
-  wrap.style.cssText=`font-size:${u}px;width:${S}em;height:${S}em;margin-top:${TOP*.5}em;--rim:${RIM}em`;
+  wrap.style.cssText=`font-size:${u}px;width:${S}em;height:${S}em;margin-top:${TOP*.2}em;--rim:${RIM}em`;
   c.el("div","grl-stove",wrap);c.el("div","grl-bed",wrap);c.el("div","grl-grate",wrap);
   const meat=c.el("div","grl-meat",wrap);
   // One pair of tongs flips the pieces in turn: it reaches each piece by its lock
@@ -1131,6 +1295,49 @@ async function colorizeOne(card, number, band, ink, kind) {
       await sleep(450);
       break;
     }
+    case "develop": {
+      // Like a print developing: a flash, then the colour comes up through a dark sepia.
+      const l = layer();
+      card.animate([{ filter: "brightness(1.9)" }, { filter: "none" }], { duration: 260, easing: "ease-out" });
+      await l.animate(
+        [
+          { opacity: 0, filter: "sepia(1) brightness(.35)" },
+          { opacity: 1, filter: "sepia(.7) brightness(.7)", offset: 0.45 },
+          { opacity: 1, filter: "none" },
+        ],
+        { duration: 720, easing: "ease-out", fill: "forwards" },
+      ).finished;
+      break;
+    }
+    case "polish": {
+      // A cloth wipes across and leaves the colour behind it, then a shine runs over.
+      const l = layer(),
+        cl = cx("cwipe");
+      const edge = (x) => `polygon(-40% 0,${x}% 0,${x - 25}% 100%,-40% 100%)`;
+      l.style.clipPath = edge(-30);
+      cl.animate(
+        [
+          { transform: "translate(-120%,-60%) rotate(-12deg)", opacity: 0 },
+          { transform: "translate(-30%,-30%) rotate(8deg)", opacity: 1, offset: 0.2 },
+          { transform: "translate(40%,-55%) rotate(-8deg)", opacity: 1, offset: 0.55 },
+          { transform: "translate(110%,-35%) rotate(10deg)", opacity: 1, offset: 0.85 },
+          { transform: "translate(160%,-50%) rotate(0deg)", opacity: 0 },
+        ],
+        { duration: 600, easing: "ease-in-out", fill: "forwards" },
+      );
+      await l.animate([{ clipPath: edge(-30) }, { clipPath: edge(140) }], { duration: 560, delay: 60, easing: "ease-in-out", fill: "forwards" }).finished;
+      sparks(6, "#ffffff");
+      const sh = cx("cshine");
+      await sh.animate(
+        [
+          { transform: "translateX(-40%) skewX(-20deg)", opacity: 0 },
+          { opacity: 1, offset: 0.3 },
+          { transform: "translateX(560%) skewX(-20deg)", opacity: 0 },
+        ],
+        { duration: 520, easing: "ease-in-out", fill: "forwards" },
+      ).finished;
+      break;
+    }
     case "lightup": {
       // A warm glow swells behind the number, then the colour fades up through it.
       const l = layer();
@@ -1148,12 +1355,15 @@ async function colorizeOne(card, number, band, ink, kind) {
 // The colour effects a round may use, in turn. Each pass through the list starts one
 // further along, so with the tempo flipping every round each effect comes up both
 // together and one by one.
+// Scenes whose own colour effect always ends them (smoke from the grill, the cloth's polish).
+const SCENE_COLOR = ["smoke", "polish", "develop"];
 const COLOR_EFFECTS = ["burst", "shutter", "sparkle", "ripple", "drip", "split", "stamp", "pop", "scan", "lightup"];
 /** The colour step for the n-th round: its effect, and whether the cards form
     all at once or one after another. */
 export const groupColorPlanFor = (round, index) => ({
-  kind: A[index]?.effect === "smoke" ? "smoke" : COLOR_EFFECTS[(round + Math.floor(round / COLOR_EFFECTS.length)) % COLOR_EFFECTS.length],
-  together: round % 2 === 0,
+  kind: SCENE_COLOR.includes(A[index]?.effect) ? A[index].effect : COLOR_EFFECTS[(round + Math.floor(round / COLOR_EFFECTS.length)) % COLOR_EFFECTS.length],
+  // Photos develop in the order they were taken, so that scene always goes one by one.
+  together: A[index]?.effect === "develop" ? false : round % 2 === 0,
 });
 /** Forms each card in its own band colour: all at the same moment, or one by one
     from the left, each starting as the one before is nearly done. */

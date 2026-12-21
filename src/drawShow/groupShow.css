@@ -82,6 +82,26 @@
     0 0 0.2em #ffd76e,
     0 0 0.5em #ffd76e;
 }
+.group-card .cx.cwipe {
+  left: 0;
+  top: 50%;
+  width: 0.9em;
+  height: 0.75em;
+  border-radius: 45% 55% 50% 50%;
+  background:
+    linear-gradient(170deg, #8fcaf0, transparent 45%),
+    repeating-linear-gradient(-10deg, #3f93d1 0 0.1em, #357fb8 0.1em 0.16em);
+  box-shadow: 0 0.06em 0.14em #0006;
+}
+.group-card .cx.cshine {
+  left: 0;
+  top: -10%;
+  bottom: -10%;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, #fffc 50%, transparent);
+  mix-blend-mode: overlay;
+  z-index: 3;
+}
 .group-card .cx.scanline {
   left: -4%;
   right: -4%;
@@ -508,7 +528,12 @@
   height: 200%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(closest-side, #ffb04f55, #ff9a3a22 55%, #ff9a3a00);
+  background: radial-gradient(
+    closest-side,
+    #ffb04f55,
+    #ff9a3a22 55%,
+    #ff9a3a00
+  );
   opacity: 0.8;
 }
 .group-fx .lan-svg svg {
@@ -644,6 +669,213 @@
 .group-fx .card.bare.ink {
   color: #163e33;
   text-shadow: none;
+}
+/* Window cleaning: a grimy pane in a wooden frame */
+.group-fx .wn {
+  position: relative;
+}
+.group-fx .wn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.35em;
+  background: linear-gradient(
+    135deg,
+    #8a5a30,
+    #5e3a1c 40%,
+    #7a4e28 70%,
+    #4a2c14
+  );
+  box-shadow:
+    0 0.5em 1.2em #0009,
+    inset 0 0.08em 0.1em #c08a5466,
+    inset 0 -0.1em 0.2em #0006;
+}
+.group-fx .wn.full {
+  position: absolute;
+  inset: 0;
+}
+.group-fx .wn.full::before {
+  display: none;
+}
+.group-fx .wn.full .wn-pane {
+  inset: 0;
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 0.35em #5e3a1c,
+    inset 0 0 0 0.45em #3a2210,
+    inset 0 0 2em #0008;
+}
+.group-fx .wn.full .wn-holly {
+  left: 0.2em;
+  top: 0.1em;
+  width: 4em;
+  height: 2.6em;
+}
+.group-fx .wn-pane {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 0.12em;
+  background:
+    radial-gradient(circle at 18% 28%, #ffd98a55 0 0.35em, transparent 0.9em),
+    radial-gradient(circle at 74% 22%, #ffe9b844 0 0.3em, transparent 0.8em),
+    radial-gradient(circle at 58% 70%, #9fd6ff33 0 0.4em, transparent 1em),
+    linear-gradient(#0f2b3d, #173d4f 60%, #1d4a50);
+  box-shadow:
+    inset 0 0 0 0.12em #3a2210,
+    inset 0 0.2em 0.6em #0008;
+}
+.group-fx .wn-num {
+  position: absolute;
+  translate: -50% -50%;
+}
+.group-fx .wn-fog {
+  z-index: 1;
+}
+.group-fx .wn-cloth {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3.2em;
+  height: 2.6em;
+  z-index: 3;
+  filter: drop-shadow(0 0.2em 0.3em #0008);
+}
+.group-fx :is(.wn-cloth, .wn-holly) svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.group-fx .wn-glint {
+  position: absolute;
+  z-index: 2;
+  width: 1.1em;
+  height: 1.1em;
+  background: #fff;
+  clip-path: polygon(
+    50% 0,
+    58% 42%,
+    100% 50%,
+    58% 58%,
+    50% 100%,
+    42% 58%,
+    0 50%,
+    42% 42%
+  );
+  filter: drop-shadow(0 0 0.2em #dff4ff);
+}
+.group-fx .wn-shine {
+  position: absolute;
+  z-index: 2;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 30%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ffffff55 45%,
+    #ffffffaa 50%,
+    #ffffff55 55%,
+    transparent
+  );
+}
+.group-fx .wn-sill {
+  position: absolute;
+  left: -0.3em;
+  right: -0.3em;
+  bottom: -0.25em;
+  height: 0.7em;
+  border-radius: 0.4em 0.4em 0.2em 0.2em;
+  background: radial-gradient(ellipse at 40% 20%, #fff, #dfe8e4 70%, #c3d1cb);
+  box-shadow: 0 0.15em 0.3em #0006;
+}
+.group-fx .wn-holly {
+  position: absolute;
+  left: -0.6em;
+  top: -0.7em;
+  width: 3em;
+  height: 2em;
+  rotate: -18deg;
+  filter: drop-shadow(0 0.1em 0.15em #0007);
+}
+/* Shooting gallery: bright balloons and a toy pop gun */
+.group-fx .gbw {
+  position: relative;
+}
+.group-fx .gb-bal,
+.group-fx .gb-gun,
+.group-fx .gb-aim {
+  position: absolute;
+}
+.group-fx :is(.gb-bal, .gb-gun, .gb-aim) svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.group-fx .gb-bal {
+  filter: drop-shadow(0 0.15em 0.2em #0005);
+}
+.group-fx .gb-bal.far {
+  filter: brightness(0.86) drop-shadow(0 0.1em 0.15em #0004);
+}
+.group-fx .gb-hold {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.group-fx .gb-gun {
+  width: 1.8em;
+  height: 5.4em;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 0.15em 0.25em #0007);
+}
+.group-fx .gb-aim {
+  left: 0;
+  top: 0;
+  width: 2em;
+  height: 2em;
+  filter: drop-shadow(0 0 0.15em #fff);
+}
+.group-fx .gb-cork {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.4em;
+  height: 0.4em;
+  margin: -0.2em 0 0 -0.2em;
+  border-radius: 50%;
+  background: #e8dcbc;
+  box-shadow: 0 0 0.25em #fff8;
+}
+.group-fx .gb-shred {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.38em;
+  height: 0.24em;
+  margin: -0.12em 0 0 -0.19em;
+  border-radius: 0.06em;
+}
+.group-fx .gb-flash {
+  position: absolute;
+  width: 2.8em;
+  height: 2.8em;
+  background: #fff4d0;
+  clip-path: polygon(
+    50% 0,
+    60% 35%,
+    98% 20%,
+    66% 50%,
+    98% 80%,
+    60% 65%,
+    50% 100%,
+    40% 65%,
+    2% 80%,
+    34% 50%,
+    2% 20%,
+    40% 35%
+  );
 }
 /* N25 dart into a balloon, seen from behind the thrower */
 .group-fx .dzw,
@@ -1059,7 +1291,12 @@
   width: 1.6em;
   height: 0.7em;
   border-radius: 0.35em 0.35em 0.1em 0.1em;
-  background: radial-gradient(ellipse at 50% 100%, #ff8a2a, #a8321a 60%, #2a1208);
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    #ff8a2a,
+    #a8321a 60%,
+    #2a1208
+  );
   opacity: calc(0.6 + var(--heat) * 0.4);
 }
 /* The grate: steel bars over the coals, in a frame. */
@@ -1135,7 +1372,11 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 30% 25%, #fff8 0 0.3em, transparent 0.9em);
+  background: radial-gradient(
+    ellipse at 30% 25%,
+    #fff8 0 0.3em,
+    transparent 0.9em
+  );
   opacity: calc(0.4 + var(--cook) * 0.5);
 }
 .group-fx .pk-done {
@@ -1165,7 +1406,11 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 28% 22%, #fff6 0 0.25em, transparent 0.8em);
+  background: radial-gradient(
+    ellipse at 28% 22%,
+    #fff6 0 0.25em,
+    transparent 0.8em
+  );
 }
 /* The round stove: a clay rim, the coal bed inside it and a round steel grate. */
 .group-fx .grl.round .grl-stove {
