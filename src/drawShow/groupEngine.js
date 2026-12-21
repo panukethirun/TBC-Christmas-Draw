@@ -1,5 +1,5 @@
 import { sparkPortal } from "./sparkPortal.js";
-import { GIFT_WRAP, lantern, PL_SCENES } from "./sharedArt.js";
+import { GIFT_WRAP, lantern, PL_SCENES, scatterBalloons } from "./sharedArt.js";
 /* Group draw show: 2–5 winners drawn together, with their own set of animations.
    Each scene is the group version of a single-number animation in engine.js, scaled
    to N numbers. Kept apart from engine.js so the two sets can change on their own.
@@ -650,19 +650,16 @@ const BL_BRIGHT=["#ff3d6e","#2f9bff","#22c55e","#a855f7","#ff6ec7","#06c3d8","#e
 const GB_BALLOON=`<svg viewBox="0 0 60 110"><path d="M30 3C12 3 3 19 3 36c0 20 15 34 25 38l-3 6h10l-3-6c10-4 25-18 25-38C57 19 48 3 30 3Z" fill="var(--c)"/><path d="M44 11c12 12 14 34 2 50-6 6-12 10-16 12 14-13 20-37 14-62Z" fill="#000" opacity=".16"/><ellipse cx="19" cy="23" rx="6" ry="11" fill="#fff" opacity=".55" transform="rotate(-22 19 23)"/><circle cx="25" cy="40" r="2.2" fill="#fff" opacity=".45"/><path d="M30 80q-5 7 0 14t0 14" stroke="#f3ead2" stroke-width="1.4" fill="none"/></svg>`;
 const GB_GUN=`<svg viewBox="0 0 40 120"><rect x="14" y="6" width="12" height="60" rx="3" fill="#c9a24f"/><rect x="12" y="6" width="16" height="7" rx="2" fill="#f1d79a"/><rect x="13" y="38" width="14" height="4" fill="#8e6a2b"/><rect class="cork" x="15" y="0" width="10" height="8" rx="2.5" fill="#e8dcbc"/><path d="M7 62h26v22H7z" fill="#5b4128"/><path d="M33 70q8 0 8 11" stroke="#c9a24f" stroke-width="3" fill="none"/><path d="M10 82h20l5 36H5z" fill="#7a5530"/><path d="M10 82h20l1 6H9z" fill="#c9a24f"/></svg>`;
 const GB_CROSS=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#fff4d0" stroke-width="2.5"/><path d="M20 1v11M20 28v11M1 20h11M28 20h11" stroke="#fff4d0" stroke-width="2.5"/><circle cx="20" cy="20" r="2" fill="#fff4d0"/></svg>`;
-def("gallery","ยิงลูกโป่ง","ลูกโป่งสีสดใสลอยเป็นกลุ่ม ปืนจุกก๊อกเล็งแล้วยิงทีละลูก ลูกโป่งที่ถูกยิงแตกโพละ เศษยางกระจาย แล้วหมายเลขผู้ได้รับรางวัลเด้งออกมาแทนที่ทีละลูก","one","pop","confetti",async c=>{
-  const {D,texts,cols,rows}=c,GAP=rows>1?5:4.6,BW=rows>1?2.9:3.3,BH=BW*110/60;
-  const Wem=Math.max(20,cols*GAP+4),TYs=rows>1?[3.2,3.2+BH*.98]:[3.8],Hem=TYs[TYs.length-1]+9.2;
-  const {wrap,u}=emWrap(c,"gbw",Wem,Hem);
+def("gallery","ยิงลูกโป่ง","ลูกโป่งสีสดใสลอยกระจายเต็มจอ ปืนจุกก๊อกเล็งแล้วยิงทีละลูก ลูกโป่งที่ถูกยิงแตกโพละ เศษยางกระจาย แล้วหมายเลขผู้ได้รับรางวัลเด้งออกมาแทนที่ทีละลูก","one","pop","confetti",async c=>{
+  const {D,texts,cols,rows}=c,BW=rows>1?3.6:4.1,BH=BW*110/60,GAP=BW*1.4;
+  // The whole stage is the sky: bigger number balloons in the middle, more balloons all round.
+  const TYs=rows>1?[BH*.345+.6,BH*.345+.6+BH*.98]:[4.2],Hem=TYs[TYs.length-1]+BH*.655+4.8,Wem=Math.max(cols*GAP+4,Hem*c.W*.98/(c.SH*.95));
+  const {wrap,u}=emWrap(c,"gbw",Wem,Hem,.98);
   const pal=shuffle([...BL_BRIGHT]);
   const tx=texts.map((_,i)=>{const {k,m}=c.spot(i);return Wem/2+(k-(m-1)/2)*GAP}),ty=texts.map((_,i)=>TYs[c.line(i)]);
-  // Smaller decoy balloons fill the gaps behind and around the ones that hold numbers.
-  const decoys=[];
-  c.lines.forEach((ln,r)=>{const xs=ln.map(i=>tx[i]),y=TYs[r];
-    const at=[xs[0]-GAP*.62,...xs.slice(1).map((x,j)=>(x+xs[j])/2),xs[xs.length-1]+GAP*.62];
-    at.forEach((x,j)=>decoys.push([x+rand(-.3,.3),y+(j%2?-1.5:1.3)+rand(-.3,.3),rand(.62,.78)]))});
-  decoys.push([Wem/2-GAP*.3,TYs[0]-2.4,.6],[Wem/2+GAP*.35,TYs[0]-2.2,.58]);
-  const mk=(x,cy,w,col,cls)=>{const h=w*110/60,e=c.el("div","gb-bal "+cls,wrap,GB_BALLOON);
+  const decoys=scatterBalloons({W:Wem,H:Hem,wMin:BW*.62,wMax:BW*.84,max:40,
+    avoid:[...tx.map((x,i)=>({x,y:ty[i],r:BW*.62})),{x:Wem/2,y:Hem-2.6,r:2.6}]}).map(d=>[d.x,d.cy,d.w/BW]);
+const mk=(x,cy,w,col,cls)=>{const h=w*110/60,e=c.el("div","gb-bal "+cls,wrap,GB_BALLOON);
     e.style.cssText+=`left:${x-w/2}em;top:${cy-h*.345}em;width:${w}em;height:${h}em;--c:${col}`;return e};
   const dec=decoys.map(([x,y,s],j)=>({e:mk(x,y,BW*s,pal[(texts.length+j)%pal.length],"far"),ph:rand(0,6)}));
   const B=texts.map((t,i)=>{const col=pal[i%pal.length],e=mk(tx[i],ty[i],BW,col,"");
@@ -931,32 +928,82 @@ def("plane","เครื่องบินกระดาษ","เครื่�
 // Steel tongs seen from above, tips at the left (the element's 0,50%), the handle
 // running off to the right.
 const TONGS=`<svg viewBox="0 0 100 24"><defs><linearGradient id="tgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset=".5" stop-color="#a7aeb4"/><stop offset="1" stop-color="#6d747a"/></linearGradient></defs><g fill="url(#tgS)" stroke="#4d5358" stroke-width=".6"><path d="M1 8.5 L62 3.5 L64 7 L4 11Z"/><path d="M1 15.5 L62 20.5 L64 17 L4 13Z"/></g><path d="M1 8.5l3 2.5M1 15.5l3-2.5" stroke="#4d5358" stroke-width="1.4"/><g fill="#2c2f33"><path d="M60 3 L92 6 Q99 12 92 18 L60 21 L62 17 L90 14.5 Q93 12 90 9.5 L62 7Z"/></g><circle cx="94" cy="12" r="3.4" fill="none" stroke="#9aa1a7" stroke-width="1.6"/></svg>`;
-// A piece of pork neck: an uneven rounded outline (no two alike), a fat cap along one
-// side and marbling. Drawn in a 100 x 62 box; the cooked side is the same piece turned
-// over, browned, with grill marks.
+// Pieces of meat for the grill, each a different cut so no two slices on the grate look
+// alike: pork neck, pork belly, a pork chop on the bone, a beef steak and a chicken thigh.
+// Each is drawn in a 100 x 62 box; the cooked side is the same piece turned over, browned
+// in the cut's own colour, with grill marks at an angle of its own.
 let meatId=0;
-function meatShape(){
-  const k=11,pts=[];
-  for(let j=0;j<k;j++){const a=(j/k)*Math.PI*2+rand(-.18,.18),r=rand(.84,1);pts.push([50+Math.cos(a)*46*r,31+Math.sin(a)*27*rand(.82,1)])}
+const MEATS=["neck","belly","chop","steak","thigh"];
+// A closed smooth outline through k points round (cx,cy); sq > 2 squares it off.
+function meatOutline(cx,cy,rx,ry,{k=11,jit=.16,lo=.84,sq=2,pinch=0}={}){
+  const pts=[];
+  for(let j=0;j<k;j++){const a=(j/k)*Math.PI*2+rand(-jit,jit),co=Math.cos(a),si=Math.sin(a);
+    const s=sq===2?1:1/Math.pow(Math.abs(co)**sq+Math.abs(si)**sq,1/sq),t=1-pinch*(1+co)/2;
+    pts.push([cx+co*rx*s*rand(lo,1),cy+si*ry*s*t*rand(lo,1)])}
   let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
   for(let j=0;j<k;j++){const p0=pts[(j-1+k)%k],p1=pts[j],p2=pts[(j+1)%k],p3=pts[(j+2)%k];
     d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}
-  const top=rand(0,1)<.5;
-  return {d:d+"Z",fat:top?"M0 0H100V13Q82 19 64 14T30 15T0 12Z":"M0 62H100V49Q80 44 62 49T28 47T0 51Z",
-    marb:Array.from({length:4},()=>{const x=rand(18,70),y=rand(20,42);return `M${x} ${y}q${rand(6,10)} ${rand(-5,5)} ${rand(14,22)} ${rand(-3,3)}`}).join(""),id:"mt"+ ++meatId};
+  return d+"Z";
 }
-const meatRaw=({d,fat,marb,id})=>`<svg viewBox="0 0 100 62"><defs><clipPath id="${id}c"><path d="${d}"/></clipPath><radialGradient id="${id}r" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#f4a3a0"/><stop offset=".7" stop-color="#e07f80"/><stop offset="1" stop-color="#c9666b"/></radialGradient></defs>
-<path d="${d}" fill="url(#${id}r)"/><g clip-path="url(#${id}c)"><path d="${fat}" fill="#f7e4da"/><path d="${fat}" fill="none" stroke="#e9c3b8" stroke-width="1.2"/>
-<path d="${marb}" fill="none" stroke="#fbe8e1" stroke-opacity=".6" stroke-width="1.3" stroke-linecap="round"/>
-<g class="ck"><path d="${d}" fill="none" stroke="#8a4a2a" stroke-opacity=".6" stroke-width="10"/></g>
-<ellipse cx="36" cy="20" rx="16" ry="6" fill="#fff" opacity=".22"/></g><path d="${d}" fill="none" stroke="#b8585c" stroke-opacity=".55" stroke-width="1"/></svg>`;
-const meatCooked=({d,fat,id})=>`<svg viewBox="0 0 100 62"><defs><radialGradient id="${id}k" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#b8692f"/><stop offset=".65" stop-color="#94491f"/><stop offset="1" stop-color="#6e3214"/></radialGradient></defs><g transform="matrix(1 0 0 -1 0 62)">
-<clipPath id="${id}d"><path d="${d}"/></clipPath><path d="${d}" fill="url(#${id}k)"/><g clip-path="url(#${id}d)"><path d="${fat}" fill="#e2ac68"/>
-<g stroke="#2a1208" stroke-opacity=".78" stroke-width="4.2" stroke-linecap="round">${[-20,-2,16,34,52,70].map(x=>`<path d="M${x} 66 L${x+40} -4"/>`).join("")}</g>
-<g stroke="#5a2a10" stroke-opacity=".35" stroke-width="8">${[-20,-2,16,34,52,70].map(x=>`<path d="M${x} 66 L${x+40} -4"/>`).join("")}</g>
-<path d="${d}" fill="none" stroke="#4a1e0a" stroke-opacity=".55" stroke-width="6"/><ellipse cx="60" cy="40" rx="18" ry="6" fill="#ffd9a0" opacity=".16"/></g></g></svg>`;
+const wave=(y,h)=>`M-2 ${y}Q20 ${y+rand(-3,3)} 40 ${y+rand(-2,2)}T80 ${y+rand(-2,2)}T104 ${y}V${y+h}Q80 ${y+h+rand(-2,2)} 60 ${y+h}T20 ${y+h+rand(-2,2)}T-2 ${y+h}Z`;
+const streaks=(n,x0,x1,y0,y1)=>Array.from({length:n},()=>{const x=rand(x0,x1),y=rand(y0,y1);return `M${x.toFixed(1)} ${y.toFixed(1)}q${rand(4,9).toFixed(1)} ${rand(-4,4).toFixed(1)} ${rand(10,18).toFixed(1)} ${rand(-3,3).toFixed(1)}`}).join("");
+function meatShape(kind){
+  const id="mt"+ ++meatId,top=rand(0,1)<.5,m={kind,id,mark:rand(-28,28),gap:rand(16,21)};
+  if(kind==="neck"){
+    m.d=meatOutline(50,31,46,27);
+    m.raw=["#f4a3a0","#e07f80","#c9666b"];m.cook=["#b8692f","#94491f","#6e3214"];
+    m.fat=`<path d="${top?"M0 0H100V13Q82 19 64 14T30 15T0 12Z":"M0 62H100V49Q80 44 62 49T28 47T0 51Z"}" fill="F"/>`;
+    m.fatRaw="#f7e4da";m.fatCook="#e2ac68";
+    m.over=`<path d="${streaks(4,18,70,20,42)}" fill="none" stroke="#fbe8e1" stroke-opacity=".6" stroke-width="1.3" stroke-linecap="round"/>`;
+  }else if(kind==="belly"){
+    // Pork belly: a long strip, squarer, in layers of fat and meat under a band of rind.
+    m.d=meatOutline(50,31,48,21,{k:14,jit:.08,lo:.93,sq:4.5});
+    m.raw=["#ef9a96","#e3878a","#cf6f74"];m.cook=["#c27a36","#a65d26","#7d3f17"];
+    m.fat=[wave(top?8:44,top?6:9),wave(22,4.5),wave(33,5)].map(p=>`<path d="${p}" fill="F"/>`).join("");
+    m.fatRaw="#f6e1d6";m.fatCook="#ecbd6e";
+    m.over=`<path d="${top?"M0 0H100V10Q50 13 0 10Z":"M0 62H100V52Q50 49 0 52Z"}" fill="#f3d2bd"/>`;
+    m.overCook=`<path d="${top?"M0 0H100V10Q50 13 0 10Z":"M0 62H100V52Q50 49 0 52Z"}" fill="#d9903c"/>`;
+  }else if(kind==="chop"){
+    // A pork chop: a fat rim round the eye of the meat and a rib bone along one side.
+    m.d=meatOutline(52,31,44,27,{k:12,jit:.12,lo:.9,pinch:.28});
+    m.raw=["#f2aaa2","#e48d8a","#cd7375"];m.cook=["#b5702f","#93501f","#6b3415"];
+    m.fat=`<path d="${m.d}" fill="none" stroke="F" stroke-width="13"/>`;
+    m.fatRaw="#f8e6dc";m.fatCook="#e6b46c";
+    // The rib bone lies along one edge, on top of the meat so its knob shows past the rim.
+    const y=top?15:47,c=top?-6:6,bone=(col,line)=>`<path d="M18 ${y}Q48 ${y+c} 80 ${y}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/><path d="M20 ${y+(top?1.6:-1.6)}Q48 ${y+c+(top?1.6:-1.6)} 79 ${y+(top?1.6:-1.6)}" fill="none" stroke="${line}" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="85" cy="${y}" rx="6" ry="5" fill="${col}"/><ellipse cx="85" cy="${y}" rx="2.6" ry="2" fill="${line}"/>`;
+    m.over="";m.top=bone("#f2e9d8","#d8c9ae");m.topCook=bone("#e9d5b0","#9a6a3a");
+  }else if(kind==="steak"){
+    // A beef steak: deep red, a fat edge down one end and fine white marbling.
+    m.d=meatOutline(50,31,45,26,{k:12,jit:.2,lo:.82});
+    m.raw=["#d9505a","#bf3a46","#9d2a36"];m.cook=["#8e4a2a","#6f321a","#4c200e"];
+    const left=rand(0,1)<.5;
+    m.fat=`<path d="${left?"M0 0H15Q20 31 14 62H0Z":"M100 0H85Q80 31 86 62H100Z"}" fill="F"/>`;
+    m.fatRaw="#f6e6d8";m.fatCook="#d9a35e";
+    m.over=`<path d="${streaks(9,16,76,14,48)}" fill="none" stroke="#f8dcd8" stroke-opacity=".7" stroke-width=".9" stroke-linecap="round"/>`;
+  }else{
+    // A chicken thigh: a softer, lumpier piece in paler meat, half under its skin.
+    m.d=meatOutline(50,31,43,27,{k:10,jit:.2,lo:.84});
+    m.raw=["#f6c2b4","#eba796","#d98d7d"];m.cook=["#e0a24a","#c4802e","#94561a"];
+    m.fat=`<path d="${top?"M0 0H100V24Q88 31 74 25T48 28T22 24T0 27Z":"M0 62H100V38Q88 31 74 37T48 34T22 38T0 35Z"}" fill="F"/>`;
+    m.fatRaw="#f8e2c8";m.fatCook="#eebb62";
+    const bumps=Array.from({length:9},()=>`<circle cx="${rand(14,86).toFixed(1)}" cy="${(top?rand(8,22):rand(40,54)).toFixed(1)}" r="${rand(1.2,2.4).toFixed(1)}"/>`).join("");
+    m.over=`<g fill="#fff4e4" opacity=".55">${bumps}</g>`;
+    m.overCook=`<g fill="#ffe2a0" opacity=".45">${bumps}</g>`;
+  }
+  return m;
+}
+const meatRaw=m=>`<svg viewBox="0 0 100 62"><defs><clipPath id="${m.id}c"><path d="${m.d}"/></clipPath><radialGradient id="${m.id}r" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="${m.raw[0]}"/><stop offset=".7" stop-color="${m.raw[1]}"/><stop offset="1" stop-color="${m.raw[2]}"/></radialGradient></defs>
+<path d="${m.d}" fill="url(#${m.id}r)"/><g clip-path="url(#${m.id}c)">${m.fat.replaceAll('"F"',`"${m.fatRaw}"`)}${m.over}
+<g class="ck"><path d="${m.d}" fill="none" stroke="#8a4a2a" stroke-opacity=".6" stroke-width="10"/></g>
+<ellipse cx="36" cy="20" rx="16" ry="6" fill="#fff" opacity=".22"/></g><path d="${m.d}" fill="none" stroke="${m.raw[2]}" stroke-opacity=".7" stroke-width="1"/>${m.top??""}</svg>`;
+const meatCooked=m=>{const xs=Array.from({length:8},(_,j)=>-50+j*m.gap),marks=w=>xs.map(x=>`<path d="M${x.toFixed(1)} 70 L${(x+40).toFixed(1)} -8"/>`).join("");
+  return `<svg viewBox="0 0 100 62"><defs><radialGradient id="${m.id}k" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="${m.cook[0]}"/><stop offset=".65" stop-color="${m.cook[1]}"/><stop offset="1" stop-color="${m.cook[2]}"/></radialGradient></defs><g transform="matrix(1 0 0 -1 0 62)">
+<clipPath id="${m.id}d"><path d="${m.d}"/></clipPath><path d="${m.d}" fill="url(#${m.id}k)"/><g clip-path="url(#${m.id}d)">${m.fat.replaceAll('"F"',`"${m.fatCook}"`)}${m.overCook??""}
+<g transform="rotate(${m.mark.toFixed(1)} 50 31)"><g stroke="#2a1208" stroke-opacity=".78" stroke-width="4.2" stroke-linecap="round">${marks()}</g>
+<g stroke="#5a2a10" stroke-opacity=".35" stroke-width="8">${marks()}</g></g>
+<path d="${m.d}" fill="none" stroke="#4a1e0a" stroke-opacity=".55" stroke-width="6"/><ellipse cx="60" cy="40" rx="18" ry="6" fill="#ffd9a0" opacity=".16"/></g>${m.topCook??""}</g></svg>`};
 /* ===== G13. Pork on the grill — each slice flips over, cooked, with its number stuck on ===== */
-def("grill","ย่างหมูบนเตา","ชิ้นหมูวางบนตะแกรงเตาถ่านทรงกลม ไขมันฉ่า ควันลอยขึ้นเรื่อยๆ พอสุกที่คีบก็มาคีบพลิกทีละชิ้น ด้านที่สุกมีหมายเลขอยู่บนเนื้อ แล้วควันลอยฟุ้งเปิดสีการ์ด","one","smoke","streamers",async c=>{
+def("grill","ย่างหมูบนเตา","ชิ้นเนื้อไม่ซ้ำกันทุกชิ้น ทั้งหมูคอ หมูสามชั้น พอร์คช็อป สเต๊กเนื้อ และน่องไก่ วางบนตะแกรงเตาถ่านทรงกลม ไขมันฉ่า ควันลอยขึ้นเรื่อยๆ พอสุกที่คีบก็มาคีบพลิกทีละชิ้น ด้านที่สุกมีหมายเลขอยู่บนเนื้อ แล้วควันลอยฟุ้งเปิดสีการ์ด","one","smoke","streamers",async c=>{
   const {W,SH,D,texts,cols,rows}=c;
   // A round charcoal stove seen from above; the pieces lie on its grate like a die's
   // spots (in em, from the centre). RIM: the clay rim around the grate.
@@ -972,10 +1019,12 @@ def("grill","ย่างหมูบนเตา","ชิ้นหมูวา�
   // One pair of tongs flips the pieces in turn: it reaches each piece by its lock
   // time (A ms), flips it (F ms), then moves on to the next.
   const locks=c.seq(.28,.84),drop=D*.12,gap=texts.length>1?locks[1]-locks[0]:D,A=Math.min(300,gap*.35),FLIP=Math.min(480,gap-A);
+  // Every slice on the grate is a different cut.
+  const kinds=shuffle([...MEATS]);
   const P=texts.map((t,i)=>{
     const [px,py]=POS[i],pk=c.el("div","pk meat",meat);
     pk.style.cssText+=`left:${S/2+px-PW/2}em;top:${S/2+py-PH/2}em;width:${PW}em;height:${PH}em;rotate:${rand(-9,9)}deg`;
-    const inn=c.el("div","pk-in",pk),shape=meatShape();
+    const inn=c.el("div","pk-in",pk),shape=meatShape(kinds[i%kinds.length]);
     const raw=c.el("div","pk-face pk-raw",inn,meatRaw(shape)),done=c.el("div","pk-face pk-done",inn,meatCooked(shape));
     const tag=c.card(done,Math.min(c.cfit(u*PW*.8),u*PH*.5),t);tag.classList.add("pk-num");
     c.final(i,tag,{color:"#fff3df"});

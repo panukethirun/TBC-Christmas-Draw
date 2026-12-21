@@ -1,6 +1,6 @@
 // @ts-nocheck -- ported verbatim from mockups/draw-animations.html; typed through engine.d.ts.
 import { sparkPortal } from "./sparkPortal.js";
-import { GIFT_WRAP, lantern, PL_SCENES } from "./sharedArt.js";
+import { GIFT_WRAP, lantern, PL_SCENES, scatterBalloons } from "./sharedArt.js";
 /* Presentation draw animations: the draw animations, the zoom of the bare number, the card forming in the band colour and
    the celebration. Rules: no casino imagery, number first then colour, each phase <= 2 s. */
 let fx = null;
@@ -3401,9 +3401,13 @@ const CROSS = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="non
 def(
   "balloons",
   "ยิงลูกโป่ง",
-  "ลูกโป่งหลายลูกลอยอยู่ ปืนจุกก๊อกเล็งแล้วยิงลูกโป่งแตกทีละลูก ลูกสุดท้ายตรงกลางแตกออกเผยหมายเลขผู้ได้รับรางวัล",
+  "ลูกโป่งหลายลูกลอยกระจายเต็มจอ ปืนจุกก๊อกเล็งแล้วยิงลูกโป่งแตกทีละลูก ลูกสุดท้ายตรงกลางแตกออกเผยหมายเลขผู้ได้รับรางวัล",
   async (c) => {
-    const { wrap, u } = emScene(c, "blw", 20, 13, 0.74);
+    // The balloons fill the whole stage, with the big one in the middle.
+    const Hem = 13,
+      Wem = Math.max(20, (Hem * c.W * 0.98) / (c.SH * 0.95)),
+      CW = 3.6;
+    const { wrap, u } = emScene(c, "blw", Wem, Hem, 0.98);
     // Bright party colours, none of them the wristband orange or yellow.
     const cols = shuffle([
       "#ff3d6e",
@@ -3418,28 +3422,43 @@ def(
       "#f472d0",
       "#38bdf8",
     ]);
+    // The two balloons nearest the centre one come first in the list (see the order below).
+    const cy0 = 0.9 + ((CW * 110) / 60) * 0.345,
+      around = scatterBalloons({
+        W: Wem,
+        H: Hem,
+        wMin: 2.5,
+        wMax: 3.3,
+        max: 30,
+        avoid: [
+          { x: Wem / 2, y: cy0, r: CW * 0.6 },
+          { x: Wem / 2, y: Hem - 2.4, r: 2.6 },
+        ],
+      }).sort(
+        (p, q) =>
+          Math.hypot(p.x - Wem / 2, p.cy - cy0) -
+          Math.hypot(q.x - Wem / 2, q.cy - cy0),
+      );
     const spots = [
-      [10, 0.9, 1.25],
-      [6.1, 1.7, 1],
-      [13.9, 1.7, 1],
-      [2.7, 3.3, 1],
-      [17.3, 3.3, 1],
-      [4.4, 6.7, 0.9],
-      [15.6, 6.7, 0.9],
-      [1.2, 8.2, 0.8],
-      [18.8, 8.2, 0.8],
-      [7.6, 8.4, 0.8],
-      [12.4, 8.4, 0.8],
+      [Wem / 2, 0.9, CW / 2.6],
+      ...around.map((d) => [d.x, d.top, d.w / 2.6]),
     ];
     const bl = spots.map(([x, y, s], i) => {
       const w = 2.6 * s,
         h = (w * 110) / 60,
         e = c.el("div", "bln", wrap, BALLOON);
-      e.style.cssText += `left:${x - w / 2}em;top:${y}em;width:${w}em;height:${h}em;--c:${cols[i]}`;
-      return { e, x, y: y + h * 0.345, w, col: cols[i], ph: rand(0, 6.3) };
+      e.style.cssText += `left:${x - w / 2}em;top:${y}em;width:${w}em;height:${h}em;--c:${cols[i % cols.length]}`;
+      return {
+        e,
+        x,
+        y: y + h * 0.345,
+        w,
+        col: cols[i % cols.length],
+        ph: rand(0, 6.3),
+      };
     });
     const bob = (b, t) => Math.sin(t / 380 + b.ph) * 0.16;
-    const GX = 10,
+    const GX = Wem / 2,
       GY = 12.9,
       GL = 4.59;
     const gun = c.el("div", "bl-gun", wrap, POPGUN),
