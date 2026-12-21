@@ -29,7 +29,6 @@
   display: block;
   width: 100%;
   overflow: visible;
-  filter: drop-shadow(0 0.8cqh 1.2cqh #0005);
 }
 /* The lantern's flame flickers. */
 .sb-lantern-flame {
@@ -169,10 +168,9 @@
   bottom: 0;
   width: 38cqh;
 }
-.sb-stable > svg:first-child {
+.sb-stable .sb-lit svg {
   display: block;
   width: 100%;
-  filter: drop-shadow(0 0 4cqh #f3d69033);
 }
 /* The twinkling star stands over the roof's peak. */
 .sb-stable-star {
@@ -296,7 +294,6 @@
 .sb-tree {
   right: 0;
   width: 36cqh;
-  filter: drop-shadow(0 0 3cqh #f3d69022);
 }
 .sb-small-tree {
   opacity: 0.85;
@@ -338,9 +335,6 @@
   left: 12cqh;
   width: 7cqh;
 }
-.sb-present-lid {
-  filter: brightness(1.12);
-}
 .sb-present-3 {
   right: 9cqh;
   width: 7.5cqh;
@@ -363,9 +357,228 @@
   animation: sb-twinkle 2.4s ease-in-out infinite;
 }
 
-/* After dark: a night sky over the stage's green, white stars twinkling in it,
-   now and then a falling star, and the gold sparkles turned to starlight. The
-   rest of the picture is the same. */
+/* Time of day. Each lit piece is drawn three times, stacked (see Lit): by
+   day, after dark, and its snow. Changing the picture fades the after-dark
+   copies and the snow in or out, and the sky, the stars and the glows with
+   them. Only opacity and scale change while it happens, so the graphics card
+   does the work and nothing is lit again frame by frame. A copy that cannot
+   be seen is hidden once the change is over, so it costs nothing. */
+.sb-lit {
+  display: grid;
+  width: 100%;
+}
+.sb-lit > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.sb-dark,
+.sb-snowed,
+.sb-night,
+.sb-glow {
+  will-change: opacity;
+}
+/* Night falls over 2.8 s; day comes back the same way. */
+.sb-dark,
+.sb-night,
+.sb-glow {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 2.8s ease-in-out,
+    visibility 0s 2.8s;
+}
+.standby-starry :is(.sb-dark, .sb-night, .sb-glow) {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 2.8s ease-in-out,
+    visibility 0s;
+}
+.standby-starry .sb-day {
+  visibility: hidden;
+  transition: visibility 0s 2.8s;
+}
+/* Snow starts falling at once, then settles piece by piece (the roof, the
+   ornaments, the trees, the presents) as the ground rises under it. It melts
+   away all together, a little faster. */
+.sb-snowed {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1.6s ease-in-out,
+    visibility 0s 1.6s;
+}
+.standby-snowy .sb-snowed {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 1.6s ease-in-out var(--settle),
+    visibility 0s var(--settle);
+}
+.sb-stable {
+  --settle: 1.2s;
+}
+.sb-ornament {
+  --settle: 1.7s;
+}
+.sb-small-tree,
+.sb-tree {
+  --settle: 2.2s;
+}
+.sb-present {
+  --settle: 2.7s;
+}
+
+/* Each copy shows only its own: the day and after-dark copies leave the snow
+   out, the snow copy shows nothing else, and nothing in it moves. */
+.sb-day .sb-snow,
+.sb-dark .sb-snow {
+  display: none;
+}
+.sb-snowed svg > :not(.sb-snow) {
+  visibility: hidden;
+}
+.sb-snowed svg,
+.sb-snowed svg * {
+  filter: none !important;
+  animation: none !important;
+}
+.sb-snow {
+  fill: #cfd9ee;
+}
+/* Drifts on the ground take the ground's shade, not the roof's. */
+.sb-snow.sb-snow-drift {
+  fill: #a9b6d1;
+}
+.sb-small-tree .sb-snow {
+  fill: #b2bed8;
+}
+.sb-back-1 .sb-snow {
+  fill: #a2aecb;
+}
+
+/* By day. */
+.sb-ornament .sb-day svg {
+  filter: drop-shadow(0 0.8cqh 1.2cqh #0005);
+}
+/* Soft light round the stable and the big tree. They were glows on the
+   pictures, but a picture with a light blinking in it is drawn again at
+   every frame, its glow with it; these are drawn once. */
+.sb-halo-day {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sb-stable-halo {
+  left: -12%;
+  right: -12%;
+  top: -4%;
+  bottom: -14%;
+  background: radial-gradient(
+    closest-side,
+    #f3d69038,
+    #f3d69014 60%,
+    transparent
+  );
+}
+.sb-stable-halo-night {
+  background: radial-gradient(
+    closest-side,
+    #f3c06a40,
+    #f3c06a18 60%,
+    transparent
+  );
+}
+.sb-tree-halo {
+  right: -4cqh;
+  bottom: -2cqh;
+  width: 44cqh;
+  height: 44cqh;
+  background: radial-gradient(
+    closest-side,
+    #f3d69026,
+    #f3d6900c 60%,
+    transparent
+  );
+}
+.sb-day .sb-present-lid {
+  filter: brightness(1.12);
+}
+
+/* After dark, for everything but the title. Only starlight falls from above,
+   so each piece is dimmer and cooler, with a faint pale edge and a deeper
+   shadow. What gives light keeps it, and lights what is near it: the manger,
+   the lantern, Rudolph's nose, the tree's lights and stars. Pieces with a
+   light in them are dimmed part by part, so the light itself is not. Glows go
+   on whole pictures, never on a part inside one: Chromium cuts a part's glow
+   off at its box, which shows as a square. */
+.sb-dark {
+  --sb-dim: brightness(0.56) saturate(0.78);
+  --sb-rim: drop-shadow(0 -0.22cqh 0.25cqh #b8c8f050);
+}
+.sb-ornament .sb-dark svg {
+  filter: var(--sb-rim) drop-shadow(0 1.2cqh 1.4cqh #000a);
+}
+.sb-ornament:has(.sb-lantern-flame) .sb-dark svg {
+  filter: var(--sb-rim) drop-shadow(0 0 1.8cqh #f6c46a99)
+    drop-shadow(0 1.2cqh 1.4cqh #000a);
+}
+.sb-ornament
+  .sb-dark
+  svg
+  > :not(defs, .sb-lantern-light, .sb-lantern-flame, .sb-deer-nose) {
+  filter: var(--sb-dim);
+}
+.sb-dark .sb-lantern-light,
+.sb-dark .sb-lantern-flame {
+  filter: brightness(1.25);
+}
+.sb-dark .sb-deer-nose {
+  filter: brightness(1.3);
+}
+.sb-stable .sb-dark svg > :not(defs, .sb-manger-light, .sb-halo) {
+  filter: var(--sb-dim);
+}
+.sb-dark .sb-manger-light {
+  filter: brightness(1.35) saturate(1.1);
+}
+.sb-dark .sb-halo {
+  filter: brightness(1.3);
+}
+/* The lamb, dimmed; it breathes, so it is kept to a plain dim. */
+.sb-lamb .sb-dark svg {
+  filter: var(--sb-dim);
+}
+/* The trees: dark needles, the lights and stars bright. */
+.sb-tree .sb-dark svg > :not(.sb-light, .sb-tree-star) {
+  filter: brightness(0.5) saturate(0.85);
+}
+.sb-dark .sb-light {
+  filter: brightness(1.2);
+}
+.sb-dark .sb-tree-star {
+  filter: brightness(1.1);
+}
+.sb-small-tree .sb-dark svg > :not(.sb-far-decor) {
+  filter: brightness(0.42) saturate(0.75);
+}
+.sb-dark .sb-far-decor path:not(:last-child) {
+  filter: brightness(0.55);
+}
+.sb-present .sb-dark svg {
+  filter: brightness(0.52) saturate(0.8) var(--sb-rim)
+    drop-shadow(-0.8cqh 0.2cqh 0.8cqh #000b);
+}
+.standby-starry .sb-stable-star {
+  filter: drop-shadow(0 0 2.2cqh #f3d690) drop-shadow(0 0 0.6cqh #fff6d8);
+}
+
+/* The night sky over the stage's green, white stars twinkling in it, and now
+   and then a falling star. */
+.sb-night {
+  position: absolute;
+  inset: 0;
+}
 .sb-night-sky {
   position: absolute;
   inset: 0;
@@ -410,189 +623,74 @@
     translate: 34cqh 11cqh;
   }
 }
+/* The gold sparkles turn to starlight. */
+.sb-sparkle {
+  transition: background-color 2.8s ease-in-out;
+}
 .standby-starry .sb-sparkle {
   background: #f4f6ff;
-  filter: drop-shadow(0 0 0.6cqh #c9d6ff);
 }
 
-/* Light and shade after dark, for everything but the title. Only starlight
-   falls from above, so each piece is dimmer and cooler, with a faint pale edge
-   and a deeper shadow. What gives light keeps it, and lights what is near it:
-   the manger, the lantern, Rudolph's nose, the tree's lights and stars. Pieces
-   with a light in them are dimmed part by part, so the light itself is not.
-   Glows go on whole pictures, never on a part inside one: Chromium cuts a
-   part's glow off at its box, which shows as a square. */
-.standby-starry {
-  --sb-dim: brightness(0.56) saturate(0.78);
-  --sb-rim: drop-shadow(0 -0.22cqh 0.25cqh #b8c8f050);
-}
-
-/* The ornaments catch the starlight on their upper edge. */
-.standby-starry .sb-ornament svg {
-  filter: var(--sb-dim) var(--sb-rim) drop-shadow(0 1.2cqh 1.4cqh #000a);
-}
-.standby-starry .sb-ornament:has(.sb-deer-nose) svg {
-  filter: var(--sb-rim) drop-shadow(0 1.2cqh 1.4cqh #000a);
-}
-.standby-starry
-  .sb-ornament:has(.sb-lantern-flame)
-  svg
-  > :not(defs, .sb-lantern-light, .sb-lantern-flame),
-.standby-starry
-  .sb-ornament:has(.sb-deer-nose)
-  svg
-  > :not(defs, .sb-deer-nose) {
-  filter: var(--sb-dim);
-}
-.standby-starry .sb-ornament:has(.sb-lantern-flame) svg {
-  filter: var(--sb-rim) drop-shadow(0 0 1.8cqh #f6c46a99)
-    drop-shadow(0 1.2cqh 1.4cqh #000a);
-}
-.standby-starry .sb-lantern-light,
-.standby-starry .sb-lantern-flame {
-  filter: brightness(1.25);
-}
-.standby-starry .sb-deer-nose {
-  filter: brightness(1.3);
-}
-
-/* The stable: dark wood under the stars, lit from the manger inside. Its glow
-   spills over the figures and out onto the ground in front. */
-.standby-starry .sb-stable > svg:first-child {
-  filter: drop-shadow(0 0 5cqh #f3c06a40);
-}
-.standby-starry
-  .sb-stable
-  > svg:first-child
-  > :not(defs, .sb-manger-light, .sb-halo, .sb-snow) {
-  filter: var(--sb-dim);
-}
-.standby-starry .sb-manger-light {
-  filter: brightness(1.35) saturate(1.1);
-}
-.standby-starry .sb-halo {
-  filter: brightness(1.3);
-}
-.standby-starry .sb-stable::after {
-  content: "";
+/* Glows after dark: each fades in as a whole; the light inside breathes. */
+.sb-glow {
   position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sb-glow > i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.sb-stable-glow {
   left: 18%;
   right: 18%;
   top: 48%;
   bottom: -6%;
-  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+.sb-stable-glow > i {
   background: radial-gradient(
     closest-side,
     #ffe2a0cc,
     #f0b45a55 45%,
     transparent
   );
-  mix-blend-mode: screen;
-  pointer-events: none;
   animation: sb-glow 3s ease-in-out infinite alternate;
 }
-.standby-starry .sb-stable::before {
-  content: "";
-  position: absolute;
+.sb-stable-pool {
   left: -6%;
   right: -12%;
   bottom: -4cqh;
   height: 9cqh;
-  border-radius: 50%;
   background: radial-gradient(closest-side, #f0b45a33, transparent);
   mix-blend-mode: screen;
-  pointer-events: none;
 }
-.standby-starry .sb-stable-star {
-  filter: drop-shadow(0 0 2.2cqh #f3d690) drop-shadow(0 0 0.6cqh #fff6d8);
-}
-
-/* The lamb is lit on the side towards the stable; its shadow falls away. */
-.standby-starry .sb-lamb svg {
-  filter: var(--sb-dim) drop-shadow(-0.5cqh -0.2cqh 0.7cqh #f0b45a66)
-    drop-shadow(1.4cqh 0.2cqh 0.9cqh #000c);
-}
-
-/* The trees: dark needles, the lights and stars bright, glowing onto the
-   branches, the presents and the ground. */
-.standby-starry .sb-tree {
-  filter: drop-shadow(0 0 3cqh #f3d69030);
-}
-.standby-starry .sb-tree svg > :not(.sb-light, .sb-tree-star, .sb-snow) {
-  filter: brightness(0.5) saturate(0.85);
-}
-.standby-starry .sb-light {
-  filter: brightness(1.2);
-}
-.standby-starry .sb-tree-star {
-  filter: brightness(1.1);
-}
-.standby-starry .sb-small-tree svg > :not(.sb-far-decor, .sb-snow) {
-  filter: brightness(0.42) saturate(0.75);
-}
-.standby-starry .sb-far-decor path:not(:last-child) {
-  filter: brightness(0.55);
-}
-.standby-starry .sb-present svg {
-  filter: brightness(0.52) saturate(0.8) var(--sb-rim)
-    drop-shadow(-0.8cqh 0.2cqh 0.8cqh #000b);
-}
-.standby-starry .sb-forest::before {
-  content: "";
-  position: absolute;
+.sb-forest-shade {
   right: -6cqh;
   bottom: -5cqh;
   width: 54cqh;
   height: 12cqh;
-  border-radius: 50%;
   background: radial-gradient(closest-side, #000a, transparent);
 }
-.standby-starry .sb-forest::after {
-  content: "";
-  position: absolute;
+.sb-forest-glow {
   right: 0;
   bottom: 0;
   width: 40cqh;
   height: 38cqh;
-  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+.sb-forest-glow > i {
   background: radial-gradient(
     ellipse 50% 50% at 55% 60%,
     #ffd98a38,
     #e0727f14 55%,
     transparent 75%
   );
-  mix-blend-mode: screen;
-  pointer-events: none;
   animation: sb-glow 1.8s ease-in-out infinite alternate;
 }
 
-/* Under snow: the night picture, with snow lying on the roof, the trees, the
-   presents and the ground, and more of it falling. Lying snow takes the
-   starlight, pale and cool, brighter than anything not lit, and warms only
-   where the manger's light and the tree's lights reach it. */
-.standby-snowy .sb-snow {
-  fill: #cfd9ee;
-}
-/* Drifts on the ground take the ground's shade, not the roof's. */
-.standby-snowy .sb-snow-drift {
-  fill: #a9b6d1;
-}
-.standby-snowy .sb-small-tree .sb-snow {
-  fill: #b2bed8;
-}
-.standby-snowy .sb-back-1 .sb-snow {
-  fill: #a2aecb;
-}
-/* Presents: dim the box but not the snow on its lid. */
-.standby-snowy .sb-present svg {
-  filter: var(--sb-rim) drop-shadow(-0.8cqh 0.2cqh 0.8cqh #000b);
-}
-.standby-snowy .sb-present svg > :not(.sb-snow) {
-  filter: brightness(0.52) saturate(0.8);
-}
-.standby-snowy .sb-present svg > .sb-present-lid {
-  filter: brightness(0.58) saturate(0.8);
-}
+/* Snow on the ground rises from the bottom as the snow settles. */
 .sb-snow-ground {
   position: absolute;
   left: 0;
@@ -600,9 +698,22 @@
   display: block;
   width: 100%;
   height: 8cqh;
+  transform-origin: 50% 100%;
+  scale: 1 0;
+  visibility: hidden;
+  transition:
+    scale 1.8s ease-in-out,
+    visibility 0s 1.8s;
+}
+.standby-snowy .sb-snow-ground {
+  scale: 1 1;
+  visibility: visible;
+  transition:
+    scale 3.4s ease-out 1.2s,
+    visibility 0s 1.2s;
 }
 /* The ground glows warm in front of the stable and under the big tree. */
-.standby-snowy::after {
+.standby::after {
   content: "";
   position: absolute;
   left: 0;
@@ -622,12 +733,32 @@
     );
   mix-blend-mode: screen;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.8s ease-in-out;
 }
+.standby-snowy::after {
+  opacity: 1;
+  transition: opacity 2.4s ease-in-out 2s;
+}
+/* Falling snow comes in as soon as it is picked. */
 .sb-snowfall {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity;
+  transition:
+    opacity 1.6s ease-in-out,
+    visibility 0s 1.6s;
+}
+.standby-snowy .sb-snowfall {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 1.6s ease-in-out,
+    visibility 0s;
 }
 .sb-flake {
   position: absolute;
@@ -648,6 +779,14 @@
   animation: sb-flake-sway calc(var(--duration) / 3) ease-in-out var(--delay)
     infinite alternate;
 }
+/* Three widths of sway, in fixed keyframes: keyframes that read a variable
+   are run by the page rather than the graphics card. */
+.sb-flake.sway-2 i {
+  animation-name: sb-flake-sway-2;
+}
+.sb-flake.sway-3 i {
+  animation-name: sb-flake-sway-3;
+}
 .sb-flake.is-near i {
   background: radial-gradient(circle closest-side, #f4f7ffd0 25%, #e6edff00);
 }
@@ -661,15 +800,33 @@
 }
 @keyframes sb-flake-sway {
   from {
-    translate: calc(var(--sway) * -1) 0;
+    translate: -0.7cqh 0;
   }
   to {
-    translate: var(--sway) 0;
+    translate: 0.7cqh 0;
+  }
+}
+@keyframes sb-flake-sway-2 {
+  from {
+    translate: 1.2cqh 0;
+  }
+  to {
+    translate: -1.2cqh 0;
+  }
+}
+@keyframes sb-flake-sway-3 {
+  from {
+    translate: -1.8cqh 0;
+  }
+  to {
+    translate: 1.8cqh 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .standby,
   .standby * {
     animation: none !important;
+    transition: none !important;
   }
 }

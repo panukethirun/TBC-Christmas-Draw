@@ -624,7 +624,7 @@ export function PerformanceStage({
           song={info.song}
         />
       )}
-      {standby && <Standby key={standbyStyle} variant={standbyStyle} />}
+      {standby && <Standby variant={standbyStyle} />}
       <div className="perf-notes" hidden={standby}>
         {notes.map((n, i) => (
           <span
