@@ -8,6 +8,7 @@ import Snowfall from "./Snowfall";
 import { Lyrics, songTime } from "./Lyrics";
 import type { SongClock } from "./Lyrics";
 import { iAmACLyrics } from "./lyrics/iAmAC";
+import { IAmACDecor } from "./IAmACDecor";
 import { Standby } from "./Standby";
 import type { PerformanceId, StandbyStyle } from "./domain";
 import "./performance.css";
@@ -642,6 +643,7 @@ export function PerformanceStage({
           ))}
         </div>
       )}
+      {lyrics && <IAmACDecor clock={clock} />}
       {lyrics && (
         <Lyrics
           scenes={iAmACLyrics}
@@ -651,7 +653,7 @@ export function PerformanceStage({
         />
       )}
       {standby && <Standby key={standbyStyle} variant={standbyStyle} />}
-      <div className="perf-notes" hidden={lyrics || standby}>
+      <div className="perf-notes" hidden={standby}>
         {notes.map((n, i) => (
           <span
             key={i}

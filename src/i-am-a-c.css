@@ -1,0 +1,150 @@
+/* "I am a C": decoration along the bottom of the stage, behind the lyrics. */
+.iac-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---- The keyboard along the bottom, in the gold of the old level meter. Each
+   key goes down and lights up as loud as its part of the music (--p, 0 to 1). ---- */
+.iac-keys {
+  position: absolute;
+  left: 5cqw;
+  right: 5cqw;
+  bottom: 0;
+  height: 10cqh;
+  /* The rail the keys hang from. */
+  background: linear-gradient(#e3c58e88, #e3c58e44) top / 100% 0.5cqh no-repeat;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 14%,
+    #000 86%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 14%,
+    #000 86%,
+    transparent
+  );
+}
+.iac-whites {
+  position: absolute;
+  inset: 0.5cqh 0 0;
+  display: flex;
+  gap: 0.3cqw;
+}
+.iac-key {
+  --p: 0;
+  position: relative;
+  flex: 1;
+  border-radius: 0 0 0.6cqh 0.6cqh;
+  background: linear-gradient(#e3c58e1f, #e3c58e5c 75%, #e3c58e3d);
+  box-shadow: inset 0 -0.6cqh 0 #e3c58e33;
+  translate: 0 calc(var(--p) * 1.1cqh);
+  animation: iac-press 5s ease-out infinite;
+  animation-delay: calc(var(--k) * 0.1s - 5s);
+}
+/* Lit while it is down. */
+.iac-key::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(#f6dc8f, #d9a940);
+  box-shadow: 0 -0.6cqh 1.6cqh #f3d69022;
+  /* Soft, so the keys never draw the eye from the stage. */
+  opacity: calc(var(--p) * 0.38);
+}
+/* The shadow of the rail on a key that has gone down. */
+.iac-key::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.4cqh;
+  z-index: 1;
+  background: linear-gradient(#04140fb0, transparent);
+  opacity: var(--p);
+}
+.iac-key.is-black {
+  position: absolute;
+  top: 0.5cqh;
+  width: calc(100% / 35 * 0.58);
+  height: 58%;
+  margin-left: calc(100% / 35 * -0.29);
+  z-index: 2;
+  border-radius: 0 0 0.4cqh 0.4cqh;
+  background: linear-gradient(#173229, #24443a 85%, #e3c58e66);
+  box-shadow: 0 0.4cqh 0.6cqh #04140f88;
+}
+.iac-key.is-black::after {
+  opacity: calc(var(--p) * 0.3);
+}
+/* Without music from the Admin window, a scale is played up the keys. */
+@keyframes iac-press {
+  0%,
+  16%,
+  100% {
+    --p: 0;
+  }
+  3% {
+    --p: 1;
+  }
+}
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.performance-stage[data-audio="live"] .iac-key {
+  --p: min(1, calc(var(--b) * 1.3));
+  animation: none;
+  transition: --p 0.08s linear;
+}
+.performance-stage[data-audio="paused"] .iac-key {
+  --p: 0;
+  animation: none;
+  transition: --p 0.6s ease;
+}
+/* Through the intro the keys play the notes heard in the song: down at once, up
+   a little more slowly. */
+.performance-stage .iac-keys.is-playing .iac-key {
+  --p: 0;
+  animation: none;
+  transition: --p 0.14s ease-out;
+}
+.performance-stage .iac-keys.is-playing .iac-key.is-down {
+  --p: 1;
+  transition-duration: 0.04s;
+}
+
+/* The music notes float up through the intro, as in the other performances. When
+   it ends they fade, the keyboard sinks away and the level meter the other
+   performances use rises in its place. */
+.iac-keys {
+  transition:
+    opacity 0.8s ease,
+    translate 0.8s ease;
+}
+.theme-lyrics .perf-eq {
+  transition: opacity 0.8s ease 0.3s;
+}
+.theme-lyrics:not([data-piano="done"]) .perf-eq {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.performance-stage[data-piano="done"] .perf-notes {
+  opacity: 0;
+}
+.performance-stage[data-piano="done"] .iac-keys {
+  opacity: 0;
+  translate: 0 6cqh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .performance-stage .iac-key {
+    --p: 0 !important;
+  }
+}
