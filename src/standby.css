@@ -338,6 +338,9 @@
   left: 12cqh;
   width: 7cqh;
 }
+.sb-present-lid {
+  filter: brightness(1.12);
+}
 .sb-present-3 {
   right: 9cqh;
   width: 7.5cqh;
@@ -372,12 +375,40 @@
     linear-gradient(180deg, #010309, #050a18 50%, #0a1226 85%, #0c1530);
 }
 .sb-night-dot {
+  position: absolute;
+  width: calc(var(--s) * 1cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
   background: #eef1ff;
   box-shadow: 0 0 0.5cqh #dfe6ff;
+  animation: sb-twinkle 4s ease-in-out var(--delay) infinite;
 }
 .sb-night-shoot {
+  position: absolute;
   left: 30%;
   top: 8%;
+  width: 16cqh;
+  height: 0.25cqh;
+  border-radius: 1cqh;
+  background: linear-gradient(90deg, transparent, #fbf3dc);
+  rotate: 18deg;
+  opacity: 0;
+  animation: sb-shoot 11s ease-in 3s infinite;
+}
+@keyframes sb-shoot {
+  0%,
+  88% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  90% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    translate: 34cqh 11cqh;
+  }
 }
 .standby-starry .sb-sparkle {
   background: #f4f6ff;
@@ -433,7 +464,7 @@
 .standby-starry
   .sb-stable
   > svg:first-child
-  > :not(defs, .sb-manger-light, .sb-halo) {
+  > :not(defs, .sb-manger-light, .sb-halo, .sb-snow) {
   filter: var(--sb-dim);
 }
 .standby-starry .sb-manger-light {
@@ -487,7 +518,7 @@
 .standby-starry .sb-tree {
   filter: drop-shadow(0 0 3cqh #f3d69030);
 }
-.standby-starry .sb-tree svg > :not(.sb-light, .sb-tree-star) {
+.standby-starry .sb-tree svg > :not(.sb-light, .sb-tree-star, .sb-snow) {
   filter: brightness(0.5) saturate(0.85);
 }
 .standby-starry .sb-light {
@@ -496,7 +527,7 @@
 .standby-starry .sb-tree-star {
   filter: brightness(1.1);
 }
-.standby-starry .sb-small-tree svg > :not(.sb-far-decor) {
+.standby-starry .sb-small-tree svg > :not(.sb-far-decor, .sb-snow) {
   filter: brightness(0.42) saturate(0.75);
 }
 .standby-starry .sb-far-decor path:not(:last-child) {
@@ -533,6 +564,108 @@
   mix-blend-mode: screen;
   pointer-events: none;
   animation: sb-glow 1.8s ease-in-out infinite alternate;
+}
+
+/* Under snow: the night picture, with snow lying on the roof, the trees, the
+   presents and the ground, and more of it falling. Lying snow takes the
+   starlight, pale and cool, brighter than anything not lit, and warms only
+   where the manger's light and the tree's lights reach it. */
+.standby-snowy .sb-snow {
+  fill: #cfd9ee;
+}
+/* Drifts on the ground take the ground's shade, not the roof's. */
+.standby-snowy .sb-snow-drift {
+  fill: #a9b6d1;
+}
+.standby-snowy .sb-small-tree .sb-snow {
+  fill: #b2bed8;
+}
+.standby-snowy .sb-back-1 .sb-snow {
+  fill: #a2aecb;
+}
+/* Presents: dim the box but not the snow on its lid. */
+.standby-snowy .sb-present svg {
+  filter: var(--sb-rim) drop-shadow(-0.8cqh 0.2cqh 0.8cqh #000b);
+}
+.standby-snowy .sb-present svg > :not(.sb-snow) {
+  filter: brightness(0.52) saturate(0.8);
+}
+.standby-snowy .sb-present svg > .sb-present-lid {
+  filter: brightness(0.58) saturate(0.8);
+}
+.sb-snow-ground {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  height: 8cqh;
+}
+/* The ground glows warm in front of the stable and under the big tree. */
+.standby-snowy::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10cqh;
+  background:
+    radial-gradient(
+      ellipse 22cqh 7cqh at calc(2.5cqw + 19cqh) 100%,
+      #ffd08a55,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 24cqh 6cqh at calc(100% - 2.5cqw - 18cqh) 100%,
+      #ffd98a2e,
+      transparent
+    );
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.sb-snowfall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sb-flake {
+  position: absolute;
+  top: 0;
+  width: calc(var(--s) * 1cqh);
+  aspect-ratio: 1;
+  opacity: var(--o);
+  translate: 0 var(--y);
+  animation: sb-fall var(--duration) linear var(--delay) infinite;
+  will-change: translate;
+}
+.sb-flake i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #f4f7ff 45%, #e6edff00);
+  animation: sb-flake-sway calc(var(--duration) / 3) ease-in-out var(--delay)
+    infinite alternate;
+}
+.sb-flake.is-near i {
+  background: radial-gradient(circle closest-side, #f4f7ffd0 25%, #e6edff00);
+}
+@keyframes sb-fall {
+  from {
+    translate: 0 -3cqh;
+  }
+  to {
+    translate: 0 103cqh;
+  }
+}
+@keyframes sb-flake-sway {
+  from {
+    translate: calc(var(--sway) * -1) 0;
+  }
+  to {
+    translate: var(--sway) 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

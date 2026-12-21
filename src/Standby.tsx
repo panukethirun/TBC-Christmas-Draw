@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import "./standby.css";
-import { otherStandbys, StandbyHeading } from "./StandbyVariants";
+import { StandbyHeading } from "./StandbyVariants";
 import type { StandbyVariant } from "./StandbyVariants";
 
 /* The standby screen, shown between parts of the evening. Its pieces come from
@@ -577,7 +577,48 @@ const ornaments = [
   { x: 96, len: 5, size: 7.5, kind: LanternOrnament },
 ].map((o, i) => ({ ...o, delay: -i * 0.61 }));
 
-function Stable() {
+/* Snow lying along one slanted edge of a tree, from its tip (ax, ay) up
+   towards (bx, by): a clean outer line, and lumps on the inner side where it
+   sags between the needles. `cx` is the tree's middle, so the lumps fall
+   inwards whichever side the edge is on. */
+function snowEdge(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  depth: number,
+  lumps = 4,
+) {
+  const len = Math.hypot(bx - ax, by - ay);
+  const dx = (bx - ax) / len;
+  const dy = (by - ay) / len;
+  let nx = -dy;
+  let ny = dx;
+  if (nx * (cx - ax) < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const r = (v: number) => Math.round(v * 10) / 10;
+  const out = depth * 0.3;
+  const at = (t: number, k: number) =>
+    `${r(ax + dx * len * t + nx * k)} ${r(ay + dy * len * t + ny * k)}`;
+  // Round over the tip, run up the outer edge, round off at the top end.
+  let d =
+    `M${at(0, depth)}` +
+    ` Q${r(ax - dx * depth * 0.7 - nx * out)} ${r(ay - dy * depth * 0.7 - ny * out)} ${at(0, -out)}` +
+    ` L${at(1, -out)}` +
+    ` Q${r(bx + dx * depth * 0.5)} ${r(by + dy * depth * 0.5)} ${at(1, depth * 0.6)}`;
+  // Back down the inner side in lumps.
+  for (let i = lumps; i > 0; i--) {
+    const t0 = i / lumps;
+    const t1 = (i - 1) / lumps;
+    d += ` Q${at((t0 + t1) / 2, depth * 1.55)} ${at(t1, depth)}`;
+  }
+  return `${d}Z`;
+}
+
+function Stable({ snow = false }: { snow?: boolean }) {
   return (
     <svg viewBox="0 0 220 170">
       <defs>
@@ -612,6 +653,13 @@ function Stable() {
         stroke="#6b3f20"
         strokeWidth="2.5"
       />
+      {/* snow lying thick along the roof, sagging in lumps under its eaves */}
+      {snow && (
+        <path
+          className="sb-snow"
+          d="M1 84Q2 80 6 79L108 20Q110 18.5 112 20L214 79Q218 80 219 84Q217 87.5 214 86Q202 83 193.2 74Q181 71 172.4 62Q160.5 59 151.6 50Q139.5 47 130.8 38Q119 35 110 26Q101 35 89.2 38Q80.5 47 68.4 50Q59.5 59 47.6 62Q39 71 26.8 74Q18 83 6 86Q3 87.5 1 84Z"
+        />
+      )}
       {/* Mary, kneeling in blue */}
       <path d="M58 168c0-30 8-54 26-58 14 3 20 22 18 58Z" fill="#3d6aa8" />
       <path
@@ -656,11 +704,28 @@ function Stable() {
         strokeWidth="6"
         strokeLinecap="round"
       />
+      {/* drifts banked against the posts */}
+      {snow && (
+        <path
+          className="sb-snow sb-snow-drift"
+          d="M22 170Q25 160 36 161Q44 155.5 53 162Q59 163 61 170ZM164 170Q169 162 180 162Q188 156.5 197 163Q203 164 205 170Z"
+        />
+      )}
     </svg>
   );
 }
 
-function Tree() {
+/* Snow on the big tree: along the upper edge of each tier's branches. */
+const treeSnow = [
+  snowEdge(60, 70, 97.2, 21.6, 100, 6.5, 5),
+  snowEdge(140, 70, 102.8, 21.6, 100, 6.5, 5),
+  snowEdge(44, 108, 72.9, 75.7, 100, 6.5),
+  snowEdge(156, 108, 127.1, 75.7, 100, 6.5),
+  snowEdge(24, 160, 58, 115.8, 100, 6.5, 5),
+  snowEdge(176, 160, 142, 115.8, 100, 6.5, 5),
+].join("");
+
+function Tree({ snow = false }: { snow?: boolean }) {
   const lights = [
     [94, 52, "#fbf3dc"],
     [78, 78, "#f3d690"],
@@ -683,6 +748,15 @@ function Tree() {
         fill="#2f6b48"
       />
       <path d="M100 18 140 70H122L156 108H136L176 160H100Z" fill="#265c3d" />
+      {snow && (
+        <>
+          <path className="sb-snow" d={treeSnow} />
+          <path
+            className="sb-snow sb-snow-drift"
+            d="M58 210Q64 198 82 199Q100 193 118 199Q136 198 142 210Z"
+          />
+        </>
+      )}
       <path
         d="M68 74Q100 92 132 70M48 112Q100 138 152 106M32 158Q100 180 170 150"
         fill="none"
@@ -724,7 +798,16 @@ const smallTreeLights = [
   [64, 111, "#fbf3dc"],
 ] as const;
 
-function SmallTree({ tone }: { tone: string }) {
+const smallTreeSnow = [
+  snowEdge(16, 52, 36.4, 11.2, 40, 4),
+  snowEdge(64, 52, 43.6, 11.2, 40, 4),
+  snowEdge(4, 100, 22.7, 59.2, 40, 4),
+  snowEdge(76, 100, 57.3, 59.2, 40, 4),
+  snowEdge(2, 136, 15.6, 105.4, 40, 4, 3),
+  snowEdge(78, 136, 64.4, 105.4, 40, 4, 3),
+].join("");
+
+function SmallTree({ tone, snow = false }: { tone: string; snow?: boolean }) {
   return (
     <svg viewBox="0 0 80 150">
       <rect x="35" y="136" width="10" height="14" fill="#5a3a1c" />
@@ -733,6 +816,7 @@ function SmallTree({ tone }: { tone: string }) {
         fill={tone}
       />
       <path d="M40 4 64 52H54L76 100H62L78 136H40Z" fill="#000" opacity=".1" />
+      {snow && <path className="sb-snow" d={smallTreeSnow} />}
       <g className="sb-far-decor">
         <path
           d="M27 40Q40 48 55 38M14 86Q40 98 68 84M8 130Q40 140 74 126"
@@ -760,7 +844,15 @@ function SmallTree({ tone }: { tone: string }) {
   );
 }
 
-function Present({ box, ribbon }: { box: string; ribbon: string }) {
+function Present({
+  box,
+  ribbon,
+  snow = false,
+}: {
+  box: string;
+  ribbon: string;
+  snow?: boolean;
+}) {
   return (
     <svg viewBox="0 0 60 56">
       <rect x="4" y="18" width="52" height="38" fill={box} />
@@ -770,9 +862,15 @@ function Present({ box, ribbon }: { box: string; ribbon: string }) {
         width="58"
         height="11"
         fill={box}
-        style={{ filter: "brightness(1.12)" }}
+        className="sb-present-lid"
       />
       <rect x="26" y="10" width="8" height="46" fill={ribbon} />
+      {snow && (
+        <path
+          className="sb-snow"
+          d="M0 12Q0 7.5 5 7.5H55Q60 7.5 60 12Q57 14.5 53 13Q48 15.5 42 13Q36 15 30 13.5Q23 15.5 17 13Q11 15 6 13Q2 14.5 0 12Z"
+        />
+      )}
       <path d="M30 10C22 0 12 2 16 9ZM30 10C38 0 48 2 44 9Z" fill={ribbon} />
     </svg>
   );
@@ -844,18 +942,60 @@ const nightStars = Array.from({ length: 64 }, (_, i) => ({
   delay: -((i * 1.21) % 6),
 }));
 
+/* The night picture again, under snow: falling flakes, far ones small and
+   slow, a few near ones larger and softer. Each has a resting place so the
+   still thumbnail and reduced motion still show snow in the air. */
+const snowflakes = Array.from({ length: 72 }, (_, i) => {
+  const near = i % 7 === 0;
+  return {
+    x: (i * 37.3 + 11) % 100,
+    y: (i * 53.7 + 7) % 96,
+    s: near ? 0.9 + ((i * 3) % 4) * 0.12 : 0.34 + ((i * 5) % 6) * 0.08,
+    o: near ? 0.75 : 0.42 + ((i * 7) % 5) * 0.09,
+    duration: near ? 9 + (i % 4) : 15 + ((i * 3) % 9),
+    sway: (i % 2 ? 1 : -1) * (0.6 + ((i * 11) % 5) * 0.35),
+    delay: -((i * 2.37) % 24),
+    near,
+  };
+});
+
+/* Snow lying on the ground, in soft drifts across the whole width. */
+function SnowGround() {
+  return (
+    <svg
+      className="sb-snow-ground"
+      viewBox="0 0 1600 100"
+      preserveAspectRatio="none"
+    >
+      <defs>
+        <linearGradient id="sb-snow-ground" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c4cfe6" />
+          <stop offset=".45" stopColor="#9eabc8" />
+          <stop offset="1" stopColor="#7c89a8" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M0 46C90 30 170 34 260 44S430 60 520 50 700 26 800 34 960 58 1060 52 1240 30 1340 36 1520 52 1600 42V100H0Z"
+        fill="url(#sb-snow-ground)"
+      />
+      <path
+        d="M0 46C90 30 170 34 260 44S430 60 520 50 700 26 800 34 960 58 1060 52 1240 30 1340 36 1520 52 1600 42"
+        fill="none"
+        stroke="#e4ebfa"
+        strokeOpacity=".55"
+        strokeWidth="2.5"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
-  // A picture that no longer exists (say, kept in memory across an update)
-  // falls back to this one instead of breaking the screen.
-  const Other =
-    variant !== "stable" && variant !== "stableStarry"
-      ? otherStandbys[variant]
-      : undefined;
-  if (Other) return <Other />;
-  const starry = variant === "stableStarry";
+  const snow = variant === "stableSnow";
+  const starry = variant === "stableStarry" || snow;
   return (
     <div
-      className={`perf-theme standby ${starry ? "standby-starry" : ""}`}
+      className={`perf-theme standby ${starry ? "standby-starry" : ""} ${snow ? "standby-snowy" : ""}`}
       aria-hidden="true"
     >
       {starry && (
@@ -864,7 +1004,7 @@ export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
           {nightStars.map((s, i) => (
             <span
               key={i}
-              className="sbn-dot sb-night-dot"
+              className="sb-night-dot"
               style={
                 {
                   left: `${s.x}%`,
@@ -875,7 +1015,7 @@ export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
               }
             />
           ))}
-          <span className="sbn-shoot sb-night-shoot" />
+          <span className="sb-night-shoot" />
         </>
       )}
       {sparkles.map((p, i) => (
@@ -910,8 +1050,9 @@ export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
         </div>
       ))}
       <StandbyHeading />
+      {snow && <SnowGround />}
       <div className="sb-stable">
-        <Stable />
+        <Stable snow={snow} />
         <svg className="sb-stable-star" viewBox="0 0 40 40">
           <path
             d="M20 0 23 15 40 20 23 25 20 40 17 25 0 20 17 15Z"
@@ -924,24 +1065,47 @@ export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
       </div>
       <div className="sb-forest">
         <div className="sb-small-tree sb-back-1">
-          <SmallTree tone="#3c7f66" />
+          <SmallTree tone="#3c7f66" snow={snow} />
         </div>
         <div className="sb-small-tree sb-back-2">
-          <SmallTree tone="#2c6656" />
+          <SmallTree tone="#2c6656" snow={snow} />
         </div>
         <div className="sb-tree">
-          <Tree />
+          <Tree snow={snow} />
         </div>
         <div className="sb-present sb-present-1">
-          <Present box="#a83a50" ribbon="#f3cf73" />
+          <Present box="#a83a50" ribbon="#f3cf73" snow={snow} />
         </div>
         <div className="sb-present sb-present-2">
-          <Present box="#327452" ribbon="#fbf3dc" />
+          <Present box="#327452" ribbon="#fbf3dc" snow={snow} />
         </div>
         <div className="sb-present sb-present-3">
-          <Present box="#fbf3dc" ribbon="#a83a50" />
+          <Present box="#fbf3dc" ribbon="#a83a50" snow={snow} />
         </div>
       </div>
+      {snow && (
+        <div className="sb-snowfall">
+          {snowflakes.map((f, i) => (
+            <span
+              key={i}
+              className={`sb-flake ${f.near ? "is-near" : ""}`}
+              style={
+                {
+                  left: `${f.x}%`,
+                  "--y": `${f.y}cqh`,
+                  "--s": f.s,
+                  "--o": f.o,
+                  "--sway": `${f.sway}cqh`,
+                  "--duration": `${f.duration}s`,
+                  "--delay": `${f.delay}s`,
+                } as CSSProperties
+              }
+            >
+              <i />
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,65 +1,32 @@
-/* Collections: the standby pictures, chosen from the Admin preview's corner. */
+/* Collections: the standby pictures, laid out under the Admin preview. */
 .standby-collections {
   position: relative;
 }
-.sc-toggle {
-  position: absolute;
-  right: 21px;
-  bottom: 10px;
-  z-index: 3;
-  display: inline-flex;
+/* A black rail under the preview, like a photo album's strip, with the pictures
+   sitting along it. */
+.sc-strip {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  min-height: 30px;
-  padding: 6px 11px;
-  border: 1px solid #e8cd8e66;
-  border-radius: 7px;
-  background: #0c241ecc;
-  backdrop-filter: blur(6px);
-  color: #f5e6c7;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 4px 14px #0005;
+  gap: 12px 18px;
+  margin: 12px 11px 0;
+  padding: 10px 14px 9px;
+  border: 1px solid #ffffff12;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #08110e, #030806);
+  box-shadow:
+    inset 0 1px 0 #ffffff0a,
+    inset 0 -10px 18px #0007,
+    0 2px 8px #0004;
 }
-.sc-toggle:hover,
-.sc-toggle.is-open {
-  background: #12342bee;
-  border-color: #e8cd8eaa;
+.sc-options {
+  display: grid;
+  grid-template-columns: repeat(3, 108px);
+  gap: 10px;
 }
-.sc-toggle:focus-visible,
 .sc-option:focus-visible {
   outline: 2px solid #e8cd8e;
   outline-offset: 2px;
-}
-.sc-current {
-  font-weight: 500;
-  opacity: 0.75;
-}
-.sc-panel {
-  position: absolute;
-  right: 21px;
-  bottom: 48px;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: 8px;
-  width: min(420px, calc(100% - 42px));
-  max-height: calc(100% - 60px);
-  overflow-y: auto;
-  padding: 10px;
-  border: 1px solid #e8cd8e44;
-  border-radius: 10px;
-  background: #0b1f1aee;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 10px 30px #0007;
-  animation: sc-open 0.16s ease-out both;
-}
-@keyframes sc-open {
-  from {
-    opacity: 0;
-    translate: 0 6px;
-  }
 }
 .sc-option {
   display: grid;
@@ -79,11 +46,16 @@
   outline-offset: 1px;
   overflow: hidden;
 }
+.sc-thumb {
+  transition: translate 0.15s ease;
+}
 .sc-option:hover .sc-thumb {
   outline-color: #e8cd8e66;
+  translate: 0 -2px;
 }
 .sc-option.is-selected .sc-thumb {
   outline-color: #e8cd8e;
+  box-shadow: 0 0 12px #e8cd8e40;
 }
 /* A still, small copy of each screen. */
 .sc-stage.performance-stage {
@@ -111,10 +83,19 @@
   color: #1a1206;
 }
 .sc-label {
-  font-size: 11px;
+  overflow: hidden;
+  color: #c9c3ae;
+  font-size: 9.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-weight: 500;
 }
 .sc-option.is-selected .sc-label {
   color: #e8cd8e;
   font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-thumb {
+    transition: none;
+  }
 }
