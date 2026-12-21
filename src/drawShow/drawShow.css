@@ -1449,9 +1449,27 @@
   margin-top: 0.3em;
   font-size: 0.7em;
 }
-.draw-fx .pn {
-  font-weight: 800;
-  color: #2b3a3355;
+.draw-fx .st {
+  width: 86%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+}
+.draw-fx .st svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.25em;
+  box-shadow:
+    0 0 0 0.12em #fbf6e9,
+    0 0 0 0.2em #d8c7a0;
+}
+.draw-fx .st-cap {
+  margin: 0;
+  font: 500 0.95em/1.35 "Noto Sans Thai";
+  color: #4a3a28;
+  text-align: center;
 }
 .draw-fx .lf em {
   position: absolute;
@@ -3000,28 +3018,12 @@
   transform-origin: 50% 97.3%;
   filter: drop-shadow(0.15em 0.2em 0.15em #0005);
 }
-/* N20 ice rink */
-.draw-fx .skw,
-.draw-fx .ckw,
+/* Shared by the paper snowflake, carol sheet and cocoa scenes. */
 .draw-fx .sfw,
 .draw-fx .crlw,
 .draw-fx .cow {
   position: relative;
 }
-.draw-fx .sk-ice {
-  position: absolute;
-  inset: 0.6em 0.3em;
-  border-radius: 5em;
-  background:
-    linear-gradient(105deg, transparent 38%, #ffffff1f 44%, transparent 52%),
-    radial-gradient(ellipse at 50% 40%, #6d8388, #3f5459 72%, #2e3f43);
-  box-shadow:
-    inset 0 0 0 0.3em #eef3f2,
-    inset 0 0 1.5em #0006,
-    0 0.4em 1em #0007;
-}
-.draw-fx .sk-hold,
-.draw-fx .ck-hold,
 .draw-fx .sf-hold {
   position: absolute;
   left: 0;
@@ -3031,10 +3033,6 @@
   justify-content: center;
   align-items: center;
 }
-.draw-fx .sk-hold {
-  top: 4.9em;
-}
-/* The number carved into the ice: white grooves with a cool rim, no warm glow. */
 .draw-fx .card.bare.ice {
   color: #f4fbfd;
   text-shadow:
@@ -3042,134 +3040,12 @@
     0 -0.02em 0 #ffffff,
     0 0 0.1em #ffffff66;
 }
-.draw-fx .sk-glint {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1.2em;
-  height: 1.2em;
-  background: #ffffff;
-  clip-path: polygon(
-    50% 0,
-    58% 42%,
-    100% 50%,
-    58% 58%,
-    50% 100%,
-    42% 58%,
-    0 50%,
-    42% 42%
-  );
-  opacity: 0;
-}
-.draw-fx .sk-boot {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 3.2em;
-  height: 2.8em;
-  transform-origin: 50% 91.4%;
-  filter: drop-shadow(0 0.15em 0.15em #0006);
-}
-.draw-fx .sk-boot svg,
-.draw-fx .ck-crown svg,
 .draw-fx .sf-w svg,
 .draw-fx .sf-sc svg {
   width: 100%;
   height: 100%;
   display: block;
   overflow: visible;
-}
-/* N21 Christmas cracker */
-.draw-fx .ck-half {
-  position: absolute;
-  top: 3.8em;
-  width: 6em;
-  height: 2.4em;
-  filter: drop-shadow(0 0.2em 0.3em #0007);
-}
-.draw-fx .ck-half.l {
-  left: 4em;
-}
-.draw-fx .ck-half.r {
-  left: 10em;
-}
-.draw-fx .ck-in {
-  position: absolute;
-  inset: 0;
-}
-.draw-fx .ck-half.r .ck-in {
-  transform: scaleX(-1);
-}
-.draw-fx .ck-end,
-.draw-fx .ck-tube {
-  position: absolute;
-  background:
-    radial-gradient(circle, #fff8 0 0.1em, transparent 0.12em) 0 0 / 0.8em 0.8em,
-    linear-gradient(180deg, #ecd391, #c9a24f 55%, #a8843c);
-}
-.draw-fx .ck-end {
-  left: 0;
-  top: -0.25em;
-  width: 2.6em;
-  height: 2.9em;
-  clip-path: polygon(
-    0% 0%,
-    10% 6%,
-    0% 12%,
-    10% 18%,
-    0% 24%,
-    10% 30%,
-    0% 36%,
-    10% 42%,
-    0% 48%,
-    10% 54%,
-    0% 60%,
-    10% 66%,
-    0% 72%,
-    10% 78%,
-    0% 84%,
-    10% 90%,
-    0% 100%,
-    35% 100%,
-    52% 66%,
-    62% 66%,
-    82% 92%,
-    100% 92%,
-    100% 8%,
-    82% 8%,
-    62% 34%,
-    52% 34%,
-    35% 0%
-  );
-}
-/* Each half reaches past the middle, so the cracker stretches in one piece until it snaps. */
-.draw-fx .ck-tube {
-  left: 2.5em;
-  right: -0.6em;
-  top: 0;
-  bottom: 0;
-}
-.draw-fx .ck-tube::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0.9em;
-  width: 0.7em;
-  background: #2f6b52;
-  box-shadow:
-    inset 0.08em 0 0 #e6c98c,
-    inset -0.08em 0 0 #e6c98c;
-}
-.draw-fx .ck-hold {
-  top: 5em;
-}
-.draw-fx .ck-crown {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 2.4em;
-  height: 1.2em;
 }
 /* N22 paper snowflake */
 .draw-fx .sf-flake {
@@ -3698,6 +3574,41 @@
   padding: 0 0.08em;
   opacity: 0.94;
 }
+/* The closing Approve! print, a round red seal (as in the group scene). */
+.draw-fx .sp-ok {
+  position: absolute;
+  width: 3.3em;
+  height: 3.3em;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  border-radius: 50%;
+  border: 0.15em solid #c62a2f;
+  box-shadow:
+    inset 0 0 0 0.09em #f6efdc,
+    inset 0 0 0 0.16em #c62a2f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05em;
+  color: #c62a2f;
+  opacity: 0;
+  mix-blend-mode: multiply;
+}
+.draw-fx .sp-ok span {
+  font:
+    800 0.5em/1 Manrope,
+    sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  padding: 0.12em 0;
+  border-top: 0.08em solid;
+  border-bottom: 0.08em solid;
+}
+.draw-fx .sp-ok i {
+  font-style: normal;
+  font-size: 0.28em;
+  letter-spacing: 0.1em;
+}
 .draw-fx .sp-pad {
   position: absolute;
   border-radius: 0.3em;
@@ -3971,13 +3882,22 @@
     radial-gradient(circle at 60% 40%, #2c6a55 0, #123329 70%, #0b1f19);
   box-shadow: inset 0 0 0.6em #0008;
 }
-.draw-fx .pl-bokeh {
+.draw-fx .pl-scene {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 34% 12%, #fff1c466 0 0.12em, #fff1c400 0.3em),
-    radial-gradient(circle at 66% 82%, #ff9d8a55 0 0.14em, #ff9d8a00 0.34em),
-    radial-gradient(circle at 92% 36%, #fff1c455 0 0.1em, #fff1c400 0.26em);
+}
+.draw-fx .pl-scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* A soft shade in the middle of the print so the number reads on any scene. */
+.draw-fx .pl-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 34% at 50% 50%, #0009, #0000);
+  box-shadow: inset 0 0 0.6em #0008;
 }
 .draw-fx .pl-img .card {
   position: relative;
@@ -4007,18 +3927,6 @@
     600 0.95em "Dancing Script",
     cursive;
   color: #33507a;
-}
-.draw-fx .pl-flash {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(
-    circle at 50% 30%,
-    #fffef8,
-    #fff8e8cc 60%,
-    #fff3d899
-  );
-  pointer-events: none;
 }
 /* N32 paper plane */
 .draw-fx .ppw {
@@ -4428,7 +4336,7 @@
 .draw-fx .card.bare.lan-dg {
   position: absolute;
   left: 50%;
-  top: 46%;
+  top: 42%;
   transform: translate(-50%, -50%);
   padding: 0;
   color: #5c1a0a;
@@ -4583,54 +4491,26 @@
   pointer-events: none;
 }
 
-/* N50 ring of sparks */
-.draw-fx .mr-wrap {
-  position: relative;
-}
-.draw-fx .mr-ring {
+/* N50 ring of sparks: the stage dims, the portal's middle is dark, the number sits
+   in it. The sparks themselves are drawn on the canvas. */
+.draw-fx .mr-dim {
   position: absolute;
   inset: 0;
-  color: #ffd58a;
+  background: radial-gradient(circle at 50% 55%, #0a0f0dcc, #050807ee 70%);
+  opacity: 0;
 }
-.draw-fx .mr-ring svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.draw-fx .mr-ring .mr-l {
-  /* The rings are drawn around the user-space origin, the middle of the view box. */
-  transform-box: view-box;
-  transform-origin: 0 0;
-}
-.draw-fx .mr-ring .mr-d {
-  stroke-dasharray: 1;
-}
-.draw-fx .mr-ring .mr-mid .mr-d[stroke-dasharray] {
-  stroke-dasharray: 0.02 0.015;
-}
-.draw-fx .mr-ring .mr-sq,
-.draw-fx .mr-ring .mr-in {
-  color: #fff1c9;
-}
-.draw-fx .mr-core {
+.draw-fx .mr-hole {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 90%;
-  height: 90%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    #fff4d0cc,
-    #ffcf7a55 35%,
-    transparent 65%
+    #000000e6 0 62%,
+    #00000099 80%,
+    transparent 96%
   );
-  opacity: 0;
+  transform: translate(-50%, -50%) scale(0);
 }
 .draw-fx .mr-hold {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  transform: translate(-50%, -50%);
 }

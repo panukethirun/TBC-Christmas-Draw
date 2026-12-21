@@ -592,13 +592,22 @@
     radial-gradient(circle at 60% 40%, #2c6a55 0, #123329 70%, #0b1f19);
   box-shadow: inset 0 0 0.6em #0008;
 }
-.group-fx .pl-bokeh {
+.group-fx .pl-scene {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 34% 12%, #fff1c466 0 0.12em, #fff1c400 0.3em),
-    radial-gradient(circle at 66% 82%, #ff9d8a55 0 0.14em, #ff9d8a00 0.34em),
-    radial-gradient(circle at 92% 36%, #fff1c455 0 0.1em, #fff1c400 0.26em);
+}
+.group-fx .pl-scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* A soft shade in the middle of each print so the number reads on any scene. */
+.group-fx .pl-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 34% at 50% 50%, #0009, #0000);
+  box-shadow: inset 0 0 0.6em #0008;
 }
 .group-fx .pl-img .card {
   position: relative;
@@ -628,18 +637,6 @@
     600 0.95em "Dancing Script",
     cursive;
   color: #33507a;
-}
-.group-fx .pl-flash {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(
-    circle at 50% 30%,
-    #fffef8,
-    #fff8e8cc 60%,
-    #fff3d899
-  );
-  pointer-events: none;
 }
 /* group: one print per number, laid out in a row */
 .group-fx .plrow {
@@ -1497,4 +1494,21 @@
     #e6e3dc00 70%
   );
   z-index: 3;
+}
+
+/* Rings of sparks: each portal's dark middle and its number (sparks on the canvas). */
+.group-fx .mr-hole {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #000000e6 0 62%,
+    #00000099 80%,
+    transparent 96%
+  );
+  transform: translate(-50%, -50%) scale(0);
+}
+.group-fx .mr-hold {
+  position: absolute;
+  transform: translate(-50%, -50%);
 }
