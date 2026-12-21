@@ -1364,6 +1364,39 @@ export default function App() {
     setBusy(false);
   };
 
+  /** A Presentation tab for a performance or the standby screen. */
+  const stageTab = (id: PerformanceId) => (
+    <button
+      key={id}
+      role="tab"
+      type="button"
+      aria-selected={onStage?.id === id}
+      className={onStage?.id === id ? "selected" : ""}
+      disabled={!!state.pending}
+      onClick={() => {
+        if (onStage?.id !== id) startPerformance(id);
+      }}
+    >
+      {hasTrack(id) ? (
+        <>
+          <MusicIcon size={15} aria-hidden="true" />
+          การแสดง {id}{" "}
+          <span className="mode-count" lang="en">
+            {performances[id].song}
+          </span>
+        </>
+      ) : (
+        <>
+          <Sparkles size={15} aria-hidden="true" />
+          หน้าพัก{" "}
+          <span className="mode-count" lang="en">
+            Standby
+          </span>
+        </>
+      )}
+    </button>
+  );
+
   const errorBanner = storageError && (
     <div className="storage-error" role="alert">
       <strong>{storageError}</strong>
@@ -1665,6 +1698,10 @@ export default function App() {
                       role="tablist"
                       aria-label="สิ่งที่แสดงบน Presentation"
                     >
+                      {/* The standby screen comes first: it is up before anything else. */}
+                      {PERFORMANCE_IDS.filter((id) => !hasTrack(id)).map(
+                        stageTab,
+                      )}
                       <button
                         role="tab"
                         type="button"
@@ -1677,37 +1714,7 @@ export default function App() {
                         <Gift size={15} aria-hidden="true" />
                         จับรางวัล
                       </button>
-                      {PERFORMANCE_IDS.map((id) => (
-                        <button
-                          key={id}
-                          role="tab"
-                          type="button"
-                          aria-selected={onStage?.id === id}
-                          className={onStage?.id === id ? "selected" : ""}
-                          disabled={!!state.pending}
-                          onClick={() => {
-                            if (onStage?.id !== id) startPerformance(id);
-                          }}
-                        >
-                          {hasTrack(id) ? (
-                            <>
-                              <MusicIcon size={15} aria-hidden="true" />
-                              การแสดง {id}{" "}
-                              <span className="mode-count" lang="en">
-                                {performances[id].song}
-                              </span>
-                            </>
-                          ) : (
-                            <>
-                              <Sparkles size={15} aria-hidden="true" />
-                              หน้าพัก{" "}
-                              <span className="mode-count" lang="en">
-                                Standby
-                              </span>
-                            </>
-                          )}
-                        </button>
-                      ))}
+                      {PERFORMANCE_IDS.filter(hasTrack).map(stageTab)}
                     </div>
                     {onStage ? (
                       <>
