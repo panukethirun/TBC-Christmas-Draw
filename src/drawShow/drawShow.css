@@ -853,17 +853,21 @@
   align-items: center;
   position: relative;
 }
+/* Before its candle is lit the number is already there, faint and soft in the dark. */
 .draw-fx .cdig {
   font-weight: 800;
   font-size: 2.3em;
   line-height: 1;
-  color: #f5e6c71f;
+  color: #f5e6c714;
+  filter: blur(0.07em);
   margin-bottom: 0.15em;
   transition:
     color 0.5s,
-    text-shadow 0.5s;
+    text-shadow 0.5s,
+    filter 0.5s;
 }
 .draw-fx .lit .cdig {
+  filter: none;
   color: #fff3d6;
   text-shadow:
     0 0 0.15em #ffb347,
@@ -1107,6 +1111,108 @@
   display: grid;
   place-items: center;
   box-shadow: 0 3px 8px #0006;
+}
+/* The envelope's dress: striped airmail border and a dot pattern on the paper. */
+.draw-fx .env-front {
+  box-sizing: border-box;
+  border: 0.32em solid transparent;
+  background:
+    radial-gradient(circle, #cdb88f 0.045em, transparent 0.07em) 0 0 / 0.62em 0.62em padding-box,
+    linear-gradient(160deg, #f3e7cc, #e2d2b0) padding-box,
+    repeating-linear-gradient(
+        -45deg,
+        #c8312f 0 0.42em,
+        #f6efdc 0.42em 0.84em,
+        #2f6b52 0.84em 1.26em,
+        #f6efdc 1.26em 1.68em
+      )
+      border-box;
+}
+.draw-fx .env-flap {
+  background:
+    radial-gradient(circle, #c9b083 0.05em, transparent 0.075em) 0 0 / 0.62em 0.62em,
+    linear-gradient(#efe2c4, #d8c59c);
+}
+.draw-fx .env-deco {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.draw-fx .env-deco > i {
+  position: absolute;
+  font-style: normal;
+}
+/* address lines, bottom left */
+.draw-fx .env-addr {
+  left: 9%;
+  bottom: 15%;
+  width: 38%;
+  height: 1.05em;
+  background: repeating-linear-gradient(
+    transparent 0 0.31em,
+    #b39c72aa 0.31em 0.35em
+  );
+}
+/* a Christmas stamp with perforated edges, bottom right */
+.draw-fx .env-stamp {
+  right: 7%;
+  bottom: 12%;
+  width: 1.45em;
+  height: 1.8em;
+  padding: 0.11em;
+  box-sizing: border-box;
+  background: radial-gradient(circle, transparent 0.055em, #fbf6e8 0.065em) -0.09em -0.09em / 0.18em 0.18em;
+  filter: drop-shadow(0 0.02em 0.04em #0004);
+  rotate: 4deg;
+}
+.draw-fx .env-stamp::before {
+  content: "";
+  position: absolute;
+  inset: 0.11em;
+  background: linear-gradient(160deg, #3a7d60, #1f5a44);
+  box-shadow: inset 0 0 0 0.05em #e7c77a;
+}
+.draw-fx .env-stamp b,
+.draw-fx .env-stamp small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #f0d58f;
+}
+.draw-fx .env-stamp b {
+  top: 0.28em;
+  font-size: 0.62em;
+  line-height: 1;
+}
+.draw-fx .env-stamp small {
+  bottom: 0.22em;
+  font: 800 0.3em/1 Manrope, sans-serif;
+}
+/* the postmark across the stamp */
+.draw-fx .env-pm {
+  right: 2%;
+  bottom: 17%;
+  width: 3.5em;
+  height: 1.62em;
+  color: #6e4a1f80;
+  rotate: -10deg;
+}
+.draw-fx .env-pm svg,
+.draw-fx .env-holly svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* holly on the flap, just above the seal */
+.draw-fx .env-holly {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: 26%;
+  aspect-ratio: 2;
+  translate: -50% 0;
 }
 /* N5 frosted window */
 .draw-fx .fwin {
@@ -1526,11 +1632,27 @@
   width: 1em;
   height: 0.42em;
   margin-bottom: 0.1em;
-  background: linear-gradient(#2f6b52, #1f5a44);
   border-radius: 0.05em;
+  /* Christmas red and green in turn, gold trim top and bottom */
+  background: linear-gradient(#c23a36, #9e2424);
   box-shadow:
-    inset 0 -0.04em 0 #d8bc83,
-    inset 0 0.04em 0 #d8bc8380;
+    inset 0 -0.045em 0 #e7c77a,
+    inset 0 0.04em 0 #f0d58f,
+    0 0.03em 0.06em #0006;
+}
+.draw-fx .wag.grn {
+  background: linear-gradient(#2f7a5c, #1f5a44);
+}
+/* A garland swag along each wagon's side */
+.draw-fx .wag::before {
+  content: "";
+  position: absolute;
+  left: 0.08em;
+  right: 0.08em;
+  top: 0.1em;
+  height: 0.14em;
+  border-bottom: 0.035em dotted #f0d58f;
+  border-radius: 0 0 50% 50%;
 }
 .draw-fx .crate {
   position: absolute;
@@ -1538,13 +1660,85 @@
   right: 0.09em;
   bottom: 0.36em;
   height: 0.74em;
-  background: #f4ecd6;
+  background: #f7efdb;
   border-radius: 0.05em;
   box-shadow:
     0 0.03em 0.06em #0006,
     inset 0 0 0 0.025em #d8bc83;
   display: grid;
   place-items: center;
+}
+/* The bow on top of each box: two loops and a knot, ribbon tails down the sides */
+.draw-fx .crate .bow {
+  position: absolute;
+  left: 50%;
+  top: -0.1em;
+  width: 0.36em;
+  height: 0.16em;
+  translate: -50% 0;
+  z-index: 1;
+}
+.draw-fx .crate .bow::before,
+.draw-fx .crate .bow::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 0.17em;
+  height: 0.15em;
+  background: linear-gradient(#e0484a, #a82325);
+  border: 0.02em solid #7c1618;
+  box-sizing: border-box;
+}
+.draw-fx .crate .bow::before {
+  left: 0;
+  border-radius: 60% 20% 20% 60%;
+  rotate: -14deg;
+}
+.draw-fx .crate .bow::after {
+  right: 0;
+  border-radius: 20% 60% 60% 20%;
+  rotate: 14deg;
+}
+.draw-fx .crate .bow > i {
+  position: absolute;
+  left: 50%;
+  top: 0.025em;
+  width: 0.08em;
+  height: 0.1em;
+  translate: -50% 0;
+  border-radius: 0.025em;
+  background: #e7c77a;
+  z-index: 1;
+}
+.draw-fx .crate .bow > i::before,
+.draw-fx .crate .bow > i::after {
+  content: "";
+  position: absolute;
+  top: 0.07em;
+  width: 0.045em;
+  height: 0.13em;
+  background: #b52a2c;
+  border-radius: 0 0 0.02em 0.02em;
+}
+.draw-fx .crate .bow > i::before {
+  left: -0.025em;
+  rotate: 20deg;
+}
+.draw-fx .crate .bow > i::after {
+  right: -0.025em;
+  rotate: -20deg;
+}
+.draw-fx .wag.grn .crate .bow > i::before,
+.draw-fx .wag.grn .crate .bow > i::after {
+  background: #b88a2e;
+}
+.draw-fx .wag.grn .crate .bow::before,
+.draw-fx .wag.grn .crate .bow::after {
+  background: linear-gradient(#e7c77a, #b88a2e);
+  border-color: #8e6a2b;
+}
+.draw-fx .wag.grn .crate .bow > i {
+  background: #c23a36;
 }
 .draw-fx .crate b {
   font:
@@ -1562,8 +1756,10 @@
   width: 0.24em;
   height: 0.24em;
   border-radius: 50%;
-  background: repeating-conic-gradient(#d8bc83 0 14deg, #262a28 14deg 90deg);
-  box-shadow: 0 0 0 0.03em #d8bc83;
+  background: repeating-conic-gradient(#e7c77a 0 14deg, #8e1f20 14deg 90deg);
+  box-shadow:
+    0 0 0 0.03em #e7c77a,
+    0 0 0 0.045em #4a1010;
 }
 .draw-fx .whl.l {
   left: 0.12em;
@@ -1586,18 +1782,41 @@
   bottom: 0;
   width: 0.5em;
   height: 0.95em;
-  background: linear-gradient(#2f6b52, #1f5a44);
+  background: linear-gradient(#2f7a5c, #1f5a44);
   border-radius: 0.06em 0.06em 0.02em 0.02em;
-  box-shadow: inset 0 0 0 0.025em #d8bc83;
+  box-shadow: inset 0 0 0 0.03em #e7c77a;
 }
 .draw-fx .eng .cab b {
   position: absolute;
   left: 0.1em;
-  top: 0.12em;
+  top: 0.14em;
   width: 0.3em;
   height: 0.25em;
   background: #ffe7a8;
   border-radius: 0.03em;
+  box-shadow: 0 0 0.12em #ffe7a8aa;
+}
+/* Snow on the cab roof */
+.draw-fx .eng .cab .snow {
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  top: -0.06em;
+  height: 0.1em;
+  border-radius: 0.06em 0.06em 0.04em 0.04em;
+  background: #fffaf0;
+  box-shadow: 0 0.015em 0.03em #0003;
+}
+/* a drip of snow over the roof's front edge */
+.draw-fx .eng .cab .snow::after {
+  content: "";
+  position: absolute;
+  right: 0.06em;
+  top: 0.06em;
+  width: 0.07em;
+  height: 0.08em;
+  border-radius: 0 0 0.04em 0.04em;
+  background: #fffaf0;
 }
 .draw-fx .eng .boil {
   position: absolute;
@@ -1605,9 +1824,36 @@
   bottom: 0;
   width: 0.86em;
   height: 0.55em;
-  background: linear-gradient(#3a7d60, #1f5a44);
+  background:
+    linear-gradient(90deg, transparent 0.26em, #e7c77a 0.26em 0.3em, transparent 0.3em 0.56em, #e7c77a 0.56em 0.6em, transparent 0.6em),
+    linear-gradient(#d44a44, #a82325 70%, #8a1c1e);
   border-radius: 0 0.27em 0.27em 0;
-  box-shadow: inset 0 0 0 0.025em #d8bc83;
+  box-shadow: inset 0 0 0 0.03em #e7c77a;
+}
+/* A wreath on the boiler's side */
+.draw-fx .eng .wreath {
+  position: absolute;
+  left: 0.33em;
+  top: 0.12em;
+  width: 0.24em;
+  height: 0.24em;
+  border-radius: 50%;
+  border: 0.06em solid #2f7a5c;
+  box-sizing: border-box;
+  box-shadow:
+    0 0 0 0.012em #174a36,
+    inset 0 0 0 0.012em #174a36;
+}
+.draw-fx .eng .wreath::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.08em;
+  width: 0.1em;
+  height: 0.07em;
+  translate: -50% 0;
+  border-radius: 0.02em;
+  background: #e0484a;
 }
 .draw-fx .eng .chim {
   position: absolute;
@@ -1615,9 +1861,9 @@
   bottom: 0.53em;
   width: 0.17em;
   height: 0.28em;
-  background: #163e33;
+  background: linear-gradient(90deg, #1c1f1e, #3a3f3c 50%, #1c1f1e);
   border-radius: 0.04em 0.04em 0 0;
-  box-shadow: 0 -0.03em 0 #d8bc83;
+  box-shadow: 0 -0.035em 0 #e7c77a;
 }
 .draw-fx .eng .lamp {
   position: absolute;
@@ -1628,6 +1874,65 @@
   border-radius: 50%;
   background: #ffe7a8;
   box-shadow: 0 0 0.2em #ffe7a8;
+}
+/* A big red bow on the cab's front corner */
+.draw-fx .eng .cbow {
+  position: absolute;
+  left: 0.33em;
+  top: 0.38em;
+  width: 0.34em;
+  height: 0.16em;
+  z-index: 1;
+}
+.draw-fx .eng .cbow::before,
+.draw-fx .eng .cbow::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 0.16em;
+  height: 0.15em;
+  background: linear-gradient(#e0484a, #a82325);
+  border: 0.02em solid #7c1618;
+  box-sizing: border-box;
+}
+.draw-fx .eng .cbow::before {
+  left: 0;
+  border-radius: 60% 20% 20% 60%;
+  rotate: -16deg;
+}
+.draw-fx .eng .cbow::after {
+  right: 0;
+  border-radius: 20% 60% 60% 20%;
+  rotate: 16deg;
+}
+.draw-fx .eng .cbow > i {
+  position: absolute;
+  left: 50%;
+  top: 0.03em;
+  width: 0.08em;
+  height: 0.09em;
+  translate: -50% 0;
+  border-radius: 0.025em;
+  background: #e7c77a;
+  z-index: 1;
+}
+.draw-fx .eng .cbow > i::before,
+.draw-fx .eng .cbow > i::after {
+  content: "";
+  position: absolute;
+  top: 0.07em;
+  width: 0.05em;
+  height: 0.16em;
+  background: #b52a2c;
+  border-radius: 0 0 0.02em 0.02em;
+}
+.draw-fx .eng .cbow > i::before {
+  left: -0.03em;
+  rotate: 18deg;
+}
+.draw-fx .eng .cbow > i::after {
+  right: -0.03em;
+  rotate: -18deg;
 }
 .draw-fx .puff {
   position: absolute;

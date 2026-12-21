@@ -1516,7 +1516,7 @@ def(
 def(
   "candles",
   "เทียนแห่งความหวัง",
-  "ไฟบนเวทีหรี่ลง ประกายไฟเดินไปจุดเทียนทีละเล่ม แสงเทียนเผยตัวเลขทีละหลัก",
+  "ไฟบนเวทีหรี่ลง ตัวเลขเหนือเทียนเห็นรางๆ ในความมืด ประกายไฟเดินไปจุดเทียนทีละเล่ม แสงเทียนทำให้ตัวเลขสว่างชัดทีละหลัก",
   async (c) => {
     const dim = c.el("div", "dimmer");
     dim.animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -1528,7 +1528,8 @@ def(
       Math.min(c.SH * 0.13, (c.W * 0.5) / c.len / 1.6) + "px";
     const cs = c.digits.map((d, i) => {
       const col = c.el("div", "cand", row),
-        dg = c.el("div", "cdig", col, "?"),
+        // The digit is there from the start, faint in the dark until its candle lights.
+        dg = c.el("div", "cdig", col, d),
         fl = c.el("div", "cflame", col, "<i></i>");
       const body = c.el("div", "cbody", col);
       c.el("div", "cbase", col);
@@ -1654,6 +1655,10 @@ def(
   },
 );
 
+// Envelope dress: address lines, a Christmas stamp with a North Pole postmark, and
+// holly on the flap by the seal.
+const ENV_DECO = `<i class="env-addr"></i><i class="env-stamp"><b>✦</b><small>24</small></i><i class="env-pm"><svg viewBox="0 0 130 60"><circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="30" cy="30" r="17" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="30" y="28" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor" font-family="Manrope,sans-serif">N·POLE</text><text x="30" y="38.5" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" font-family="Manrope,sans-serif">24 DEC</text><path d="M60 18q8-5 16 0t16 0t16 0t16 0M60 30q8-5 16 0t16 0t16 0t16 0M60 42q8-5 16 0t16 0t16 0t16 0" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></i>`;
+const ENV_HOLLY = `<i class="env-holly"><svg viewBox="0 0 60 30"><path d="M30 18C22 8 10 10 3 6c5 6 3 10 7 12-4 2-2 6-7 10 9-4 19-2 27-10Z" fill="#2f6b52"/><path d="M30 18c8-10 20-8 27-12-5 6-3 10-7 12 4 2 2 6 7 10-9-4-19-2-27-10Z" fill="#3a7d60"/><path d="M30 18 8 9M30 18l22-9" stroke="#1f4d3a" stroke-width="1"/><circle cx="25.5" cy="16" r="4" fill="#c8312f"/><circle cx="34.5" cy="16" r="4" fill="#a82325"/><circle cx="30" cy="11" r="4" fill="#d8403a"/><circle cx="29" cy="9.6" r="1.2" fill="#fff" opacity=".6"/></svg></i>`;
 /* ===== N4. Letter from the North Pole ===== */
 def(
   "letter",
@@ -1678,9 +1683,11 @@ def(
     ln.style.fontSize = c.fit(E * 0.75) * 0.8 + "px";
     ln.style.color = "#163e33";
     ln.textContent = c.label();
-    c.el("div", "env-front", wrap);
-    const flap = c.el("div", "env-flap", wrap),
+    c.el("div", "env-front", wrap).style.fontSize = E / 10 + "px";
+    c.el("div", "env-deco", wrap, ENV_DECO).style.fontSize = E / 10 + "px";
+    const flap = c.el("div", "env-flap", wrap, ENV_HOLLY),
       seal = c.el("div", "seal", wrap, "✦");
+    flap.style.fontSize = E / 10 + "px";
     seal.style.width = seal.style.height = E * 0.14 + "px";
     seal.style.fontSize = E * 0.06 + "px";
     await wrap.animate(
@@ -1709,6 +1716,10 @@ def(
       ],
       { duration: c.D * 0.08, fill: "forwards" },
     );
+    flap.firstChild.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: c.D * 0.07,
+      fill: "forwards",
+    });
     const fa = flap.animate(
       [{ transform: "rotateX(0)" }, { transform: "rotateX(180deg)" }],
       { duration: c.D * 0.15, easing: "ease-in-out", fill: "forwards" },
@@ -1929,11 +1940,13 @@ def(
     wrap.style.marginTop = c.SH * 0.1 + "px";
     c.el("i", "rail", wrap);
     const tr = c.el("div", "train", wrap);
+    // Red and green wagons in turn, each carrying a box tied with a bow.
     const crates = c.digits.map((_, i) => {
-      const w = c.el("div", "wag", tr);
+      const w = c.el("div", "wag " + ((c.digits.length - i) % 2 ? "red" : "grn"), tr);
       c.el("i", "whl l", w);
       c.el("i", "whl r", w);
       const k = c.el("div", "crate", w);
+      c.el("i", "bow", k, "<i></i>");
       return c.el("b", "", k, c.rd(i));
     });
     c.final(crates);
@@ -1941,7 +1954,7 @@ def(
       "div",
       "eng",
       tr,
-      '<i class="cab"><b></b></i><i class="boil"></i><i class="chim"></i><i class="lamp"></i><i class="whl l"></i><i class="whl m"></i><i class="whl r"></i>',
+      '<i class="cab"><b></b><i class="snow"></i></i><i class="boil"><i class="wreath"></i></i><i class="chim"></i><i class="lamp"></i><i class="cbow"><i></i></i><i class="whl l"></i><i class="whl m"></i><i class="whl r"></i>',
     );
     const wheels = [...tr.querySelectorAll(".whl")],
       chim = eng.querySelector(".chim"),

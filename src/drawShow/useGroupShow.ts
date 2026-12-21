@@ -82,9 +82,12 @@ export function useGroupShow(state: DrawState) {
 
   useEffect(() => {
     if (!pending || active.current?.id === pending.award.id) return;
-    // Any new draw, a single one too, takes the stage from the last group show.
+    // Any new draw, a single one too, takes the stage from the last group show. Its
+    // phase is dropped with it: a show stopped before "done" must not look unfinished
+    // and pull the stage back to its row once this draw is revealed.
     active.current?.cancel();
     active.current = null;
+    setShow(null);
     const group = pending.group;
     if (!group || reducedMotion() || !supportsGroupShow()) return;
     const id = pending.award.id;

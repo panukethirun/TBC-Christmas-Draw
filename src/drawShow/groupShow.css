@@ -370,17 +370,21 @@
   align-items: center;
   position: relative;
 }
+/* Before its candle is lit the number is already there, faint and soft in the dark. */
 .group-fx .cdig {
   font-weight: 800;
   font-size: 2.3em;
   line-height: 1;
-  color: #f5e6c71f;
+  color: #f5e6c714;
+  filter: blur(0.07em);
   margin-bottom: 0.15em;
   transition:
     color 0.5s,
-    text-shadow 0.5s;
+    text-shadow 0.5s,
+    filter 0.5s;
 }
 .group-fx .lit .cdig {
+  filter: none;
   color: #fff3d6;
   text-shadow:
     0 0 0.15em #ffb347,
@@ -470,320 +474,62 @@
   width: 4.5em;
 }
 
-/* typewriter (from typewriter) */
-.group-fx .tw {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-}
-.group-fx .tw-paper {
-  position: relative;
-  z-index: 0;
-  background: #fbf6e8;
-  color: #163e33;
-  padding: 0.35em 1.1em 0.7em;
-  margin-bottom: -0.45em;
-  border-radius: 0.05em 0.05em 0 0;
-  box-shadow: 0 0.05em 0.2em #0005;
-  text-align: center;
-  min-width: 6em;
-}
-.group-fx .tw-paper small {
-  display: block;
-  font:
-    700 0.26em/1.4 Manrope,
-    "Noto Sans Thai",
-    sans-serif;
-  letter-spacing: 0.12em;
-  color: #7a6a45;
-  margin-bottom: 0.3em;
-}
-.group-fx .tw-num {
-  font-weight: 800;
-  line-height: 1.1;
-  font-family: Manrope, sans-serif;
-  white-space: nowrap;
-}
-.group-fx .tw-num span {
-  display: inline-block;
-  min-width: 0.62em;
-  text-align: center;
-  border-bottom: 0.035em solid #163e3330;
-  margin: 0 0.02em;
-}
-.group-fx .tw-num span.ghost {
-  color: #163e3333;
-}
-.group-fx .tw-body {
-  position: relative;
-  z-index: 1;
-  width: 10em;
-  box-sizing: border-box;
-  padding: 0.55em 0.5em 0.5em;
-  background: linear-gradient(#2f6b52, #1a4c3a);
-  border-radius: 0.35em 0.35em 0.55em 0.55em;
-  box-shadow:
-    0 0.15em 0.35em #0007,
-    inset 0 0 0 0.04em #d8bc83;
-}
-.group-fx .tw-roller {
-  position: absolute;
-  left: -0.35em;
-  right: -0.35em;
-  top: -0.2em;
-  height: 0.38em;
-  border-radius: 0.2em;
-  background: linear-gradient(#4a4a4a, #151515);
-  box-shadow: 0 0.04em 0.08em #0008;
-}
-.group-fx .tw-keys {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 0.16em 0.2em;
-  padding: 0 0.1em;
-}
-.group-fx .tw-keys i {
-  display: block;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fffaf0, #d9cfb4);
-  box-shadow:
-    0 0.08em 0 #0b2a20,
-    0 0 0 0.04em #d8bc83;
-  transition: transform 40ms;
-}
-.group-fx .tw-keys i.dn {
-  transform: translateY(0.06em);
-  box-shadow:
-    0 0.02em 0 #0b2a20,
-    0 0 0 0.04em #d8bc83;
-}
-.group-fx .tw-ding {
-  position: absolute;
-  right: -0.4em;
-  top: -0.3em;
-  font:
-    700 0.9em "Dancing Script",
-    cursive;
-  color: #ffe7a8;
-  text-shadow: 0 0 0.3em #ffd76e;
-  opacity: 0;
-}
-/* group: a typed list, one numbered line per winner */
-.group-fx .tw-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.25em;
-}
-.group-fx .tw-no {
-  font:
-    700 0.36em Manrope,
-    sans-serif;
-  color: #7a6a45;
-  min-width: 1.4em;
-  text-align: right;
-}
-
-/* bauble (from bauble) */
-.group-fx .pend {
-  position: absolute;
-  left: 50%;
-  top: -2%;
-  transform-origin: 50% 0;
-}
-.group-fx .pend .str {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 2px;
-  background: linear-gradient(#d8bc8300, #d8bc83);
-  transform: translateX(-50%);
-}
-.group-fx .ball {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 30%,
-    #f3d9a0,
-    #b8893f 35%,
-    #6e4f1f 75%,
-    #3b2a10
-  );
-  box-shadow:
-    inset -0.4em -0.5em 1em #0006,
-    0 20px 50px #0008;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.group-fx .ball::before {
-  content: "";
-  position: absolute;
-  left: 43%;
-  top: -1%;
-  width: 14%;
-  height: 8%;
-  background: linear-gradient(90deg, #9c7a3b, #f1d79a, #9c7a3b);
-  border-radius: 3px;
-}
-.group-fx .ball .bnum {
-  font-weight: 800;
-  color: #ffffff55;
-  letter-spacing: 0.02em;
-  filter: blur(1px);
-}
-.group-fx .ball .band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 46%;
-  height: 10%;
-  background: linear-gradient(#e7c98a, #b89048);
-  opacity: 0.85;
-}
-.group-fx .ball svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.group-fx .ball svg path {
-  fill: none;
-  stroke: #fff6;
-  stroke-width: 1.6;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.group-fx .shard {
-  position: absolute;
-  background: radial-gradient(circle at 30% 30%, #f3d9a0, #b8893f 60%, #5b4124);
-}
-.group-fx .flash {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, #fff8 0, #ffe8b000 60%);
-  opacity: 0;
-}
-/* group: green baubles between the gold ones, and a number left where each one broke */
-.group-fx .pend.g .ball {
-  background: radial-gradient(
-    circle at 35% 30%,
-    #bfe3cf,
-    #3a7d60 35%,
-    #1f5a44 75%,
-    #0f2e23
-  );
-}
-.group-fx .pend.g .shard,
-.group-fx .shard.g {
-  background: radial-gradient(circle at 30% 30%, #bfe3cf, #3a7d60 60%, #163e33);
-}
-.group-fx .bspot {
+/* fireworks (group only): where each number bursts, and the flash behind it */
+.group-fx .fw-spot {
   position: absolute;
   translate: -50% -50%;
+  z-index: 2;
 }
-.group-fx .bflash {
+.group-fx .fw-spot .card.bare {
+  text-shadow:
+    0 0 0.15em #fff3,
+    0 0 0.5em #ffd76e66;
+}
+.group-fx .fw-flash {
   position: absolute;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff8 0, #ffe8b000 60%);
+  background: radial-gradient(circle, #fff6dd55 0, #ffe8b000 60%);
   opacity: 0;
   pointer-events: none;
 }
 
-/* letter (from letter) */
-.group-fx .envw {
-  position: relative;
-  perspective: 1200px;
-}
-.group-fx .env-back {
+/* sky lanterns (group only) */
+.group-fx .lan {
   position: absolute;
-  inset: 0;
-  background: #e3d4b4;
-  border-radius: 6px;
-  z-index: 1;
-  box-shadow: 0 20px 40px #0008;
-}
-.group-fx .letter {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  top: 6%;
-  height: 90%;
+  translate: 0 0;
   z-index: 2;
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35em;
-  background: #fffdf6
-    repeating-linear-gradient(transparent 0 22px, #ece4d1 22px 23px);
-  box-shadow: 0 4px 12px #0003;
 }
-.group-fx .letter small {
-  font: 700 11px Manrope;
-  letter-spacing: 0.3em;
-  color: #8e6a2b;
+.group-fx .lan-halo {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 260%;
+  height: 200%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffb04f55, #ff9a3a22 55%, #ff9a3a00);
+  opacity: 0.8;
 }
-.group-fx .letter em {
-  font: 400 13px "Noto Sans Thai";
-  color: #5a6b5f;
-  font-style: normal;
-}
-.group-fx .lnum {
-  font-weight: 800;
-  line-height: 1;
-}
-.group-fx .env-front {
+.group-fx .lan-svg svg {
   position: absolute;
   inset: 0;
-  z-index: 3;
-  background: linear-gradient(160deg, #f3e7cc, #e2d2b0);
-  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
-  border-radius: 6px;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-.group-fx .env-flap {
+.group-fx .lan-num {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  height: 58%;
-  z-index: 4;
-  transform-origin: 50% 0;
-  background: linear-gradient(#efe2c4, #d8c59c);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-}
-.group-fx .seal {
-  position: absolute;
-  left: 50%;
-  top: 56%;
-  z-index: 5;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f0d48a, #b8913f 60%, #6e5320);
-  color: #f6dea0;
+  top: 41%;
+  translate: 0 -50%;
   display: grid;
   place-items: center;
-  box-shadow: 0 3px 8px #0006;
 }
-/* group: a row of envelopes; the letter's small print scales with the envelope */
-.group-fx .envrow {
-  display: flex;
-  align-items: flex-end;
-}
-.group-fx .envw.g .letter small {
-  font-size: var(--sf);
-  letter-spacing: 0.15em;
-  white-space: nowrap;
-}
-.group-fx .envw.g .letter em {
-  font-size: var(--ef);
-  white-space: nowrap;
+.group-fx .card.bare.lan-ink {
+  color: #6a2408;
+  text-shadow: 0 0 0.25em #fff4cf99;
 }
 
 /* instant camera (from polaroid) */
@@ -1060,6 +806,41 @@
 .group-fx .card.bare.ink.sp-ink {
   padding: 0 0.08em;
   opacity: 0.94;
+}
+/* group: the closing Approve! print, a round red seal */
+.group-fx .sp-ok {
+  position: absolute;
+  width: 3.3em;
+  height: 3.3em;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  border-radius: 50%;
+  border: 0.15em solid #c62a2f;
+  box-shadow:
+    inset 0 0 0 0.09em #f6efdc,
+    inset 0 0 0 0.16em #c62a2f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05em;
+  color: #c62a2f;
+  opacity: 0;
+  mix-blend-mode: multiply;
+}
+.group-fx .sp-ok span {
+  font:
+    800 0.5em/1 Manrope,
+    sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  padding: 0.12em 0;
+  border-top: 0.08em solid;
+  border-bottom: 0.08em solid;
+}
+.group-fx .sp-ok i {
+  font-style: normal;
+  font-size: 0.28em;
+  letter-spacing: 0.1em;
 }
 .group-fx .sp-pad {
   position: absolute;
@@ -1386,18 +1167,91 @@
   inset: 0;
   background: radial-gradient(ellipse at 28% 22%, #fff6 0 0.25em, transparent 0.8em);
 }
-/* The number, on a paper label stuck to the cooked side. */
-.group-fx .card.bare.pk-tag {
+/* The round stove: a clay rim, the coal bed inside it and a round steel grate. */
+.group-fx .grl.round .grl-stove {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #c97a48, #9a4e28 55%, #5e2c16);
+  box-shadow:
+    0 0.45em 1em #000a,
+    inset 0 0.1em 0.2em #f0a87055,
+    inset 0 -0.15em 0.3em #0006;
+}
+.group-fx .grl.round .grl-bed {
+  inset: var(--rim);
+  height: auto;
+  border-radius: 50%;
+}
+.group-fx .grl.round .grl-grate {
+  inset: calc(var(--rim) - 0.25em);
+  height: auto;
+  border-radius: 50%;
+  border: 0.24em solid #80868b;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 0.52em,
+    #a3a9ae 0.52em 0.64em,
+    #5d6267 0.64em 0.7em
+  );
+  box-shadow:
+    inset 0 0 0.6em #0009,
+    0 0.06em 0.18em #000a;
+}
+.group-fx .grl.round .grl-meat {
+  inset: 0;
+  height: auto;
+  display: block;
+}
+/* A piece of meat: drawn shapes, no box behind them. */
+.group-fx .pk.meat {
+  position: absolute;
+}
+.group-fx .pk.meat .pk-face {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.group-fx .pk.meat .pk-face::before,
+.group-fx .pk.meat .pk-face::after {
+  display: none;
+}
+.group-fx .pk.meat .pk-face svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0.08em 0.12em #000a);
+}
+.group-fx .pk.meat .pk-raw .ck {
+  opacity: var(--cook, 0);
+}
+/* The number, printed straight onto the cooked side. */
+.group-fx .card.bare.pk-num {
   position: relative;
   z-index: 1;
-  background: #f6efdc;
-  color: #163e33;
-  text-shadow: none;
-  border-radius: 0.12em;
-  rotate: -3deg;
-  box-shadow:
-    0 0.04em 0.1em #0007,
-    inset 0 0 0 0.04em #d8bc83;
+  color: #fff3df;
+  text-shadow:
+    0 0.04em 0.06em #2a1206e6,
+    0 0 0.22em #3a1a0acc;
+}
+/* The tongs: placed by transform at their tips (left middle). */
+.group-fx .tongs {
+  position: absolute;
+  left: 0;
+  top: -0.9em;
+  width: 7.5em;
+  height: 1.8em;
+  transform-origin: 0 50%;
+  z-index: 3;
+  filter: drop-shadow(0.15em 0.3em 0.2em #0009);
+}
+.group-fx .tongs svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 /* group colour step: smoke billowing over the card */
 .group-card .cx.csmoke {

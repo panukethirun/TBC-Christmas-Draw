@@ -1559,6 +1559,17 @@ export default function App() {
   const [showDrawTiming, setShowDrawTiming] = useState(false);
   const drawTimingButton = useRef<HTMLButtonElement>(null);
   const [showDrawSize, setShowDrawSize] = useState(false);
+  const drawSizeWrap = useRef<HTMLDivElement>(null);
+  // The winners-per-round popover closes on a click anywhere outside it.
+  useEffect(() => {
+    if (!showDrawSize) return;
+    const away = (e: PointerEvent) => {
+      if (!drawSizeWrap.current?.contains(e.target as Node))
+        setShowDrawSize(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [showDrawSize]);
   const drawSizeButton = useRef<HTMLButtonElement>(null);
   const [guestWeightDraft, setGuestWeightDraft] = useState<string | null>(null);
   const guestWeightText = guestWeightDraft ?? String(state.allGuestWeight);
@@ -2539,23 +2550,74 @@ export default function App() {
                           </span>
                           {!state.pending && <ArrowRight size={21} />}
                         </button>
-                        <button
-                          ref={drawSizeButton}
-                          className="button draw-timing-toggle draw-size-toggle"
-                          type="button"
-                          aria-label={`จำนวนรางวัลต่อรอบ ${groupSize} เบอร์`}
-                          aria-expanded={showDrawSize}
-                          aria-controls="draw-size-panel"
-                          title="จำนวนรางวัลต่อรอบ"
-                          disabled={!!state.pending}
-                          onClick={() => {
-                            closeDrawTiming();
-                            setShowDrawSize(!showDrawSize);
-                          }}
-                        >
-                          <Users size={16} aria-hidden="true" />
-                          {groupSize} เบอร์
-                        </button>
+                        {/* The winners-per-round menu floats above its button. */}
+                        <div className="draw-size-wrap" ref={drawSizeWrap}>
+                          <button
+                            ref={drawSizeButton}
+                            className="button draw-timing-toggle draw-size-toggle"
+                            type="button"
+                            aria-label={`จำนวนรางวัลต่อรอบ ${groupSize} เบอร์`}
+                            aria-expanded={showDrawSize}
+                            aria-controls="draw-size-panel"
+                            title="จำนวนรางวัลต่อรอบ"
+                            disabled={!!state.pending}
+                            onClick={() => {
+                              closeDrawTiming();
+                              setShowDrawSize(!showDrawSize);
+                            }}
+                          >
+                            <Users size={16} aria-hidden="true" />
+                            {groupSize} เบอร์
+                          </button>
+                          <div
+                            className="draw-timing-panel draw-size-panel"
+                            id="draw-size-panel"
+                            role="dialog"
+                            aria-labelledby="group-size-label"
+                            hidden={!showDrawSize}
+                            onKeyDown={(e) => {
+                              if (e.key === "Escape") {
+                                drawSizeButton.current?.focus();
+                                setShowDrawSize(false);
+                              }
+                            }}
+                          >
+                            <p className="field-label" id="group-size-label">
+                              จำนวนรางวัลต่อรอบ
+                            </p>
+                            <div
+                              className="mode-selector group-size-selector"
+                              role="group"
+                              aria-labelledby="group-size-label"
+                            >
+                              {Array.from(
+                                { length: MAX_GROUP_SIZE },
+                                (_, i) => i + 1,
+                              ).map((size) => (
+                                <button
+                                  key={size}
+                                  type="button"
+                                  className={
+                                    groupSize === size ? "selected" : ""
+                                  }
+                                  aria-pressed={groupSize === size}
+                                  disabled={!!state.pending}
+                                  onClick={() => {
+                                    changeGroupSize(size);
+                                    setShowDrawSize(false);
+                                    drawSizeButton.current?.focus();
+                                  }}
+                                >
+                                  {size} เบอร์
+                                </button>
+                              ))}
+                            </div>
+                            <p className="field-hint">
+                              มากกว่า 1 เบอร์ใช้แอนิเมชันกลุ่ม เวลาคงที่{" "}
+                              {GROUP_DRAW_MS / 1000} วินาที
+                            </p>
+                          </div>
+                        </div>
                         {/* A group draw runs a fixed time, so its timing is not set here. */}
                         <button
                           ref={drawTimingButton}
@@ -2577,50 +2639,6 @@ export default function App() {
                             1000}{" "}
                           วิ
                         </button>
-                        <div
-                          className="draw-timing-panel"
-                          id="draw-size-panel"
-                          hidden={!showDrawSize}
-                          onKeyDown={(e) => {
-                            if (e.key === "Escape") {
-                              drawSizeButton.current?.focus();
-                              setShowDrawSize(false);
-                            }
-                          }}
-                        >
-                          <p className="field-label" id="group-size-label">
-                            จำนวนรางวัลต่อรอบ
-                          </p>
-                          <div
-                            className="mode-selector group-size-selector"
-                            role="group"
-                            aria-labelledby="group-size-label"
-                          >
-                            {Array.from(
-                              { length: MAX_GROUP_SIZE },
-                              (_, i) => i + 1,
-                            ).map((size) => (
-                              <button
-                                key={size}
-                                type="button"
-                                className={groupSize === size ? "selected" : ""}
-                                aria-pressed={groupSize === size}
-                                disabled={!!state.pending}
-                                onClick={() => {
-                                  changeGroupSize(size);
-                                  setShowDrawSize(false);
-                                  drawSizeButton.current?.focus();
-                                }}
-                              >
-                                {size} เบอร์
-                              </button>
-                            ))}
-                          </div>
-                          <p className="field-hint">
-                            มากกว่า 1 เบอร์ใช้แอนิเมชันกลุ่ม เวลาคงที่{" "}
-                            {GROUP_DRAW_MS / 1000} วินาที
-                          </p>
-                        </div>
                         <div
                           className="draw-timing-panel"
                           id="draw-timing-panel"
