@@ -443,17 +443,6 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({
   delay: -((i * 1.9) % 12),
   drift: (i % 3) - 1,
 }));
-// Christmas baubles hanging from the top on strings of different lengths.
-const baubles = [
-  { x: 6, len: 12, size: 7, tone: "ruby" },
-  { x: 15, len: 24, size: 9, tone: "gold" },
-  { x: 26, len: 8, size: 6, tone: "green" },
-  { x: 38, len: 17, size: 7.5, tone: "silver" },
-  { x: 61, len: 10, size: 6.5, tone: "ruby" },
-  { x: 72, len: 22, size: 9, tone: "green" },
-  { x: 83, len: 9, size: 7, tone: "gold" },
-  { x: 93, len: 18, size: 8, tone: "silver" },
-].map((b, i) => ({ ...b, delay: -i * 0.53 }));
 
 /** The backdrop the Presentation shows during a performance, also used as the
     Admin preview. It moves with the music the Admin window is playing. */
@@ -565,23 +554,6 @@ export function PerformanceStage({
       )}
       {info.theme === "fireworks" && (
         <div className="perf-theme">
-          {baubles.map((b, i) => (
-            <div
-              key={i}
-              className={`perf-bauble tone-${b.tone}`}
-              style={
-                {
-                  left: `${b.x}%`,
-                  "--len": `${b.len}cqh`,
-                  "--size": `${b.size}cqh`,
-                  "--delay": `${b.delay}s`,
-                } as CSSProperties
-              }
-            >
-              <i />
-              <b />
-            </div>
-          ))}
           {bursts.map((b, i) => (
             <div
               key={i}

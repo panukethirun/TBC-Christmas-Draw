@@ -968,11 +968,9 @@ function PerformancePlay({
 function PerformanceControls({
   id,
   player,
-  onBack,
 }: {
   id: PerformanceId;
   player: ReturnType<typeof usePerformancePlayer>;
-  onBack: () => void;
 }) {
   if (!hasTrack(id))
     return (
@@ -985,16 +983,6 @@ function PerformanceControls({
           <strong>
             หน้าพัก · <span lang="en">{performances[id].song}</span>
           </strong>
-        </div>
-        <div className="performance-buttons">
-          <button
-            className="button button-quiet performance-back"
-            type="button"
-            onClick={onBack}
-          >
-            <Gift size={15} aria-hidden="true" />
-            กลับไปจับรางวัล
-          </button>
         </div>
         <p className="performance-hint">
           เปิดค้างไว้ช่วงที่ยังไม่มีกิจกรรม · เพลงพื้นหลังยังเล่นตามปกติ
@@ -1066,23 +1054,6 @@ function PerformanceControls({
             {mine && !player.ended ? "เล่นต่อ" : "เล่นเพลง"}
           </button>
         )}
-        <button
-          className="button button-outline"
-          type="button"
-          disabled={!mine}
-          onClick={() => player.play(id, true)}
-        >
-          <RotateCcw size={15} aria-hidden="true" />
-          เริ่มเพลงใหม่
-        </button>
-        <button
-          className="button button-quiet performance-back"
-          type="button"
-          onClick={onBack}
-        >
-          <Gift size={15} aria-hidden="true" />
-          กลับไปจับรางวัล
-        </button>
       </div>
       <p className="performance-hint">
         Presentation แสดงเฉพาะพื้นหลังที่ขยับตามเพลง · เพลงเล่นจากเครื่องนี้
@@ -1784,7 +1755,6 @@ export default function App() {
                         <PerformanceControls
                           id={onStage.id}
                           player={performer}
-                          onBack={backToDraw}
                         />
                       </>
                     ) : (

@@ -76,10 +76,9 @@ function isStagePerformance(value: unknown): value is StagePerformance {
 // The standby screen's pictures, picked from Collections on the Admin preview.
 export const STANDBY_STYLES = [
   "stable",
+  "stableStarry",
+  "stableNight",
   "night",
-  "angels",
-  "glass",
-  "journey",
 ] as const;
 export type StandbyStyle = (typeof STANDBY_STYLES)[number];
 export const isStandbyStyle = (value: unknown): value is StandbyStyle =>

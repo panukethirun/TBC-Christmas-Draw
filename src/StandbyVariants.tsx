@@ -7,12 +7,31 @@ import "./standby-variants.css";
    three lines: the church, the greeting and the date. Sizes are in container
    units, like the first one. */
 
+function DateStar() {
+  return (
+    <svg viewBox="0 0 40 40">
+      <path d="M20 0 23 15 40 20 23 25 20 40 17 25 0 20 17 15Z" />
+    </svg>
+  );
+}
+
+/* The date stays, but quietly: it is shown on the day itself, so it is a small
+   gold line between two stars rather than a banner. */
 export function StandbyHeading() {
   return (
     <div className="sb-heading">
       <span className="sb-church">Thonburi Baptist Church</span>
       <strong className="sb-title">Happy Christmas</strong>
-      <span className="sb-ribbon">26 December 2026</span>
+      <span className="sb-divider">
+        <i />
+        <DateStar />
+        <i />
+      </span>
+      <span className="sb-date">
+        <DateStar />
+        26 December 2026
+        <DateStar />
+      </span>
     </div>
   );
 }
@@ -113,33 +132,155 @@ function Town({ tone = "#0c2230" }: { tone?: string }) {
   );
 }
 
-function Camel({ crown }: { crown: string }) {
+/* The three wise men, dark against the night like their camels, told apart by
+   their outlines and one small touch of colour each: Melchior, bearded under a
+   gold crown, leads and points to the star; Caspar in a turban swings the
+   frankincense; Balthazar in a tall cap carries the myrrh, his cape out behind.
+   All three ride with their faces turned up to the star. */
+type Magus = "melchior" | "caspar" | "balthazar";
+
+const ink = "#041018";
+const accent: Record<Magus, string> = {
+  melchior: "#f3cf73",
+  caspar: "#e8b84a",
+  balthazar: "#fbf3dc",
+};
+
+/* One leg, hung from the hip: a thick upper leg to the knee, a thin lower leg
+   that folds back as the foot lifts, and a broad padded foot. Each joint turns
+   about its own origin, set by the translate around it. */
+function CamelLeg({
+  x,
+  side,
+  hind,
+}: {
+  x: number;
+  side: "near" | "far";
+  hind?: boolean;
+}) {
+  return (
+    <g transform={`translate(${x} 49)`}>
+      <g className={`sbn-thigh sbn-${side}`}>
+        <path
+          d={hind ? "M-4.2 0h7.4L1.6 18h-3.4Z" : "M-3.2 0h6L1.6 18h-3.2Z"}
+        />
+        <circle cx="0" cy="18" r="1.9" />
+        <g transform="translate(0 18)">
+          <g className={`sbn-shin sbn-${side}`}>
+            <path d="M-1.6 0h3.2l-.5 16.4h-2.2Z" />
+            <ellipse cx=".5" cy="17" rx="2.9" ry="1.3" />
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+function Camel({ magus }: { magus: Magus }) {
+  const c = accent[magus];
   return (
     <svg viewBox="0 -14 100 104">
-      <g className="sbn-legs-a" fill="#041018">
-        <rect x="25" y="50" width="3.6" height="36" rx="1.5" />
-        <rect x="64" y="50" width="3.6" height="36" rx="1.5" />
+      {/* The far legs first, a shade lighter so they read behind the near
+          ones; a camel paces, so each side's legs move together. */}
+      <g fill="#0b1d2a">
+        <CamelLeg x={33} side="far" hind />
+        <CamelLeg x={72} side="far" />
       </g>
-      <g className="sbn-legs-b" fill="#041018">
-        <rect x="31" y="50" width="3.6" height="36" rx="1.5" />
-        <rect x="70" y="50" width="3.6" height="36" rx="1.5" />
+      <g fill={ink}>
+        <CamelLeg x={27} side="near" hind />
+        <CamelLeg x={66} side="near" />
       </g>
-      <g fill="#041018">
+      <g fill={ink}>
         <path d="M18 44c0-10 8-14 16-14 4-12 18-14 22-2 4-2 10 0 14 6 4 2 6 6 6 12s-6 8-12 8H28c-6 0-10-4-10-10Z" />
         <path d="M70 36c6-2 10-10 10-20 0-6 4-8 10-7l6 2c2 1 2 4 0 5l-6 1c-2 9-6 21-14 31Z" />
         <path
           d="M19 42c-5 2-7 8-6 14"
           fill="none"
-          stroke="#041018"
+          stroke={ink}
           strokeWidth="2"
         />
+        {magus === "balthazar" && (
+          <path
+            className="sbn-cape"
+            d="M46 6C38 8 31 16 28 27L40 27C40 18 43 12 47 8Z"
+          />
+        )}
         {/* the rider */}
         <path d="M38 27c2-12 6-20 8-22h4c2 2 6 10 6 22Z" />
-        <circle cx="48" cy="0" r="4.4" />
+        {/* the head, tilted back to look up at the star */}
+        <g transform="rotate(-18 48 0)">
+          <circle cx="48" cy="0" r="4.4" />
+          <path d="M52.2-1.2 55-.4 52.2 1.2Z" />
+          {magus === "melchior" && (
+            <path d="M51.5 1.5C53 5 52 10 47.5 12 47 8 46 5 45.5 2.5Z" />
+          )}
+          {magus === "caspar" && (
+            <>
+              <ellipse cx="47.6" cy="-3.6" rx="6" ry="3.8" />
+              <path d="M48.6-7C47.6-13 51.6-16.4 54.2-15.4 51.4-13.6 50-10.6 50.2-7Z" />
+            </>
+          )}
+          {magus === "balthazar" && (
+            <path d="M43.8-2.6C43.4-10 47.4-14.6 53.6-12.6 55.8-11.8 56.8-9.6 55-8.4 53-9.4 52-8.4 53.2-2.6Z" />
+          )}
+        </g>
       </g>
+      <g stroke={ink} strokeLinecap="round">
+        {magus === "melchior" && <path d="M52 9 64.6-11" strokeWidth="3.4" />}
+        {magus === "caspar" && <path d="M53 10 62 15" strokeWidth="3.2" />}
+        {magus === "balthazar" && <path d="M53 10 58 14" strokeWidth="3.2" />}
+      </g>
+
+      {/* one small touch of colour each: crown, turban jewel, cap band, and
+          the gift they carry */}
+      {magus === "melchior" && (
+        <g fill={c} transform="rotate(-18 48 0)">
+          <path d="M43.8-3.2 44.4-10.5 46.6-7 48.2-12.4 49.8-7 52-10.5 52.6-3.2Z" />
+        </g>
+      )}
+      {magus === "melchior" && (
+        <rect x="28" y="24" width="6" height="6" rx="1" fill={c} />
+      )}
+      {magus === "caspar" && (
+        <>
+          <circle
+            cx="51.6"
+            cy="-4.4"
+            r="1.3"
+            fill={c}
+            transform="rotate(-18 48 0)"
+          />
+          <g className="sbn-censer">
+            <path d="M62 15V22" stroke={ink} strokeWidth=".9" />
+            <path d="M59.6 22h4.8a2.4 2.4 0 0 1-4.8 0Z" fill={c} />
+          </g>
+          <path
+            className="sbn-smoke"
+            d="M62 20C59.5 15 64.5 11 61.5 5 59.5 1 62.5-3 60.5-7"
+            fill="none"
+            stroke="#fbf3dc"
+            strokeWidth="1"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {magus === "balthazar" && (
+        <>
+          <rect
+            x="43.6"
+            y="-3.6"
+            width="9.8"
+            height="1.8"
+            fill={c}
+            transform="rotate(-18 48 0)"
+          />
+          <path
+            d="M57 12.5h4l-.5 1.5c2.2 1 2.6 5 0 6.6h-3c-2.6-1.6-2.2-5.6 0-6.6Z"
+            fill={c}
+          />
+        </>
+      )}
       <path d="M36 30h22l-2 7H38Z" fill="#3b1622" />
-      <path d="M44-4l1-5 2 4 1-5 1 5 2-4 1 5Z" fill={crown} />
-      <rect x="54" y="12" width="6" height="6" rx="1" fill={crown} />
     </svg>
   );
 }
@@ -184,13 +325,14 @@ function NightStandby() {
         <path d="M0 236Q320 196 660 226T1230 214T1600 230V300H0Z" />
       </svg>
       <div className="sbn-caravan">
-        {["#f3cf73", "#e8b84a", "#fbf3dc"].map((c, i) => (
+        {/* left to right, so Melchior, last in the list, leads */}
+        {(["balthazar", "caspar", "melchior"] as const).map((m, i) => (
           <div
-            key={i}
+            key={m}
             className="sbn-camel"
-            style={vars({ "--delay": `${-i * 0.45}s` })}
+            style={vars({ "--delay": `${-i * 0.41}s` })}
           >
-            <Camel crown={c} />
+            <Camel magus={m} />
           </div>
         ))}
       </div>
@@ -198,550 +340,7 @@ function NightStandby() {
   );
 }
 
-/* ── 2. Angels and shepherds ───────────────────────────────────────────
-   The sky opens in gold over the fields; angels sing above, shepherds look up
-   and the sheep go on grazing. */
-
-/* One wing, drawn for the left side; the right one is the same with x flipped. */
-const mirror = (f: (x: number) => number) =>
-  `M${f(54)} 50C${f(48)} 32 ${f(32)} 16 ${f(12)} 16C${f(3)} 16 ${f(0)} 23 ${f(5)} 27C${f(1)} 31 ${f(4)} 37 ${f(10)} 38C${f(7)} 43 ${f(11)} 48 ${f(17)} 48C${f(16)} 53 ${f(21)} 57 ${f(28)} 56C${f(36)} 61 ${f(46)} 61 ${f(54)} 58Z`;
-const feathers = (f: (x: number) => number) =>
-  `M${f(52)} 50Q${f(30)} 30 ${f(8)} 26M${f(52)} 53Q${f(32)} 42 ${f(12)} 38M${f(52)} 56Q${f(36)} 50 ${f(19)} 48`;
-
-function Angel({ id }: { id: string }) {
-  const left = (x: number) => x;
-  const right = (x: number) => 120 - x;
-  return (
-    <svg viewBox="0 0 120 130">
-      <defs>
-        <radialGradient id={`${id}-glow`}>
-          <stop offset="0" stopColor="#fff3c8" stopOpacity=".75" />
-          <stop offset="1" stopColor="#f3d690" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`${id}-robe`} x1="0" x2="1">
-          <stop offset="0" stopColor="#e6d7b6" />
-          <stop offset=".45" stopColor="#fffaf0" />
-          <stop offset="1" stopColor="#d9c7a2" />
-        </linearGradient>
-      </defs>
-      <circle cx="60" cy="60" r="60" fill={`url(#${id}-glow)`} />
-      <g className="sba-wing sba-wing-l">
-        <path d={mirror(left)} fill="#fbf3dc" />
-        <path
-          d={feathers(left)}
-          fill="none"
-          stroke="#d9c7a2"
-          strokeWidth="1.4"
-        />
-      </g>
-      <g className="sba-wing sba-wing-r">
-        <path d={mirror(right)} fill="#fbf3dc" />
-        <path
-          d={feathers(right)}
-          fill="none"
-          stroke="#d9c7a2"
-          strokeWidth="1.4"
-        />
-      </g>
-      <path
-        d="M60 36C48 36 44 50 42 70 40 92 34 110 28 124H92C86 110 80 92 78 70 76 50 72 36 60 36Z"
-        fill={`url(#${id}-robe)`}
-      />
-      <path
-        d="M52 72 46 122M60 74v48M68 72l6 50"
-        fill="none"
-        stroke="#d8c8a4"
-        strokeWidth="1.3"
-      />
-      <path d="M38 124h44" stroke="#e8cd8e" strokeWidth="3" />
-      {/* sleeves meeting at the folded hands */}
-      <path
-        d="M45 50Q51 64 57 67h6Q69 64 75 50 67 59 60 59 53 59 45 50Z"
-        fill="#fffaf0"
-      />
-      <circle cx="60" cy="65" r="3.4" fill="#f2d2b3" />
-      <circle cx="60" cy="26" r="9" fill="#f2d2b3" />
-      <path
-        d="M50.5 26C50 14 70 14 69.5 26 67 20 53 20 50.5 26Z"
-        fill="#c9a24f"
-      />
-      <ellipse
-        className="sba-halo"
-        cx="60"
-        cy="13"
-        rx="12"
-        ry="3.6"
-        fill="none"
-        stroke="#f3cf73"
-        strokeWidth="2.4"
-      />
-    </svg>
-  );
-}
-
-function Sheep({ grazing }: { grazing?: boolean }) {
-  return (
-    <svg viewBox="0 0 60 42">
-      <g fill="#3a2e28">
-        <rect x="17" y="26" width="2.8" height="14" rx="1.2" />
-        <rect x="24" y="27" width="2.8" height="13" rx="1.2" />
-        <rect x="36" y="27" width="2.8" height="13" rx="1.2" />
-        <rect x="42" y="26" width="2.8" height="14" rx="1.2" />
-      </g>
-      <g fill="#f4ead6">
-        <ellipse cx="30" cy="21" rx="18" ry="10" />
-        <circle cx="17" cy="16" r="7" />
-        <circle cx="27" cy="12" r="8" />
-        <circle cx="38" cy="13" r="7" />
-        <circle cx="45" cy="19" r="6" />
-      </g>
-      <g className={grazing ? "sba-graze" : "sba-look"}>
-        <ellipse
-          cx={grazing ? 51 : 52}
-          cy={grazing ? 30 : 17}
-          rx="4.6"
-          ry="7"
-          transform={grazing ? "rotate(55 51 30)" : "rotate(28 52 17)"}
-          fill="#3a2e28"
-        />
-        <ellipse
-          cx={grazing ? 47 : 47}
-          cy={grazing ? 24 : 12}
-          rx="5"
-          ry="2.2"
-          transform="rotate(-20 47 18)"
-          fill="#3a2e28"
-        />
-      </g>
-    </svg>
-  );
-}
-
-function Shepherd({
-  robe,
-  cloth,
-  point,
-}: {
-  robe: string;
-  cloth: string;
-  point?: boolean;
-}) {
-  return (
-    <svg viewBox="0 0 60 112">
-      <path
-        d="M46 110V26C46 16 56 16 56 24"
-        fill="none"
-        stroke="#6b4524"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M25 30C16 30 12 44 11 64L8 110H42L39 64C38 44 34 30 25 30Z"
-        fill={robe}
-      />
-      <path
-        d="M25 30C30 30 34 40 36 56L39 64 42 110H34C34 80 32 50 25 30Z"
-        fill="#f3d690"
-        opacity=".18"
-      />
-      <path
-        d="M33 44 46 52"
-        stroke={robe}
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      {point && (
-        <path
-          d="M17 44 6 20"
-          stroke={robe}
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
-      )}
-      <path d="M15 24C14 8 37 7 36 23L39 38H12Z" fill={cloth} />
-      <circle cx="26" cy="22" r="6.2" fill="#d8ad88" />
-      <path d="M21 26C22 31 30 31 31 26 29 29 23 29 21 26Z" fill="#5a4030" />
-      <path
-        d="M18.5 15.5Q26 12 33.5 15.5"
-        fill="none"
-        stroke="#e8cd8e"
-        strokeWidth="1.8"
-      />
-    </svg>
-  );
-}
-
-const flock = [
-  { x: 30, b: 9, w: 7, grazing: true, delay: 0 },
-  { x: 40, b: 5, w: 9, grazing: false, delay: -2 },
-  { x: 55, b: 11, w: 6, grazing: true, delay: -4 },
-  { x: 64, b: 4, w: 8.5, grazing: true, delay: -1 },
-  { x: 76, b: 10, w: 6.5, grazing: false, delay: -3 },
-  { x: 86, b: 3, w: 9, grazing: true, delay: -5 },
-];
-const motes = Array.from({ length: 22 }, (_, i) => ({
-  x: 22 + ((i * 37.1) % 56),
-  s: 0.5 + (i % 4) * 0.2,
-  duration: 9 + (i % 6) * 1.6,
-  delay: -((i * 2.3) % 14),
-}));
-
-function AngelsStandby() {
-  return (
-    <div className="perf-theme standby sbv sbv-angels" aria-hidden="true">
-      <div className="sbv-bg" />
-      <div className="sba-rays" />
-      {motes.map((m, i) => (
-        <span
-          key={i}
-          className="sba-mote"
-          style={vars({
-            left: `${m.x}%`,
-            "--s": m.s,
-            "--duration": `${m.duration}s`,
-            "--delay": `${m.delay}s`,
-          })}
-        />
-      ))}
-      <div className="sba-angel sba-angel-main">
-        <Angel id="sba-a1" />
-      </div>
-      <div className="sba-angel sba-angel-left">
-        <Angel id="sba-a2" />
-      </div>
-      <div className="sba-angel sba-angel-right">
-        <Angel id="sba-a3" />
-      </div>
-      <StandbyHeading />
-      <svg
-        className="sba-field"
-        viewBox="0 0 1600 300"
-        preserveAspectRatio="none"
-      >
-        <path d="M0 150Q300 96 700 128T1600 112V300H0Z" fill="#1f3a44" />
-        <path d="M0 200Q420 150 900 186T1600 176V300H0Z" fill="#17302f" />
-      </svg>
-      {flock.map((s, i) => (
-        <div
-          key={i}
-          className="sba-sheep"
-          style={vars({
-            left: `${s.x}%`,
-            bottom: `${s.b}cqh`,
-            width: `${s.w}cqh`,
-            "--delay": `${s.delay}s`,
-          })}
-        >
-          <Sheep grazing={s.grazing} />
-        </div>
-      ))}
-      <div className="sba-shepherd sba-shepherd-1">
-        <Shepherd robe="#3c3550" cloth="#5a4a6a" point />
-      </div>
-      <div className="sba-shepherd sba-shepherd-2">
-        <Shepherd robe="#4a3a2e" cloth="#7a5a3a" />
-      </div>
-    </div>
-  );
-}
-
-/* ── 3. Stained glass ──────────────────────────────────────────────────
-   Two church windows lit from outside: the star over the manger, and the
-   Christmas bells, their colours falling on the floor. */
-
-const glassTones = [
-  "#1d4f9c",
-  "#2a64b6",
-  "#173f80",
-  "#24569e",
-  "#3b3d8f",
-  "#1d4f9c",
-  "#8f2240",
-  "#2a64b6",
-  "#1f6b4e",
-  "#d9a441",
-  "#173f80",
-];
-const diamonds = Array.from({ length: 25 }, (_, r) =>
-  Array.from({ length: 9 }, (_, c) => {
-    const x = c * 14 - 7 + (r % 2) * 7;
-    const y = r * 10 - 10;
-    return {
-      d: `M${x} ${y - 10}L${x + 7} ${y}L${x} ${y + 10}L${x - 7} ${y}Z`,
-      fill: glassTones[(r * 7 + c * 13 + r * c) % glassTones.length],
-    };
-  }),
-).flat();
-const lead = {
-  stroke: "#120f18",
-  strokeWidth: 1.4,
-  strokeLinejoin: "round" as const,
-};
-
-function StarMotif() {
-  const rays = Array.from({ length: 8 }, (_, k) => k * 45 + 22.5);
-  return (
-    <g {...lead}>
-      {rays.map((a) => (
-        <path
-          key={a}
-          d="M50 78l-3.5 0L50 30l3.5 48Z"
-          transform={`rotate(${a} 50 78)`}
-          fill="#f3cf73"
-        />
-      ))}
-      <path
-        d="M50 58 55 71 69 66 61 78 69 90 55 85 50 98 45 85 31 90 39 78 31 66 45 71Z"
-        fill="#ffe39a"
-      />
-      <circle cx="40" cy="168" r="7" fill="#ffe7a8" />
-      <path d="M26 176Q50 160 74 176Z" fill="#e8b84a" />
-      <ellipse cx="53" cy="170" rx="12" ry="5" fill="#fbf3dc" />
-      <circle cx="40" cy="168" r="4" fill="#f2d2b3" />
-      <path d="M28 176h44l-6 16H34Z" fill="#7a4a2a" />
-      <path
-        d="M34 192l-6 16M66 192l6 16"
-        fill="none"
-        strokeWidth="3"
-        stroke="#5a3418"
-      />
-    </g>
-  );
-}
-
-function BellsMotif() {
-  const bell =
-    "M0-18C-9-18-11-9-11 1c0 8-3 11-6 14h34c-3-3-6-6-6-14 0-10-2-19-11-19Z";
-  return (
-    <g {...lead}>
-      <path
-        d="M50 30 53 39 62 39 55 45 58 54 50 48 42 54 45 45 38 39 47 39Z"
-        fill="#ffe39a"
-      />
-      <g transform="translate(38 112) rotate(-14)">
-        <path d={bell} fill="#f3cf73" />
-        <circle cy="20" r="4" fill="#e8b84a" />
-      </g>
-      <g transform="translate(62 112) rotate(14)">
-        <path d={bell} fill="#f3cf73" />
-        <circle cy="20" r="4" fill="#e8b84a" />
-      </g>
-      <path
-        d="M50 86C40 74 28 76 32 86 36 94 46 90 50 86ZM50 86C60 74 72 76 68 86 64 94 54 90 50 86Z"
-        fill="#b8243f"
-      />
-      <path d="M50 86 44 104 49 102ZM50 86 56 104 51 102Z" fill="#b8243f" />
-      <circle cx="50" cy="86" r="4" fill="#d43a52" />
-      <path
-        d="M30 168C36 156 48 156 50 168 44 164 36 164 30 168ZM70 168C64 156 52 156 50 168 56 164 64 164 70 168Z"
-        fill="#2f8a5a"
-      />
-      <circle cx="47" cy="170" r="3" fill="#d43a52" />
-      <circle cx="53" cy="170" r="3" fill="#d43a52" />
-      <circle cx="50" cy="165" r="3" fill="#d43a52" />
-    </g>
-  );
-}
-
-function GlassWindow({ id, motif }: { id: string; motif: "star" | "bells" }) {
-  const arch = "M8 216V64A42 42 0 0 1 92 64V216Z";
-  return (
-    <svg viewBox="0 0 100 220">
-      <defs>
-        <clipPath id={`${id}-clip`}>
-          <path d={arch} />
-        </clipPath>
-        <linearGradient id={`${id}-sweep`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset=".5" stopColor="#fff" stopOpacity=".22" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d="M0 220V62A50 50 0 0 1 100 62V220Z" fill="#3a3242" />
-      <g clipPath={`url(#${id}-clip)`}>
-        {diamonds.map((p, i) => (
-          <path
-            key={i}
-            d={p.d}
-            fill={p.fill}
-            stroke="#120f18"
-            strokeWidth="1.1"
-          />
-        ))}
-        {motif === "star" ? <StarMotif /> : <BellsMotif />}
-        <rect
-          className="sbg-sweep"
-          x="0"
-          y="-80"
-          width="100"
-          height="80"
-          fill={`url(#${id}-sweep)`}
-        />
-      </g>
-      <path d={arch} fill="none" stroke="#120f18" strokeWidth="3" />
-      <path
-        d="M50 22V216M8 120H92"
-        stroke="#120f18"
-        strokeWidth="2.4"
-        opacity=".8"
-      />
-      <rect x="-2" y="212" width="104" height="8" rx="1.5" fill="#4a4152" />
-    </svg>
-  );
-}
-
-function RoseWindow() {
-  const petals = Array.from({ length: 12 }, (_, k) => k * 30);
-  return (
-    <svg viewBox="-50 -50 100 100">
-      <circle r="49" fill="#3a3242" />
-      <circle r="44" fill="#173f80" stroke="#120f18" strokeWidth="1.5" />
-      {petals.map((a, k) => (
-        <ellipse
-          key={a}
-          cy="-26"
-          rx="9"
-          ry="15"
-          transform={`rotate(${a})`}
-          fill={k % 2 ? "#8f2240" : "#2a64b6"}
-          stroke="#120f18"
-          strokeWidth="1.4"
-        />
-      ))}
-      {petals.map((a) => (
-        <circle
-          key={a}
-          cy="-40"
-          r="3.4"
-          transform={`rotate(${a + 15})`}
-          fill="#d9a441"
-          stroke="#120f18"
-          strokeWidth="1.1"
-        />
-      ))}
-      <circle r="11" fill="#1f6b4e" stroke="#120f18" strokeWidth="1.4" />
-      <path
-        d="M0-9 2.6-2.6 9 0 2.6 2.6 0 9-2.6 2.6-9 0-2.6-2.6Z"
-        fill="#ffe39a"
-        stroke="#120f18"
-        strokeWidth="1"
-      />
-    </svg>
-  );
-}
-
-const dust = Array.from({ length: 26 }, (_, i) => ({
-  x: i % 2 ? 8 + ((i * 7.3) % 22) : 70 + ((i * 7.3) % 22),
-  y: 30 + ((i * 13.7) % 55),
-  s: 0.25 + (i % 3) * 0.12,
-  delay: -((i * 1.9) % 12),
-}));
-
-function GlassStandby() {
-  return (
-    <div className="perf-theme standby sbv sbv-glass" aria-hidden="true">
-      <div className="sbv-bg" />
-      <div className="sbg-floor" />
-      <div className="sbg-window sbg-window-l">
-        <GlassWindow id="sbg-l" motif="star" />
-      </div>
-      <div className="sbg-window sbg-window-r">
-        <GlassWindow id="sbg-r" motif="bells" />
-      </div>
-      <div className="sbg-shaft sbg-shaft-l" />
-      <div className="sbg-shaft sbg-shaft-r" />
-      <div className="sbg-rose">
-        <RoseWindow />
-      </div>
-      {dust.map((d, i) => (
-        <span
-          key={i}
-          className="sbg-dust"
-          style={vars({
-            left: `${d.x}%`,
-            top: `${d.y}%`,
-            "--s": d.s,
-            "--delay": `${d.delay}s`,
-          })}
-        />
-      ))}
-      <StandbyHeading />
-    </div>
-  );
-}
-
-/* ── 4. The road to Bethlehem ──────────────────────────────────────────
-   Sunset; Joseph leads the donkey with Mary on it towards the town on the
-   hill, where the first lights are coming on. */
-
-function Travellers() {
-  return (
-    <svg viewBox="0 0 170 106">
-      <ellipse cx="90" cy="101" rx="78" ry="3" fill="#0004" />
-      <g fill="#1a0e1e">
-        {/* the donkey */}
-        <g className="sbj-legs-a">
-          <rect x="28" y="58" width="4" height="42" rx="1.6" />
-          <rect x="72" y="58" width="4" height="42" rx="1.6" />
-        </g>
-        <g className="sbj-legs-b">
-          <rect x="34" y="58" width="4" height="42" rx="1.6" />
-          <rect x="78" y="58" width="4" height="42" rx="1.6" />
-        </g>
-        <path d="M20 52C20 40 32 36 50 36 66 36 78 38 84 44 88 50 86 60 80 64H28C22 62 20 58 20 52Z" />
-        <path d="M78 44C84 36 88 28 92 24 96 20 104 22 108 28L112 36C113 39 110 41 107 40L100 36C96 40 92 48 86 54Z" />
-        <path d="M92 24 89 6 95 20ZM96 22 99 5 101 21Z" />
-        <path
-          d="M21 48C14 52 12 62 14 72"
-          fill="none"
-          stroke="#1a0e1e"
-          strokeWidth="2.5"
-        />
-        {/* Joseph, walking ahead */}
-        <g className="sbj-legs-a">
-          <rect x="135" y="70" width="4.4" height="30" rx="1.8" />
-        </g>
-        <g className="sbj-legs-b">
-          <rect x="142" y="70" width="4.4" height="30" rx="1.8" />
-        </g>
-        <path d="M140 24C132 24 129 34 128 48L126 76H154L152 48C151 34 148 24 140 24Z" />
-        <circle cx="140" cy="16" r="6.5" />
-        <path d="M132.5 17C132 5 148 5 147.5 17L150 26H130Z" />
-        <path
-          d="M150 38 158 46"
-          stroke="#1a0e1e"
-          strokeWidth="4.4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M130 36 124 42"
-          stroke="#1a0e1e"
-          strokeWidth="4.4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M157 100 159 8"
-          stroke="#1a0e1e"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-      </g>
-      <path
-        d="M107 36Q116 46 124 42"
-        fill="none"
-        stroke="#1a0e1e"
-        strokeWidth="1.2"
-      />
-      {/* Mary, riding, in a blue veil */}
-      <g fill="#24264e">
-        <path d="M42 40C42 26 46 14 53 10 58 8 62 12 62 20 64 28 66 34 68 42Z" />
-        <path d="M42 38C44 50 50 58 60 60 64 52 67 45 68 40Z" />
-        <circle cx="56" cy="11" r="6.2" />
-      </g>
-    </svg>
-  );
-}
-
+/* A palm, as a dark outline against the night. */
 function Palm({ tone }: { tone: string }) {
   return (
     <svg viewBox="0 0 120 200">
@@ -763,74 +362,347 @@ function Palm({ tone }: { tone: string }) {
   );
 }
 
-const birds = [
-  { x: 18, y: 18, s: 2.2, delay: 0 },
-  { x: 22, y: 21, s: 1.7, delay: -0.4 },
-  { x: 26, y: 17, s: 1.9, delay: -0.8 },
-];
+/* ── 2. The stable at night ────────────────────────────────────────────
+   The first standby screen's stable, after dark: a black sky full of stars,
+   the star of Bethlehem over the roof, and the only warm light in the picture
+   coming from the manger and a lantern, and from the lanterns set along the
+   path that winds down from the hill to the stable. */
 
-function JourneyStandby() {
+const stableNightStars = Array.from({ length: 70 }, (_, i) => ({
+  x: (i * 47.3 + 11) % 100,
+  y: (i * 31.7 + 5) % 62,
+  s: 0.18 + ((i * 5) % 6) * 0.08,
+  delay: -((i * 1.13) % 6),
+}));
+
+/* Dust drifting up through the light in the stable. */
+const stableMotes = Array.from({ length: 9 }, (_, i) => ({
+  x: 34 + ((i * 37) % 36),
+  s: 0.5 + ((i * 3) % 4) * 0.18,
+  duration: 7 + ((i * 5) % 5),
+  delay: -i * 1.4,
+}));
+
+function Ox() {
   return (
-    <div className="perf-theme standby sbv sbv-journey" aria-hidden="true">
+    <g>
+      <path
+        d="M8 8C2 4 2-2 6-4M24 6c4-5 9-6 11-3"
+        fill="none"
+        stroke="#cdb48a"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <ellipse
+        cx="5"
+        cy="12"
+        rx="6"
+        ry="3"
+        transform="rotate(-20 5 12)"
+        fill="#3e2716"
+      />
+      <path
+        d="M8 6C16 2 26 4 30 12L36 24C38 30 34 34 28 33L18 30C10 28 6 18 8 6Z"
+        fill="#57381f"
+      />
+      <ellipse cx="31" cy="28" rx="6" ry="4.5" fill="#86603e" />
+      <circle cx="22" cy="14" r="1.4" fill="#120a05" />
+      <circle cx="33" cy="28" r=".9" fill="#3a2416" />
+    </g>
+  );
+}
+
+function Donkey() {
+  return (
+    <g>
+      <ellipse
+        cx="18"
+        cy="0"
+        rx="3"
+        ry="10"
+        transform="rotate(-12 18 0)"
+        fill="#5f544c"
+      />
+      <ellipse
+        cx="27"
+        cy="1"
+        rx="3"
+        ry="10"
+        transform="rotate(14 27 1)"
+        fill="#6b6058"
+      />
+      <path
+        d="M16 10C24 6 32 10 32 18L26 38C24 44 14 46 10 40L6 32C4 24 8 14 16 10Z"
+        fill="#74685e"
+      />
+      <path
+        d="M27 9c4 4 7 10 7 18"
+        fill="none"
+        stroke="#352d28"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <ellipse cx="12" cy="38" rx="7" ry="5.5" fill="#b3a593" />
+      <circle cx="20" cy="20" r="1.4" fill="#120a05" />
+    </g>
+  );
+}
+
+function NightStable() {
+  return (
+    <svg viewBox="0 0 260 190">
+      <defs>
+        <radialGradient id="sbs-manger-glow" cx=".5" cy=".78" r=".62">
+          <stop offset="0" stopColor="#ffd98a" stopOpacity=".95" />
+          <stop offset=".45" stopColor="#d58a3a" stopOpacity=".45" />
+          <stop offset="1" stopColor="#3a2210" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="sbs-lantern-glow">
+          <stop offset="0" stopColor="#ffe3a0" stopOpacity=".85" />
+          <stop offset=".5" stopColor="#f0a850" stopOpacity=".25" />
+          <stop offset="1" stopColor="#f0a850" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* the back wall, dark but for the light from the manger and the lantern */}
+      <path d="M36 72 130 30 224 72V188H36Z" fill="#160e08" />
+      <path
+        d="M60 62V188M84 51V188M108 40V188M152 40V188M176 51V188M200 62V188"
+        stroke="#0c0704"
+        strokeWidth="1.4"
+      />
+      <rect
+        className="sb-manger-light"
+        x="36"
+        y="40"
+        width="188"
+        height="148"
+        fill="url(#sbs-manger-glow)"
+      />
+      <circle
+        className="sbs-lantern-glow"
+        cx="66"
+        cy="84"
+        r="30"
+        fill="url(#sbs-lantern-glow)"
+      />
+      {/* the ox and the donkey, looking at the child */}
+      <g transform="translate(44 100) scale(.95)">
+        <Ox />
+      </g>
+      <g transform="translate(140 86) scale(.9)">
+        <Donkey />
+      </g>
+      {/* the first standby screen's figures, a little larger and warmer */}
+      <g className="sbs-figures" transform="translate(4 -6) scale(1.15)">
+        <path d="M58 168c0-30 8-54 26-58 14 3 20 22 18 58Z" fill="#2c4f86" />
+        <path
+          d="M70 108c2-16 24-16 26 0 2 10-4 22-13 24-9-2-15-14-13-24Z"
+          fill="#3a649f"
+        />
+        <circle cx="83" cy="112" r="8.5" fill="#e9bf98" />
+        <path d="M74 110c2-10 16-10 18 0-4-4-14-4-18 0Z" fill="#efe0bf" />
+        <path d="M140 168c-2-34 2-62 18-66 16 4 20 32 18 66Z" fill="#5e3b1e" />
+        <path d="M146 112h24l-2 56h-20Z" fill="#82522c" />
+        <circle cx="158" cy="94" r="9" fill="#d9ae86" />
+        <path
+          d="M148 94c0-14 20-14 20 0l2 10c-3-6-6-8-12-8s-9 2-12 8Z"
+          fill="#e4d3b2"
+        />
+        <path d="M151 99c2 9 12 9 14 0-2 6-12 6-14 0Z" fill="#3e2814" />
+        <path
+          d="M181 84v84"
+          stroke="#3e2814"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M92 168l12-26M128 168l-12-26"
+          stroke="#6b4524"
+          strokeWidth="5"
+        />
+        <path d="M94 140h32l-4 12H98Z" fill="#7a4e28" />
+        <path d="M90 142c6-10 34-10 40 0-8 3-32 3-40 0Z" fill="#f0c25a" />
+        <ellipse
+          className="sb-halo"
+          cx="110"
+          cy="132"
+          rx="18"
+          ry="13"
+          fill="#ffe7a8"
+          opacity=".55"
+        />
+        <ellipse cx="112" cy="136" rx="13" ry="6.5" fill="#fbf3dc" />
+        <circle cx="101" cy="133" r="5.5" fill="#f2d2b3" />
+        <path
+          d="M78 168h64"
+          stroke="#e0a845"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+      </g>
+      {/* the lantern, hanging from a rafter */}
+      <path d="M66 60V74" stroke="#6b5636" strokeWidth="1.2" />
+      <path d="M60 74h12l-1 3H61Z" fill="#3a2a18" />
+      <rect
+        className="sbs-glass"
+        x="61"
+        y="77"
+        width="10"
+        height="13"
+        rx="1.5"
+        fill="#f6c46a"
+        opacity=".85"
+      />
+      <path
+        className="sbs-flame"
+        d="M66 79c2.4 3 2.4 6 0 8-2.4-2-2.4-5 0-8Z"
+        fill="#fff3c8"
+      />
+      <path d="M60 90h12l-1.5 3h-9Z" fill="#3a2a18" />
+      {/* posts and the roof, caught at the top by the starlight */}
+      <rect x="38" y="68" width="9" height="120" fill="#24170d" />
+      <rect x="213" y="68" width="9" height="120" fill="#24170d" />
+      <path d="M44 70 130 32M216 70 130 32" stroke="#2e1d10" strokeWidth="3" />
+      <path d="M2 88 130 18 258 88 248 96 130 32 12 96Z" fill="#2a1a0e" />
+      <path
+        className="sbs-starlit"
+        d="M6 86 130 20 254 86"
+        fill="none"
+        stroke="#5c6c92"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity=".8"
+      />
+      <path
+        className="sbs-warm-edge"
+        d="M14 95 130 33 246 95"
+        fill="none"
+        stroke="#c9893f"
+        strokeWidth="1.4"
+        opacity=".55"
+      />
+    </svg>
+  );
+}
+
+/* The lanterns along the path, on both sides by turns, smaller the further up
+   the hill they stand. x and b are percentages of the path's box (they sit on
+   its edges); h is the lantern's height. */
+const pathLanterns = [
+  { x: 15, b: 3.8, h: 8 },
+  { x: 27, b: 30.4, h: 6.2 },
+  { x: 40, b: 19.3, h: 5.6 },
+  { x: 52, b: 41.6, h: 4.4 },
+  { x: 63, b: 34.1, h: 3.8 },
+  { x: 73, b: 58.6, h: 3 },
+  { x: 82, b: 60.9, h: 2.6 },
+  { x: 89, b: 79.2, h: 2 },
+  { x: 95, b: 81.9, h: 1.7 },
+].map((l, i) => ({ ...l, delay: -i * 0.47 }));
+
+function PathLantern() {
+  return (
+    <svg viewBox="0 0 20 44">
+      <rect x="9" y="19" width="2" height="25" fill="#0a0c12" />
+      <circle cx="10" cy="3" r="1.4" fill="none" stroke="#3a2a18" />
+      <path d="M4 8h12l-2-4H6Z" fill="#2a1d10" />
+      <rect
+        className="sbs-glass"
+        x="5"
+        y="8"
+        width="10"
+        height="10"
+        rx="1"
+        fill="#f6c46a"
+      />
+      <path
+        className="sbs-flame"
+        d="M10 9.6c1.8 2.2 1.8 4.6 0 6.2-1.8-1.6-1.8-4 0-6.2Z"
+        fill="#fff3c8"
+      />
+      <path d="M10 8v10" stroke="#2a1d10" strokeWidth=".8" />
+      <path d="M4 18h12l-1 2H5Z" fill="#2a1d10" />
+    </svg>
+  );
+}
+
+function StableNightStandby() {
+  return (
+    <div className="perf-theme standby sbv sbv-stable-night" aria-hidden="true">
       <div className="sbv-bg" />
-      <div className="sbj-sun" />
-      <span className="sbj-evening-star" />
-      {birds.map((b, i) => (
-        <svg
+      {stableNightStars.map((s, i) => (
+        <span
           key={i}
-          className="sbj-bird"
-          viewBox="0 0 20 8"
+          className="sbn-dot sbs-dot"
           style={vars({
-            left: `${b.x}%`,
-            top: `${b.y}%`,
-            "--s": b.s,
-            "--delay": `${b.delay}s`,
+            left: `${s.x}%`,
+            top: `${s.y}%`,
+            "--s": s.s,
+            "--delay": `${s.delay}s`,
           })}
-        >
-          <path
-            d="M0 2Q5 0 10 6 15 0 20 2"
-            fill="none"
-            stroke="#2a1a2e"
-            strokeWidth="1.6"
-          />
-        </svg>
+        />
       ))}
+      <span className="sbn-shoot sbs-shoot" />
+      <div className="sbs-beam" />
+      <div className="sbs-star">
+        <BethlehemStar />
+      </div>
       <StandbyHeading />
       <svg
-        className="sbj-land sbj-land-far"
+        className="sbs-ground"
         viewBox="0 0 1600 300"
         preserveAspectRatio="none"
       >
-        <path d="M0 120Q300 80 640 110T1200 92T1600 104V300H0Z" />
+        <path d="M0 200Q380 150 820 170T1600 112V300H0Z" fill="#070d1c" />
+        <path d="M0 250Q400 228 800 244T1600 236V300H0Z" fill="#05080f" />
       </svg>
-      <div className="sbj-town">
-        <Town tone="#3b1f3d" />
+      <div className="sbs-floor-glow" />
+      <div className="sbs-path">
+        <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sbs-path-fill" x1="0" x2="1">
+              <stop offset="0" stopColor="#6a4a2a" />
+              <stop offset=".45" stopColor="#3a2c34" />
+              <stop offset="1" stopColor="#1a2036" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 168C200 160 330 120 480 118 620 116 700 90 780 70 860 50 930 30 1000 16L1000 22C930 40 870 64 800 84 720 110 640 138 500 150 360 162 220 196 0 200Z"
+            fill="url(#sbs-path-fill)"
+          />
+        </svg>
+        {pathLanterns.map((l, i) => (
+          <div
+            key={i}
+            className="sbs-lantern"
+            style={vars({
+              left: `${l.x}%`,
+              bottom: `${l.b}%`,
+              "--h": `${l.h}cqh`,
+              "--delay": `${l.delay}s`,
+            })}
+          >
+            <PathLantern />
+          </div>
+        ))}
       </div>
-      <svg
-        className="sbj-land sbj-land-near"
-        viewBox="0 0 1600 300"
-        preserveAspectRatio="none"
-      >
-        <path d="M0 196Q380 160 820 186T1600 172V300H0Z" fill="#2a1630" />
-        <path d="M0 262Q500 226 980 248T1600 236V300H0Z" fill="#1d0f22" />
-        <path
-          d="M0 250Q520 214 1000 238T1600 226"
-          fill="none"
-          stroke="#5a3048"
-          strokeWidth="5"
-          opacity=".6"
-        />
-      </svg>
-      <div className="sbj-palm sbj-palm-1">
-        <Palm tone="#170b1b" />
+      <div className="sbs-palm">
+        <Palm tone="#04070e" />
       </div>
-      <div className="sbj-palm sbj-palm-2">
-        <Palm tone="#1d0f22" />
-      </div>
-      <div className="sbj-travel">
-        <div className="sbj-walk">
-          <Travellers />
-        </div>
+      <div className="sbs-stable">
+        <NightStable />
+        {stableMotes.map((m, i) => (
+          <span
+            key={i}
+            className="sbs-mote"
+            style={vars({
+              left: `${m.x}%`,
+              "--s": m.s,
+              "--duration": `${m.duration}s`,
+              "--delay": `${m.delay}s`,
+            })}
+          />
+        ))}
       </div>
     </div>
   );
@@ -841,22 +713,22 @@ export const standbyVariants: Record<
   { label: string; note: string }
 > = {
   stable: { label: "คอกพระกุมาร", note: "คอกพระกุมาร ต้นคริสต์มาส และลูกแกะ" },
-  night: { label: "คืนดาว", note: "ดาวเหนือเมืองเบธเลเฮม โหราจารย์ขี่อูฐข้ามเนิน" },
-  angels: { label: "ทูตสวรรค์", note: "ทูตสวรรค์ปรากฏแก่คนเลี้ยงแกะกลางทุ่ง" },
-  glass: { label: "กระจกสี", note: "หน้าต่างกระจกสีในโบสถ์ แสงสีตกกระทบพื้น" },
-  journey: {
-    label: "ทางสู่เบธเลเฮม",
-    note: "โยเซฟจูงลาพามารีย์ไปเมืองเบธเลเฮมยามเย็น",
+  stableStarry: {
+    label: "คอกพระกุมาร · ยามค่ำ",
+    note: "คอกพระกุมารฉากแรกทุกอย่าง แต่ท้องฟ้าเป็นกลางคืนมีดาว",
   },
+  stableNight: {
+    label: "คอกพระกุมาร · กลางคืน",
+    note: "คอกพระกุมารยามค่ำคืน ดาวเบธเลเฮมเหนือหลังคา ทางเดินมีตะเกียงลงจากเนินมาถึงคอก",
+  },
+  night: { label: "คืนดาว", note: "ดาวเหนือเมืองเบธเลเฮม โหราจารย์ขี่อูฐข้ามเนิน" },
 };
 export type StandbyVariant = StandbyStyle;
 
 export const otherStandbys: Record<
-  Exclude<StandbyVariant, "stable">,
+  Exclude<StandbyVariant, "stable" | "stableStarry">,
   ComponentType
 > = {
+  stableNight: StableNightStandby,
   night: NightStandby,
-  angels: AngelsStandby,
-  glass: GlassStandby,
-  journey: JourneyStandby,
 };

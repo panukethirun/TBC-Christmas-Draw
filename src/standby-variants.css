@@ -90,10 +90,6 @@
 .sbv-night .sb-heading {
   top: 50%;
 }
-.sbv-night .sb-ribbon {
-  color: #1a1206;
-  background: linear-gradient(180deg, #f3d690, #c9a24f);
-}
 .sbn-hills {
   position: absolute;
   left: 0;
@@ -148,496 +144,348 @@
 }
 .sbn-camel {
   flex: 1;
-  animation: sbn-bob 0.9s ease-in-out var(--delay) infinite alternate;
+  /* the body rises a little each time a pair of feet takes the weight */
+  animation: sbn-pace-bob 0.6s ease-in-out var(--delay) infinite alternate;
 }
 .sbn-camel svg {
   width: 100%;
 }
-@keyframes sbn-bob {
-  to {
-    translate: 0 -0.35cqh;
-  }
-}
-.sbn-legs-a rect,
-.sbn-legs-b rect {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  animation: sbn-step 0.9s ease-in-out infinite alternate;
-}
-.sbn-legs-b rect {
-  animation-direction: alternate-reverse;
-}
-@keyframes sbn-step {
+@keyframes sbn-pace-bob {
   from {
-    rotate: -9deg;
+    translate: 0 0.12cqh;
   }
   to {
-    rotate: 9deg;
+    translate: 0 -0.22cqh;
   }
 }
-
-/* ── Angels and shepherds ── */
-.sbv-angels .sbv-bg {
-  background:
-    radial-gradient(ellipse 55% 50% at 50% 10%, #f3d69055, transparent 70%),
-    radial-gradient(ellipse 90% 70% at 50% 0%, #6a5a9a55, transparent 75%),
-    linear-gradient(180deg, #1d1a44, #1a2450 45%, #1b3550 80%, #1d3d48);
+/* The walk: each foot is planted and carried back under the body at the speed
+   the caravan crosses, so it does not slide; then it lifts, the lower leg
+   folding back, and swings forward to plant again. The far side runs half a
+   step behind the near side. */
+.sbn-thigh,
+.sbn-shin {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: 1.2s linear var(--delay) infinite;
 }
-/* The glory: soft rays turning slowly around the angel. */
-.sba-rays {
-  position: absolute;
-  left: 50%;
-  top: 14%;
-  width: 230cqh;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: repeating-conic-gradient(
-    #f3d69019 0deg 4deg,
-    transparent 4deg 13deg
-  );
-  mask: radial-gradient(circle, #000 0, #0008 25%, transparent 55%);
-  animation: sba-turn 140s linear infinite;
+.sbn-thigh {
+  animation-name: sbn-thigh;
 }
-@keyframes sba-turn {
-  to {
-    rotate: 360deg;
-  }
+.sbn-shin {
+  animation-name: sbn-shin;
 }
-.sba-mote {
-  position: absolute;
-  top: 18%;
-  width: calc(var(--s) * 1cqh);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #fff1c4;
-  box-shadow: 0 0 1cqh #f3d690;
-  opacity: 0;
-  animation: sba-mote var(--duration) linear var(--delay) infinite;
+.sbn-far {
+  animation-delay: calc(var(--delay) - 0.6s);
 }
-@keyframes sba-mote {
+@keyframes sbn-thigh {
   0% {
-    opacity: 0;
-    translate: 0 0;
+    rotate: -11deg;
   }
-  15% {
-    opacity: 0.9;
+  60% {
+    rotate: 11deg;
+    animation-timing-function: ease-out;
   }
-  100% {
-    opacity: 0;
-    translate: 3cqh 55cqh;
-  }
-}
-.sba-angel {
-  position: absolute;
-  animation: sba-float 4.4s ease-in-out infinite alternate;
-}
-.sba-angel svg {
-  width: 100%;
-}
-.sba-angel-main {
-  left: 50%;
-  top: 1cqh;
-  width: 24cqh;
-  margin-left: -12cqh;
-}
-.sba-angel-left,
-.sba-angel-right {
-  top: 16cqh;
-  width: 17cqh;
-  opacity: 0.92;
-  animation-duration: 5.2s;
-}
-.sba-angel-left {
-  left: 9cqw;
-  animation-delay: -1.6s;
-}
-.sba-angel-right {
-  right: 9cqw;
-  animation-delay: -3.1s;
-}
-@keyframes sba-float {
-  from {
-    translate: 0 -0.8cqh;
-  }
-  to {
-    translate: 0 0.8cqh;
-  }
-}
-.sba-wing {
-  transform-box: fill-box;
-  animation: sba-wing 2.2s ease-in-out infinite alternate;
-}
-.sba-wing-l {
-  transform-origin: 100% 70%;
-}
-.sba-wing-r {
-  transform-origin: 0% 70%;
-  animation-name: sba-wing-r;
-}
-@keyframes sba-wing {
-  from {
-    rotate: 5deg;
-  }
-  to {
-    rotate: -7deg;
-  }
-}
-@keyframes sba-wing-r {
-  from {
-    rotate: -5deg;
-  }
-  to {
-    rotate: 7deg;
-  }
-}
-.sba-halo {
-  animation: sb-glow 2.6s ease-in-out infinite alternate;
-}
-.sbv-angels .sb-heading {
-  top: 53%;
-}
-.sbv-angels .sb-ribbon {
-  color: #1a1206;
-  background: linear-gradient(180deg, #f3d690, #c9a24f);
-}
-.sba-field {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 26cqh;
-}
-.sba-sheep {
-  position: absolute;
-}
-.sba-sheep svg {
-  width: 100%;
-}
-.sba-graze {
-  transform-box: view-box;
-  transform-origin: 80% 50%;
-  animation: sba-graze 5s ease-in-out var(--delay) infinite;
-}
-@keyframes sba-graze {
-  0%,
-  60%,
-  100% {
-    rotate: 0deg;
-  }
-  70%,
-  85% {
-    rotate: -16deg;
-  }
-}
-.sba-look {
-  transform-box: view-box;
-  transform-origin: 80% 45%;
-  animation: sba-look 6s ease-in-out var(--delay) infinite;
-}
-@keyframes sba-look {
-  0%,
-  50%,
-  100% {
-    rotate: 0deg;
-  }
-  60%,
   80% {
-    rotate: -12deg;
+    rotate: 0deg;
+    animation-timing-function: ease-in-out;
   }
-}
-.sba-shepherd {
-  position: absolute;
-  bottom: 2cqh;
-}
-.sba-shepherd svg {
-  width: 100%;
-}
-.sba-shepherd-1 {
-  left: 6cqw;
-  width: 15cqh;
-}
-.sba-shepherd-2 {
-  left: calc(6cqw + 12cqh);
-  bottom: 4cqh;
-  width: 12.5cqh;
-}
-
-/* ── Stained glass ── */
-.sbv-glass .sbv-bg {
-  background:
-    radial-gradient(ellipse 60% 55% at 50% 45%, #4a3a5a55, transparent 70%),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 7.6cqh,
-      #ffffff07 7.6cqh 7.9cqh
-    ),
-    linear-gradient(180deg, #16121e, #211a2a 70%, #191420);
-}
-.sbg-floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 14cqh;
-  background:
-    radial-gradient(ellipse 16% 60% at 36% 75%, #3a74c840, transparent 70%),
-    radial-gradient(ellipse 16% 60% at 64% 75%, #b8304f40, transparent 70%),
-    linear-gradient(180deg, #2a2232, #120e16);
-  border-top: 0.3cqh solid #3a3242;
-}
-.sbg-window {
-  position: absolute;
-  bottom: 13cqh;
-  width: 26cqh;
-  filter: drop-shadow(0 0 3cqh #2a64b655);
-}
-.sbg-window svg {
-  width: 100%;
-}
-.sbg-window-l {
-  left: 5cqw;
-}
-.sbg-window-r {
-  right: 5cqw;
-  filter: drop-shadow(0 0 3cqh #8f224055);
-}
-/* Light passing over the glass now and then. */
-.sbg-sweep {
-  animation: sbg-sweep 9s ease-in-out infinite;
-}
-.sbg-window-r .sbg-sweep {
-  animation-delay: -4.5s;
-}
-@keyframes sbg-sweep {
-  0% {
-    translate: 0 0;
-  }
-  60%,
   100% {
-    translate: 0 320px;
+    rotate: -11deg;
   }
 }
-/* Coloured light falls from each window across the floor towards the middle. */
-.sbg-shaft {
-  position: absolute;
-  bottom: 0;
-  width: 46cqh;
-  height: 46cqh;
-  mix-blend-mode: screen;
-  opacity: 0.5;
-  animation: sbg-shaft 6s ease-in-out infinite alternate;
-}
-.sbg-shaft-l {
-  left: calc(5cqw + 13cqh);
-  background: linear-gradient(160deg, #3a74c855, #d9a44133 60%, transparent);
-  clip-path: polygon(0 0, 22% 0, 100% 100%, 38% 100%);
-}
-.sbg-shaft-r {
-  right: calc(5cqw + 13cqh);
-  background: linear-gradient(200deg, #b8304f55, #d9a44133 60%, transparent);
-  clip-path: polygon(78% 0, 100% 0, 62% 100%, 0 100%);
-  animation-delay: -3s;
-}
-@keyframes sbg-shaft {
-  from {
-    opacity: 0.35;
-  }
-  to {
-    opacity: 0.65;
-  }
-}
-.sbg-rose {
-  position: absolute;
-  left: 50%;
-  top: 5cqh;
-  width: 21cqh;
-  margin-left: -10.5cqh;
-  filter: drop-shadow(0 0 3cqh #d9a44144);
-  animation: sb-glow 4s ease-in-out infinite alternate;
-}
-.sbg-rose svg {
-  width: 100%;
-}
-.sbg-dust {
-  position: absolute;
-  width: calc(var(--s) * 1cqh);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #f5e6c7;
-  opacity: 0;
-  animation: sbg-dust 12s ease-in-out var(--delay) infinite;
-}
-@keyframes sbg-dust {
+@keyframes sbn-shin {
   0%,
-  100% {
-    opacity: 0;
-    translate: 0 0;
+  58% {
+    rotate: 0deg;
   }
-  50% {
-    opacity: 0.55;
-    translate: 1.5cqh -4cqh;
-  }
-}
-.sbv-glass .sb-heading {
-  top: 58%;
-}
-.sbv-glass .sb-title {
-  font-size: 14cqh;
-}
-.sbv-glass .sb-ribbon {
-  color: #1a1206;
-  background: linear-gradient(180deg, #f3d690, #c9a24f);
-}
-
-/* ── The road to Bethlehem ── */
-.sbv-journey .sbv-bg {
-  background: linear-gradient(
-    180deg,
-    #1f1a44 0%,
-    #43295a 28%,
-    #8a4260 52%,
-    #d47a5a 70%,
-    #f0aa66 82%,
-    #f5c27a 100%
-  );
-}
-.sbj-sun {
-  position: absolute;
-  right: 22cqw;
-  top: 58cqh;
-  width: 26cqh;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff1c4, #ffd27a 55%, #f5a85a);
-  box-shadow:
-    0 0 8cqh #ffcf7a99,
-    0 0 24cqh #f5a85a66;
-}
-.sbj-evening-star {
-  position: absolute;
-  left: 20%;
-  top: 9%;
-  width: 3cqh;
-  aspect-ratio: 1;
-  background: #fff4d6;
-  clip-path: polygon(
-    50% 0,
-    58% 42%,
-    100% 50%,
-    58% 58%,
-    50% 100%,
-    42% 58%,
-    0 50%,
-    42% 42%
-  );
-  filter: drop-shadow(0 0 1cqh #fff4d6);
-  animation: sb-twinkle 3s ease-in-out infinite;
-}
-.sbj-bird {
-  position: absolute;
-  width: calc(var(--s) * 1cqh);
-  overflow: visible;
-  animation:
-    sbj-fly 60s linear var(--delay) infinite,
-    sbj-flap 0.8s ease-in-out var(--delay) infinite alternate;
-}
-@keyframes sbj-fly {
-  to {
-    translate: 90cqw -4cqh;
-  }
-}
-@keyframes sbj-flap {
-  to {
-    scale: 1 0.4;
-  }
-}
-.sbv-journey .sb-heading {
-  top: 38%;
-}
-.sbv-journey .sb-title {
-  text-shadow: 0 0.6cqh 3cqh #2a1430aa;
-}
-.sbv-journey .sb-church {
-  color: #f5e0c0;
-}
-.sbv-journey .sb-ribbon {
-  color: #fbf3dc;
-  background: linear-gradient(180deg, #6a3060, #4a1f48);
-}
-.sbj-land {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-}
-.sbj-land-far {
-  height: 34cqh;
-  fill: #4a2648;
-}
-.sbj-land-near {
-  height: 30cqh;
-}
-.sbj-town {
-  position: absolute;
-  right: 8cqw;
-  bottom: 20cqh;
-  width: 46cqh;
-}
-.sbj-town svg {
-  width: 100%;
-}
-.sbj-palm {
-  position: absolute;
-  bottom: 0;
-}
-.sbj-palm svg {
-  width: 100%;
-}
-.sbj-palm-1 {
-  left: -2cqh;
-  width: 30cqh;
-}
-.sbj-palm-2 {
-  left: 16cqh;
-  bottom: 3cqh;
-  width: 20cqh;
-}
-/* Mary and Joseph walk slowly towards the town, and set out again. */
-.sbj-travel {
-  position: absolute;
-  left: 0;
-  bottom: 3cqh;
-  width: 34cqh;
-  animation: sbj-travel 90s linear -30s infinite;
-}
-@keyframes sbj-travel {
-  0% {
-    translate: -40cqh 0;
-    opacity: 0;
-  }
-  4% {
-    opacity: 1;
+  74% {
+    rotate: 42deg;
   }
   92% {
-    opacity: 1;
+    rotate: 4deg;
   }
   100% {
-    translate: 86cqw 0;
-    opacity: 0;
+    rotate: 0deg;
   }
 }
-.sbj-walk {
-  animation: sbn-bob 0.8s ease-in-out infinite alternate;
-}
-.sbj-walk svg {
-  width: 100%;
-}
-.sbj-legs-a rect,
-.sbj-legs-b rect {
+/* Caspar's censer swings as the camel walks, a thread of smoke rising from
+   it; Balthazar's cape lifts in the night air. */
+.sbn-censer {
   transform-box: fill-box;
   transform-origin: 50% 0;
-  animation: sbn-step 0.8s ease-in-out infinite alternate;
+  animation: sbn-swing 1.2s ease-in-out infinite alternate;
 }
-.sbj-legs-b rect {
-  animation-direction: alternate-reverse;
+@keyframes sbn-swing {
+  from {
+    rotate: -12deg;
+  }
+  to {
+    rotate: 12deg;
+  }
+}
+.sbn-smoke {
+  animation: sbn-smoke 3.6s ease-in-out infinite;
+}
+@keyframes sbn-smoke {
+  0%,
+  100% {
+    opacity: 0.06;
+    translate: 0 0.6px;
+  }
+  50% {
+    opacity: 0.22;
+    translate: 0 -1px;
+  }
+}
+.sbn-cape {
+  transform-box: fill-box;
+  transform-origin: 100% 0;
+  animation: sbn-cape 2.2s ease-in-out infinite alternate;
+}
+@keyframes sbn-cape {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+/* ── The stable at night ── */
+.sbv-stable-night .sbv-bg {
+  background:
+    radial-gradient(ellipse 34% 42% at 21% 96%, #f0b45a2e, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 50% 0%, #18224033, transparent 75%),
+    linear-gradient(180deg, #010309, #050a18 50%, #0a1226 85%, #0c1530);
+}
+.sbs-dot {
+  box-shadow: 0 0 0.5cqh #dfe6ff;
+  background: #eef1ff;
+}
+.sbs-shoot {
+  left: 58%;
+  top: 9%;
+}
+.sbv-stable-night .sb-heading {
+  top: 44%;
+  left: 56%;
+}
+.sbv-stable-night .sb-title {
+  text-shadow: 0 0 6cqh #f3d69040;
+}
+/* The star stands over the stable's roof; its light falls on the ridge. */
+.sbs-star {
+  position: absolute;
+  left: calc(4cqw + 28cqh);
+  top: 4cqh;
+  width: 19cqh;
+  margin-left: -9.5cqh;
+}
+.sbs-star svg {
+  width: 100%;
+}
+.sbs-beam {
+  position: absolute;
+  left: calc(4cqw + 28cqh);
+  top: 14cqh;
+  width: 34cqh;
+  height: 46cqh;
+  margin-left: -17cqh;
+  background: linear-gradient(180deg, #f3d69030, #f3d69012 70%, transparent);
+  clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+  animation: sb-glow 4s ease-in-out infinite alternate;
+}
+.sbs-ground {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 24cqh;
+}
+/* The light from inside spills onto the ground in front of the stable. */
+.sbs-floor-glow {
+  position: absolute;
+  left: calc(4cqw - 6cqh);
+  bottom: -4cqh;
+  width: 68cqh;
+  height: 14cqh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #f0b45a55, transparent);
+  animation: sb-glow 3s ease-in-out infinite alternate;
+}
+.sbs-stable {
+  position: absolute;
+  left: 4cqw;
+  bottom: 2.5cqh;
+  width: 56cqh;
+}
+.sbs-stable > svg {
+  width: 100%;
+  filter: var(--sb-rim) drop-shadow(0 0 5cqh #f0b45a33);
+}
+.sbs-lantern-glow {
+  animation: sbs-lantern 1.6s ease-in-out infinite alternate;
+}
+@keyframes sbs-lantern {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sbs-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sb-flicker 1.3s ease-in-out infinite alternate;
+}
+.sbs-mote {
+  position: absolute;
+  bottom: 12%;
+  width: calc(var(--s) * 0.7cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe7b0;
+  box-shadow: 0 0 0.8cqh #f3c06a;
+  opacity: 0;
+  animation: sbs-mote var(--duration) linear var(--delay) infinite;
+}
+@keyframes sbs-mote {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    translate: 1.5cqh -22cqh;
+  }
+}
+/* A path comes down from the crest of the hill to the stable, lit by lanterns
+   on posts. Its box starts at the stable's right side, so it meets the stable
+   at any screen shape; the lanterns are placed on its edges in percentages. */
+.sbs-path {
+  position: absolute;
+  left: calc(4cqw + 40cqh);
+  right: 8cqw;
+  bottom: 0;
+  height: 16cqh;
+}
+.sbs-path > svg {
+  width: 100%;
+  height: 100%;
+  /* it fades in from under the stable rather than starting at an edge */
+  mask-image: linear-gradient(90deg, transparent 2%, #000 14%);
+}
+.sbs-lantern {
+  position: absolute;
+  width: calc(var(--h) * 0.4545);
+  translate: -50% 0;
+}
+.sbs-lantern svg {
+  width: 100%;
+  filter: drop-shadow(0 0 calc(var(--h) * 0.25) #f6c46aaa);
+}
+/* a halo round the light, and the pool it throws on the ground */
+.sbs-lantern::before,
+.sbs-lantern::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sbs-lantern::before {
+  top: calc(var(--h) * -0.25);
+  width: calc(var(--h) * 1.6);
+  height: calc(var(--h) * 1.1);
+  translate: -50% 0;
+  background: radial-gradient(closest-side, #f6c46a40, transparent);
+  animation: sbs-lantern 1.8s ease-in-out var(--delay) infinite alternate;
+}
+.sbs-lantern::after {
+  bottom: calc(var(--h) * -0.18);
+  width: calc(var(--h) * 2.6);
+  height: calc(var(--h) * 0.5);
+  translate: -50% 0;
+  background: radial-gradient(closest-side, #f0b45a40, transparent);
+}
+.sbs-lantern .sbs-flame {
+  animation-delay: var(--delay);
+}
+.sbs-palm {
+  position: absolute;
+  right: 1.5cqw;
+  bottom: 1cqh;
+  width: 27cqh;
+}
+.sbs-palm svg {
+  width: 100%;
+}
+
+/* Light and shade, as on the first screen after dark, for everything but the
+   title: starlight from above leaves each piece dim and cool with a pale upper
+   edge; what gives light keeps it and lights what is near it (the manger, the
+   lantern in the stable, the lanterns on the path). Pieces with a light in
+   them are dimmed part by part, and glows go on whole pictures only. */
+.sbv-stable-night {
+  --sb-dim: brightness(0.7) saturate(0.8);
+  --sb-rim: drop-shadow(0 -0.22cqh 0.25cqh #b8c8f050);
+}
+.sbs-stable
+  > svg
+  > :not(
+    defs,
+    .sb-manger-light,
+    .sbs-lantern-glow,
+    .sbs-glass,
+    .sbs-flame,
+    .sbs-starlit,
+    .sbs-warm-edge,
+    .sbs-figures
+  ),
+.sbs-figures > :not(.sb-halo) {
+  filter: var(--sb-dim);
+}
+.sbv-stable-night .sb-manger-light,
+.sbv-stable-night .sb-halo {
+  filter: brightness(1.3);
+}
+/* The manger's light over the child and the figures round it, and the
+   lantern's over the ox. */
+.sbs-stable::after,
+.sbs-stable::before {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.sbs-stable::after {
+  left: 22%;
+  right: 22%;
+  top: 52%;
+  bottom: -4%;
+  background: radial-gradient(
+    closest-side,
+    #ffe2a0bb,
+    #f0b45a44 45%,
+    transparent
+  );
+  animation: sb-glow 3s ease-in-out infinite alternate;
+}
+.sbs-stable::before {
+  left: 10%;
+  width: 30%;
+  top: 30%;
+  height: 34%;
+  background: radial-gradient(closest-side, #ffd98a40, transparent);
+  animation: sbs-lantern 1.6s ease-in-out infinite alternate;
+}
+.sbs-lantern svg > :not(.sbs-glass, .sbs-flame) {
+  filter: var(--sb-dim);
+}
+.sbs-palm svg {
+  filter: var(--sb-rim);
 }

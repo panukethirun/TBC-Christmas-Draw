@@ -195,87 +195,7 @@
   }
 }
 
-/* ---- 4 · Celebration: hanging baubles and soft fireworks ---- */
-.perf-bauble {
-  --hi: #fbe7a8;
-  --tone: #d9b465;
-  --deep: #6e4c1a;
-  position: absolute;
-  top: 0;
-  width: var(--size);
-  margin-left: calc(var(--size) / -2);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform-origin: 50% 0;
-  animation: perf-swing 2.8s ease-in-out var(--delay) infinite alternate;
-  rotate: calc(var(--beat) * 6deg);
-  transition: rotate 0.15s ease-out;
-}
-.perf-bauble.tone-ruby {
-  --hi: #f3a3ab;
-  --tone: #b8424f;
-  --deep: #4d1220;
-}
-.perf-bauble.tone-green {
-  --hi: #b4e6c4;
-  --tone: #3f8b64;
-  --deep: #123826;
-}
-.perf-bauble.tone-silver {
-  --hi: #ffffff;
-  --tone: #c9d3cf;
-  --deep: #5d6a66;
-}
-.perf-bauble i {
-  width: 0.22cqh;
-  height: var(--len);
-  background: linear-gradient(#d9b46500, #d9b465cc 20%);
-}
-.perf-bauble b {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
-  margin-top: 1.1cqh;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 30%, #fffc 0 5%, transparent 16%),
-    radial-gradient(circle at 40% 36%, var(--hi), var(--tone) 52%, var(--deep));
-  box-shadow:
-    0 0 3cqh color-mix(in srgb, var(--tone) 40%, transparent),
-    inset 0 -0.6cqh 1.4cqh #0004;
-}
-/* The gold cap and its loop. */
-.perf-bauble b::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -1.2cqh;
-  width: 28%;
-  height: 1.5cqh;
-  translate: -50% 0;
-  border-radius: 0.3cqh;
-  background: linear-gradient(90deg, #987234, #f1dca6 45%, #b8913f);
-}
-.perf-bauble b::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #fff 0 3%, transparent 9%);
-  opacity: 0;
-  animation: perf-glint 3.4s ease-in-out var(--delay) infinite;
-}
-@keyframes perf-glint {
-  0%,
-  70%,
-  100% {
-    opacity: 0;
-  }
-  80% {
-    opacity: 1;
-  }
-}
+/* ---- 4 · Celebration: soft fireworks ---- */
 .perf-burst {
   --r: 15cqh;
   position: absolute;
@@ -860,9 +780,6 @@
 .performance-buttons .button {
   min-height: 40px;
   font-size: 12px;
-}
-.performance-back {
-  margin-inline-start: auto;
 }
 .performance-hint {
   margin: 0;

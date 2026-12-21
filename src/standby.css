@@ -31,6 +31,20 @@
   overflow: visible;
   filter: drop-shadow(0 0.8cqh 1.2cqh #0005);
 }
+/* The lantern's flame flickers. */
+.sb-lantern-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sb-flicker 1.4s ease-in-out infinite alternate;
+}
+@keyframes sb-flicker {
+  from {
+    scale: 0.92 0.9;
+  }
+  to {
+    scale: 1.05 1.08;
+  }
+}
 @keyframes sb-sway {
   from {
     rotate: -3deg;
@@ -70,17 +84,46 @@
   color: #fbf3dc;
   text-shadow: 0 0 5cqh #f3d69055;
 }
-.sb-ribbon {
-  position: relative;
-  padding: 1.3cqh 7cqh;
+/* A gold line fading out to both sides, a star at its centre, between the
+   greeting and the date. */
+.sb-divider {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqh;
+  margin-bottom: 2cqh;
+  color: var(--date, #e8cd8e);
+}
+.sb-divider i {
+  width: 16cqh;
+  height: 0.25cqh;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.sb-divider i:last-child {
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+.sb-divider svg {
+  width: 3.2cqh;
+  fill: #f3d690;
+  filter: drop-shadow(0 0 1.2cqh #f3d690aa);
+}
+.sb-date {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqh;
   font-family: "Manrope", sans-serif;
-  font-size: 3.6cqh;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  color: #fbf3dc;
-  background: linear-gradient(180deg, #b8424f, #922f43);
-  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
-  box-shadow: 0 1cqh 3cqh #0004;
+  font-size: 3cqh;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--date, #e8cd8e);
+}
+.sb-date svg {
+  width: 2.2cqh;
+  fill: currentColor;
+}
+/* The letter spacing trails after the last letter; pull it back to centre. */
+.sb-date svg:last-child {
+  margin-left: -0.32em;
 }
 @keyframes sb-rise {
   from {
@@ -142,7 +185,9 @@
   animation: sb-twinkle 2.6s ease-in-out infinite;
 }
 .sb-manger-light,
-.sb-halo {
+.sb-halo,
+.sb-lantern-light,
+.sb-deer-nose {
   animation: sb-glow 3s ease-in-out infinite alternate;
 }
 @keyframes sb-glow {
@@ -256,13 +301,34 @@
 .sb-small-tree {
   opacity: 0.85;
 }
+/* Depth: the further tree is paler, softer and its decorations dimmer; the
+   nearer one a little sharper. Neither should draw the eye from the big tree. */
 .sb-back-1 {
   left: 0;
   width: 13cqh;
+  filter: blur(0.12cqh) saturate(0.75);
+  --decor: 0.45;
 }
 .sb-back-2 {
   left: 8cqh;
   width: 16cqh;
+  filter: blur(0.06cqh) saturate(0.85);
+  --decor: 0.62;
+}
+.sb-far-decor {
+  opacity: var(--decor);
+}
+.sb-far-light {
+  animation: sb-far-blink 2.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.53s);
+}
+@keyframes sb-far-blink {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .sb-present-1 {
   left: 4cqh;
@@ -292,6 +358,181 @@
   transform-box: fill-box;
   transform-origin: center;
   animation: sb-twinkle 2.4s ease-in-out infinite;
+}
+
+/* After dark: a night sky over the stage's green, white stars twinkling in it,
+   now and then a falling star, and the gold sparkles turned to starlight. The
+   rest of the picture is the same. */
+.sb-night-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30% 40% at 18% 100%, #f0b45a24, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 50% 0%, #18224033, transparent 75%),
+    linear-gradient(180deg, #010309, #050a18 50%, #0a1226 85%, #0c1530);
+}
+.sb-night-dot {
+  background: #eef1ff;
+  box-shadow: 0 0 0.5cqh #dfe6ff;
+}
+.sb-night-shoot {
+  left: 30%;
+  top: 8%;
+}
+.standby-starry .sb-sparkle {
+  background: #f4f6ff;
+  filter: drop-shadow(0 0 0.6cqh #c9d6ff);
+}
+
+/* Light and shade after dark, for everything but the title. Only starlight
+   falls from above, so each piece is dimmer and cooler, with a faint pale edge
+   and a deeper shadow. What gives light keeps it, and lights what is near it:
+   the manger, the lantern, Rudolph's nose, the tree's lights and stars. Pieces
+   with a light in them are dimmed part by part, so the light itself is not.
+   Glows go on whole pictures, never on a part inside one: Chromium cuts a
+   part's glow off at its box, which shows as a square. */
+.standby-starry {
+  --sb-dim: brightness(0.56) saturate(0.78);
+  --sb-rim: drop-shadow(0 -0.22cqh 0.25cqh #b8c8f050);
+}
+
+/* The ornaments catch the starlight on their upper edge. */
+.standby-starry .sb-ornament svg {
+  filter: var(--sb-dim) var(--sb-rim) drop-shadow(0 1.2cqh 1.4cqh #000a);
+}
+.standby-starry .sb-ornament:has(.sb-deer-nose) svg {
+  filter: var(--sb-rim) drop-shadow(0 1.2cqh 1.4cqh #000a);
+}
+.standby-starry
+  .sb-ornament:has(.sb-lantern-flame)
+  svg
+  > :not(defs, .sb-lantern-light, .sb-lantern-flame),
+.standby-starry
+  .sb-ornament:has(.sb-deer-nose)
+  svg
+  > :not(defs, .sb-deer-nose) {
+  filter: var(--sb-dim);
+}
+.standby-starry .sb-ornament:has(.sb-lantern-flame) svg {
+  filter: var(--sb-rim) drop-shadow(0 0 1.8cqh #f6c46a99)
+    drop-shadow(0 1.2cqh 1.4cqh #000a);
+}
+.standby-starry .sb-lantern-light,
+.standby-starry .sb-lantern-flame {
+  filter: brightness(1.25);
+}
+.standby-starry .sb-deer-nose {
+  filter: brightness(1.3);
+}
+
+/* The stable: dark wood under the stars, lit from the manger inside. Its glow
+   spills over the figures and out onto the ground in front. */
+.standby-starry .sb-stable > svg:first-child {
+  filter: drop-shadow(0 0 5cqh #f3c06a40);
+}
+.standby-starry
+  .sb-stable
+  > svg:first-child
+  > :not(defs, .sb-manger-light, .sb-halo) {
+  filter: var(--sb-dim);
+}
+.standby-starry .sb-manger-light {
+  filter: brightness(1.35) saturate(1.1);
+}
+.standby-starry .sb-halo {
+  filter: brightness(1.3);
+}
+.standby-starry .sb-stable::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 48%;
+  bottom: -6%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #ffe2a0cc,
+    #f0b45a55 45%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: sb-glow 3s ease-in-out infinite alternate;
+}
+.standby-starry .sb-stable::before {
+  content: "";
+  position: absolute;
+  left: -6%;
+  right: -12%;
+  bottom: -4cqh;
+  height: 9cqh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #f0b45a33, transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.standby-starry .sb-stable-star {
+  filter: drop-shadow(0 0 2.2cqh #f3d690) drop-shadow(0 0 0.6cqh #fff6d8);
+}
+
+/* The lamb is lit on the side towards the stable; its shadow falls away. */
+.standby-starry .sb-lamb svg {
+  filter: var(--sb-dim) drop-shadow(-0.5cqh -0.2cqh 0.7cqh #f0b45a66)
+    drop-shadow(1.4cqh 0.2cqh 0.9cqh #000c);
+}
+
+/* The trees: dark needles, the lights and stars bright, glowing onto the
+   branches, the presents and the ground. */
+.standby-starry .sb-tree {
+  filter: drop-shadow(0 0 3cqh #f3d69030);
+}
+.standby-starry .sb-tree svg > :not(.sb-light, .sb-tree-star) {
+  filter: brightness(0.5) saturate(0.85);
+}
+.standby-starry .sb-light {
+  filter: brightness(1.2);
+}
+.standby-starry .sb-tree-star {
+  filter: brightness(1.1);
+}
+.standby-starry .sb-small-tree svg > :not(.sb-far-decor) {
+  filter: brightness(0.42) saturate(0.75);
+}
+.standby-starry .sb-far-decor path:not(:last-child) {
+  filter: brightness(0.55);
+}
+.standby-starry .sb-present svg {
+  filter: brightness(0.52) saturate(0.8) var(--sb-rim)
+    drop-shadow(-0.8cqh 0.2cqh 0.8cqh #000b);
+}
+.standby-starry .sb-forest::before {
+  content: "";
+  position: absolute;
+  right: -6cqh;
+  bottom: -5cqh;
+  width: 54cqh;
+  height: 12cqh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #000a, transparent);
+}
+.standby-starry .sb-forest::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 40cqh;
+  height: 38cqh;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 50% 50% at 55% 60%,
+    #ffd98a38,
+    #e0727f14 55%,
+    transparent 75%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: sb-glow 1.8s ease-in-out infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {

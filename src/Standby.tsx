@@ -68,25 +68,80 @@ function SnowBauble() {
   );
 }
 
-function Drop() {
+/* A reindeer's face with gold antlers and a red nose, to pull the sleigh
+   hanging beside it. */
+function Reindeer() {
+  const antler = "M25 24C21 17 17 12 12 5M18.5 15 10 14M15.5 10.5 17.5 3.5";
   return (
-    <svg viewBox="0 0 40 84">
-      <defs>
-        <linearGradient id="sb-drop" x1="0" x2="1">
-          <stop offset="0" stopColor="#8f4a22" />
-          <stop offset=".4" stopColor="#e09a5c" />
-          <stop offset="1" stopColor="#9c5428" />
-        </linearGradient>
-      </defs>
-      <rect x="14" y="2" width="12" height="7" rx="1.5" fill="#c9a24f" />
-      <path d="M20 9C33 24 36 46 20 82 4 46 7 24 20 9Z" fill="url(#sb-drop)" />
-      <path
-        d="M20 9v73M20 9C27 26 28 48 20 82M20 9C13 26 12 48 20 82"
+    <svg viewBox="0 0 60 72">
+      <Ring cx={30} cy={3.5} />
+      <path d="M30 6V22" stroke="#c9a24f" strokeWidth="1.4" />
+      <g
         fill="none"
-        stroke="#f5c592"
-        strokeOpacity=".55"
-        strokeWidth="1.2"
+        stroke="#c9a24f"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={antler} />
+        <path d={antler} transform="matrix(-1 0 0 1 60 0)" />
+      </g>
+      <g fill="#8a5a30">
+        <ellipse
+          cx="16"
+          cy="31"
+          rx="7"
+          ry="3.2"
+          transform="rotate(-25 16 31)"
+        />
+        <ellipse cx="44" cy="31" rx="7" ry="3.2" transform="rotate(25 44 31)" />
+      </g>
+      <g fill="#d9b48a">
+        <ellipse
+          cx="16.5"
+          cy="31"
+          rx="4"
+          ry="1.4"
+          transform="rotate(-25 16.5 31)"
+        />
+        <ellipse
+          cx="43.5"
+          cy="31"
+          rx="4"
+          ry="1.4"
+          transform="rotate(25 43.5 31)"
+        />
+      </g>
+      <path
+        d="M30 22C40 22 44 30 43 40 42 50 38 60 30 62 22 60 18 50 17 40 16 30 20 22 30 22Z"
+        fill="#9c6a3e"
       />
+      <ellipse cx="30" cy="53" rx="9.5" ry="8.5" fill="#d9b48a" />
+      <g fill="#1d130c">
+        <circle cx="24" cy="38" r="2.3" />
+        <circle cx="36" cy="38" r="2.3" />
+      </g>
+      <g fill="#fbf3dc">
+        <circle cx="24.8" cy="37.2" r=".8" />
+        <circle cx="36.8" cy="37.2" r=".8" />
+      </g>
+      <circle
+        className="sb-deer-nose"
+        cx="30"
+        cy="49.5"
+        r="4.4"
+        fill="#c8505f"
+      />
+      <circle cx="28.6" cy="48.2" r="1.3" fill="#fff" opacity=".55" />
+      <path
+        d="M26.5 56Q30 58.8 33.5 56"
+        fill="none"
+        stroke="#6b4524"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <path d="M19 60Q30 66 41 60L42 64Q30 71 18 64Z" fill="#327452" />
+      <circle cx="30" cy="67.5" r="2.9" fill="#c9a24f" />
     </svg>
   );
 }
@@ -115,20 +170,411 @@ function TreeOrnament() {
   );
 }
 
+/* A small gold ring at the top, where the thread is tied. */
+function Ring({ cx, cy = 4 }: { cx: number; cy?: number }) {
+  return (
+    <circle
+      cx={cx}
+      cy={cy}
+      r="2.6"
+      fill="none"
+      stroke="#c9a24f"
+      strokeWidth="2"
+    />
+  );
+}
+
+/* The star that stands over the stable, hung as a gold ornament. */
+function StarOrnament() {
+  const points = Array.from({ length: 10 }, (_, k) => {
+    const a = ((k * 36 - 90) * Math.PI) / 180;
+    const r = k % 2 ? 11.5 : 27;
+    return `${(30 + Math.cos(a) * r).toFixed(2)} ${(34 + Math.sin(a) * r).toFixed(2)}`;
+  });
+  return (
+    <svg viewBox="0 0 60 62">
+      <defs>
+        <linearGradient id="sb-star-g" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#fbe3a0" />
+          <stop offset=".5" stopColor="#f3cf73" />
+          <stop offset="1" stopColor="#c9a24f" />
+        </linearGradient>
+      </defs>
+      <Ring cx={30} cy={3.5} />
+      <path d={`M${points.join("L")}Z`} fill="url(#sb-star-g)" />
+      {/* one lit half on each point, like folded gold foil */}
+      <path
+        d={points
+          .filter((_, k) => k % 2 === 0)
+          .map((p) => `M30 34L${p}`)
+          .join("")}
+        stroke="#b88f3e"
+        strokeWidth="1"
+        strokeOpacity=".6"
+      />
+      <circle cx="30" cy="34" r="3" fill="#fff6d8" />
+    </svg>
+  );
+}
+
+/* Santa's sleigh in wine and gold, hung from both ends, a present on the seat. */
+function SleighOrnament() {
+  return (
+    <svg viewBox="0 0 72 50">
+      <defs>
+        <linearGradient id="sb-sleigh-g" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#c04a5c" />
+          <stop offset="1" stopColor="#7e2a3c" />
+        </linearGradient>
+      </defs>
+      <Ring cx={36} cy={3.5} />
+      <path
+        d="M36 6L13 15M36 6L61 15"
+        fill="none"
+        stroke="#c9a24f"
+        strokeWidth="1.2"
+      />
+      <rect x="27" y="12" width="12" height="10" fill="#327452" />
+      <rect x="31.5" y="12" width="3" height="10" fill="#f3cf73" />
+      <path
+        d="M33 12C29 7 25 8 27 11.5ZM33 12C37 7 41 8 39 11.5Z"
+        fill="#f3cf73"
+      />
+      <path
+        d="M8 18C8 12 14 10 18 14L20 22H50C54 22 56 16 60 14 66 12 69 18 64 22 60 28 56 36 46 36H18C12 36 8 30 8 18Z"
+        fill="url(#sb-sleigh-g)"
+      />
+      <path
+        d="M8.5 17C9 12 14 11 17.5 14.5M50 22C54 22 56 16 60 14 65 12 68 17 64.5 21"
+        fill="none"
+        stroke="#fbf3dc"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M26 30C27 25 33 25 33 29 33 31.5 30 32 29.5 30M40 30C39 25 33 25 33 29"
+        fill="none"
+        stroke="#f3cf73"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path d="M14 33H50" stroke="#c9a24f" strokeWidth="1.6" />
+      <g fill="none" stroke="#c9a24f" strokeLinecap="round">
+        <path d="M18 36V42M44 36V42" strokeWidth="2.4" />
+        <path d="M5 38C2 38 2 42 6 42H56C62 42 66 38 64 33" strokeWidth="2.6" />
+      </g>
+    </svg>
+  );
+}
+
+/* A candy cane in cream and wine stripes, hung by its crook, with a holly bow. */
+function CandyCane() {
+  const cane = "M33 72V24A11 11 0 0 0 11 24V31";
+  return (
+    <svg viewBox="0 0 44 76">
+      <Ring cx={22} cy={4} />
+      <path d="M22 6.6V10" stroke="#c9a24f" strokeWidth="1.6" />
+      <path
+        d={cane}
+        fill="none"
+        stroke="#fbf3dc"
+        strokeWidth="9.5"
+        strokeLinecap="round"
+      />
+      <path
+        d={cane}
+        fill="none"
+        stroke="#a83a50"
+        strokeWidth="9.5"
+        strokeDasharray="4.5 5.5"
+      />
+      {/* a soft shine down the left edge of the stick */}
+      <path
+        d="M30.6 70V25A8.6 8.6 0 0 0 13.4 25"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity=".3"
+        strokeWidth="1.4"
+      />
+      <g fill="#327452">
+        <path d="M33 42C27 36 22 38 24 43 26 46 31 45 33 42Z" />
+        <path d="M33 42C39 36 44 38 42 43 40 46 35 45 33 42Z" />
+      </g>
+      <circle cx="31" cy="45" r="2" fill="#a83a50" />
+      <circle cx="35" cy="45.4" r="2" fill="#a83a50" />
+      <circle cx="33" cy="42" r="2.2" fill="#c9a24f" />
+    </svg>
+  );
+}
+
+/* A gingerbread man, iced in cream, with gumdrop buttons in the scene's colours. */
+function Gingerbread() {
+  return (
+    <svg viewBox="0 0 56 66">
+      <Ring cx={28} cy={3.5} />
+      <g stroke="#b06a3a" strokeLinecap="round">
+        <path d="M11 30H45" strokeWidth="10" />
+        <path d="M28 38 18 58M28 38 38 58" strokeWidth="11" />
+      </g>
+      <ellipse cx="28" cy="37" rx="11" ry="13" fill="#b06a3a" />
+      <circle cx="28" cy="16" r="10" fill="#b06a3a" />
+      <g
+        fill="none"
+        stroke="#fbf3dc"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M11 25.5l1.5 2-1.5 2 1.5 2-1.5 2" />
+        <path d="M45 25.5l-1.5 2 1.5 2-1.5 2 1.5 2" />
+        <path d="M13.5 55.5l2 1.5 2-1.5 2 1.5 2-1.5" />
+        <path d="M34.5 55.5l2 1.5 2-1.5 2 1.5 2-1.5" />
+        <path d="M23.5 19.5Q28 23.5 32.5 19.5" />
+      </g>
+      <g fill="#3a2414">
+        <circle cx="24.5" cy="14" r="1.6" />
+        <circle cx="31.5" cy="14" r="1.6" />
+      </g>
+      <path d="M22 27.5l6 3 6-3v5l-6-3-6 3Z" fill="#a83a50" />
+      <circle cx="28" cy="30" r="1.6" fill="#c9a24f" />
+      <circle cx="28" cy="38" r="2.3" fill="#327452" />
+      <circle cx="28" cy="45" r="2.3" fill="#f3cf73" />
+    </svg>
+  );
+}
+
+/* A little present, wrapped like the ones under the tree. */
+function PresentOrnament() {
+  return (
+    <svg viewBox="0 0 50 58">
+      <Ring cx={25} cy={3.5} />
+      <path d="M25 6v10" stroke="#c9a24f" strokeWidth="1.6" />
+      <rect x="6" y="23" width="38" height="33" fill="#a83a50" />
+      <rect x="6" y="23" width="38" height="4" fill="#7e2a3c" />
+      <rect x="3" y="16" width="44" height="9" fill="#b8424f" />
+      <rect x="22" y="16" width="6" height="40" fill="#f3cf73" />
+      <rect x="6" y="36" width="38" height="5" fill="#f3cf73" />
+      <path d="M25 16C17 6 8 8 12 15ZM25 16C33 6 42 8 38 15Z" fill="#f3cf73" />
+      <circle cx="25" cy="16" r="2.6" fill="#e8b84a" />
+    </svg>
+  );
+}
+
+/* A king's crown, for the wise men's gifts. */
+function CrownOrnament() {
+  return (
+    <svg viewBox="0 0 56 50">
+      <defs>
+        <linearGradient id="sb-crown-g" x1="0" x2="1">
+          <stop offset="0" stopColor="#c9a24f" />
+          <stop offset=".45" stopColor="#f3cf73" />
+          <stop offset="1" stopColor="#b88f3e" />
+        </linearGradient>
+      </defs>
+      <Ring cx={28} cy={3} />
+      <path d="M9 38 9 24 17 32 28 18 39 32 47 24 47 38Z" fill="#7e2a3c" />
+      <path
+        d="M6 46 4 17 17 29 28 11 39 29 52 17 50 46Z"
+        fill="url(#sb-crown-g)"
+      />
+      <path
+        d="M8 23 9 38 17 32 28 18 39 32 47 38 48 23 39 32 28 16 17 32Z"
+        fill="#a83a50"
+        opacity=".85"
+      />
+      <rect x="6" y="37" width="44" height="9" fill="#c9a24f" />
+      <circle cx="28" cy="41.5" r="3.2" fill="#a83a50" />
+      <circle cx="16" cy="41.5" r="2.3" fill="#327452" />
+      <circle cx="40" cy="41.5" r="2.3" fill="#327452" />
+      <g fill="#fbf3dc">
+        <circle cx="4" cy="16" r="2.6" />
+        <circle cx="28" cy="9" r="3" />
+        <circle cx="52" cy="16" r="2.6" />
+      </g>
+    </svg>
+  );
+}
+
+/* A lantern with a candle burning, the same warm light as the manger's. */
+function LanternOrnament() {
+  return (
+    <svg viewBox="0 0 44 76">
+      <defs>
+        <radialGradient id="sb-lantern-glow" cx=".5" cy=".6" r=".65">
+          <stop offset="0" stopColor="#ffe4a0" />
+          <stop offset=".6" stopColor="#e8a24a" stopOpacity=".7" />
+          <stop offset="1" stopColor="#7a4f2a" stopOpacity=".5" />
+        </radialGradient>
+      </defs>
+      <Ring cx={22} cy={4} />
+      <path d="M22 6.5v4" stroke="#c9a24f" strokeWidth="1.6" />
+      <path d="M7 23 22 10 37 23Z" fill="#c9a24f" />
+      <rect x="9" y="22" width="26" height="3" fill="#b88f3e" />
+      <rect
+        className="sb-lantern-light"
+        x="11"
+        y="25"
+        width="22"
+        height="33"
+        fill="url(#sb-lantern-glow)"
+      />
+      <rect x="19" y="44" width="6" height="12" rx="1" fill="#fbf3dc" />
+      <path
+        className="sb-lantern-flame"
+        d="M22 34C25 38 26 41 22 44 18 41 19 38 22 34Z"
+        fill="#fff6d8"
+      />
+      <g fill="#c9a24f">
+        <rect x="9" y="25" width="2.5" height="33" />
+        <rect x="32.5" y="25" width="2.5" height="33" />
+        <rect x="20.8" y="25" width="2.4" height="8" opacity=".9" />
+      </g>
+      <path d="M7 58H37L33 66H11Z" fill="#c9a24f" />
+      <circle cx="22" cy="70" r="3.4" fill="#b88f3e" />
+    </svg>
+  );
+}
+
+/* Santa's hat in red velvet, its tip flopped over to a cream pompom. */
+function SantaHat() {
+  const brim = [11, 17, 23, 29, 35, 41, 47];
+  return (
+    <svg viewBox="0 0 60 58">
+      <defs>
+        <linearGradient id="sb-hat-g" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#c8505f" />
+          <stop offset=".55" stopColor="#a83a50" />
+          <stop offset="1" stopColor="#6e2034" />
+        </linearGradient>
+      </defs>
+      <Ring cx={31} cy={3.5} />
+      <path
+        d="M11 46C13 30 19 14 30 9 39 5 47 12 50 26 46 21 42 19 38 21 40 29 44 38 49 46Z"
+        fill="url(#sb-hat-g)"
+      />
+      <path
+        d="M30 9C35 16 37 32 38 46M38 21C40 17 44 18 47 22"
+        fill="none"
+        stroke="#6e2034"
+        strokeWidth="1.3"
+        strokeOpacity=".7"
+        strokeLinecap="round"
+      />
+      <g fill="#fbf3dc">
+        <rect x="7" y="42" width="46" height="12" rx="6" />
+        {brim.map((x, i) => (
+          <circle key={i} cx={x} cy={i % 2 ? 42.5 : 53.5} r="3" />
+        ))}
+        <circle cx="50" cy="28" r="6" />
+        <circle cx="46" cy="26" r="2.6" />
+        <circle cx="54" cy="31" r="2.6" />
+        <circle cx="51" cy="33" r="2.6" />
+      </g>
+      <path
+        d="M10 47.5C20 45.5 40 45.5 50 47.5"
+        fill="none"
+        stroke="#e6d7b6"
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
+}
+
+/* Santa's sack: red velvet with a cream fur cuff, presents piled at the top
+   and its cord hanging loose. */
+function SantaSack() {
+  const fluff = [9, 14, 19.5, 25, 30.5, 36, 41, 45];
+  return (
+    <svg viewBox="0 0 54 68">
+      <defs>
+        <radialGradient id="sb-sack-g" cx=".35" cy=".3" r=".85">
+          <stop offset="0" stopColor="#c8505f" />
+          <stop offset=".6" stopColor="#a83a50" />
+          <stop offset="1" stopColor="#6e2034" />
+        </radialGradient>
+      </defs>
+      <Ring cx={27} cy={3.5} />
+      <path d="M27 6V14" stroke="#c9a24f" strokeWidth="1.4" />
+      {/* presents piled in the mouth of the sack */}
+      <g transform="rotate(-14 18 17)">
+        <rect x="11" y="11" width="14" height="13" fill="#327452" />
+        <rect x="16.5" y="11" width="3" height="13" fill="#f3cf73" />
+        <rect x="11" y="16" width="14" height="3" fill="#f3cf73" />
+      </g>
+      <g transform="rotate(10 34 15)">
+        <rect x="27" y="9" width="14" height="14" fill="#fbf3dc" />
+        <rect x="32.5" y="9" width="3" height="14" fill="#a83a50" />
+        <rect x="27" y="14.5" width="14" height="3" fill="#a83a50" />
+        <path
+          d="M34 9C30 4 26 5 28 8.5ZM34 9C38 4 42 5 40 8.5Z"
+          fill="#a83a50"
+        />
+      </g>
+      <rect
+        x="22"
+        y="13"
+        width="9"
+        height="9"
+        transform="rotate(-4 26 17)"
+        fill="#a83a50"
+      />
+      <rect x="25.5" y="13" width="2" height="9" fill="#fbf3dc" />
+      {/* the sack */}
+      <path
+        d="M11 28C2 36 1 52 6 59 10 64 18 66 27 66 36 66 44 64 48 59 53 52 52 36 43 28Z"
+        fill="url(#sb-sack-g)"
+      />
+      <path
+        d="M20 31C17 40 17 52 20 63M33 31C36 42 35 54 31 64M42 33C47 42 47 52 44 60"
+        fill="none"
+        stroke="#6e2034"
+        strokeWidth="1.3"
+        strokeOpacity=".7"
+        strokeLinecap="round"
+      />
+      {/* the fur cuff */}
+      <g fill="#fbf3dc">
+        <path d="M7 26C7 20 17 18.5 27 19 37 18.5 47 20 47 26 47 31 37 32 27 31.5 17 32 7 31 7 26Z" />
+        {fluff.map((x, i) => (
+          <circle key={i} cx={x} cy={i % 2 ? 30.5 : 31} r="3" />
+        ))}
+      </g>
+      <path
+        d="M10 24C16 21.5 38 21.5 44 24"
+        fill="none"
+        stroke="#e6d7b6"
+        strokeWidth="1.2"
+      />
+      {/* the cord, hanging loose on the left */}
+      <path
+        d="M9 30C5 34 4 41 6 47"
+        fill="none"
+        stroke="#fbf3dc"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path d="M4.5 46.5h3l1 5h-5Z" fill="#fbf3dc" />
+    </svg>
+  );
+}
+
+/* Thirteen ornaments, no two alike, from the stable's star, the wise men's
+   gifts, the tree with its presents, and Santa's hat, sleigh, reindeer and
+   sack. */
 const ornaments = [
   { x: 4, len: 6, size: 10, kind: Bell },
-  { x: 12, len: 15, size: 8.5, kind: TreeOrnament },
+  { x: 12, len: 13, size: 9, kind: SantaSack },
   { x: 20, len: 4, size: 11, kind: SnowBauble },
-  { x: 28.5, len: 13, size: 7.5, kind: Drop },
-  { x: 37, len: 2, size: 9, kind: Bell },
-  { x: 44, len: 10, size: 10, kind: SnowBauble },
-  { x: 52, len: 3, size: 8, kind: TreeOrnament },
-  { x: 59, len: 14, size: 7.5, kind: Drop },
-  { x: 66.5, len: 4, size: 9, kind: Bell },
-  { x: 74, len: 12, size: 11, kind: SnowBauble },
-  { x: 82, len: 2, size: 7.5, kind: Drop },
-  { x: 89, len: 13, size: 8.5, kind: TreeOrnament },
-  { x: 96, len: 5, size: 9.5, kind: Bell },
+  { x: 28.5, len: 11, size: 8.5, kind: CandyCane },
+  { x: 37, len: 2, size: 8.5, kind: TreeOrnament },
+  { x: 44, len: 10, size: 11, kind: SantaHat },
+  { x: 52, len: 3, size: 10, kind: StarOrnament },
+  { x: 59, len: 11, size: 10.5, kind: Reindeer },
+  { x: 66.5, len: 5, size: 12.5, kind: SleighOrnament },
+  { x: 74, len: 12, size: 8.5, kind: PresentOrnament },
+  { x: 82, len: 3, size: 9.5, kind: Gingerbread },
+  { x: 89, len: 12, size: 9.5, kind: CrownOrnament },
+  { x: 96, len: 5, size: 7.5, kind: LanternOrnament },
 ].map((o, i) => ({ ...o, delay: -i * 0.61 }));
 
 function Stable() {
@@ -263,14 +709,53 @@ function Tree() {
   );
 }
 
+/* The trees behind are decorated too, but drawn quieter the further back they
+   stand: a thinner garland, fewer and dimmer lights, a small star. */
+const smallTreeLights = [
+  [40, 27, "#fbf3dc"],
+  [31, 41, "#f3d690"],
+  [50, 45, "#e0727f"],
+  [23, 75, "#f3d690"],
+  [41, 82, "#fbf3dc"],
+  [57, 73, "#f3d690"],
+  [17, 115, "#fbf3dc"],
+  [35, 120, "#e0727f"],
+  [53, 121, "#f3d690"],
+  [64, 111, "#fbf3dc"],
+] as const;
+
 function SmallTree({ tone }: { tone: string }) {
   return (
     <svg viewBox="0 0 80 150">
+      <rect x="35" y="136" width="10" height="14" fill="#5a3a1c" />
       <path
         d="M40 4 64 52H54L76 100H62L78 136H2L18 100H4L26 52H16Z"
         fill={tone}
       />
-      <rect x="35" y="136" width="10" height="14" fill="#5a3a1c" />
+      <path d="M40 4 64 52H54L76 100H62L78 136H40Z" fill="#000" opacity=".1" />
+      <g className="sb-far-decor">
+        <path
+          d="M27 40Q40 48 55 38M14 86Q40 98 68 84M8 130Q40 140 74 126"
+          fill="none"
+          stroke="#c9a24f"
+          strokeWidth="1.6"
+        />
+        {smallTreeLights.map(([x, y, c], i) => (
+          <circle
+            key={i}
+            className="sb-far-light"
+            cx={x}
+            cy={y}
+            r="2.4"
+            fill={c}
+            style={{ "--i": i } as CSSProperties}
+          />
+        ))}
+        <path
+          d="M40 0 41.8 4.6 46.7 4.8 42.9 7.9 44.2 12.6 40 9.9 35.8 12.6 37.1 7.9 33.3 4.8 38.2 4.6Z"
+          fill="#f3cf73"
+        />
+      </g>
     </svg>
   );
 }
@@ -351,13 +836,48 @@ const sparkles = [
   { x: 50, y: 25, s: 1.1 },
 ].map((p, i) => ({ ...p, delay: -i * 0.9 }));
 
+/* The same screen after dark: only the sky changes, with stars in it. */
+const nightStars = Array.from({ length: 64 }, (_, i) => ({
+  x: (i * 41.9 + 13) % 100,
+  y: (i * 27.1 + 4) % 64,
+  s: 0.18 + ((i * 5) % 6) * 0.08,
+  delay: -((i * 1.21) % 6),
+}));
+
 export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
-  if (variant !== "stable") {
-    const Other = otherStandbys[variant];
-    return <Other />;
-  }
+  // A picture that no longer exists (say, kept in memory across an update)
+  // falls back to this one instead of breaking the screen.
+  const Other =
+    variant !== "stable" && variant !== "stableStarry"
+      ? otherStandbys[variant]
+      : undefined;
+  if (Other) return <Other />;
+  const starry = variant === "stableStarry";
   return (
-    <div className="perf-theme standby" aria-hidden="true">
+    <div
+      className={`perf-theme standby ${starry ? "standby-starry" : ""}`}
+      aria-hidden="true"
+    >
+      {starry && (
+        <>
+          <div className="sb-night-sky" />
+          {nightStars.map((s, i) => (
+            <span
+              key={i}
+              className="sbn-dot sb-night-dot"
+              style={
+                {
+                  left: `${s.x}%`,
+                  top: `${s.y}%`,
+                  "--s": s.s,
+                  "--delay": `${s.delay}s`,
+                } as CSSProperties
+              }
+            />
+          ))}
+          <span className="sbn-shoot sb-night-shoot" />
+        </>
+      )}
       {sparkles.map((p, i) => (
         <span
           key={i}
