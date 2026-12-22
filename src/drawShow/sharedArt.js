@@ -65,34 +65,3 @@ export const GIFT_WRAP = [
     "linear-gradient(#9a7a4a,#6a4e2c)",
   ],
 ];
-
-// Balloons scattered at random over a whole scene (sizes in em, width w, height
-// w*110/60 as in the balloon art), clear of the given round areas and of each other.
-export function scatterBalloons({
-  W,
-  H,
-  avoid = [],
-  wMin,
-  wMax,
-  max,
-  tries = 1200,
-}) {
-  const out = [];
-  for (let t = 0; t < tries && out.length < max; t++) {
-    const w = wMin + Math.random() * (wMax - wMin),
-      h = (w * 110) / 60,
-      x = w / 2 + 0.2 + Math.random() * (W - w - 0.4),
-      top = 0.2 + Math.random() * (H - h - 0.4),
-      cy = top + h * 0.345;
-    if (
-      avoid.some((a) => Math.hypot(x - a.x, (cy - a.y) * 0.8) < a.r + w * 0.5)
-    )
-      continue;
-    if (
-      out.some((o) => Math.hypot(x - o.x, (cy - o.cy) * 0.8) < (w + o.w) * 0.46)
-    )
-      continue;
-    out.push({ x, cy, top, w });
-  }
-  return out;
-}

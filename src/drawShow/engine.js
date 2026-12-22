@@ -1,6 +1,7 @@
 // @ts-nocheck -- ported verbatim from mockups/draw-animations.html; typed through engine.d.ts.
 import { sparkPortal } from "./sparkPortal.js";
-import { GIFT_WRAP, lantern, PL_SCENES, scatterBalloons } from "./sharedArt.js";
+import { balloonRange } from "./balloonRange.js";
+import { GIFT_WRAP, lantern, PL_SCENES } from "./sharedArt.js";
 /* Presentation draw animations: the draw animations, the zoom of the bare number, the card forming in the band colour and
    the celebration. Rules: no casino imagery, number first then colour, each phase <= 2 s. */
 let fx = null;
@@ -1587,94 +1588,6 @@ def(
   },
 );
 
-/* ===== 19. Advent calendar ===== */
-def(
-  "advent",
-  "ปฏิทินแอดเวนต์",
-  "ประตูปฏิทินแอดเวนต์ 24 บานเปิดปิดสุ่มอย่างรวดเร็ว แล้วประตูใหญ่กลางจอเปิดออกเผยตัวเลข",
-  async (c) => {
-    const gw = Math.min(c.W * 0.78, c.H * 0.68 * 1.6),
-      cs = (gw - 8 * 5) / 6;
-    const grid = c.el("div", "adv");
-    const days = [...Array(24).keys()]
-      .map((i) => i + 1)
-      .sort(() => Math.random() - 0.5);
-    const cells = days.map((d, i) => {
-      const e = c.el("div", "acell", grid);
-      e.style.width = cs + "px";
-      e.style.height = cs * 0.66 + "px";
-      e.style.fontSize = cs * 0.2 + "px";
-      e.textContent = c.label();
-      const dr = c.el("div", "adoor " + (i % 2 ? "g" : "r"), e, d);
-      dr.style.fontSize = cs * 0.28 + "px";
-      return dr;
-    });
-    const tEnd = performance.now() + c.D * 0.5;
-    let n = 0;
-    while (performance.now() < tEnd) {
-      if (!c.alive()) throw "abort";
-      const dr = cells[ri(0, 23)];
-      dr.parentNode.firstChild.textContent = c.label();
-      dr.animate(
-        [
-          { transform: "rotateY(0)" },
-          { transform: "rotateY(-110deg)", offset: 0.3 },
-          { transform: "rotateY(-110deg)", offset: 0.75 },
-          { transform: "rotateY(0)" },
-        ],
-        { duration: Math.min(1100, c.D * 0.32), easing: "ease-in-out" },
-      );
-      await c.wait(Math.max(25, ((120 - n * 6) * c.D) / 2000));
-      n++;
-    }
-    grid.animate(
-      [
-        { opacity: 1, transform: "none" },
-        { opacity: 0, transform: "scale(.9)" },
-      ],
-      { duration: c.D * 0.1, fill: "forwards" },
-    );
-    const bw = c.fit(c.W * 0.6) * (c.len * 0.66 + 0.72) * 1.15,
-      bh = c.fit(c.W * 0.6) * 1.6,
-      big = c.el("div", "abig");
-    big.style.width = bw + "px";
-    big.style.height = bh + "px";
-    const glow = c.el("div", "glow", big);
-    c.card(big, c.fit(c.W * 0.6));
-    const L = c.el("div", "leaf l", big, "<i></i>"),
-      Rr = c.el("div", "leaf r", big, "<i></i>");
-    big.animate(
-      [
-        { opacity: 0, transform: "scale(.85)" },
-        { opacity: 1, transform: "none" },
-      ],
-      { duration: c.D * 0.1, fill: "forwards" },
-    );
-    await c.wait(c.D * 0.15);
-    L.animate(
-      [{ transform: "rotateY(0)" }, { transform: "rotateY(-118deg)" }],
-      {
-        duration: c.D * 0.2,
-        easing: "cubic-bezier(.3,.7,.3,1)",
-        fill: "forwards",
-      },
-    );
-    Rr.animate(
-      [{ transform: "rotateY(0)" }, { transform: "rotateY(118deg)" }],
-      {
-        duration: c.D * 0.2,
-        easing: "cubic-bezier(.3,.7,.3,1)",
-        fill: "forwards",
-      },
-    );
-    glow.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: c.D * 0.15,
-      fill: "forwards",
-    });
-    await c.wait(c.D * 0.22);
-  },
-);
-
 /* ===== 20. Snowballs at the screen ===== */
 // A splat of snow on the glass: an uneven blob, a spray of droplets and a few streaks,
 // all one colour so pieces drawn apart still read as one splat.
@@ -2099,88 +2012,6 @@ def(
       fill: "forwards",
     });
     await c.wait(Math.max(0, c.D - (performance.now() - t0)));
-  },
-);
-
-/* ===== N3. Bells ===== */
-const BELL = `<svg viewBox="0 0 100 110"><defs><linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#9c7a3b"/><stop offset=".45" stop-color="#f6dea0"/><stop offset="1" stop-color="#8e6a2b"/></linearGradient></defs><circle cx="50" cy="99" r="8" fill="#b89048"/><path d="M50 8 C30 8 24 28 24 50 C24 70 16 78 8 88 L92 88 C84 78 76 70 76 50 C76 28 70 8 50 8Z" fill="url(#bg1)"/><rect x="6" y="86" width="88" height="7" rx="3.5" fill="#c9a24f"/><circle cx="50" cy="7" r="6" fill="none" stroke="#c9a24f" stroke-width="3"/></svg>`;
-def(
-  "bells",
-  "ระฆังคริสต์มาส",
-  "ระฆังทองคู่แกว่งแรงขึ้น ทุกครั้งที่ระฆังดังมีคลื่นเสียงและโน้ตเพลงลอยออกมา แล้วล็อกตัวเลขทีละหลัก",
-  async (c) => {
-    const B = Math.min(c.SH * 0.4, c.W * 0.16),
-      grp = c.el("div", "bells");
-    grp.style.cssText += `left:${c.W / 2}px;top:${c.H * 0.22}px;font-size:${B / 5}px`;
-    c.el("div", "bbow", grp, "<b></b><b></b><i></i>");
-    const L = c.el("div", "bell", grp, BELL),
-      R = c.el("div", "bell", grp, BELL);
-    [L, R].forEach((b) => {
-      b.style.width = B + "px";
-      b.style.height = B * 1.1 + "px";
-    });
-    L.style.left = -B * 0.95 + "px";
-    R.style.left = -B * 0.05 + "px";
-    const ban = c.el("div", "bban", c.center());
-    ban.style.fontSize = c.fit(c.W * 0.42) * 0.7 + "px";
-    ban.style.marginTop = c.SH * 0.55 + "px";
-    const sp = c.digits.map(() => c.el("span", "", ban, "0"));
-    c.final(ban);
-    const ding = (b) => {
-      const r = c.rel(b);
-      for (let k = 0; k < 2; k++) {
-        const w = c.el("div", "wave");
-        w.style.cssText += `left:${r.x}px;top:${r.y + r.h * 0.25}px;width:${B * 0.8}px;height:${B * 0.8}px`;
-        w.animate(
-          [
-            { transform: "translate(-50%,-50%) scale(.3)", opacity: 0.9 },
-            { transform: "translate(-50%,-50%) scale(2.6)", opacity: 0 },
-          ],
-          { duration: 700, delay: k * 120, fill: "both" },
-        ).finished.then(() => w.remove());
-      }
-      for (let k = 0; k < 3; k++) {
-        const n = c.el("span", "note", c.root, "♪♫♬"[k]);
-        n.style.left = r.x + "px";
-        n.style.top = r.y + "px";
-        n.style.fontSize = B * 0.22 + "px";
-        n.animate(
-          [
-            { transform: "none", opacity: 1 },
-            {
-              transform: `translate(${rand(-1, 1) * B}px,${-rand(0.4, 0.9) * B}px) rotate(${rand(-30, 30)}deg)`,
-              opacity: 0,
-            },
-          ],
-          { duration: 900, fill: "forwards" },
-        ).finished.then(() => n.remove());
-      }
-    };
-    c.stops(0.3, 0.92).forEach((s, i) =>
-      c.at(s, () => {
-        sp[i].textContent = c.digits[i];
-        sp[i].classList.add("locked", "locked-flash");
-        ding(i % 2 ? R : L);
-      }),
-    );
-    let last = 0;
-    await c.loop((t) => {
-      const p = t / c.D;
-      if (p >= 1) return false;
-      const per = 150 - 50 * p,
-        a = Math.sin(t / per) * (10 + p * 22);
-      L.style.transform = `rotate(${a}deg)`;
-      R.style.transform = `rotate(${-a}deg)`;
-      sp.forEach((s, i) => {
-        if (!s.classList.contains("locked") && Math.random() < 0.3)
-          s.textContent = c.rd(i);
-      });
-      const side = Math.sign(Math.cos(t / per));
-      if (side !== last) {
-        last = side;
-        if (Math.random() < 0.35) ding(side > 0 ? L : R);
-      }
-    });
   },
 );
 
@@ -2642,102 +2473,6 @@ def(
         if (!b.classList.contains("on") && Math.random() < 0.35)
           b.textContent = c.rd(i);
       });
-    });
-  },
-);
-
-/* ===== N10. Knitted sweater ===== */
-const FONT5 = [
-  ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
-  ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
-  ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
-  ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
-  ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
-  ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
-  ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
-  ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
-  ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
-  ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
-];
-def(
-  "knit",
-  "ไหมพรมถักลาย",
-  "เข็มถักไหมพรมถักทีละแถวจากล่างขึ้นบน ลายเกล็ดหิมะและตัวเลขค่อยๆ ปรากฏบนผืนไหมพรม",
-  async (c) => {
-    const cols = c.len * 6 + 5,
-      rows = 17,
-      s = Math.floor(Math.min((c.W * 0.58) / cols, (c.SH * 0.88) / rows)),
-      w = cols * s,
-      h = rows * s;
-    const box = c.el("div", "knit", c.center());
-    c.final(box);
-    box.style.width = w + "px";
-    box.style.height = h + "px";
-    const { g } = c.canvas(box, w, h),
-      needle = c.el("i", "kneedle", box),
-      yarn = c.el("i", "kyarn", box);
-    yarn.style.width = yarn.style.height = s * 2.6 + "px";
-    yarn.style.right = -s * 3.4 + "px";
-    const BG = "#1f5a44",
-      CR = "#f4ecd6",
-      GD = "#d8bc83";
-    const col = (x, y) => {
-      if (y === 0 || y === rows - 1) return GD;
-      if (y === 1 || y === 3 || y === rows - 2 || y === rows - 4)
-        return x % 4 === 2 ? CR : BG;
-      if (y === 2 || y === rows - 3)
-        return x % 4 === 1 || x % 4 === 3 ? CR : BG;
-      if (y >= 5 && y <= 11) {
-        const xx = x - 3,
-          i = Math.floor(xx / 6),
-          k = xx % 6;
-        if (
-          xx >= 0 &&
-          i < c.len &&
-          k < 5 &&
-          FONT5[+c.digits[i]][y - 5][k] === "1"
-        )
-          return CR;
-      }
-      return BG;
-    };
-    const stitch = (x, y) => {
-      const cx = x * s + s / 2,
-        cy = y * s + s / 2;
-      g.fillStyle = col(x, y);
-      g.strokeStyle = "rgba(0,0,0,.22)";
-      g.lineWidth = Math.max(0.6, s * 0.06);
-      for (const d of [-1, 1]) {
-        g.beginPath();
-        g.ellipse(cx + d * s * 0.2, cy, s * 0.24, s * 0.46, d * 0.55, 0, 6.29);
-        g.fill();
-        g.stroke();
-      }
-    };
-    const N = rows * cols,
-      T = c.D * 0.9,
-      at = (k) => {
-        const r = Math.floor(k / cols),
-          y = rows - 1 - r,
-          j = k % cols;
-        return { x: r % 2 ? cols - 1 - j : j, y };
-      };
-    let k0 = 0;
-    await c.loop((t) => {
-      if (t > c.D) return false;
-      const k = Math.min(N, Math.floor(N * Math.min(1, t / T)));
-      for (; k0 < k; k0++) {
-        const p = at(k0);
-        stitch(p.x, p.y);
-      }
-      if (k < N) {
-        const p = at(k);
-        needle.style.transform = `translateY(${p.y * s + s * 0.5}px)`;
-        yarn.style.transform = `rotate(${t / 2}deg)`;
-      } else if (!box.classList.contains("locked-flash")) {
-        needle.style.opacity = 0;
-        box.classList.add("locked-flash");
-      }
     });
   },
 );
@@ -3395,198 +3130,77 @@ def(
 );
 
 /* ===== N17. Balloon shooting ===== */
-const BALLOON = `<svg viewBox="0 0 60 110"><path d="M30 3C12 3 3 19 3 36c0 20 15 34 25 38l-3 6h10l-3-6c10-4 25-18 25-38C57 19 48 3 30 3Z" fill="var(--c)"/><path d="M44 11c12 12 14 34 2 50-6 6-12 10-16 12 14-13 20-37 14-62Z" fill="#000" opacity=".13"/><ellipse cx="19" cy="23" rx="6" ry="11" fill="#fff" opacity=".55" transform="rotate(-22 19 23)"/><circle cx="25" cy="40" r="2.2" fill="#fff" opacity=".45"/><path d="M30 80q-5 7 0 14t0 14" stroke="#e8dcbc" stroke-width="1.4" fill="none"/></svg>`;
-const POPGUN = `<svg viewBox="0 0 40 120"><rect x="14" y="6" width="12" height="60" rx="3" fill="#c9a24f"/><rect x="12" y="6" width="16" height="7" rx="2" fill="#f1d79a"/><rect x="13" y="38" width="14" height="4" fill="#8e6a2b"/><rect class="cork" x="15" y="0" width="10" height="8" rx="2.5" fill="#e8dcbc"/><path d="M7 62h26v22H7z" fill="#5b4128"/><path d="M33 70q8 0 8 11" stroke="#c9a24f" stroke-width="3" fill="none"/><path d="M10 82h20l5 36H5z" fill="#7a5530"/><path d="M10 82h20l1 6H9z" fill="#c9a24f"/></svg>`;
-const CROSS = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#ffe7a8" stroke-width="2.5"/><path d="M20 1v11M20 28v11M1 20h11M28 20h11" stroke="#ffe7a8" stroke-width="2.5"/><circle cx="20" cy="20" r="2" fill="#ffe7a8"/></svg>`;
+let rangeLast = -1;
 def(
   "balloons",
   "ยิงลูกโป่ง",
-  "ลูกโป่งหลายลูกลอยกระจายเต็มจอ ปืนจุกก๊อกเล็งแล้วยิงลูกโป่งแตกทีละลูก ลูกสุดท้ายตรงกลางแตกออกเผยหมายเลขผู้ได้รับรางวัล",
+  "ลูกโป่งมันวาวพิมพ์ลายคริสต์มาสลอยขึ้นมาเต็มจอ ปืนจุกก๊อกลายลูกกวาดเล็งแล้วยิงแตกทีละลูก เศษยางและกระดาษหิมะปลิวกระจาย ลูกสุดท้ายแตกออกเผยหมายเลขผู้ได้รับรางวัล",
   async (c) => {
-    // The balloons fill the whole stage, with the big one in the middle.
-    const Hem = 13,
-      Wem = Math.max(20, (Hem * c.W * 0.98) / (c.SH * 0.95)),
-      CW = 3.6;
-    const { wrap, u } = emScene(c, "blw", Wem, Hem, 0.98);
-    // Bright party colours, none of them the wristband orange or yellow.
-    const cols = shuffle([
-      "#ff3d6e",
-      "#2f9bff",
-      "#22c55e",
-      "#a855f7",
-      "#ff6ec7",
-      "#06c3d8",
-      "#e8304a",
-      "#5b6cff",
-      "#14b88a",
-      "#f472d0",
-      "#38bdf8",
-    ]);
-    // The two balloons nearest the centre one come first in the list (see the order below).
-    const cy0 = 0.9 + ((CW * 110) / 60) * 0.345,
-      around = scatterBalloons({
-        W: Wem,
-        H: Hem,
-        wMin: 2.5,
-        wMax: 3.3,
-        max: 30,
-        avoid: [
-          { x: Wem / 2, y: cy0, r: CW * 0.6 },
-          { x: Wem / 2, y: Hem - 2.4, r: 2.6 },
-        ],
-      }).sort(
-        (p, q) =>
-          Math.hypot(p.x - Wem / 2, p.cy - cy0) -
-          Math.hypot(q.x - Wem / 2, q.cy - cy0),
-      );
-    const spots = [
-      [Wem / 2, 0.9, CW / 2.6],
-      ...around.map((d) => [d.x, d.top, d.w / 2.6]),
+    const { W, H, D } = c,
+      root = c.el("div", "br-stage"),
+      size = c.fit(W * 0.44);
+    // The number waits in a balloon at one of five places, never the last one again.
+    const SPOTS = [
+      [0.32, 0.44],
+      [0.41, 0.56],
+      [0.5, 0.42],
+      [0.59, 0.56],
+      [0.68, 0.44],
     ];
-    const bl = spots.map(([x, y, s], i) => {
-      const w = 2.6 * s,
-        h = (w * 110) / 60,
-        e = c.el("div", "bln", wrap, BALLOON);
-      e.style.cssText += `left:${x - w / 2}em;top:${y}em;width:${w}em;height:${h}em;--c:${cols[i % cols.length]}`;
-      return {
-        e,
-        x,
-        y: y + h * 0.345,
-        w,
-        col: cols[i % cols.length],
-        ph: rand(0, 6.3),
-      };
+    let at;
+    do at = ri(0, SPOTS.length - 1);
+    while (at === rangeLast);
+    rangeLast = at;
+    const x = SPOTS[at][0] * W,
+      y = SPOTS[at][1] * H;
+    let card;
+    const range = balloonRange({
+      root,
+      W,
+      H,
+      D,
+      targets: [{ x, y, r: H * 0.125, clear: size * (c.len * 0.33 + 0.1) }],
+      // Two others go first, near enough to the middle to be seen going.
+      plan: ({ balloons, targets }) => [
+        ...shuffle(
+          balloons.filter(
+            (b) =>
+              b.z > 0.35 &&
+              Math.abs(b.x / W - 0.5) < 0.38 &&
+              b.y < H * 0.72 &&
+              Math.hypot(b.x - x, b.y - y) > H * 0.3,
+          ),
+        )
+          .slice(0, 2)
+          .map((balloon, i) => ({ balloon, hit: D * (0.38 + 0.19 * i) })),
+        {
+          balloon: targets[0],
+          hit: D * 0.76,
+          onPop: () =>
+            card.animate(
+              [
+                { opacity: 0, transform: "scale(.3)" },
+                { opacity: 1, transform: "scale(1.1)", offset: 0.6 },
+                { opacity: 1, transform: "none" },
+              ],
+              {
+                duration: D * 0.18,
+                easing: "cubic-bezier(.2,.9,.3,1)",
+                fill: "forwards",
+              },
+            ),
+        },
+      ],
     });
-    const bob = (b, t) => Math.sin(t / 380 + b.ph) * 0.16;
-    const GX = Wem / 2,
-      GY = 12.9,
-      GL = 4.59;
-    const gun = c.el("div", "bl-gun", wrap, POPGUN),
-      cork = gun.querySelector(".cork");
-    gun.style.left = GX - 0.9 + "em";
-    gun.style.top = GY - GL + "em";
-    const aim = c.el("div", "bl-aim", wrap, CROSS),
-      hold = c.el("div", "bl-hold", wrap),
-      card = c.card(hold, c.fit(u * 10.5));
-    hold.style.top = bl[0].y + "em";
+    const hold = c.el("div", "br-hold", root);
+    hold.style.left = x + "px";
+    hold.style.top = y + "px";
+    card = c.card(hold, size);
     card.style.opacity = 0;
     c.final(card);
-    // The two balloons beside the centre one always go, so the number has room.
-    const order = Math.random() < 0.5 ? [1, 2] : [2, 1];
-    order.splice(ri(0, 2), 0, ri(3, spots.length - 1));
-    order.push(0);
-    const AIM = (k) => 0.05 + 0.2 * k,
-      FIRE = (k) => AIM(k) + 0.12,
-      FLY = 0.05;
-    let theta = 0,
-      fired = -1e9,
-      now = 0;
-    const pop = (b, last) => {
-      b.e.animate(
-        [
-          { transform: "scale(1)", opacity: 1 },
-          { transform: "scale(1.25)", opacity: 0 },
-        ],
-        { duration: 90, fill: "forwards" },
-      );
-      const y = b.y + bob(b, now),
-        fl = c.el("i", "bl-flash", wrap);
-      fl.style.left = b.x + "em";
-      fl.style.top = y + "em";
-      fl.animate(
-        [
-          { transform: "translate(-50%,-50%) scale(.3)", opacity: 1 },
-          {
-            transform: "translate(-50%,-50%) scale(1.4) rotate(20deg)",
-            opacity: 0,
-          },
-        ],
-        { duration: 260, fill: "forwards" },
-      );
-      for (let i = 0; i < 12; i++) {
-        const s = c.el("i", "bl-shred", wrap),
-          a = rand(0, 6.28),
-          d = (rand(1, 2.2) * b.w) / 2.6;
-        s.style.background = b.col;
-        s.animate(
-          [
-            { transform: `translate(${b.x}em,${y}em)`, opacity: 1 },
-            {
-              transform: `translate(${b.x + Math.cos(a) * d}em,${y + Math.sin(a) * d + 0.8}em) rotate(${rand(-300, 300)}deg)`,
-              opacity: 0,
-            },
-          ],
-          {
-            duration: rand(420, 620),
-            easing: "cubic-bezier(.2,.7,.4,1)",
-            fill: "forwards",
-          },
-        );
-      }
-      if (!last) return;
-      aim.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 150,
-        fill: "forwards",
-      });
-      card.animate(
-        [
-          { opacity: 0, transform: "scale(.35)" },
-          { opacity: 1, transform: "scale(1.07)", offset: 0.65 },
-          { opacity: 1, transform: "none" },
-        ],
-        {
-          duration: c.D * 0.16,
-          easing: "cubic-bezier(.2,.9,.3,1)",
-          fill: "forwards",
-        },
-      );
-    };
-    order.forEach((i, k) =>
-      c.at(c.D * FIRE(k), () => {
-        const b = bl[i],
-          mx = GX + Math.sin(theta) * GL,
-          my = GY - Math.cos(theta) * GL;
-        fired = now;
-        cork.style.opacity = 0;
-        const f = c.el("i", "bl-cork", wrap);
-        f.animate(
-          [
-            { transform: `translate(${mx}em,${my}em)` },
-            { transform: `translate(${b.x}em,${b.y + bob(b, now)}em)` },
-          ],
-          { duration: c.D * FLY, fill: "forwards" },
-        );
-        c.at(c.D * FLY, () => {
-          f.remove();
-          pop(b, k === order.length - 1);
-        });
-        c.at(c.D * FLY + 80, () => (cork.style.opacity = 1));
-      }),
-    );
-    await c.loop((t) => {
-      if (t > c.D) return false;
-      now = t;
-      const p = t / c.D;
-      bl.forEach((b) => {
-        b.e.style.transform = `translateY(${bob(b, t)}em) rotate(${Math.sin(t / 520 + b.ph) * 3}deg)`;
-      });
-      // The sight glides from balloon to balloon and steadies before each shot.
-      let ax = GX,
-        ay = 6.2;
-      order.forEach((i, k) => {
-        if (p < AIM(k)) return;
-        const prev = k ? bl[order[k - 1]] : null,
-          px = prev ? prev.x : GX,
-          py = prev ? prev.y + bob(prev, t) : 6.2,
-          q = easeInOut(clamp((p - AIM(k)) / 0.1, 0, 1)),
-          b = bl[i];
-        ax = px + (b.x - px) * q;
-        ay = py + (b.y + bob(b, t) - py) * q;
-      });
-      aim.style.transform = `translate(${ax - 1}em,${ay - 1}em)`;
-      theta = Math.atan2(ax - GX, GY - ay);
-      const kick = Math.max(0, 1 - (t - fired) / 140) * 0.35;
-      gun.style.transform = `rotate(${(theta * 180) / Math.PI}deg) translateY(${kick}em)`;
+    await c.loop((t, dt) => {
+      if (t > D) return false;
+      range.step(t, dt);
     });
   },
 );
@@ -6758,16 +6372,13 @@ const EFFECT = {
   sleigh: "sparkle",
   tree: "sparkle",
   warp: "ripple",
-  advent: "paint",
   snowball: "burst",
   star: "sparkle",
   candles: "fade",
-  bells: "ripple",
   letter: "stamp",
   frost: "raindrops",
   book: "paint",
   train: "scan",
-  knit: "shutter",
   puzzle: "burst",
   typewriter: "stamp",
   stockings: "burst",
@@ -7592,16 +7203,13 @@ const CELEB = {
   sleigh: "stars",
   tree: "lights",
   warp: "fireworks",
-  advent: "streamers",
   snowball: "snow",
   star: "stars",
   candles: "goldrain",
-  bells: "notes",
   letter: "streamers",
   frost: "snow",
   book: "glitter",
   train: "streamers",
-  knit: "snow",
   puzzle: "confetti",
   typewriter: "confetti",
   stockings: "stars",
@@ -8155,16 +7763,13 @@ const ENDING = {
   sleigh: "lift",
   tree: "push",
   warp: "push",
-  advent: "through",
   snowball: "push",
   star: "lift",
   candles: "push",
-  bells: "lift",
   letter: "push",
   frost: "through",
   book: "push",
   train: "push",
-  knit: "push",
   puzzle: "push",
   typewriter: "push",
   stockings: "lift",

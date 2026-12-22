@@ -810,91 +810,6 @@
 .draw-fx .tb.locked {
   filter: drop-shadow(0 0 0.2em #ffd76e);
 }
-/* 19 advent */
-.draw-fx .adv {
-  position: absolute;
-  left: 50%;
-  top: 55%;
-  translate: -50% -50%;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-  perspective: 1200px;
-}
-.draw-fx .acell {
-  position: relative;
-  border-radius: 8px;
-  background: #0b1e18;
-  box-shadow: inset 0 2px 8px #000c;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  color: #f4ecd6;
-}
-.draw-fx .adoor {
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  transform-origin: 0 50%;
-  display: grid;
-  place-items: center;
-  font:
-    600 1.4em "Dancing Script",
-    cursive;
-  color: #f5e6c7;
-  box-shadow: inset 0 0 0 2px #d8bc8399;
-  backface-visibility: hidden;
-}
-.draw-fx .adoor.r {
-  background: linear-gradient(135deg, #8a6a3e, #5b4124);
-}
-.draw-fx .adoor.g {
-  background: linear-gradient(135deg, #246b52, #163f32);
-}
-.draw-fx .abig {
-  position: absolute;
-  left: 50%;
-  top: 55%;
-  translate: -50% -50%;
-  perspective: 1400px;
-  display: grid;
-  place-items: center;
-}
-.draw-fx .abig .leaf {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  background: linear-gradient(135deg, #8a6a3e, #5b4124);
-  box-shadow:
-    inset 0 0 0 3px #d8bc83,
-    0 20px 40px #0008;
-  display: grid;
-  place-items: center;
-}
-.draw-fx .abig .leaf.l {
-  left: 0;
-  transform-origin: 0 50%;
-  border-radius: 12px 0 0 12px;
-}
-.draw-fx .abig .leaf.r {
-  right: 0;
-  transform-origin: 100% 50%;
-  border-radius: 0 12px 12px 0;
-}
-.draw-fx .abig .leaf i {
-  width: 46%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 0.5em dotted #3f9a72;
-  box-shadow: 0 0 0 0.2em #1f6b4d;
-}
-.draw-fx .abig .glow {
-  position: absolute;
-  inset: -20%;
-  background: radial-gradient(circle, #ffe7a755, transparent 60%);
-  opacity: 0;
-}
 /* N1 guiding star */
 .draw-fx .sky {
   position: absolute;
@@ -1055,90 +970,6 @@
   background: radial-gradient(circle, #fff, #ffd76e 50%, #ffb34700 72%);
   box-shadow: 0 0 16px #ffd76e;
   opacity: 0;
-}
-/* N3 bells */
-.draw-fx .bells {
-  position: absolute;
-  width: 0;
-  height: 0;
-}
-.draw-fx .bell {
-  position: absolute;
-  top: 0;
-  transform-origin: 50% 4%;
-  filter: drop-shadow(0 10px 18px #0008);
-}
-.draw-fx .bell svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.draw-fx .bbow {
-  position: absolute;
-  left: 0;
-  top: -0.9em;
-  width: 3em;
-  height: 1.3em;
-  translate: -50% 0;
-  z-index: 2;
-}
-.draw-fx .bbow b {
-  position: absolute;
-  top: 0;
-  width: 1.45em;
-  height: 1.1em;
-  border: 0.28em solid #f1e4c3;
-  border-radius: 50%;
-}
-.draw-fx .bbow b:first-child {
-  left: 0;
-  transform: rotate(-14deg);
-}
-.draw-fx .bbow b:nth-child(2) {
-  right: 0;
-  transform: rotate(14deg);
-}
-.draw-fx .bbow i {
-  position: absolute;
-  left: 50%;
-  top: 0.3em;
-  width: 0.6em;
-  height: 0.6em;
-  translate: -50% 0;
-  background: #d8bc83;
-  border-radius: 0.15em;
-}
-.draw-fx .bban {
-  display: flex;
-  gap: 0.04em;
-  padding: 0.06em 0.5em;
-  background: linear-gradient(#f6ecd4, #e2cf9f);
-  color: #163e33;
-  box-shadow: 0 10px 24px #0007;
-  clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%);
-}
-.draw-fx .bban span {
-  display: inline-block;
-  width: 0.68em;
-  text-align: center;
-  font-weight: 800;
-  opacity: 0.55;
-}
-.draw-fx .bban span.locked {
-  opacity: 1;
-  text-shadow: 0 0 0.15em #fff;
-}
-.draw-fx .wave {
-  position: absolute;
-  border: 3px solid #ffe7a8;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.draw-fx .note {
-  position: absolute;
-  color: #ffe7a8;
-  text-shadow: 0 0 8px #ffd76e;
-  pointer-events: none;
 }
 /* N4 letter */
 .draw-fx .envw {
@@ -2080,41 +1911,6 @@
   background: radial-gradient(#ffffffd8, #ffffff00 70%);
   pointer-events: none;
 }
-/* N10 knit */
-.draw-fx .knit {
-  position: relative;
-  border-radius: 6px;
-  box-shadow:
-    0 0 0 2px #d8bc8340,
-    0 10px 24px #0005;
-  background: repeating-linear-gradient(
-    0deg,
-    #ffffff08 0 2px,
-    transparent 2px 6px
-  );
-}
-.draw-fx .kneedle {
-  position: absolute;
-  left: -14px;
-  right: -14px;
-  top: 0;
-  height: 4px;
-  margin-top: -2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #9a9a9a, #f2f2f2, #9a9a9a);
-  box-shadow: 0 1px 3px #0008;
-  z-index: 2;
-  transition: opacity 0.2s;
-}
-.draw-fx .kyarn {
-  position: absolute;
-  bottom: 0;
-  border-radius: 50%;
-  background: repeating-linear-gradient(35deg, #f4ecd6 0 3px, #cdbd98 3px 6px);
-  box-shadow:
-    0 4px 8px #0006,
-    inset -3px -3px 6px #0003;
-}
 /* N11 puzzle */
 .draw-fx .pz {
   position: relative;
@@ -2475,7 +2271,6 @@
 }
 /* N16 hand in a glass jar */
 .draw-fx .jarw,
-.draw-fx .blw,
 .draw-fx .crw {
   position: relative;
 }
@@ -2573,7 +2368,6 @@
   display: block;
 }
 .draw-fx .jar-hold,
-.draw-fx .bl-hold,
 .draw-fx .cr-hold {
   position: absolute;
   left: 0;
@@ -2618,74 +2412,21 @@
   color: #163e33;
   text-shadow: none;
 }
-/* N17 balloon shooting */
-.draw-fx .bln {
+/* N17 balloon shooting: everything but the number is drawn in balloonRange.js */
+.draw-fx .br-stage {
   position: absolute;
-  filter: drop-shadow(0 0.15em 0.2em #0005);
+  inset: 0;
+  overflow: hidden;
 }
-.draw-fx .bln svg,
-.draw-fx .bl-gun svg,
-.draw-fx .bl-aim svg,
+.draw-fx .br-hold {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
 .draw-fx .ex-pencil svg {
   width: 100%;
   height: 100%;
   display: block;
   overflow: visible;
-}
-.draw-fx .bl-gun {
-  position: absolute;
-  width: 1.8em;
-  height: 5.4em;
-  transform-origin: 50% 85%;
-  filter: drop-shadow(0 0.15em 0.25em #0007);
-}
-.draw-fx .bl-aim {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 2em;
-  height: 2em;
-  filter: drop-shadow(0 0 0.15em #ffd76e);
-}
-.draw-fx .bl-cork {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0.4em;
-  height: 0.4em;
-  margin: -0.2em 0 0 -0.2em;
-  border-radius: 50%;
-  background: #e8dcbc;
-  box-shadow: 0 0 0.25em #fff8;
-}
-.draw-fx .bl-shred {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0.38em;
-  height: 0.24em;
-  margin: -0.12em 0 0 -0.19em;
-  border-radius: 0.06em;
-}
-.draw-fx .bl-flash {
-  position: absolute;
-  width: 2.8em;
-  height: 2.8em;
-  background: #ffe7a8;
-  clip-path: polygon(
-    50% 0,
-    60% 35%,
-    98% 20%,
-    66% 50%,
-    98% 80%,
-    60% 65%,
-    50% 100%,
-    40% 65%,
-    2% 80%,
-    34% 50%,
-    2% 20%,
-    40% 35%
-  );
 }
 /* N18 claw machine */
 .draw-fx .crw {

@@ -1,5 +1,6 @@
 import { sparkPortal } from "./sparkPortal.js";
-import { GIFT_WRAP, lantern, PL_SCENES, scatterBalloons } from "./sharedArt.js";
+import { balloonRange } from "./balloonRange.js";
+import { GIFT_WRAP, lantern, PL_SCENES } from "./sharedArt.js";
 /* Group draw show: 2–5 winners drawn together, with their own set of animations.
    Each scene is the group version of a single-number animation in engine.js, scaled
    to N numbers. Kept apart from engine.js so the two sets can change on their own.
@@ -643,68 +644,21 @@ def("stamp","ตรายางปั๊มหมายเลข","ตราย�
   });
 });
 
-/* Shooting gallery: a cluster of bright balloons; a toy pop gun aims at one at a time
-   and fires a cork, and each balloon it pops leaves a number behind. */
 // Bright party colours, none of them the wristband orange or yellow.
 const BL_BRIGHT=["#ff3d6e","#2f9bff","#22c55e","#a855f7","#ff6ec7","#06c3d8","#e8304a","#5b6cff","#14b88a","#f472d0","#38bdf8","#c026d3"];
-const GB_BALLOON=`<svg viewBox="0 0 60 110"><path d="M30 3C12 3 3 19 3 36c0 20 15 34 25 38l-3 6h10l-3-6c10-4 25-18 25-38C57 19 48 3 30 3Z" fill="var(--c)"/><path d="M44 11c12 12 14 34 2 50-6 6-12 10-16 12 14-13 20-37 14-62Z" fill="#000" opacity=".16"/><ellipse cx="19" cy="23" rx="6" ry="11" fill="#fff" opacity=".55" transform="rotate(-22 19 23)"/><circle cx="25" cy="40" r="2.2" fill="#fff" opacity=".45"/><path d="M30 80q-5 7 0 14t0 14" stroke="#f3ead2" stroke-width="1.4" fill="none"/></svg>`;
-const GB_GUN=`<svg viewBox="0 0 40 120"><rect x="14" y="6" width="12" height="60" rx="3" fill="#c9a24f"/><rect x="12" y="6" width="16" height="7" rx="2" fill="#f1d79a"/><rect x="13" y="38" width="14" height="4" fill="#8e6a2b"/><rect class="cork" x="15" y="0" width="10" height="8" rx="2.5" fill="#e8dcbc"/><path d="M7 62h26v22H7z" fill="#5b4128"/><path d="M33 70q8 0 8 11" stroke="#c9a24f" stroke-width="3" fill="none"/><path d="M10 82h20l5 36H5z" fill="#7a5530"/><path d="M10 82h20l1 6H9z" fill="#c9a24f"/></svg>`;
-const GB_CROSS=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#fff4d0" stroke-width="2.5"/><path d="M20 1v11M20 28v11M1 20h11M28 20h11" stroke="#fff4d0" stroke-width="2.5"/><circle cx="20" cy="20" r="2" fill="#fff4d0"/></svg>`;
-def("gallery","ยิงลูกโป่ง","ลูกโป่งสีสดใสลอยกระจายเต็มจอ ปืนจุกก๊อกเล็งแล้วยิงทีละลูก ลูกโป่งที่ถูกยิงแตกโพละ เศษยางกระจาย แล้วหมายเลขผู้ได้รับรางวัลเด้งออกมาแทนที่ทีละลูก","one","pop","confetti",async c=>{
-  const {D,texts,cols,rows}=c,BW=rows>1?3.6:4.1,BH=BW*110/60,GAP=BW*1.4;
-  // The whole stage is the sky: bigger number balloons in the middle, more balloons all round.
-  const TYs=rows>1?[BH*.345+.6,BH*.345+.6+BH*.98]:[4.2],Hem=TYs[TYs.length-1]+BH*.655+4.8,Wem=Math.max(cols*GAP+4,Hem*c.W*.98/(c.SH*.95));
-  const {wrap,u}=emWrap(c,"gbw",Wem,Hem,.98);
-  const pal=shuffle([...BL_BRIGHT]);
-  const tx=texts.map((_,i)=>{const {k,m}=c.spot(i);return Wem/2+(k-(m-1)/2)*GAP}),ty=texts.map((_,i)=>TYs[c.line(i)]);
-  const decoys=scatterBalloons({W:Wem,H:Hem,wMin:BW*.62,wMax:BW*.84,max:40,
-    avoid:[...tx.map((x,i)=>({x,y:ty[i],r:BW*.62})),{x:Wem/2,y:Hem-2.6,r:2.6}]}).map(d=>[d.x,d.cy,d.w/BW]);
-const mk=(x,cy,w,col,cls)=>{const h=w*110/60,e=c.el("div","gb-bal "+cls,wrap,GB_BALLOON);
-    e.style.cssText+=`left:${x-w/2}em;top:${cy-h*.345}em;width:${w}em;height:${h}em;--c:${col}`;return e};
-  const dec=decoys.map(([x,y,s],j)=>({e:mk(x,y,BW*s,pal[(texts.length+j)%pal.length],"far"),ph:rand(0,6)}));
-  const B=texts.map((t,i)=>{const col=pal[i%pal.length],e=mk(tx[i],ty[i],BW,col,"");
-    const hold=c.el("div","gb-hold",wrap);hold.style.left=tx[i]+"em";hold.style.top=ty[i]+"em";
-    const card=c.card(hold,c.cfit(u*GAP*.92),t);card.style.opacity=0;c.final(i,card);
-    return {e,col,card,x:tx[i],y:ty[i],ph:rand(0,6),popped:false}});
-  const bob=(o,t)=>Math.sin(t/380+o.ph)*.16;
-  const GX=Wem/2,GY=Hem-.1,GL=4.59;
-  const gun=c.el("div","gb-gun",wrap,GB_GUN),cork=gun.querySelector(".cork");
-  gun.style.left=GX-.9+"em";gun.style.top=GY-GL+"em";
-  const aim=c.el("div","gb-aim",wrap,GB_CROSS);
-  // Shots in a random order: each lands at its lock time, after the sight glides over.
-  const order=shuffle(texts.map((_,i)=>i)),locks=c.seq(.3,.86),FLY=Math.min(130,D*.045),GLIDE=Math.min(240,(locks[1]-locks[0]||400)*.55);
-  const hit={};order.forEach((i,k)=>hit[i]=locks[k]);
-  let fired=-1e9,now=0;
-  const pop=o=>{
-    o.popped=true;const y=o.y+bob(o,now);
-    o.e.animate([{transform:o.e.style.transform,opacity:1},{transform:o.e.style.transform+" scale(1.3)",opacity:0}],{duration:100,fill:"forwards"});
-    const fl=c.el("i","gb-flash",wrap);fl.style.left=o.x+"em";fl.style.top=y+"em";
-    fl.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-50%) scale(1.5) rotate(20deg)",opacity:0}],{duration:280,fill:"forwards"});
-    for(let k=0;k<14;k++){const s=c.el("i","gb-shred",wrap),a=rand(0,6.28),d=rand(1,2.4)*BW/2.6;s.style.background=o.col;
-      s.animate([{transform:`translate(${o.x}em,${y}em)`,opacity:1},{transform:`translate(${o.x+Math.cos(a)*d}em,${y+Math.sin(a)*d+.9}em) rotate(${rand(-300,300)}deg)`,opacity:0}],{duration:rand(420,640),easing:"cubic-bezier(.2,.7,.4,1)",fill:"forwards"})}
-    o.card.animate([{opacity:0,transform:"scale(.3)"},{opacity:1,transform:"scale(1.1)",offset:.6},{opacity:1,transform:"none"}],{duration:Math.max(240,D*.1),easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"});
-  };
-  order.forEach(i=>c.at(Math.max(0,hit[i]-FLY),()=>{
-    const o=B[i],th=Math.atan2(o.x-GX,GY-o.y),mx=GX+Math.sin(th)*GL,my=GY-Math.cos(th)*GL;
-    fired=now;cork.style.opacity=0;
-    const f=c.el("i","gb-cork",wrap);
-    f.animate([{transform:`translate(${mx}em,${my}em)`},{transform:`translate(${o.x}em,${o.y+bob(o,now)}em)`}],{duration:FLY,fill:"forwards"});
-    c.at(hit[i],()=>{f.remove();pop(o)});
-    c.at(hit[i]+90,()=>cork.style.opacity=1);
-  }));
-  aim.animate([{opacity:0},{opacity:1}],{duration:300,delay:D*.12,fill:"backwards"});
-  await c.loop(t=>{
-    if(t>D)return false;now=t;
-    [...dec,...B].forEach(o=>{if(!o.popped)o.e.style.transform=`translateY(${bob(o,t)}em) rotate(${Math.sin(t/520+o.ph)*3}deg)`});
-    // The sight rests low, then glides to each balloon in turn and steadies before the shot.
-    let ax=GX,ay=TYs[TYs.length-1]+3,px=ax,py=ay;
-    for(const i of order){const o=B[i],st=hit[i]-FLY-GLIDE,ox=o.x,oy=o.y+bob(o,t);
-      if(t<st)break;const q=easeInOut(clamp((t-st)/GLIDE,0,1));ax=px+(ox-px)*q;ay=py+(oy-py)*q;px=ox;py=oy;if(q<1)break}
-    aim.style.transform=`translate(${ax-1}em,${ay-1}em)`;
-    const done=order.every(i=>B[i].popped);aim.style.visibility=done?"hidden":"";
-    const th=Math.atan2(ax-GX,GY-ay),kick=Math.max(0,1-(t-fired)/140)*.35;
-    gun.style.transform=`rotate(${th*180/Math.PI}deg) translateY(${kick}em)`;
-  });
+
+/* Shooting range: printed balloons float over the whole stage; a candy-striped pop gun
+   picks off the ones that hold a number, in a random order (balloonRange.js). */
+def("gallery","ยิงลูกโป่ง","ลูกโป่งมันวาวพิมพ์ลายคริสต์มาสลอยขึ้นมาเต็มจอ ปืนจุกก๊อกลายลูกกวาดเล็งแล้วยิงทีละลูก ลูกโป่งที่ถูกยิงแตกโพละ เศษยางและกระดาษหิมะปลิวกระจาย แล้วหมายเลขผู้ได้รับรางวัลเด้งออกมาแทนที่ทีละลูก","one","pop","confetti",async c=>{
+  const {W,H,D,n,texts}=c,root=c.el("div","br-stage"),STEP=Math.min(.23,.82/n)*W,up=Math.random()<.5?0:1;
+  // Spread across the stage, one high, one low, never quite the same twice.
+  const X=texts.map((_,i)=>W/2+(i-(n-1)/2)*STEP+rand(-.012,.012)*W),Y=texts.map((_,i)=>H*((i+up)%2?rand(.55,.6):rand(.36,.41)));
+  const size=Math.min(c.cfit(STEP*(n>3?1.12:.98)),H*.2),order=shuffle(texts.map((_,i)=>i)),hits=c.seq(.3,.86),cards=[];
+  const range=balloonRange({root,W,H,D,targets:texts.map((_,i)=>({x:X[i],y:Y[i],r:H*(n>3?.115:.13),clear:size*(c.len*.31+.1)})),
+    plan:f=>order.map((i,k)=>({balloon:f.targets[i],hit:hits[k],onPop:()=>cards[i].animate([{opacity:0,transform:"scale(.3)"},{opacity:1,transform:"scale(1.12)",offset:.6},{opacity:1,transform:"none"}],{duration:Math.max(260,D*.11),easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"})}))});
+  texts.forEach((t,i)=>{const h=c.el("div","br-hold",root);h.style.left=X[i]+"px";h.style.top=Y[i]+"px";
+    const card=c.card(h,size,t);card.style.opacity=0;c.final(i,card);cards.push(card)});
+  await c.loop((t,dt)=>{if(t>D)return false;range.step(t,dt)});
 });
 
 /* Window cleaning: the numbers are painted on a grimy, fogged window pane. A cloth

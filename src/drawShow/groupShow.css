@@ -785,83 +785,15 @@
   rotate: -18deg;
   filter: drop-shadow(0 0.1em 0.15em #0007);
 }
-/* Shooting gallery: bright balloons and a toy pop gun */
-.group-fx .gbw {
-  position: relative;
-}
-.group-fx .gb-bal,
-.group-fx .gb-gun,
-.group-fx .gb-aim {
+/* balloon shooting: everything but the numbers is drawn in balloonRange.js */
+.group-fx .br-stage {
   position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
-.group-fx :is(.gb-bal, .gb-gun, .gb-aim) svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.group-fx .gb-bal {
-  filter: drop-shadow(0 0.15em 0.2em #0005);
-}
-.group-fx .gb-bal.far {
-  filter: brightness(0.86) drop-shadow(0 0.1em 0.15em #0004);
-}
-.group-fx .gb-hold {
+.group-fx .br-hold {
   position: absolute;
   transform: translate(-50%, -50%);
-}
-.group-fx .gb-gun {
-  width: 1.8em;
-  height: 5.4em;
-  transform-origin: 50% 85%;
-  filter: drop-shadow(0 0.15em 0.25em #0007);
-}
-.group-fx .gb-aim {
-  left: 0;
-  top: 0;
-  width: 2em;
-  height: 2em;
-  filter: drop-shadow(0 0 0.15em #fff);
-}
-.group-fx .gb-cork {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0.4em;
-  height: 0.4em;
-  margin: -0.2em 0 0 -0.2em;
-  border-radius: 50%;
-  background: #e8dcbc;
-  box-shadow: 0 0 0.25em #fff8;
-}
-.group-fx .gb-shred {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0.38em;
-  height: 0.24em;
-  margin: -0.12em 0 0 -0.19em;
-  border-radius: 0.06em;
-}
-.group-fx .gb-flash {
-  position: absolute;
-  width: 2.8em;
-  height: 2.8em;
-  background: #fff4d0;
-  clip-path: polygon(
-    50% 0,
-    60% 35%,
-    98% 20%,
-    66% 50%,
-    98% 80%,
-    60% 65%,
-    50% 100%,
-    40% 65%,
-    2% 80%,
-    34% 50%,
-    2% 20%,
-    40% 35%
-  );
 }
 /* N25 dart into a balloon, seen from behind the thrower */
 .group-fx .dzw,

@@ -550,6 +550,15 @@ function PoolCard({ color, state }: { color: Color; state: DrawState }) {
     </div>
   );
 }
+// The stage's still decoration. One constant, so React skips it when the stage redraws:
+// the rolling numbers change every 75 ms all through a draw.
+const STAGE_DECOR = (
+  <>
+    <StageNight />
+    <Snowfall contained />
+    <FestiveArt />
+  </>
+);
 function DrawDisplay({
   state,
   presentation = false,
@@ -681,9 +690,7 @@ function DrawDisplay({
         className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${groupDrawing ? "is-spinning" : ""} ${groupAnimating ? "is-animating" : ""} ${groupRow.length ? "has-result" : ""} ${sceneClass(state)}`}
       >
         <div className="display-grain" />
-        <StageNight />
-        <Snowfall contained />
-        <FestiveArt />
+        {STAGE_DECOR}
         <div ref={fxRef} className="draw-fx" aria-hidden="true" />
         <div ref={group.fxRef} className="group-fx" aria-hidden="true" />
         <canvas ref={canvasRef} className="draw-confetti" aria-hidden="true" />
@@ -751,9 +758,7 @@ function DrawDisplay({
       className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${drawing ? "is-spinning" : ""} ${animating ? "is-animating" : ""} ${result ? "has-result" : ""} ${sceneClass(state)}`}
     >
       <div className="display-grain" />
-      <StageNight />
-      <Snowfall contained />
-      <FestiveArt />
+      {STAGE_DECOR}
       <div ref={fxRef} className="draw-fx" aria-hidden="true" />
       <div ref={group.fxRef} className="group-fx" aria-hidden="true" />
       <canvas ref={canvasRef} className="draw-confetti" aria-hidden="true" />
