@@ -773,7 +773,8 @@ test("participant form is first and Presentation uses configured colors and live
         return pending && pending.revealAt - Date.parse(pending.award.drawnAt);
       }),
     )
-    .toBe(2125);
+    // Never sooner; a scene with a length of its own (ownDrawMs) runs on.
+    .toBeGreaterThanOrEqual(2125);
   // The first winner stands on the stage, so the ribbon has nothing earlier yet.
   await expect(history.getByText("ยังไม่มีรางวัลก่อนหน้า")).toBeVisible();
   await expect(previewHistory.getByRole("listitem")).toHaveCount(1);

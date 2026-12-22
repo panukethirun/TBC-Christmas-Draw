@@ -9,6 +9,7 @@ import {
   colorize,
   digitsRect,
   endingFor,
+  ownDrawMs,
   playDraw,
   stopCelebration,
   stopColor,
@@ -17,12 +18,30 @@ import {
   takeHandoff,
 } from "./engine";
 import type { NumberLook } from "./engine";
+import { carryFlames, dropRoom, holdRoom, roomHeld } from "./candleWax";
+import { lookUp } from "./fireworkCard";
+import { floatAway, lightNumber } from "./lanternLight";
+import { carryLetter, leaveVillage } from "./paperMail";
 import { carryRing, dropRing } from "./sparkCard";
+import { carrySpot, dropSpot, spotLit } from "./spotCard";
+import { leaveWood, shedSparks } from "./sparkTrace";
+import { leaveDesk, tearLabel } from "./stampPress";
 import { animationForAward } from "./sequence";
 import "./drawShow.css";
 
 // Each phase stays within 2 s: the draw animation, then the colour change, then the celebration.
 export const MAX_DRAW_MS = 2000;
+/** A single draw whose scene has a length of its own is revealed when that is over. */
+export function withOwnLength(s: DrawState): DrawState {
+  const { pending } = s;
+  if (!pending || pending.group || pending.animation === undefined) return s;
+  const longer = ownDrawMs(pending.animation) - s.drawDurationMs;
+  if (longer <= 0) return s;
+  return {
+    ...s,
+    pending: { ...pending, revealAt: pending.revealAt + longer },
+  };
+}
 // Shorter draw settings still get a readable animation; the screen reveals slightly later.
 const MIN_DRAW_MS = 1200;
 // Colour effects take 0.5–1.3 s; past this the band colour is shown without waiting.
@@ -93,8 +112,16 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     host?.replaceChildren();
     host?.classList.remove("fade-out");
     const card = cardRef.current;
-    card?.querySelectorAll(".cl, .cx").forEach((e) => e.remove());
-    if (card) dropRing(card);
+    card
+      ?.querySelectorAll(
+        ".cl, .cx, .kindle, .fw-burst, .spot-glint, .wax-flame, .wax-run, .spark-fire",
+      )
+      .forEach((e) => e.remove());
+    if (card) {
+      dropRing(card);
+      dropSpot(card);
+      dropRoom(card);
+    }
     card?.style.removeProperty("font-size");
     card?.style.removeProperty("border-radius");
     card?.style.removeProperty("transform-origin");
@@ -122,17 +149,17 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     const remainingMs = revealAt - Date.now();
     if (remainingMs < -MAX_DRAW_MS) return;
     active.current?.cancel();
-    const durationMs = Math.min(
-      MAX_DRAW_MS,
-      Math.max(MIN_DRAW_MS, remainingMs),
-    );
-    const startIn = Math.max(0, remainingMs - durationMs);
     // Admin picks the animation when the draw starts, so the preview and the
     // Presentation play the same one; an older save without it picks its own.
     const index =
       pending.animation !== undefined && pending.animation < ANIMATIONS.length
         ? pending.animation
         : animationForAward(award.id, ANIMATIONS.length);
+    const durationMs = Math.min(
+      ownDrawMs(index) || MAX_DRAW_MS,
+      Math.max(MIN_DRAW_MS, remainingMs),
+    );
+    const startIn = Math.max(0, remainingMs - durationMs);
     let cancelled = false;
     clearStage();
     setShow({
@@ -213,7 +240,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
       return;
     }
     // Width and height match separately, so digits spread across tiles, candles or
-    // stockings land on the bare number's digits rather than doubling beside them. A
+    // train cars land on the bare number's digits rather than doubling beside them. A
     // scene far from the number's shape scales evenly instead of being squashed.
     const sy = to.height / from.height;
     const fit = to.width / from.width / sy;
@@ -263,6 +290,213 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
         easing: "ease-in",
         fill: "forwards",
       });
+      return;
+    }
+
+    if (ending === "float" && number) {
+      // The lantern rises on and out of the picture. Its number stays behind with nothing
+      // round it, takes on a light of its own and drifts to the centre.
+      const { look, fade: inks } = handoff!;
+      applyLook(number, null);
+      lightNumber(
+        number,
+        look?.color ?? "#3c0e07",
+        look?.textShadow ?? "none",
+        ZOOM_MS,
+      );
+      for (const e of inks) (e as HTMLElement).style.visibility = "hidden";
+      floatAway(scene, ZOOM_MS);
+      card.animate(
+        [
+          {
+            transform: `translate(${-dx}px, ${-dy}px) scale(${1 / sx}, ${1 / sy})`,
+            easing: "cubic-bezier(.35,0,.3,1)",
+          },
+          {
+            transform: "translateY(-7%) scale(1.1)",
+            offset: 0.68,
+            easing: "ease-in-out",
+          },
+          { transform: "none" },
+        ],
+        { duration: ZOOM_MS },
+      );
+      return;
+    }
+
+    if (ending === "lookup") {
+      // The camera looks up from the village: the roofs sink away, the last sparks drop off
+      // the figures, and the number comes on to the centre on its own.
+      for (const e of handoff!.fade)
+        (e as HTMLElement).style.visibility = "hidden";
+      lookUp(scene, ZOOM_MS);
+      card.animate(
+        [
+          {
+            transform: `translate(${-dx}px, ${-dy}px) scale(${1 / sx}, ${1 / sy})`,
+            easing: "cubic-bezier(.35,0,.3,1)",
+          },
+          { transform: "translateY(-5%) scale(1.1)", ...ease },
+          { transform: "none" },
+        ],
+        { duration: ZOOM_MS },
+      );
+      return;
+    }
+
+    if (ending === "follow" && number && handoff!.fade[0]) {
+      // The card leaves its stand and comes to the centre with the stage lights on it. The
+      // scene stays, dark behind it: its lamps go on to colour the card (spotCard.js).
+      const { look, fade: held } = handoff!;
+      const paper = held[0].getBoundingClientRect();
+      const x = from.left + from.width / 2;
+      const y = from.top + from.height / 2;
+      applyLook(
+        number,
+        look && { color: look.color, textShadow: look.textShadow },
+      );
+      carrySpot(
+        scene,
+        card,
+        number,
+        {
+          left: to.left + to.width / 2 - cb.left + (paper.left - x) * sx,
+          top: to.top + to.height / 2 - cb.top + (paper.top - y) * sy,
+          width: paper.width * sx,
+          height: paper.height * sy,
+          r: parseFloat(getComputedStyle(held[0]).borderRadius) * sy,
+        },
+        ZOOM_MS,
+      );
+      card.animate(
+        [
+          {
+            transform: `translate(${-dx}px, ${-dy}px) scale(${1 / sx}, ${1 / sy})`,
+            easing: "cubic-bezier(.45,0,.2,1)",
+          },
+          {
+            transform: "translateY(-4%) scale(1.07)",
+            offset: 0.7,
+            easing: "ease-in-out",
+          },
+          { transform: "none" },
+        ],
+        { duration: ZOOM_MS },
+      );
+      return;
+    }
+
+    if (ending === "tear" && number && handoff!.fade[0]) {
+      // The label the number is printed on is torn off its sheet and comes to the centre.
+      // The colour step stamps over it (stampPress.js).
+      const { look, fade: print } = handoff!;
+      applyLook(number, look && { color: look.color, textShadow: "none" });
+      tearLabel(card, number, print[0]);
+      leaveDesk(scene, ZOOM_MS);
+      card.animate(
+        [
+          {
+            transform: `translate(${-dx}px, ${-dy}px) scale(${1 / sx}, ${1 / sy}) rotate(0deg)`,
+            easing: "cubic-bezier(.5,0,.3,1)",
+          },
+          {
+            transform: `translate(${-dx * 0.86}px, ${-dy - to.height * 0.12}px) scale(${1.08 / sx}, ${1.08 / sy}) rotate(-4deg)`,
+            offset: 0.24,
+            easing: "cubic-bezier(.45,0,.2,1)",
+          },
+          {
+            transform: "translate(0px, -4%) scale(1.08, 1.08) rotate(1.4deg)",
+            offset: 0.74,
+            easing: "ease-in-out",
+          },
+          { transform: "translate(0px, 0px) scale(1, 1) rotate(0deg)" },
+        ],
+        { duration: ZOOM_MS },
+      );
+      return;
+    }
+
+    const letter = handoff!.fade[0]?.closest(".pv-letter");
+    if (ending === "glide" && number && letter) {
+      // The open letter swoops to the centre with the number on it and takes the shape of
+      // the card, while the village sinks away (paperMail.js).
+      const { look } = handoff!;
+      const paper = letter.getBoundingClientRect();
+      const x = from.left + from.width / 2;
+      const y = from.top + from.height / 2;
+      applyLook(
+        number,
+        look && { color: look.color, textShadow: look.textShadow },
+      );
+      carryLetter(
+        card,
+        number,
+        letter,
+        {
+          left: to.left + to.width / 2 - cb.left + (paper.left - x) * sy,
+          top: to.top + to.height / 2 - cb.top + (paper.top - y) * sy,
+          width: paper.width * sy,
+          height: paper.height * sy,
+        },
+        ZOOM_MS,
+      );
+      leaveVillage(scene, ZOOM_MS);
+      card.animate(
+        [
+          {
+            transform: `translate(${-dx}px, ${-dy}px) scale(${1 / sy})`,
+            easing: "cubic-bezier(.4,0,.4,1)",
+          },
+          {
+            transform: "translateY(5%) scale(1.04) rotate(-1.6deg)",
+            offset: 0.45,
+            easing: "ease-in-out",
+          },
+          {
+            transform: "translateY(-3%) scale(1.06) rotate(.8deg)",
+            offset: 0.74,
+            easing: "ease-in-out",
+          },
+          { transform: "none" },
+        ],
+        { duration: ZOOM_MS },
+      );
+      return;
+    }
+
+    if (ending === "flame" && number) {
+      // The figures leave the wax one by one, each with its flame burning over it. The
+      // chapel stays, dark behind them, until the wax has formed the card (candleWax.js).
+      card.style.transformOrigin = "";
+      applyLook(number, null);
+      carryFlames(
+        card,
+        number,
+        handoff!.fade,
+        scene.getBoundingClientRect(),
+        ZOOM_MS,
+      );
+      const room = scene.querySelector(".cn-stage");
+      if (room) holdRoom(card, room, ZOOM_MS);
+      return;
+    }
+
+    if (ending === "shed" && number) {
+      // The number comes away from the light it was written in, still glowing, and drops
+      // sparks on its way; the wood behind it goes dark (sparkTrace.js).
+      shedSparks(card, number, ZOOM_MS);
+      leaveWood(scene, ZOOM_MS);
+      card.animate(
+        [
+          {
+            transform: `translate(${-dx}px, ${-dy}px) scale(${1 / sx}, ${1 / sy})`,
+            easing: "cubic-bezier(.4,0,.2,1)",
+          },
+          { transform: `scale(${PEAK})`, ...ease },
+          { transform: "none" },
+        ],
+        { duration: ZOOM_MS },
+      );
       return;
     }
 
@@ -328,7 +562,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
       { duration: ZOOM_MS },
     );
     // The scene blurs as the camera moves, so where its digits are spaced differently
-    // from the bare number (tiles, candles, stockings) they melt away rather than doubling.
+    // from the bare number (tiles, candles, train cars) they melt away rather than doubling.
     // Through glass or a doorway it also brightens, as if passing through.
     const through = ending === "through";
     scene.animate(
@@ -351,6 +585,9 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     if (phase !== "reveal" || !id) return;
     const host = fxRef.current;
     const clear = window.setTimeout(() => {
+      // The stage lights or the chapel stay for the colour step and clear themselves.
+      const card = cardRef.current;
+      if (card && (spotLit(card) || roomHeld(card))) return;
       if (host) host.innerHTML = "";
     }, ZOOM_MS + 50);
     const next = window.setTimeout(

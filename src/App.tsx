@@ -100,7 +100,7 @@ import type {
   StandbyStyle,
 } from "./domain";
 import { transact, useDrawState } from "./store";
-import { useDrawShow } from "./drawShow/useDrawShow";
+import { useDrawShow, withOwnLength } from "./drawShow/useDrawShow";
 import { ANIMATIONS, supportsDrawShow } from "./drawShow/engine";
 import { animationForAward } from "./drawShow/sequence";
 import { groupAnimationFor, useGroupShow } from "./drawShow/useGroupShow";
@@ -113,7 +113,7 @@ function withAnimation(s: DrawState): DrawState {
   const animation = s.pending.group
     ? groupAnimationFor(id)
     : animationForAward(id, ANIMATIONS.length);
-  return { ...s, pending: { ...s.pending, animation } };
+  return withOwnLength({ ...s, pending: { ...s.pending, animation } });
 }
 
 type Page = "draw" | "participants" | "history";

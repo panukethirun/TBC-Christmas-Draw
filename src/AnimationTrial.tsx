@@ -4,7 +4,7 @@ import { beginDraw, finishDraw, MAX_GROUP_SIZE } from "./domain";
 import type { DrawState } from "./domain";
 import { ANIMATIONS } from "./drawShow/engine";
 import { GROUP_ANIMATIONS } from "./drawShow/groupEngine";
-import { MAX_DRAW_MS } from "./drawShow/useDrawShow";
+import { MAX_DRAW_MS, withOwnLength } from "./drawShow/useDrawShow";
 
 /* Trying out a draw animation: the Admin preview plays the one picked from the list
    with made-up winners. The trial lives in this window only. It is never saved, so the
@@ -49,12 +49,12 @@ export function useAnimationTrial(state: DrawState) {
       index,
       size,
       name: animationsFor(size)[index].name,
-      state: {
+      state: withOwnLength({
         ...drawn,
         // Earlier trials count as rounds, so the group colour effects take turns.
         awards: last?.state.awards ?? [],
         pending: { ...drawn.pending!, animation: index },
-      },
+      }),
     }));
   };
   const close = () => {

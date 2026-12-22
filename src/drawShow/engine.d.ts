@@ -4,7 +4,20 @@ export interface DrawAnimationInfo {
 }
 export const ANIMATIONS: readonly DrawAnimationInfo[];
 export function colorEffectFor(id: string): string;
-export type DrawEnding = "push" | "through" | "lift" | "carry";
+export type DrawEnding =
+  | "push"
+  | "through"
+  | "lift"
+  | "carry"
+  | "float"
+  | "follow"
+  | "flame"
+  | "glide"
+  | "lookup"
+  | "tear"
+  | "shed";
+/** How long a scene runs whatever the draw setting; 0 when it follows the setting. */
+export function ownDrawMs(index: number): number;
 export function endingFor(id: string): DrawEnding;
 export function celebrationFor(id: string): string;
 export function supportsDrawShow(): boolean;

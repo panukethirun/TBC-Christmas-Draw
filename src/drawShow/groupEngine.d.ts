@@ -11,14 +11,15 @@ export interface GroupColorPlan {
   kind: string;
   together: boolean;
 }
-/** index: the scene; one that brings its own colour effect (the grill's smoke) keeps it. */
+/** index: the scene; one that brings its own colour effect (the grill's hot bars) keeps it. */
 export function groupColorPlanFor(round: number, index: number): GroupColorPlan;
 export function groupCelebrationFor(index: number): string;
 export function supportsGroupShow(): boolean;
 /** Where a number ended in the scene, and the look it carries into the result row. */
 export interface GroupFinal {
   e: HTMLElement;
-  look: { bg?: string; color?: string; box?: boolean };
+  /** lit: the number leaves its lantern and glows, with nothing behind it. */
+  look: { bg?: string; color?: string; box?: boolean; lit?: boolean };
 }
 export function playGroupDraw(
   host: HTMLElement,

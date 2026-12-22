@@ -49,6 +49,45 @@ export function snowflake(g, x, y, s) {
   g.restore();
 }
 
+// A sprig of fir: needles off a stem, darker below.
+export function fir(g, x, y, len, a) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(a);
+  for (const [c, dy, w] of [
+    ["#0e3527", 0.05, 0.085],
+    ["#285e47", 0, 0.06],
+    ["#5f9278", -0.03, 0.026],
+  ]) {
+    g.strokeStyle = c;
+    g.lineWidth = len * w;
+    g.lineCap = "round";
+    g.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const u = (i / 9) * len,
+        s = len * 0.36 * (1 - (i / 9) * 0.6);
+      for (const m of [-1, 1]) {
+        g.moveTo(u, dy * len);
+        g.lineTo(u + s * 0.8, m * s + dy * len);
+      }
+    }
+    g.moveTo(0, dy * len);
+    g.lineTo(len * 1.08, dy * len);
+    g.stroke();
+  }
+  g.restore();
+}
+export function berry(g, x, y, r) {
+  const q = g.createRadialGradient(x - r * 0.35, y - r * 0.4, 0, x, y, r);
+  q.addColorStop(0, "#e6b3ac");
+  q.addColorStop(0.35, "#a53a41");
+  q.addColorStop(1, "#4f161c");
+  g.fillStyle = q;
+  g.beginPath();
+  g.arc(x, y, r, 0, TAU);
+  g.fill();
+}
+
 export function paintGlow(r, rgb, k) {
   const s = sheet(r * 2, r * 2, k),
     q = s.g.createRadialGradient(r, r, 0, r, r, r);
@@ -98,7 +137,9 @@ export function stage(root, W, H) {
           }
         }
         home();
-        g.clearRect(0, 0, W, H);
+        // Past the edges too: the last row of pixels is only partly inside W x H, and what
+        // was drawn there would stay as a line.
+        g.clearRect(0, 0, W + 4, H + 4);
       },
     };
   };

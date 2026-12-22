@@ -2,7 +2,7 @@
 // between the draw and the colour: it comes along with the number to the result card and
 // burns round it. For the colour step it closes on the number to a point of light, opens
 // again onto the band colour, and stretches to become the edge of the card.
-import { sparkStreaks } from "./sparkPortal.js";
+import { fireGlow, ringFire } from "./sparkPortal.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -15,7 +15,7 @@ const OPEN = 680; // opening, and stretching to the card's edge
 const BURN = 520; // the card's edge burning out
 const HAND = 260; // how long after the edge is reached the card may take over
 const N = 128; // points along the outline
-const GLOW = 14; // steps in the glow round the ring
+const AIR = 1.8; // room on the canvas for the sparks, in ring radii
 const SPARK = 0.05; // the ring's size as a point of light
 
 const rings = new WeakMap();
@@ -69,7 +69,7 @@ function makeRing(
     h,
     Math.min(parseFloat(cs.borderRadius) || 0, h / 2),
   ).map(([x, y]) => [x, y + h / 2 - cy]);
-  const half = Math.max(from, rx, w / 2) * 1.32,
+  const half = Math.max(from, rx, w / 2) * AIR,
     dpr = Math.min(devicePixelRatio || 1, 2);
   const dark = document.createElement("i");
   dark.className = "ring-dark";
@@ -80,10 +80,10 @@ function makeRing(
   cv.style.cssText = `left:${cx - half}px;top:${cy - half}px;width:${2 * half}px;height:${2 * half}px`;
   card.append(dark, cv);
   const g = cv.getContext("2d"),
-    sparks = sparkStreaks(),
+    fire = ringFire(),
+    glow = fireGlow(),
     born = performance.now();
-  let acc = 0,
-    last = born,
+  let last = born,
     open = null; // the colour step, once it has begun
 
   // The outline at one moment: an ellipse (ax, ay) turned k (0–1) of the way to the card.
@@ -92,26 +92,16 @@ function makeRing(
       const a = (i / N) * Math.PI * 2;
       return [lerp(Math.cos(a) * ax, bx, k), lerp(Math.sin(a) * ay, by, k)];
     });
-  const throwSpark = (pts, R, I, pace, tint) => {
-    const f = Math.random() * N,
-      i = f | 0,
+  /** The point f turns round an outline, with its tangent and outward normal. */
+  const along = (pts) => (f) => {
+    const i = Math.min(N - 1, (f * N) | 0),
+      k = f * N - i,
       [x0, y0] = pts[i],
       [x1, y1] = pts[(i + 1) % N],
       len = Math.hypot(x1 - x0, y1 - y0) || 1,
       tx = (x1 - x0) / len,
       ty = (y1 - y0) / len;
-    sparks.emit({
-      x: lerp(x0, x1, f - i),
-      y: lerp(y0, y1, f - i),
-      tx,
-      ty,
-      ox: ty,
-      oy: -tx,
-      R,
-      I,
-      pace,
-      tint,
-    });
+    return { x: lerp(x0, x1, k), y: lerp(y0, y1, k), tx, ty, ox: ty, oy: -tx };
   };
 
   // Where the ring is at time now: its outline, heat and how hard it throws sparks.
@@ -166,23 +156,15 @@ function makeRing(
     const o = at(now),
       pts = outline(o.ax, o.ay, o.k),
       R = Math.max(lerp(Math.max(o.ax, o.ay), em, o.k), em * 0.35);
-    if (o.I > 0) {
-      acc +=
-        dt *
-        2.2 *
-        density *
-        o.rate *
-        clamp(Math.max(o.ax, o.ay) / rx, 0.3, 1.2);
-      for (; acc > 1; acc--)
-        throwSpark(
-          pts,
-          R,
-          o.I,
-          o.pace,
-          o.opened && Math.random() < 0.45 ? open.tint : null,
-        );
-    }
-    if (!draw) return sparks.step(null, dt);
+    if (o.I > 0)
+      fire.burn(along(pts), dt, {
+        S: R,
+        I: o.I,
+        rate: density * o.rate * clamp(Math.max(o.ax, o.ay) / rx, 0.3, 1.2),
+        speed: o.pace,
+        tint: o.opened ? open.tint : null,
+      });
+    if (!draw) return fire.step(null, dt);
     if (open) {
       if (o.opened && !open.locked)
         open.layer.style.clipPath = `polygon(${pts
@@ -191,8 +173,7 @@ function makeRing(
       if (o.opened && !open.lit) {
         // The point of light bursts as the ring opens again.
         open.lit = true;
-        for (let i = 0; i < 46 * density; i++)
-          throwSpark(pts, em * 1.5, 1, 1.5, i % 2 ? open.tint : null);
+        fire.burst(along(pts), 160 * density, em * 1.3, 1.4, open.tint);
         card.animate(
           [
             { transform: "scale(.94)" },
@@ -206,8 +187,7 @@ function makeRing(
         // The ring has become the card's edge: a last shower of sparks from all round it.
         open.locked = true;
         open.layer.style.clipPath = "none";
-        for (let i = 0; i < 90 * density; i++)
-          throwSpark(pts, em * 1.15, 1, 1.1, i % 2 ? open.tint : null);
+        fire.burst(along(pts), 320 * density, em * 1.05, 1.1, open.tint);
       }
     }
     dark.style.opacity = o.dark;
@@ -220,17 +200,10 @@ function makeRing(
       pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
       g.closePath();
       g.lineJoin = "round";
-      // The glow either side of the ring, in steps too fine to see, then its warm body
-      // and its white-hot core.
-      const stroke = (width, color, a) => {
-        g.lineWidth = R * width;
-        g.strokeStyle = `rgba(${color},${a * o.I})`;
-        g.stroke();
-      };
-      for (let i = 0; i < GLOW; i++)
-        stroke(0.58 * (1 - i / GLOW) ** 1.3 + 0.05, "255,140,45", 0.027);
-      stroke(0.05, "255,170,70", 0.35);
-      stroke(0.016, "255,240,200", 0.75);
+      // The rim under the sparks; they and their glow do the rest.
+      g.lineWidth = Math.max(1, R * 0.01);
+      g.strokeStyle = `rgba(255,190,100,${0.55 * o.I})`;
+      g.stroke();
       if (open && flash(now) > 0) {
         // The flash where the ring closed.
         const f = flash(now),
@@ -243,8 +216,9 @@ function makeRing(
         g.fillRect(-r, -r, 2 * r, 2 * r);
       }
     }
-    sparks.step(g, dt);
-    return o.burnt && !sparks.size;
+    fire.step(g, dt);
+    glow.apply(g, R);
+    return o.burnt && !fire.size;
   };
   // How bright the flash is: 1 as the ring closes, 0 before it and once it has died.
   const flash = (now) => {

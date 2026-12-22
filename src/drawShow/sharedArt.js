@@ -1,20 +1,5 @@
 // Art drawn the same way by a single-number scene (engine.js) and its group twin
-// (groupEngine.js): the Yi Peng lantern and the polaroid photo scenes.
-
-// A Yi Peng lantern (khom loi): a tall paper balloon, domed on top, on a bamboo hoop
-// with a fuel cake hung from crossed wires, lit from inside and brightest low down.
-let lanId = 0;
-export const lantern = () => {
-  const id = "lan" + ++lanId;
-  return `<svg viewBox="0 0 100 140"><defs><radialGradient id="${id}p" cx=".5" cy=".86" r=".95"><stop offset="0" stop-color="#fffbe9"/><stop offset=".3" stop-color="#ffe7a6"/><stop offset=".62" stop-color="#ffbd5e"/><stop offset="1" stop-color="#e07a2c"/></radialGradient><linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#b3541a" stop-opacity=".45"/><stop offset=".22" stop-color="#b3541a" stop-opacity="0"/><stop offset=".78" stop-color="#b3541a" stop-opacity="0"/><stop offset="1" stop-color="#b3541a" stop-opacity=".45"/></linearGradient></defs>
-<path d="M50 3C78 3 95 16 95 38c0 22-6 52-13 78H18C11 90 5 60 5 38 5 16 22 3 50 3Z" fill="url(#${id}p)"/>
-<path d="M50 3C78 3 95 16 95 38c0 22-6 52-13 78H18C11 90 5 60 5 38 5 16 22 3 50 3Z" fill="url(#${id}s)"/>
-<g fill="none" stroke="#c46a26" stroke-opacity=".28" stroke-width=".9"><path d="M50 3V116"/><path d="M50 3C34 6 27 30 30 116M50 3C66 6 73 30 70 116"/><path d="M50 3C20 8 12 40 16 102M50 3C80 8 88 40 84 102"/></g>
-<path d="M30 5c-10 4-16 12-17 22" stroke="#fffbe9" stroke-opacity=".55" stroke-width="2" fill="none" stroke-linecap="round"/>
-<ellipse cx="50" cy="116" rx="32" ry="4.2" fill="none" stroke="#7a4a22" stroke-width="2.4"/>
-<path d="M18.5 116 50 126 81.5 116M50 113v13" fill="none" stroke="#5a3a1c" stroke-width=".9"/>
-<g class="lan-fire"><ellipse cx="50" cy="128" rx="9" ry="7" fill="#ffb347" opacity=".45"/><rect x="45" y="125" width="10" height="5" rx="1.5" fill="#8a4a1e"/><path d="M50 117c3 4 5 6 4 9-1 2-7 2-8 0-1-3 1-5 4-9Z" fill="#ffe7a8"/><path d="M50 120c1.6 2.2 2.4 3.4 2 5-.6 1-3.4 1-4 0-.4-1.6.4-2.8 2-5Z" fill="#fffbe9"/></g></svg>`;
-};
+// (groupEngine.js): the polaroid photo scenes.
 
 // What each print shows behind its number: six Christmas scenes, shuffled each draw so
 // no two photos in a round share one. Kept dark in the middle for the number, with no

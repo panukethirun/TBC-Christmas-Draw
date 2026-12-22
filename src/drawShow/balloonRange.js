@@ -1,6 +1,6 @@
 // The balloon shooting range, shared by the single and the group draw (its balloons also
-// hang in dartBooth.js): glossy printed
-// balloons float up over the whole stage and a candy-striped pop gun fires corks at them.
+// float in dartSky.js): glossy printed
+// balloons float up over the whole stage and a long wooden rifle fires corks at them.
 // Every balloon, the gun and the soft lights are painted once into small pictures; a frame
 // only moves those pictures, so it stays smooth on a slow machine.
 
@@ -264,167 +264,194 @@ export function burstBits(
   }
 }
 
-/** The pop gun seen from behind, barrel up, its pivot at the foot of the picture. */
+/**
+ * The cork rifle seen from the side, muzzle up, its butt at the foot of the picture. The
+ * barrel lies on x = 0, the trigger is to the right of it and the scope to the left.
+ */
 function paintGun(L, k) {
-  const s = sheet(L * 0.8, L * 1.12, k),
-    { g } = s,
-    X = (v) => v * L;
-  s.ox = L * 0.4;
-  s.oy = L * 1.06;
+  const s = sheet(L * 0.44, L * 1.08, k),
+    { g } = s;
+  s.ox = L * 0.2;
+  s.oy = L * 1.03;
   g.translate(s.ox, s.oy);
-  const tube = (y0, w0, y1, w1, fill) => {
-    g.beginPath();
-    g.moveTo(-X(w0), -X(y0));
-    g.lineTo(-X(w1), -X(y1));
-    g.quadraticCurveTo(0, -X(y1 + w1 * 0.3), X(w1), -X(y1));
-    g.lineTo(X(w0), -X(y0));
-    g.quadraticCurveTo(0, -X(y0 - w0 * 0.3), -X(w0), -X(y0));
-    if (fill) {
-      g.fillStyle = fill;
-      g.fill();
-    }
-  };
-  const across = (w, ...stops) => {
-    const q = g.createLinearGradient(-X(w), 0, X(w), 0);
+  // From here on: x across the rifle, y along it, butt to muzzle.
+  g.scale(L, -L);
+  g.lineJoin = g.lineCap = "round";
+  const EDGE = "rgba(10,14,20,.7)";
+  const across = (a, b, ...stops) => {
+    const q = g.createLinearGradient(a, 0, b, 0);
     stops.forEach(([o, c]) => q.addColorStop(o, c));
     return q;
   };
-  const round = (w) =>
+  const steel = (a, b) =>
     across(
-      w,
-      [0, "rgba(20,6,10,.62)"],
-      [0.2, "rgba(20,6,10,.12)"],
-      [0.34, "rgba(255,255,255,.55)"],
-      [0.46, "rgba(255,255,255,0)"],
-      [0.72, "rgba(20,6,10,.12)"],
-      [1, "rgba(20,6,10,.72)"],
+      a,
+      b,
+      [0, "#5b6675"],
+      [0.28, "#d3dbe5"],
+      [0.5, "#8793a3"],
+      [1, "#333c49"],
     );
-  const silver = (w) =>
+  const black = (a, b) =>
     across(
-      w,
-      [0, "#5d6a80"],
-      [0.3, "#ffffff"],
-      [0.52, "#b9c4d6"],
-      [0.8, "#7f8ca3"],
-      [1, "#465166"],
+      a,
+      b,
+      [0, "#3a4350"],
+      [0.3, "#8d99a8"],
+      [0.55, "#3c4552"],
+      [1, "#171c24"],
     );
-  // Stock.
-  tube(
-    -0.06,
-    0.2,
-    0.3,
-    0.125,
+  const shape = (fill, draw, edge = 0.006) => {
+    g.beginPath();
+    draw();
+    g.closePath();
+    g.strokeStyle = EDGE;
+    g.lineWidth = edge;
+    g.stroke();
+    g.fillStyle = fill;
+    g.fill();
+  };
+  // A round part from y0 to y1, its middle at x, w0 and w1 its half-widths.
+  const tube = (x, y0, w0, y1, w1, paint) => {
+    const w = Math.max(w0, w1);
+    shape(paint(x - w, x + w), () => {
+      g.moveTo(x - w0, y0);
+      g.lineTo(x - w1, y1);
+      g.lineTo(x + w1, y1);
+      g.lineTo(x + w0, y0);
+    });
+  };
+
+  // Trigger and its guard, behind the stock.
+  for (const [c, w] of [
+    [EDGE, 0.017],
+    ["#98a4b3", 0.009],
+  ]) {
+    g.strokeStyle = c;
+    g.lineWidth = w;
+    g.beginPath();
+    g.moveTo(0.045, 0.445);
+    g.bezierCurveTo(0.112, 0.445, 0.118, 0.4, 0.108, 0.345);
+    g.quadraticCurveTo(0.1, 0.318, 0.06, 0.322);
+    g.moveTo(0.045, 0.395);
+    g.quadraticCurveTo(0.07, 0.392, 0.086, 0.372);
+    g.stroke();
+  }
+
+  // Barrel and front sight.
+  shape("#2b333f", () => {
+    g.moveTo(-0.018, 0.9);
+    g.lineTo(-0.047, 0.925);
+    g.lineTo(-0.047, 0.938);
+    g.lineTo(-0.018, 0.938);
+  });
+  tube(0, 0.45, 0.024, 0.95, 0.02, steel);
+  tube(0, 0.915, 0.027, 0.965, 0.027, black);
+
+  // Walnut stock: butt, grip and fore-end in one piece.
+  const stock = () => {
+    g.moveTo(-0.014, 0);
+    g.bezierCurveTo(-0.012, 0.1, -0.002, 0.2, 0.014, 0.265);
+    g.quadraticCurveTo(0.012, 0.31, -0.016, 0.335);
+    g.lineTo(0.006, 0.5);
+    g.lineTo(0.008, 0.715);
+    g.quadraticCurveTo(0.05, 0.735, 0.052, 0.69);
+    g.quadraticCurveTo(0.064, 0.55, 0.058, 0.43);
+    g.lineTo(0.056, 0.345);
+    g.bezierCurveTo(0.066, 0.315, 0.108, 0.3, 0.122, 0.262);
+    g.quadraticCurveTo(0.122, 0.232, 0.092, 0.232);
+    g.bezierCurveTo(0.088, 0.17, 0.13, 0.09, 0.168, 0.004);
+    g.quadraticCurveTo(0.075, -0.012, -0.014, 0);
+  };
+  shape(
     across(
+      -0.02,
       0.17,
-      [0, "#2c130b"],
-      [0.3, "#9a5a35"],
-      [0.5, "#74401f"],
-      [1, "#2a120a"],
+      [0, "#c08a5c"],
+      [0.18, "#a56a3e"],
+      [0.5, "#7f4a28"],
+      [1, "#472312"],
     ),
+    stock,
   );
   g.save();
-  tube(-0.06, 0.2, 0.3, 0.125);
+  g.beginPath();
+  stock();
   g.clip();
-  g.strokeStyle = "rgba(38,14,6,.4)";
-  g.lineWidth = X(0.006);
-  for (let i = -5; i <= 5; i++) {
+  // Grain, then the rubber plate at the shoulder.
+  g.lineWidth = 0.003;
+  for (let i = 0; i < 9; i++) {
+    g.strokeStyle = i & 1 ? "rgba(52,22,8,.35)" : "rgba(236,186,136,.2)";
     g.beginPath();
-    g.moveTo(X(i * 0.04), X(0.08));
+    g.moveTo(-0.01 + i * 0.022, 0);
     g.bezierCurveTo(
-      X(i * 0.036 + 0.02),
-      -X(0.08),
-      X(i * 0.026 - 0.015),
-      -X(0.2),
-      X(i * 0.024),
-      -X(0.34),
+      i * 0.015,
+      0.12,
+      0.014 + i * 0.009,
+      0.2,
+      0.014 + i * 0.009,
+      0.3,
+    );
+    g.bezierCurveTo(
+      0.01 + i * 0.006,
+      0.42,
+      0.014 + i * 0.005,
+      0.6,
+      0.012 + i * 0.005,
+      0.74,
     );
     g.stroke();
   }
-  g.restore();
-  // Barrel: red and white candy stripes wound round it.
-  g.save();
-  tube(0.29, 0.1, 0.94, 0.062);
-  g.clip();
-  g.fillStyle = "#fff8f4";
-  g.fillRect(-X(0.2), -X(1), X(0.4), X(0.8));
-  g.fillStyle = "#d8213b";
-  for (let i = 0; i < 9; i++) {
-    const y = 0.2 + i * 0.1;
-    g.beginPath();
-    g.moveTo(-X(0.13), -X(y));
-    g.quadraticCurveTo(0, -X(y + 0.012), X(0.13), -X(y + 0.085));
-    g.lineTo(X(0.13), -X(y + 0.135));
-    g.quadraticCurveTo(0, -X(y + 0.062), -X(0.13), -X(y + 0.05));
-    g.fill();
-  }
-  g.fillStyle = round(0.09);
-  g.fillRect(-X(0.2), -X(1), X(0.4), X(0.8));
-  g.restore();
-  // Silver bands, the sight's bead and the muzzle.
-  tube(0.27, 0.112, 0.325, 0.108, silver(0.11));
-  tube(0.6, 0.086, 0.625, 0.085, silver(0.086));
-  tube(0.9, 0.074, 0.955, 0.072, silver(0.074));
-  g.fillStyle = "#1c2233";
+  g.fillStyle = "#e9dcc6";
+  g.fillRect(-0.05, 0.026, 0.3, 0.006);
+  g.fillStyle = "#232931";
+  g.fillRect(-0.05, -0.05, 0.3, 0.076);
+  // Crossed cuts where the hand holds the fore-end.
   g.beginPath();
-  g.ellipse(0, -X(0.965), X(0.056), X(0.016), 0, 0, TAU);
-  g.fill();
-  // A red bow with holly on the breech.
-  const bow = (m) => {
-    g.save();
-    g.translate(0, -X(0.28));
-    g.scale(m, 1);
-    const q = g.createLinearGradient(0, -X(0.07), 0, X(0.08));
-    q.addColorStop(0, "#ff5468");
-    q.addColorStop(1, "#9c0f26");
-    g.fillStyle = q;
-    g.beginPath();
-    g.moveTo(0, 0);
-    g.bezierCurveTo(X(0.06), -X(0.11), X(0.2), -X(0.12), X(0.2), -X(0.02));
-    g.bezierCurveTo(X(0.2), X(0.06), X(0.07), X(0.05), 0, 0);
-    g.fill();
-    g.beginPath();
-    g.moveTo(0, 0);
-    g.quadraticCurveTo(X(0.09), X(0.07), X(0.13), X(0.19));
-    g.lineTo(X(0.085), X(0.165));
-    g.lineTo(X(0.05), X(0.2));
-    g.quadraticCurveTo(X(0.04), X(0.08), 0, 0);
-    g.fill();
-    g.fillStyle = "rgba(90,4,20,.55)";
-    g.beginPath();
-    g.ellipse(X(0.115), -X(0.03), X(0.05), X(0.022), -0.25, 0, TAU);
-    g.fill();
-    g.fillStyle = "#1f8a55";
-    g.beginPath();
-    g.moveTo(X(0.01), -X(0.03));
-    g.quadraticCurveTo(X(0.05), -X(0.05), X(0.06), -X(0.1));
-    g.quadraticCurveTo(X(0.09), -X(0.09), X(0.12), -X(0.13));
-    g.quadraticCurveTo(X(0.11), -X(0.04), X(0.01), -X(0.03));
-    g.fill();
-    g.restore();
-  };
-  bow(1);
-  bow(-1);
-  for (const [x, y, r] of [
-    [-0.022, 0.285, 0.024],
-    [0.024, 0.29, 0.024],
-    [0, 0.322, 0.024],
-  ]) {
-    const q = g.createRadialGradient(
-      X(x - 0.008),
-      -X(y + 0.009),
-      0,
-      X(x),
-      -X(y),
-      X(r),
-    );
-    q.addColorStop(0, "#ffc3cb");
-    q.addColorStop(0.35, "#ee2f49");
-    q.addColorStop(1, "#8b0b20");
-    g.fillStyle = q;
-    g.beginPath();
-    g.arc(X(x), -X(y), X(r), 0, TAU);
-    g.fill();
+  g.rect(0.022, 0.53, 0.05, 0.13);
+  g.clip();
+  g.strokeStyle = "rgba(40,16,6,.55)";
+  g.lineWidth = 0.0028;
+  g.beginPath();
+  for (let y = 0.45; y < 0.7; y += 0.014) {
+    g.moveTo(0.02, y);
+    g.lineTo(0.08, y + 0.06);
+    g.moveTo(0.02, y + 0.06);
+    g.lineTo(0.08, y);
   }
+  g.stroke();
+  g.restore();
+
+  // Receiver, its port and the bolt.
+  tube(0, 0.335, 0.026, 0.505, 0.028, steel);
+  g.fillStyle = "#1b212a";
+  g.fillRect(-0.008, 0.415, 0.018, 0.062);
+  g.strokeStyle = EDGE;
+  g.lineWidth = 0.02;
+  g.beginPath();
+  g.moveTo(0.004, 0.375);
+  g.lineTo(0.046, 0.352);
+  g.stroke();
+  g.strokeStyle = "#c3ccd8";
+  g.lineWidth = 0.011;
+  g.stroke();
+  const knob = g.createRadialGradient(0.043, 0.357, 0, 0.048, 0.35, 0.017);
+  knob.addColorStop(0, "#ffffff");
+  knob.addColorStop(0.45, "#a4afbd");
+  knob.addColorStop(1, "#3b4552");
+  shape(knob, () => g.arc(0.048, 0.35, 0.016, 0, TAU));
+
+  // Scope: two mounts, the tube, its turret, the eyepiece and the front bell.
+  const M = -0.07;
+  for (const y of [0.375, 0.475]) {
+    shape("#2b333f", () => g.rect(M + 0.005, y - 0.011, 0.05, 0.022));
+  }
+  shape("#566170", () => g.rect(M - 0.036, 0.413, 0.03, 0.026));
+  tube(M, 0.31, 0.015, 0.57, 0.015, black);
+  tube(M, 0.268, 0.024, 0.325, 0.02, black);
+  tube(M, 0.545, 0.016, 0.585, 0.028, black);
+  tube(M, 0.585, 0.028, 0.632, 0.028, black);
+  tube(M, 0.632, 0.024, 0.638, 0.024, () => "#9fd6e6");
   return s;
 }
 
@@ -579,17 +606,23 @@ export function balloonRange({ root, W, H, D, targets, plan, others = 26 }) {
   });
 
   // The gun, its cork, and where they point.
-  const GL = H * 0.34,
+  const GL = H * 0.46,
     gun = paintGun(GL, k),
     PX = W / 2,
-    PY = H * 1.03,
-    CR = GL * 0.052,
+    PY = H * 1.01,
+    CR = GL * 0.026,
     cork = paintCork(CR, k);
   const field = { balloons: rest, targets: front };
   const shots = plan(field).map((s) => ({ ...s, state: 0 })),
     gap = shots.length > 1 ? shots[1].hit - shots[0].hit : D * 0.3,
     FLY = clamp(D * 0.05, 60, 130),
     GLIDE = clamp(gap * 0.55, 110, 300);
+  // The side the rifle leans to, so that its trigger hangs below the barrel: 1 right, -1
+  // left. A shot straight up keeps the side it has.
+  const lean = (o, now) =>
+    Math.abs(o.balloon.x - PX) < W * 0.02 ? now : Math.sign(o.balloon.x - PX);
+  let side = shots.length ? lean(shots[0], 1) : 1,
+    roll = side;
 
   const { add, step: fly } = flying(g, H);
   let fired = -1e9,
@@ -654,7 +687,9 @@ export function balloonRange({ root, W, H, D, targets, plan, others = 26 }) {
       ax += (tx - ax) * q;
       ay += (ty - ay) * q;
       lock = o.state < 2 ? q : 0;
+      side = lean(o, side);
     }
+    roll += (side - roll) * (1 - Math.exp(-dt / 45));
     const th = clamp(Math.atan2(ax - PX, PY - ay), -1.25, 1.25),
       kick = Math.max(0, 1 - (t - fired) / 170) ** 2 * GL * 0.13,
       ux = Math.sin(th),
@@ -760,6 +795,8 @@ export function balloonRange({ root, W, H, D, targets, plan, others = 26 }) {
     g.translate(PX, PY + (1 - up) * GL);
     g.rotate(th);
     g.translate(0, kick);
+    // Rolled over to the other side on its way there, never edge-on.
+    g.scale((roll < 0 ? -1 : 1) * Math.max(0.35, Math.abs(roll)), 1);
     if (t - fired > 90) put(g, cork, 0, -GL * 0.985);
     put(g, gun, 0, 0);
     g.restore();
