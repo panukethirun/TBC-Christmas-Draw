@@ -1,5 +1,5 @@
 // Art drawn the same way by a single-number scene (engine.js) and its group twin
-// (groupEngine.js): the gift wraps, the Yi Peng lantern and the polaroid photo scenes.
+// (groupEngine.js): the Yi Peng lantern and the polaroid photo scenes.
 
 // A Yi Peng lantern (khom loi): a tall paper balloon, domed on top, on a bamboo hoop
 // with a fuel cake hung from crossed wires, lit from inside and brightest low down.
@@ -40,28 +40,4 @@ export const PL_SCENES = [
   `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="pls5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0f2a"/><stop offset="1" stop-color="#2a2350"/></linearGradient><radialGradient id="pls5g"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" fill="url(#pls5)"/>${plSnow(22, 5, 0, 60).replace(/r="[\d.]+"/g, 'r=".5"')}<circle cx="74" cy="16" r="14" fill="url(#pls5g)"/><path d="M74 2 L75.6 14.4 L88 16 L75.6 17.6 L74 30 L72.4 17.6 L60 16 L72.4 14.4Z" fill="#fff"/><path d="M74 16 L44 84" stroke="#dfe8ff" stroke-width="5" opacity=".08"/><path d="M0 100 V88 Q30 82 60 86 T100 84 V100Z" fill="#141029"/><path d="M14 90 V74 L30 62 L46 74 V90Z" fill="#1d1638"/><path d="M10 76 L30 59 L50 76" stroke="#2c2350" stroke-width="3" fill="none"/><rect x="25" y="78" width="10" height="12" fill="#e8dcff" opacity=".35"/></svg>`,
   // A snowman among pines
   `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="pls6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173a5e"/><stop offset="1" stop-color="#3f6f96"/></linearGradient></defs><rect width="100" height="100" fill="url(#pls6)"/>${plSnow(24, 17, 0, 75)}<g fill="#0f3a2c"><path d="M2 84 L10 58 L18 84Z"/><path d="M90 86 L97 62 L104 86Z"/><path d="M14 86 L20 68 L26 86Z"/></g><path d="M0 84 Q40 76 100 82 V100 H0Z" fill="#eef4fa"/><g transform="translate(72 0)"><circle cx="8" cy="84" r="10" fill="#fff"/><circle cx="8" cy="68" r="7" fill="#fff"/><circle cx="8" cy="57" r="5" fill="#fff"/><rect x="3" y="49" width="10" height="2" fill="#1b1f2a"/><rect x="5" y="42" width="6" height="8" fill="#1b1f2a"/><path d="M3 62 Q8 65 13 62 L14 66 L10 66 L9 72 L7 72 L7 66 L2 65Z" fill="#c8323a"/><circle cx="6.3" cy="56" r=".7" fill="#1b1f2a"/><circle cx="9.7" cy="56" r=".7" fill="#1b1f2a"/><path d="M8 57.5 l4 1-4 .8Z" fill="#e8304a"/><circle cx="8" cy="68" r=".7" fill="#1b1f2a"/><circle cx="8" cy="72" r=".7" fill="#1b1f2a"/><path d="M1 66 L-8 58M15 66 L22 58" stroke="#5a3a22" stroke-width="1.2"/></g></svg>`,
-];
-
-// Five plain wrapping papers, one colour per box, all with the same gold ribbon.
-export const GIFT_WRAP = [
-  [
-    "linear-gradient(90deg,#7a1f22,#a8322e 40%,#7a1f22)",
-    "linear-gradient(#b8443c,#7a1f22)",
-  ],
-  [
-    "linear-gradient(90deg,#1f5a44,#2f7a5c 40%,#1f5a44)",
-    "linear-gradient(#3a7d60,#1f5a44)",
-  ],
-  [
-    "linear-gradient(90deg,#1d3557,#2f5689 40%,#1d3557)",
-    "linear-gradient(#3c67a0,#1d3557)",
-  ],
-  [
-    "linear-gradient(90deg,#4a2450,#6e3a76 40%,#4a2450)",
-    "linear-gradient(#7d4787,#4a2450)",
-  ],
-  [
-    "linear-gradient(90deg,#5e4326,#8a6a3e 40%,#5e4326)",
-    "linear-gradient(#9a7a4a,#6a4e2c)",
-  ],
 ];

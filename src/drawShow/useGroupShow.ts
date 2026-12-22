@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   awardBand,
   bandPalette,
@@ -137,9 +138,9 @@ export function useGroupShow(state: DrawState) {
           })
         : [];
       if (cancelled) return;
-      set("reveal");
-      await painted();
-      if (cancelled) return;
+      // Shown and handed over in one frame: painted first, the row would stand for a
+      // moment over the same numbers in the scene.
+      flushSync(() => set("reveal"));
       const cards = [
         ...(rowRef.current?.querySelectorAll<HTMLElement>(".group-card") ?? []),
       ];

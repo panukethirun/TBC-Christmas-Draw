@@ -1,6 +1,7 @@
 import { sparkPortal } from "./sparkPortal.js";
 import { balloonRange } from "./balloonRange.js";
-import { GIFT_WRAP, lantern, PL_SCENES } from "./sharedArt.js";
+import { giftPile, giftWraps } from "./giftPile.js";
+import { lantern, PL_SCENES } from "./sharedArt.js";
 /* Group draw show: 2–5 winners drawn together, with their own set of animations.
    Each scene is the group version of a single-number animation in engine.js, scaled
    to N numbers. Kept apart from engine.js so the two sets can change on their own.
@@ -192,31 +193,15 @@ def("stockings","ถุงเท้าบนเตาผิง","ถุงเท
 });
 
 /* ===== G4. Pile of presents (from gift) ===== */
-def("gifts","กองของขวัญ","กล่องของขวัญหล่นลงมาเรียงกันทีละกล่อง สั่นแรงขึ้นเรื่อยๆ แล้วฝาเด้งออกทีละกล่อง หมายเลขลอยขึ้นจากในกล่อง","one","burst","streamers",async c=>{
-  const {W,H,SH,D,n,texts}=c;
-  const S=Math.min(W*.86/(c.cols*1.12),SH*(c.rows>1?.31:.5)),R=c.rowEls("gift-row",S*.05);
-  R.forEach(r=>{r.style.gap=S*.12+"px";r.style.marginTop=S*.55+"px"});
-  const fall=Math.min(700,D*.28),locks=c.seq(.45,.82);
-  const G=texts.map((t,i)=>{
-    const g=c.el("div","gift",R[c.line(i)]);g.style.setProperty("--s",S+"px");g.style.fontSize=S/17+"px";
-    const rays=c.el("div","gift-rays",g);
-    const card=c.card(g,c.cfit(S*.95),t);card.classList.add("gift-card");card.style.opacity=0;
-    const body=c.el("div","gift-body",g),[bx,lx]=GIFT_WRAP[i%GIFT_WRAP.length];
-    c.el("div","gift-box",body,'<i class="rib"></i>').style.background=bx;
-    const lid=c.el("div","gift-lid",body,'<i class="rib"></i><div class="bow"><b></b><b></b></div>');lid.style.background=lx;
-    const delay=i*D*.05;
-    g.animate([{transform:`translateY(${-H}px)`},{transform:"translateY(0)",offset:.65},{transform:"translateY(-7%)",offset:.82},{transform:"none"}],{duration:fall,delay,easing:"ease-in",fill:"backwards"});
-    c.final(i,card);
-    return {rays,card,body,lid,open:false,ph:rand(0,6),start:delay+fall,lock:locks[i]};
-  });
-  G.forEach(o=>c.at(o.lock,()=>{o.open=true;o.body.style.transform="";
-    o.lid.animate([{transform:"none",opacity:1},{transform:`translate(-35%,${-S*1.4}px) rotate(-38deg)`,opacity:0}],{duration:520,easing:"cubic-bezier(.2,.8,.4,1)",fill:"forwards"});
-    o.card.animate([{opacity:0,transform:"translateY(10%) scale(.3)"},{opacity:1,transform:`translateY(${-S*.66}px) scale(1.05)`,offset:.75},{opacity:1,transform:`translateY(${-S*.62}px) scale(1)`}],{duration:320,easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"});
-    o.rays.animate([{opacity:.6},{opacity:1,transform:"scale(1.3)"}],{duration:320,fill:"forwards"})}));
-  await c.loop(t=>{if(t>D)return false;
-    G.forEach(o=>{if(o.open||t<o.start)return;const p=clamp((t-o.start)/(o.lock-o.start),0,1);
-      const amp=1.5+p*p*11,r=Math.sin(t/(70-40*p)+o.ph)*amp,hop=Math.max(0,Math.sin(t/(110-60*p)+o.ph))*p*S*.07;
-      o.body.style.transform=`translateY(${-hop}px) rotate(${r}deg)`;o.rays.style.opacity=p*.6;o.rays.style.transform=`rotate(${t/30}deg)`})});
+def("gifts","กองของขวัญ","กล่องของขวัญคนละสีผูกโบว์ผ้าซาตินหล่นลงบนพื้นหิมะ สั่นแรงขึ้นเรื่อยๆ จนมีแสงลอดใต้ฝา แล้วฝากระเด็นออกทีละกล่องแบบสุ่มลำดับ หมายเลขลอยขึ้นจากในกล่องพร้อมกระดาษหิมะ","one","burst","streamers",async c=>{
+  const {W,H,D,n,texts,rows}=c,s=Math.min(H*(rows>1?.285:.44),W*(rows>1?.2:.26)),wraps=giftWraps(n),locks=c.seq(.44,.82);
+  const STEP=W*(rows>1?.27:.3),size=Math.min(c.cfit(STEP*.86),H*(rows>1?.17:.24)),order=shuffle(texts.map((_,i)=>i));
+  // Two rows of the same length stand staggered, so the back one shows between the front.
+  const shift=rows>1&&n%2===0?STEP*.25:0;
+  const pile=giftPile({root:c.el("div","gp-stage"),W,H,D,boxes:texts.map((t,i)=>{const {k,m}=c.spot(i),l=c.line(i);
+    return {x:W/2+(k-(m-1)/2)*STEP+(l?shift:-shift),y:H*(rows>1?(l?.955:.53):.89),s,wrap:wraps[i],open:locks[order[i]],rise:s*.64+size*.5,
+      card:el=>{const card=c.card(el,size,t);c.final(i,card);return card}}})});
+  await c.loop((t,dt)=>{if(t>D)return false;pile.step(t,dt)});
 });
 
 /* ===== G5. Candles of hope (from candles) ===== */

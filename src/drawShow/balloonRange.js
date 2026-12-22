@@ -3,19 +3,22 @@
 // Every balloon, the gun and the soft lights are painted once into small pictures; a frame
 // only moves those pictures, so it stays smooth on a slow machine.
 
-const TAU = Math.PI * 2;
-const rnd = (a, b) => a + Math.random() * (b - a);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const easeOut = (q) => 1 - (1 - q) ** 3;
-const easeInOut = (q) => (q < 0.5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2);
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const mixUp = (a) => {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd(0, i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
+import {
+  clamp,
+  easeInOut,
+  easeOut,
+  flying,
+  mixUp,
+  paintGlow,
+  pick,
+  put,
+  rgba,
+  rnd,
+  sheet,
+  snowflake,
+  stage,
+  TAU,
+} from "./paintKit.js";
 
 // Light, body and shade of each rubber. No orange, yellow or gold: those are wristbands.
 const PAINTS = [
@@ -31,19 +34,6 @@ const PAINTS = [
 ];
 const PRINTS = ["plain", "snow", "candy", "dots", "plain", "snow"];
 
-function sheet(w, h, k) {
-  const cv = document.createElement("canvas");
-  cv.width = Math.ceil(w * k);
-  cv.height = Math.ceil(h * k);
-  const g = cv.getContext("2d");
-  g.setTransform(k, 0, 0, k, 0, 0);
-  return { cv, g, w, h };
-}
-const rgba = (hex, a) => {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
-};
-
 function outline(g, r) {
   g.beginPath();
   g.moveTo(0, -1.15 * r);
@@ -53,26 +43,6 @@ function outline(g, r) {
   g.bezierCurveTo(-0.42 * r, 0.98 * r, -r, 0.52 * r, -r, -0.14 * r);
   g.bezierCurveTo(-r, -0.72 * r, -0.62 * r, -1.15 * r, 0, -1.15 * r);
   g.closePath();
-}
-
-function snowflake(g, x, y, s) {
-  g.save();
-  g.translate(x, y);
-  g.lineWidth = s * 0.13;
-  for (let i = 0; i < 6; i++) {
-    g.rotate(TAU / 6);
-    g.beginPath();
-    g.moveTo(0, 0);
-    g.lineTo(0, -s);
-    g.moveTo(-s * 0.27, -s * 0.88);
-    g.lineTo(0, -s * 0.6);
-    g.lineTo(s * 0.27, -s * 0.88);
-    g.moveTo(-s * 0.2, -s * 0.52);
-    g.lineTo(0, -s * 0.32);
-    g.lineTo(s * 0.2, -s * 0.52);
-    g.stroke();
-  }
-  g.restore();
 }
 
 // The print follows the round body: narrower and closer together toward the edges.
@@ -426,18 +396,6 @@ function paintCork(r, k) {
   return s;
 }
 
-function paintGlow(r, rgb, k) {
-  const s = sheet(r * 2, r * 2, k),
-    q = s.g.createRadialGradient(r, r, 0, r, r, r);
-  s.ox = s.oy = r;
-  q.addColorStop(0, `rgba(${rgb},1)`);
-  q.addColorStop(0.4, `rgba(${rgb},.42)`);
-  q.addColorStop(1, `rgba(${rgb},0)`);
-  s.g.fillStyle = q;
-  s.g.fillRect(0, 0, r * 2, r * 2);
-  return s;
-}
-
 /**
  * Set the range up in `root`.
  * targets: balloons that hold a number, { x, y, r, clear } (clear: half-width of the room
@@ -446,17 +404,10 @@ function paintGlow(r, rgb, k) {
  * Returns { balloons, step(t, dt) }; the caller runs step once a frame.
  */
 export function balloonRange({ root, W, H, D, targets, plan, others = 26 }) {
-  const k = Math.min(devicePixelRatio || 1, Math.max(1, 1920 / W)),
-    layer = (w = W, h = H, x = 0, y = 0) => {
-      const s = sheet(w, h, k);
-      s.cv.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
-      root.append(s.cv);
-      return s;
-    },
-    put = (g, s, x, y) => g.drawImage(s.cv, x - s.ox, y - s.oy, s.w, s.h);
+  const { k, still, live } = stage(root, W, H);
 
   // Far away: small balloons out of focus and soft lights, painted once and drifting up.
-  const far = layer();
+  const far = still();
   for (let i = 0; i < 16; i++) {
     const r = H * rnd(0.02, 0.06);
     far.g.globalAlpha = rnd(0.05, 0.13);
@@ -541,12 +492,8 @@ export function balloonRange({ root, W, H, D, targets, plan, others = 26 }) {
   rest.sort((a, b) => a.z - b.z);
   const all = [...rest, ...front];
 
-  const main = layer(),
+  const main = live(),
     { g } = main;
-  // The scale it is drawn at: lowered once if the first frames show a slow machine.
-  let K = k,
-    seen = 0,
-    spent = 0;
   // Two big balloons close to the viewer, out of focus at the lower corners.
   [-1, 1].forEach((m, i) => {
     const r = H * rnd(0.17, 0.2),
@@ -578,17 +525,14 @@ export function balloonRange({ root, W, H, D, targets, plan, others = 26 }) {
     PX = W / 2,
     PY = H * 1.03,
     CR = GL * 0.052,
-    cork = paintCork(CR, k),
-    puff = paintGlow(H * 0.05, "240,248,255", 1),
-    flash = paintGlow(H * 0.2, "255,255,255", 1);
+    cork = paintCork(CR, k);
   const field = { balloons: rest, targets: front };
   const shots = plan(field).map((s) => ({ ...s, state: 0 })),
     gap = shots.length > 1 ? shots[1].hit - shots[0].hit : D * 0.3,
     FLY = clamp(D * 0.05, 60, 130),
     GLIDE = clamp(gap * 0.55, 110, 300);
 
-  let bits = [];
-  const add = (o) => bits.push({ age: 0, ...o });
+  const { add, step: fly } = flying(g, H);
   let fired = -1e9,
     now = 0;
 
@@ -672,76 +616,10 @@ export function balloonRange({ root, W, H, D, targets, plan, others = 26 }) {
     }
   }
 
-  const BITS = {
-    flash(q, f) {
-      g.globalAlpha = 1 - f;
-      const s = q.r * (1.5 + 1.7 * f);
-      g.drawImage(flash.cv, q.x - s, q.y - s, s * 2, s * 2);
-    },
-    ring(q, f) {
-      g.globalAlpha = (1 - f) * 0.8;
-      g.strokeStyle = q.c;
-      g.lineWidth = q.r * 0.05 * (1 - f) + 0.5;
-      g.beginPath();
-      g.arc(q.x, q.y, q.r * (0.9 + 1.5 * easeOut(f)), 0, TAU);
-      g.stroke();
-    },
-    rag(q, f) {
-      g.globalAlpha = f > 0.6 ? (1 - f) / 0.4 : 1;
-      const turn = Math.cos((q.age / 1000) * q.sp + q.a),
-        s = q.s;
-      g.translate(q.x, q.y);
-      g.rotate(q.a + (q.age / 1000) * q.va);
-      g.scale(1, 0.25 + 0.75 * Math.abs(turn));
-      g.fillStyle = turn > 0 ? q.c : q.c3;
-      g.beginPath();
-      g.moveTo(-s, 0.25 * s);
-      g.bezierCurveTo(-0.7 * s, -0.95 * s, 0.6 * s, -s, s, 0.1 * s);
-      g.bezierCurveTo(0.6 * s, -0.2 * s, 0.25 * s, 0.5 * s, -0.1 * s, 0.2 * s);
-      g.bezierCurveTo(-0.4 * s, -0.05 * s, -0.7 * s, 0.1 * s, -s, 0.25 * s);
-      g.fill();
-      g.strokeStyle = q.c2;
-      g.lineWidth = s * 0.09;
-      g.beginPath();
-      g.moveTo(-0.75 * s, -0.2 * s);
-      g.quadraticCurveTo(-0.1 * s, -0.95 * s, 0.7 * s, -0.28 * s);
-      g.stroke();
-    },
-    paper(q, f) {
-      g.globalAlpha = f > 0.7 ? (1 - f) / 0.3 : 1;
-      g.fillStyle = q.c;
-      g.translate(q.x, q.y);
-      g.rotate(q.a + (q.age / 1000) * q.va);
-      g.scale(1, Math.cos((q.age / 1000) * q.sp + q.a));
-      g.fillRect(-q.s, -q.s * 0.6, q.s * 2, q.s * 1.2);
-    },
-    flake(q, f) {
-      g.globalAlpha = f > 0.7 ? (1 - f) / 0.3 : 1;
-      g.strokeStyle = "#ffffff";
-      g.translate(q.x, q.y);
-      g.rotate((q.age / 1000) * q.va * 0.4);
-      snowflake(g, 0, 0, q.s * 1.9);
-    },
-    puff(q, f) {
-      g.globalAlpha = (1 - f) * 0.5;
-      const s = q.s * (0.5 + 1.4 * easeOut(f));
-      g.drawImage(puff.cv, q.x - s, q.y - s, s * 2, s * 2);
-    },
-  };
-
   field.step = (t, dt) => {
     const s = dt / 1000;
     now = t;
-    if (seen < 12 && t > 60) {
-      spent += dt;
-      if (++seen === 12 && spent > 12 * 24) {
-        K = k * 0.62;
-        main.cv.width = Math.ceil(W * K);
-        main.cv.height = Math.ceil(H * K);
-      }
-    }
-    g.setTransform(K, 0, 0, K, 0, 0);
-    g.clearRect(0, 0, W, H);
+    main.begin(t, dt);
 
     // Where the sight is: up from the gun, then from balloon to balloon, still before a shot.
     let ax = PX,
@@ -830,23 +708,11 @@ export function balloonRange({ root, W, H, D, targets, plan, others = 26 }) {
       g.translate(x, y);
       g.rotate(tilt);
       put(g, o.spr, 0, 0);
-      g.setTransform(K, 0, 0, K, 0, 0);
+      main.home();
     }
 
     // What the pops throw out.
-    bits = bits.filter((q) => (q.age += dt) < q.life);
-    for (const q of bits) {
-      if (q.vx !== undefined) {
-        const e = Math.exp(-(q.drag ?? 3.4) * s);
-        q.vx *= e;
-        q.vy = q.vy * e + (q.fall ?? H * 0.95) * s;
-        q.x += q.vx * s;
-        q.y += q.vy * s;
-      }
-      g.save();
-      BITS[q.k](q, q.age / q.life);
-      g.restore();
-    }
+    fly(dt);
 
     // The cork in the air, smaller as it goes away.
     for (const o of shots) {

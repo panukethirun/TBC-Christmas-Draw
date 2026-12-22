@@ -265,102 +265,18 @@
     inset 0 0 0 0.02em #d8bc83;
 }
 
-/* gift (from gift) */
-.group-fx .gift {
-  position: relative;
-  width: var(--s);
-  height: var(--s);
-}
-.group-fx .gift-rays {
-  position: absolute;
-  left: 50%;
-  top: 40%;
-  width: 260%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: repeating-conic-gradient(
-    #ffe7a733 0 8deg,
-    transparent 8deg 22deg
-  );
-  border-radius: 50%;
-  mask: radial-gradient(closest-side, #000 30%, transparent);
-  opacity: 0;
-}
-.group-fx .gift-body {
+/* gifts: the presents are painted in giftPile.js */
+.group-fx .gp-stage {
   position: absolute;
   inset: 0;
-  transform-origin: 50% 100%;
+  overflow: hidden;
 }
-.group-fx .gift-box {
+.group-fx .gp-num {
   position: absolute;
-  left: 9%;
-  right: 9%;
-  bottom: 0;
-  height: 60%;
-  background: linear-gradient(90deg, #5e4326, #8a6a3e 40%, #5e4326);
-  border-radius: 6px;
-  z-index: 2;
-  box-shadow: 0 18px 40px #0007;
-}
-.group-fx .gift-lid {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 28%;
-  height: 15%;
-  background: linear-gradient(#9a7a4a, #6a4e2c);
-  border-radius: 6px;
-  z-index: 3;
-  box-shadow: 0 6px 10px #0005;
-}
-.group-fx .rib {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 14%;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, #b89048, #f1d79a, #b89048);
-}
-.group-fx .bow {
-  position: absolute;
-  left: 50%;
-  bottom: 92%;
-  width: 56%;
-  height: 62%;
-  transform: translateX(-50%);
-}
-.group-fx .bow b {
-  position: absolute;
-  bottom: 0;
-  width: 50%;
-  height: 100%;
-  border: 0.6em solid #e2c17a;
-  border-radius: 50% 50% 50% 50%/60% 60% 40% 40%;
-}
-.group-fx .bow b:first-child {
   left: 0;
-  transform: rotate(-28deg);
-  transform-origin: 100% 100%;
-}
-.group-fx .bow b:last-child {
-  right: 0;
-  transform: rotate(28deg);
-  transform-origin: 0 100%;
-}
-.group-fx .gift-card {
-  position: absolute;
-  left: 50%;
-  top: 62%;
-  z-index: 1;
+  top: 0;
   translate: -50% -50%;
 }
-.group-fx .gift-row {
-  display: flex;
-  align-items: flex-end;
-}
-/* group: each box has its own wrapping paper (GIFT_WRAP in groupEngine.js) */
-
 /* candles (from candles) */
 .group-fx .dimmer {
   position: absolute;

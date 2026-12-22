@@ -1,7 +1,8 @@
 // @ts-nocheck -- ported verbatim from mockups/draw-animations.html; typed through engine.d.ts.
 import { sparkPortal } from "./sparkPortal.js";
 import { balloonRange } from "./balloonRange.js";
-import { GIFT_WRAP, lantern, PL_SCENES } from "./sharedArt.js";
+import { giftPile, giftWraps } from "./giftPile.js";
+import { lantern, PL_SCENES } from "./sharedArt.js";
 /* Presentation draw animations: the draw animations, the zoom of the bare number, the card forming in the band colour and
    the celebration. Rules: no casino imagery, number first then colour, each phase <= 2 s. */
 let fx = null;
@@ -229,83 +230,36 @@ def(
 def(
   "gift",
   "กล่องของขวัญ",
-  "กล่องตกลงมา สั่นแรงขึ้นเรื่อยๆ ฝาเด้งออก แล้วตัวเลขลอยขึ้นจากกล่อง",
+  "กล่องของขวัญผูกโบว์ผ้าซาตินหล่นลงบนพื้นหิมะ สั่นแรงขึ้นเรื่อยๆ จนมีแสงลอดใต้ฝา แล้วฝาก็กระเด็นออก กระดาษหิมะพุ่งขึ้นมา หมายเลขผู้ได้รับรางวัลลอยขึ้นจากในกล่อง",
   async (c) => {
-    const S = Math.min(c.W * 0.3, c.SH * 0.5),
-      wrap = c.center();
-    const g = c.el("div", "gift", wrap);
-    g.style.setProperty("--s", S + "px");
-    g.style.marginTop = S * 0.4 + "px";
-    const rays = c.el("div", "gift-rays", g);
-    const card = c.card(g, c.fit(c.W * 0.5) * 0.8);
-    card.classList.add("gift-card");
-    card.style.opacity = 0;
-    const body = c.el("div", "gift-body", g);
-    // One of the group scene's five plain wrapping papers, picked at random.
-    const [bx, lx] = GIFT_WRAP[ri(0, GIFT_WRAP.length - 1)];
-    c.el("div", "gift-box", body, '<i class="rib"></i>').style.background = bx;
-    const lid = c.el(
-      "div",
-      "gift-lid",
-      body,
-      '<i class="rib"></i><div class="bow"><b></b><b></b></div>',
-    );
-    lid.style.background = lx;
-    g.animate(
-      [
-        { transform: `translateY(${-c.H}px)` },
-        { transform: "translateY(0)", offset: 0.65 },
-        { transform: "translateY(-7%)", offset: 0.82 },
-        { transform: "none" },
-      ],
-      { duration: Math.min(900, c.D * 0.15), easing: "ease-in" },
-    );
-    await c.wait(Math.min(900, c.D * 0.15));
-    const T = c.D * 0.62;
-    await c.loop((t) => {
-      const p = t / T;
-      if (p >= 1) {
-        body.style.transform = "";
-        return false;
-      }
-      const amp = 1.5 + p * p * 11,
-        r = Math.sin(t / (70 - 40 * p)) * amp,
-        hop = Math.max(0, Math.sin(t / (110 - 60 * p))) * p * S * 0.07;
-      body.style.transform = `translateY(${-hop}px) rotate(${r}deg)`;
-      rays.style.opacity = p * 0.8;
-      rays.style.transform = `rotate(${t / 30}deg)`;
-    });
-    lid.animate(
-      [
-        { transform: "none", opacity: 1 },
+    const { W, H, D } = c,
+      s = Math.min(W * 0.34, H * 0.5),
+      size = Math.min(c.fit(W * 0.46), H * 0.3);
+    const pile = giftPile({
+      root: c.el("div", "gp-stage"),
+      W,
+      H,
+      D,
+      boxes: [
         {
-          transform: `translate(-35%,${-S * 1.6}px) rotate(-38deg)`,
-          opacity: 0,
+          x: W / 2,
+          y: H * 0.9,
+          s,
+          wrap: giftWraps(1)[0],
+          open: D * 0.56,
+          rise: s * 0.66 + size * 0.5,
+          card: (el) => {
+            const card = c.card(el, size);
+            c.final(card);
+            return card;
+          },
         },
       ],
-      { duration: 700, easing: "cubic-bezier(.2,.8,.4,1)", fill: "forwards" },
-    );
-    card.animate(
-      [
-        { opacity: 0, transform: "translateY(10%) scale(.3)" },
-        {
-          opacity: 1,
-          transform: `translateY(${-S * 0.66}px) scale(1.05)`,
-          offset: 0.75,
-        },
-        { opacity: 1, transform: `translateY(${-S * 0.62}px) scale(1)` },
-      ],
-      {
-        duration: c.D * 0.2,
-        easing: "cubic-bezier(.2,.9,.3,1)",
-        fill: "forwards",
-      },
-    );
-    rays.animate([{ opacity: 0.8 }, { opacity: 1, transform: "scale(1.3)" }], {
-      duration: c.D * 0.2,
-      fill: "forwards",
     });
-    await c.wait(c.D * 0.22);
+    await c.loop((t, dt) => {
+      if (t > D) return false;
+      pile.step(t, dt);
+    });
   },
 );
 
