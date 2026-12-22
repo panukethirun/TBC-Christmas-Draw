@@ -142,7 +142,8 @@ export function cardSnowPath(seed: string) {
       const steps = Math.round(len / 1.6);
       const top = Array.from({ length: steps + 1 }, (_, i) => {
         const x = a + (len * i) / steps;
-        const taper = Math.sqrt(Math.sin((Math.PI * i) / steps));
+        // Rounding can put the last sine just below 0, which has no square root.
+        const taper = Math.sqrt(Math.max(0, Math.sin((Math.PI * i) / steps)));
         const h =
           (2.2 + r() * 0.9) * taper +
           peaks.reduce(

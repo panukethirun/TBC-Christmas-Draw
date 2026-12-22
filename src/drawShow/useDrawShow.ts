@@ -17,11 +17,12 @@ import {
   takeHandoff,
 } from "./engine";
 import type { NumberLook } from "./engine";
+import { carryRing, dropRing } from "./sparkCard";
 import { animationForAward } from "./sequence";
 import "./drawShow.css";
 
 // Each phase stays within 2 s: the draw animation, then the colour change, then the celebration.
-const MAX_DRAW_MS = 2000;
+export const MAX_DRAW_MS = 2000;
 // Shorter draw settings still get a readable animation; the screen reveals slightly later.
 const MIN_DRAW_MS = 1200;
 // Colour effects take 0.5–1.3 s; past this the band colour is shown without waiting.
@@ -30,6 +31,8 @@ const COLOR_LIMIT_MS = 2500;
 // on its own before the colour effect forms the card around it.
 const ZOOM_MS = 1000;
 const PEAK = 1.22;
+// With a ring round it the number has less room to grow past its size.
+const CARRY_PEAK = 1.08;
 const REVEAL_MS = 1400;
 
 /**
@@ -91,6 +94,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     host?.classList.remove("fade-out");
     const card = cardRef.current;
     card?.querySelectorAll(".cl, .cx").forEach((e) => e.remove());
+    if (card) dropRing(card);
     card?.style.removeProperty("font-size");
     card?.style.removeProperty("border-radius");
     card?.style.removeProperty("transform-origin");
@@ -228,6 +232,39 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
       );
     const timing = { duration: ZOOM_MS, fill: "forwards" as const };
     const ease = { offset: 0.62, easing: "cubic-bezier(.4,0,.3,1)" };
+
+    if (ending === "carry" && number) {
+      // The number comes to the centre with its ring of sparks still burning round it:
+      // one lit on the card, where the scene's was, takes over as the dark lifts.
+      const stage = scene.getBoundingClientRect();
+      const y = to.top + to.height / 2;
+      carryRing(card, number, {
+        from: handoff!.ring * sy,
+        maxRy: Math.min(y - stage.top, stage.bottom - y) * 0.92,
+      });
+      card.animate(
+        [
+          {
+            transform: `translate(${-dx}px, ${-dy}px) scale(${1 / sx}, ${1 / sy})`,
+            easing: "cubic-bezier(.4,0,.2,1)",
+          },
+          { transform: `scale(${CARRY_PEAK})`, ...ease },
+          { transform: "none" },
+        ],
+        { duration: ZOOM_MS },
+      );
+      for (const e of [...handoff!.fade, ...scene.querySelectorAll("canvas")])
+        e.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 140,
+          fill: "forwards",
+        });
+      scene.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: ZOOM_MS * 0.9,
+        easing: "ease-in",
+        fill: "forwards",
+      });
+      return;
+    }
 
     if (ending === "lift") {
       // The number rises out of the scene and comes to the centre; the scene sinks away.

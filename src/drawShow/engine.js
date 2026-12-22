@@ -1,6 +1,8 @@
 // @ts-nocheck -- ported verbatim from mockups/draw-animations.html; typed through engine.d.ts.
+import { openRingColor } from "./sparkCard.js";
 import { sparkPortal } from "./sparkPortal.js";
 import { balloonRange } from "./balloonRange.js";
+import { dartBooth } from "./dartBooth.js";
 import { giftPile, giftWraps } from "./giftPile.js";
 import { lantern, PL_SCENES } from "./sharedArt.js";
 /* Presentation draw animations: the draw animations, the zoom of the bare number, the card forming in the band colour and
@@ -3875,289 +3877,46 @@ def(
 );
 
 /* ===== N25. Dart into a balloon ===== */
-const DZ_DART = `<svg viewBox="0 0 120 30"><path d="M2 4 L30 13 L30 17 L2 26 L10 15Z" fill="#3f7d5f"/><path d="M2 4 L30 13 L16 15Z" fill="#6aa585"/><rect x="28" y="13.2" width="24" height="3.6" rx="1.2" fill="#e8dcbc"/><path d="M50 10 Q54 8 60 9 L90 10.5 Q94 15 90 19.5 L60 21 Q54 22 50 20Z" fill="#c9a24f"/><path d="M60 9.5 L90 11 Q91 12.5 90.5 13 L60 12.5Z" fill="#f1d79a"/><path d="M62 10v10M68 10v10M74 10.3v9.4" stroke="#8e6a2b" stroke-width="1.6"/><path d="M90 13 L118 15 L90 17Z" fill="#dfe7ea" stroke="#9aa5a2" stroke-width=".8"/></svg>`;
-const DZ_BALLOON = `<svg viewBox="0 0 60 80"><path d="M30 3C12 3 3 19 3 36c0 20 15 34 25 38l-3 6h10l-3-6c10-4 25-18 25-38C57 19 48 3 30 3Z" fill="var(--c)"/><path d="M44 11c12 12 14 34 2 50-6 6-12 10-16 12 14-13 20-37 14-62Z" fill="#000" opacity=".14"/><ellipse cx="19" cy="23" rx="5.5" ry="10" fill="#fff" opacity=".45" transform="rotate(-22 19 23)"/></svg>`;
-const DZ_STRING = `<svg viewBox="0 0 10 60"><path d="M5 0q-5 8 0 16t0 16t0 16t0 12" stroke="#e8dcbc" stroke-width="1.4" fill="none"/></svg>`;
-// The thrower's right arm, seen from behind the shoulder: a knitted sleeve and the hand
-// pinching the dart at its top left.
-const DZ_ARM = `<svg viewBox="0 0 100 100"><path d="M100 50 L48 27 L29 47 L76 100 L100 100Z" fill="#24543f"/><path d="M100 62 L60 44M100 76 L52 54M92 92 L44 62" stroke="#1b4433" stroke-width="2.4" stroke-linecap="round"/><path d="M52 30 L43 22 L24 43 L33 51Z" fill="#efe2c2"/><path d="M44 26 L30 41" stroke="#d8c79f" stroke-width="2"/><path d="M40 22 Q30 10 18 14 Q10 18 14 28 Q18 38 28 40Z" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><path d="M18 15 Q14 9 19 7 Q24 7 26 13" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><path d="M20 22 Q24 25 28 24M22 29 Q26 31 31 29" stroke="#c9976b" stroke-width="1" fill="none"/></svg>`;
-// The thrower from behind: the back of a head in a knitted hat and the shoulders.
-const DZ_BODY = `<svg viewBox="0 0 120 100"><path d="M0 100 Q4 62 34 54 Q60 48 84 56 Q112 66 120 100Z" fill="#183c2f"/><path d="M38 57 Q60 66 82 58" stroke="#efe2c2" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="38" rx="4" ry="6" fill="#d9a87e"/><ellipse cx="80" cy="38" rx="4" ry="6" fill="#d9a87e"/><ellipse cx="58" cy="36" rx="22" ry="24" fill="#3a2a1e"/><path d="M36 28 Q38 3 60 3 Q82 3 82 28 Q60 20 36 28Z" fill="#2f6b52"/><rect x="34" y="23" width="50" height="9" rx="4.5" fill="#efe2c2"/><circle cx="59" cy="3" r="5" fill="#efe2c2"/></svg>`;
-const DZ_SHREDS = [
-  "polygon(0 20%,40% 0,100% 30%,80% 100%,20% 80%)",
-  "polygon(10% 0,100% 10%,70% 60%,90% 100%,0 70%)",
-  "polygon(0 0,60% 20%,100% 0,80% 100%,30% 70%)",
-];
-const DZ_BRIGHT = [
-  "#ff3d6e",
-  "#2f9bff",
-  "#22c55e",
-  "#a855f7",
-  "#ff6ec7",
-  "#06c3d8",
-  "#e8304a",
-  "#5b6cff",
-];
-let dzLast = -1;
+let boothLast = -1;
 def(
   "darts",
   "ปาลูกดอกใส่ลูกโป่ง",
-  "มองจากด้านหลังคนปา ลูกโป่งสีสดหลายลูกลอยอยู่ มือง้างแล้วปาลูกดอกใส่ลูกโป่งที่สุ่มไว้ ลูกโป่งแตกโพละ เศษยางกระจาย แล้วหมายเลขผู้ได้รับรางวัลเด้งออกมาจากกลางลูกโป่ง",
+  "ซุ้มปาลูกโป่งในตลาดคริสต์มาส หลังคาผ้าใบลายทางมีหิมะ ไฟราวกะพริบ ลูกโป่งติดเต็มผนังไม้ คนใส่หมวกไหมพรมง้างแล้วปาลูกดอก กล้องพุ่งตามไป ลูกโป่งแตกโพละ แล้วกระดาษที่ซ่อนอยู่ข้างในคลี่ห้อยลงมาจากลูกดอก เผยหมายเลขผู้ได้รับรางวัล",
   async (c) => {
-    const { wrap, u } = emScene(c, "dzw", 20, 14, 0.8);
-    // A field of bright balloons floats in front; the dart hits one picked at random,
-    // never the same spot as last time (no yellow or orange: the bands' colours).
-    const SPOTS = [
-        [3.6, 5.5],
-        [7, 3.5],
-        [10.3, 5.3],
-        [13.6, 3.4],
-        [16.6, 5.4],
-      ],
-      cols = shuffle([...DZ_BRIGHT]);
-    let hit;
-    do hit = ri(0, SPOTS.length - 1);
-    while (hit === dzLast);
-    dzLast = hit;
-    const [TX, TY] = SPOTS[hit],
-      COL = cols[0],
-      BW = 3.8,
-      BH = BW * 1.333;
-    // Everything sits in a camera that moves in behind the dart as it flies.
-    const cam = c.el("div", "dz-cam", wrap);
-    cam.style.transformOrigin = `${TX}em ${TY}em`;
-    c.el("i", "dz-spot", cam);
-    const balloonAt = (x, y, col) => {
-      const st = c.el("div", "dz-str", cam, DZ_STRING),
-        b = c.el("div", "dz-bal", cam, DZ_BALLOON);
-      b.style.cssText += `left:${x - BW / 2}em;top:${y - BH * 0.476}em;width:${BW}em;height:${BH}em`;
-      st.style.cssText += `left:${x - 0.25}em;top:${y + BH * 0.512}em;height:${BH * 0.49}em`;
-      b.style.setProperty("--c", col);
-      return { b, st, ph: rand(0, 6.3) };
-    };
-    const decoys = SPOTS.flatMap(([x, y], k) =>
-      k === hit ? [] : [balloonAt(x, y, cols[1 + (k % (cols.length - 1))])],
-    );
-    const { b: bal, st: str } = balloonAt(TX, TY, COL);
-    const hold = c.el("div", "dz-hold", cam);
-    hold.style.left = TX + "em";
-    hold.style.top = TY + "em";
-    const card = c.card(hold, c.fit(u * 8.5));
-    card.style.opacity = 0;
-    c.final(card);
-    const body = c.el("div", "dz-body", cam, DZ_BODY),
-      arm = c.el("div", "dz-arm", cam, DZ_ARM);
-    const ghosts = [0.32, 0.18, 0.09].map((o) => {
-      const e = c.el("div", "dz-dart ghost", cam, DZ_DART);
-      e.style.opacity = 0;
-      return { e, o };
+    const { W, H, D } = c,
+      root = c.el("div", "br-stage"),
+      size = Math.min(c.fit(W * 0.36), H * 0.22);
+    const booth = dartBooth({
+      root,
+      W,
+      H,
+      D,
+      // Below the question line.
+      top: H * 0.22,
+      dolly: 0.13,
+      order: [0],
+      hits: [D * 0.56],
+      // One in the top row, near enough to the middle, never the same as last time.
+      aim: (cells) => {
+        const near = cells.filter(
+            (b) => b.row === 0 && Math.abs(b.x / W - 0.5) < 0.22,
+          ),
+          fresh = near.filter((b) => b.i !== boothLast),
+          b = shuffle(fresh.length ? fresh : near)[0];
+        boothLast = b.i;
+        return [b];
+      },
     });
-    const dart = c.el("div", "dz-dart", cam, DZ_DART);
-    // The arm turns about its bottom right corner O; P0 is where the fingers pinch the dart.
-    const O = [20, 14.4],
-      P0 = [14.33, 8.24],
-      REL = 0.36,
-      HIT = 0.66;
-    const place = (e, x, y, a, sx, sy) => {
-      e.style.transform = `translate(${x - 3.93}em,${y - 0.5}em) rotate(${a}rad) scale(${sx},${sy})`;
-    };
-    let R0 = [0, 0],
-      popAt = -1;
-    // The flight: a curve up and into the distance, the dart shrinking and foreshortening.
-    const fly = (q, ty) => {
-      const C = [(R0[0] + TX) / 2 + 0.4, Math.min(R0[1], ty) - 1.3],
-        B = [TX, ty],
-        m = 1 - q;
-      return {
-        x: m * m * R0[0] + 2 * m * q * C[0] + q * q * B[0],
-        y: m * m * R0[1] + 2 * m * q * C[1] + q * q * B[1],
-        a: Math.atan2(
-          2 * m * (C[1] - R0[1]) + 2 * q * (B[1] - C[1]),
-          2 * m * (C[0] - R0[0]) + 2 * q * (B[0] - C[0]),
-        ),
-        s: 1 - 0.7 * q,
-        q,
-      };
-    };
-    const placeFly = (e, f) =>
-      place(e, f.x, f.y, f.a, f.s * (1 - 0.3 * f.q), f.s);
-    const pop = () => {
-      const cur = bal.style.transform;
-      bal.animate(
-        [
-          { transform: cur, opacity: 1 },
-          { transform: cur + " scale(1.08,.93)", opacity: 1, offset: 0.4 },
-          { transform: cur + " scale(1.3)", opacity: 0 },
-        ],
-        { duration: 120, easing: "ease-out", fill: "forwards" },
-      );
-      // The other balloons step back so the number stands out.
-      decoys.forEach((d) =>
-        [d.b, d.st].forEach((e) =>
-          e.animate([{ opacity: 1 }, { opacity: 0.3 }], {
-            duration: 400,
-            delay: 150,
-            fill: "forwards",
-          }),
-        ),
-      );
-      c.el("i", "dz-flash", cam).animate(
-        [
-          { transform: "scale(.2)", opacity: 1 },
-          { transform: "scale(1.5)", opacity: 0 },
-        ],
-        { duration: 300, easing: "ease-out", fill: "forwards" },
-      );
-      c.el("i", "dz-ring", cam).animate(
-        [
-          { transform: "scale(.3)", opacity: 0.9 },
-          { transform: "scale(2.8)", opacity: 0 },
-        ],
-        { duration: 420, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" },
-      );
-      for (let i = 0; i < 18; i++) {
-        const s = c.el("i", "dz-shred", cam),
-          a = rand(0, 6.283),
-          r0 = rand(0.6, 2.3),
-          d = rand(2.4, 5),
-          w = rand(0.45, 1.1);
-        s.style.cssText += `width:${w}em;height:${w * rand(0.6, 1.1)}em;background:${COL};clip-path:${DZ_SHREDS[i % 3]}`;
-        const x0 = TX + Math.cos(a) * r0,
-          y0 = TY + Math.sin(a) * r0 * 1.2,
-          x1 = TX + Math.cos(a) * (r0 + d),
-          y1 = TY + Math.sin(a) * (r0 + d) * 1.1,
-          rot = rand(-540, 540);
-        s.animate(
-          [
-            {
-              transform: `translate(${x0}em,${y0}em) rotate(0deg)`,
-              opacity: 1,
-            },
-            {
-              transform: `translate(${(x0 + x1) / 2}em,${(y0 + y1) / 2 - 0.4}em) rotate(${rot / 2}deg) scale(.9)`,
-              opacity: 1,
-              offset: 0.45,
-            },
-            {
-              transform: `translate(${x1}em,${y1 + 1.8}em) rotate(${rot}deg) scale(.7)`,
-              opacity: 0,
-            },
-          ],
-          {
-            duration: rand(520, 820),
-            easing: "cubic-bezier(.15,.7,.4,1)",
-            fill: "forwards",
-          },
-        );
-      }
-      str.animate(
-        [
-          { transform: str.style.transform, opacity: 1 },
-          { transform: "translateY(3.5em) rotate(25deg)", opacity: 0 },
-        ],
-        { duration: 520, easing: "ease-in", fill: "forwards" },
-      );
-      const dc = dart.style.transform;
-      dart.animate(
-        [
-          { transform: dc, opacity: 1 },
-          { transform: dc, opacity: 1, offset: 0.2 },
-          {
-            transform: `translate(0.4em,3.2em) ${dc} rotate(70deg)`,
-            opacity: 0,
-          },
-        ],
-        {
-          duration: Math.max(300, c.D * 0.32),
-          easing: "ease-in",
-          fill: "forwards",
-        },
-      );
-      card.animate(
-        [
-          { opacity: 0, transform: "scale(.2)" },
-          { opacity: 1, transform: "scale(1.12)", offset: 0.6 },
-          { opacity: 1, transform: "none" },
-        ],
-        {
-          duration: Math.max(220, c.D * 0.2),
-          easing: "cubic-bezier(.2,.9,.3,1)",
-          fill: "forwards",
-        },
-      );
-    };
-    await c.loop((t) => {
-      if (t > c.D) return false;
-      const p = t / c.D,
-        bob = Math.sin(t / 300) * 0.12,
-        sway = Math.sin(t / 430) * 2.5;
-      if (popAt < 0) {
-        bal.style.transform = `translateY(${bob}em) rotate(${sway}deg)`;
-        str.style.transform = `translateY(${bob}em) rotate(${-sway * 1.5}deg)`;
-      }
-      decoys.forEach((d) => {
-        const b2 = Math.sin(t / 340 + d.ph) * 0.14,
-          s2 = Math.sin(t / 470 + d.ph) * 3;
-        d.b.style.transform = `translateY(${b2}em) rotate(${s2}deg)`;
-        d.st.style.transform = `translateY(${b2}em) rotate(${-s2 * 1.5}deg)`;
-      });
-      // Wind up, throw, follow through and drop out of the frame.
-      let dx, dy, r;
-      if (p < 0.3) {
-        const q = easeInOut(p / 0.3);
-        dx = 0.5 * q;
-        dy = 0.7 * q;
-        r = 8 * q;
-      } else if (p < 0.4) {
-        const q = easeOutCubic((p - 0.3) / 0.1);
-        dx = 0.5 - 1.4 * q;
-        dy = 0.7 - 1.8 * q;
-        r = 8 - 22 * q;
-      } else {
-        const q = easeInOut(clamp((p - 0.4) / 0.25, 0, 1));
-        dx = -0.9 + 0.8 * q;
-        dy = -1.1 + 9 * q;
-        r = -14 + 10 * q;
-      }
-      arm.style.transform = `translate(${dx}em,${dy}em) rotate(${r}deg)`;
-      // The thrower turns into the throw, then sinks out of the frame as the camera follows the dart.
-      const turn = easeInOut(clamp((p - 0.28) / 0.14, 0, 1)),
-        sink = easeInOut(clamp((p - 0.42) / 0.3, 0, 1));
-      body.style.transform = `translate(${-0.4 * turn}em,${0.3 * (1 - turn) * easeInOut(clamp(p / 0.3, 0, 1)) + 5 * sink}em) rotate(${-4 * turn}deg)`;
-      if (p < REL) {
-        const rr = (r * Math.PI) / 180,
-          vx = P0[0] - O[0],
-          vy = P0[1] - O[1],
-          P = [
-            O[0] + vx * Math.cos(rr) - vy * Math.sin(rr) + dx,
-            O[1] + vx * Math.sin(rr) + vy * Math.cos(rr) + dy,
-          ],
-          ux = TX - P[0],
-          uy = TY - 0.8 - P[1],
-          L = Math.hypot(ux, uy);
-        R0 = [P[0] + (ux / L) * 3.1, P[1] + (uy / L) * 3.1];
-        place(dart, R0[0], R0[1], Math.atan2(uy, ux), 1, 1);
-      } else if (popAt < 0) {
-        const k = clamp((p - REL) / (HIT - REL), 0, 1),
-          q = 1 - (1 - k) ** 1.5,
-          ty = TY + bob;
-        placeFly(dart, fly(q, ty));
-        ghosts.forEach((g, i) => {
-          const qq = q - 0.05 * (i + 1);
-          if (qq <= 0) return (g.e.style.opacity = 0);
-          placeFly(g.e, fly(qq, ty));
-          g.e.style.opacity = g.o;
-        });
-        if (k >= 1) {
-          popAt = t;
-          ghosts.forEach((g) => (g.e.style.opacity = 0));
-          pop();
-        }
-      }
-      const z =
-          1 + 0.13 * easeInOut(clamp((p - REL) / (HIT - REL + 0.04), 0, 1)),
-        sh = popAt < 0 ? 0 : Math.max(0, 1 - (t - popAt) / 180);
-      cam.style.transform = `translate(${Math.sin(t * 0.11) * 0.14 * sh}em,${Math.cos(t * 0.13) * 0.12 * sh}em) scale(${z})`;
+    const hold = c.el("div", "db-pin", booth.tags);
+    hold.style.left = booth.pins[0].x + "px";
+    hold.style.top = booth.pins[0].y + "px";
+    const card = c.card(hold, size);
+    card.classList.add("db-slip");
+    c.final(card);
+    booth.hang(0, card);
+    await c.loop((t, dt) => {
+      if (t > D) return false;
+      booth.step(t, dt);
     });
   },
 );
@@ -6257,6 +6016,8 @@ def(
       card = c.card(hold, c.fit(R * 1.3));
     hold.style.cssText += `left:${cx}px;top:${cy}px`;
     card.style.opacity = 0;
+    // The ring goes on burning round the result card: see sparkCard.js.
+    card.dataset.ring = R;
     c.final(card);
     const { g } = c.canvas(),
       ring = sparkPortal({ x: cx, y: cy, R, at: OPEN, dur: GROW });
@@ -6310,9 +6071,10 @@ const FX_NAMES = {
   witch: "แม่มดขี่ไม้กวาดเสกสี",
   wind: "ลมหมุนพัดสีมา",
   raindrops: "ฝนตกแล้วสีซึม",
+  portal: "วงแหวนไฟหุบแล้วเปิดออกเป็นการ์ดสี",
 };
 const EFFECT = {
-  spellring: "sparkle",
+  spellring: "portal",
   flap: "shutter",
   odometer: "shutter",
   gift: "burst",
@@ -6432,6 +6194,14 @@ async function colorize(card, text, band, kind) {
     }
   };
   switch (kind) {
+    case "portal":
+      await openRingColor(
+        card,
+        card.querySelector(".winning-number"),
+        layer(),
+        band,
+      );
+      break;
     case "fade": {
       const l = layer();
       card.animate(
@@ -7701,9 +7471,10 @@ function celebrate(cf, card, kind, band) {
 /* How each animation hands its number to the centre as the draw ends, matched to its scene:
    push    the camera moves in on the object showing the number (a board, a sign, a row);
    through the camera moves in through glass, a window or a door, which blurs away;
-   lift    the number rises out of the scene, which sinks away behind it. */
+   lift    the number rises out of the scene, which sinks away behind it;
+   carry   the number brings its ring of sparks along, and the dark lifts behind them. */
 const ENDING = {
-  spellring: "push",
+  spellring: "carry",
   flap: "push",
   odometer: "push",
   gift: "lift",
@@ -7801,7 +7572,8 @@ export function takeHandoff() {
   let target = handoff && handoff.run === run.my ? handoff.target : null;
   // Animations that end on a number card need not name it: the last one made.
   if (!target) target = [...root.querySelectorAll(".card")].pop() ?? null;
-  if (!target) return { rect: null, fade: [], exact: run.finished, look: null };
+  if (!target)
+    return { rect: null, fade: [], exact: run.finished, look: null, ring: 0 };
   let rect = null;
   let fade = [];
   if (target.rect) {
@@ -7825,6 +7597,7 @@ export function takeHandoff() {
     fade,
     exact: run.finished,
     look: target.rect ? null : lookOf(fade[0], root),
+    ring: Number(target.dataset?.ring) || 0,
   };
 }
 const alphaOf = (col) => {

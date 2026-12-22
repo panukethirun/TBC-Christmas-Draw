@@ -7,37 +7,94 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const easeOut = (t) => 1 - (1 - t) ** 3;
 
 /**
+ * The sparks a ring of fire throws: short streaks racing along the ring, some flying
+ * off at a tangent and falling. Shared by the round portal and the ring round a card.
+ */
+export function sparkStreaks() {
+  const P = [];
+  return {
+    get size() {
+      return P.length;
+    },
+    /** Throws one spark from (x, y) along the unit tangent (tx, ty), pushed out along
+        the unit normal (ox, oy). R sets the scale, I (0–1) the heat, pace the speed;
+        tint ("r,g,b") replaces the fire's own colours. */
+    emit({ x, y, tx, ty, ox, oy, R, I, pace = 1, tint = null }) {
+      const jit = (Math.random() + Math.random() - 1) * R * 0.05,
+        fly = Math.random() < 0.14,
+        sp = R * pace * (fly ? rand(1.4, 2.4) : rand(1.8, 3.4)),
+        out = fly ? rand(0.25, 0.7) : rand(-0.12, 0.3);
+      P.push({
+        x: x + ox * jit,
+        y: y + oy * jit,
+        vx: (tx + ox * out) * sp,
+        vy: (ty + oy * out) * sp,
+        life: 0,
+        max: fly ? rand(520, 950) : rand(120, 360),
+        w: R * (fly ? rand(0.006, 0.01) : rand(0.006, 0.013)) * (0.7 + 0.3 * I),
+        grav: fly ? R * 1.5 : R * 0.25,
+        tint,
+      });
+    },
+    /** Moves every spark on by dt ms and, given a context, draws it. */
+    step(g, dt) {
+      const s = dt / 1000;
+      if (g) g.lineCap = "round";
+      for (let j = P.length - 1; j >= 0; j--) {
+        const q = P[j];
+        q.life += dt;
+        if (q.life > q.max) {
+          P.splice(j, 1);
+          continue;
+        }
+        const k = 1 - q.life / q.max;
+        q.vx *= 1 - 1.6 * s;
+        q.vy = q.vy * (1 - 1.6 * s) + q.grav * s;
+        q.x += q.vx * s;
+        q.y += q.vy * s;
+        if (!g) continue;
+        // White-hot when thrown, through gold and orange to a dull red as it dies.
+        g.strokeStyle =
+          k > 0.66
+            ? `rgba(255,246,214,${k})`
+            : q.tint
+              ? `rgba(${q.tint},${Math.min(1, k * 1.5)})`
+              : k > 0.33
+                ? `rgba(255,${(150 + 140 * k) | 0},${(40 + 120 * k) | 0},${k * 1.1})`
+                : `rgba(230,${(70 + 120 * k) | 0},20,${k * 1.4})`;
+        g.lineWidth = q.w * (0.5 + k);
+        g.beginPath();
+        g.moveTo(q.x - q.vx * 0.055, q.y - q.vy * 0.055);
+        g.lineTo(q.x, q.y);
+        g.stroke();
+      }
+    },
+  };
+}
+
+/**
  * A portal centred at (x, y), R pixels across its radius, opening at `at` ms over
  * `dur` ms. `density` scales how many sparks it throws (1 for one big ring).
  */
 export function sparkPortal({ x, y, R, at, dur, density = 1 }) {
-  const P = [];
+  const sparks = sparkStreaks();
   let acc = 0;
   const radius = (t) =>
     t < at ? 0 : R * (0.05 + 0.95 * easeOut(clamp((t - at) / dur, 0, 1)));
   const emit = (r, I) => {
-    const a = rand(0, Math.PI * 2),
-      jit = (Math.random() + Math.random() - 1) * R * 0.05,
-      rr = r + jit,
-      px = x + Math.cos(a) * rr,
-      py = y + Math.sin(a) * rr,
-      fly = Math.random() < 0.14,
-      sp = R * (fly ? rand(1.4, 2.4) : rand(1.8, 3.4)),
-      out = fly ? rand(0.25, 0.7) : rand(-0.12, 0.3);
     // Clockwise along the ring, with a little push outward.
-    const tx = -Math.sin(a),
-      ty = Math.cos(a),
+    const a = rand(0, Math.PI * 2),
       ox = Math.cos(a),
       oy = Math.sin(a);
-    P.push({
-      x: px,
-      y: py,
-      vx: (tx + ox * out) * sp,
-      vy: (ty + oy * out) * sp,
-      life: 0,
-      max: fly ? rand(520, 950) : rand(120, 360),
-      w: R * (fly ? rand(0.006, 0.01) : rand(0.006, 0.013)) * (0.7 + 0.3 * I),
-      grav: fly ? R * 1.5 : R * 0.25,
+    sparks.emit({
+      x: x + ox * r,
+      y: y + oy * r,
+      tx: -oy,
+      ty: ox,
+      ox,
+      oy,
+      R,
+      I,
     });
   };
   return {
@@ -45,8 +102,7 @@ export function sparkPortal({ x, y, R, at, dur, density = 1 }) {
     radius,
     /** Advances and draws the portal at scene time t, dt ms after the last frame. */
     step(g, t, dt) {
-      const r = radius(t),
-        s = dt / 1000;
+      const r = radius(t);
       if (r > 0) {
         const I = clamp((t - at) / (dur * 0.35), 0, 1);
         // Warm glow either side of the ring, and a bright rim.
@@ -73,32 +129,7 @@ export function sparkPortal({ x, y, R, at, dur, density = 1 }) {
           emit(r, I);
         }
       }
-      g.lineCap = "round";
-      for (let j = P.length - 1; j >= 0; j--) {
-        const q = P[j];
-        q.life += dt;
-        if (q.life > q.max) {
-          P.splice(j, 1);
-          continue;
-        }
-        const k = 1 - q.life / q.max;
-        q.vx *= 1 - 1.6 * s;
-        q.vy = q.vy * (1 - 1.6 * s) + q.grav * s;
-        q.x += q.vx * s;
-        q.y += q.vy * s;
-        // White-hot when thrown, through gold and orange to a dull red as it dies.
-        g.strokeStyle =
-          k > 0.66
-            ? `rgba(255,246,214,${k})`
-            : k > 0.33
-              ? `rgba(255,${(150 + 140 * k) | 0},${(40 + 120 * k) | 0},${k * 1.1})`
-              : `rgba(230,${(70 + 120 * k) | 0},20,${k * 1.4})`;
-        g.lineWidth = q.w * (0.5 + k);
-        g.beginPath();
-        g.moveTo(q.x - q.vx * 0.055, q.y - q.vy * 0.055);
-        g.lineTo(q.x, q.y);
-        g.stroke();
-      }
+      sparks.step(g, dt);
     },
   };
 }

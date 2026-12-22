@@ -4,7 +4,7 @@ export interface DrawAnimationInfo {
 }
 export const ANIMATIONS: readonly DrawAnimationInfo[];
 export function colorEffectFor(id: string): string;
-export type DrawEnding = "push" | "through" | "lift";
+export type DrawEnding = "push" | "through" | "lift" | "carry";
 export function endingFor(id: string): DrawEnding;
 export function celebrationFor(id: string): string;
 export function supportsDrawShow(): boolean;
@@ -24,6 +24,8 @@ export interface Handoff {
   exact: boolean;
   /** How the number looks in the scene; null when it is drawn on a canvas. */
   look: NumberLook | null;
+  /** The radius of the ring of sparks round the number, in scene pixels; 0 for none. */
+  ring: number;
 }
 export interface NumberLook {
   color: string;

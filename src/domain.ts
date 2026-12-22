@@ -133,7 +133,7 @@ export const DEFAULT_PRIZE = "ของขวัญคริสต์มาส";
 const DEFAULT_ALL_GUEST_WEIGHT = 70;
 export const DRAW_DURATION = 1500;
 // A group draw always runs this long: its scenes need the time, so it has no setting.
-export const GROUP_DRAW_MS = 3000;
+export const GROUP_DRAW_MS = 4000;
 export const MIN_DRAW_SECONDS = 0.1;
 export const MAX_DRAW_SECONDS = 60;
 export const DRAW_SECONDS_STEP = 0.001;

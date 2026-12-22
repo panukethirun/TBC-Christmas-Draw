@@ -1,4 +1,5 @@
-// The balloon shooting range, shared by the single and the group draw: glossy printed
+// The balloon shooting range, shared by the single and the group draw (its balloons also
+// hang in dartBooth.js): glossy printed
 // balloons float up over the whole stage and a candy-striped pop gun fires corks at them.
 // Every balloon, the gun and the soft lights are painted once into small pictures; a frame
 // only moves those pictures, so it stays smooth on a slow machine.
@@ -21,7 +22,7 @@ import {
 } from "./paintKit.js";
 
 // Light, body and shade of each rubber. No orange, yellow or gold: those are wristbands.
-const PAINTS = [
+export const PAINTS = [
   ["#ff8a94", "#e3223f", "#74081e"],
   ["#7df0ae", "#12a65c", "#044a2b"],
   ["#93c5ff", "#2b6ff2", "#0e2c84"],
@@ -32,7 +33,7 @@ const PAINTS = [
   ["#ff9ccb", "#cf1a74", "#62083a"],
   ["#d8ffee", "#55d6ac", "#146c53"],
 ];
-const PRINTS = ["plain", "snow", "candy", "dots", "plain", "snow"];
+export const PRINTS = ["plain", "snow", "candy", "dots", "plain", "snow"];
 
 function outline(g, r) {
   g.beginPath();
@@ -46,8 +47,7 @@ function outline(g, r) {
 }
 
 // The print follows the round body: narrower and closer together toward the edges.
-function print(g, r, kind, light) {
-  const ink = light ? "#d5304a" : "#ffffff";
+function print(g, r, kind, light, ink = light ? "#d5304a" : "#ffffff") {
   g.strokeStyle = g.fillStyle = ink;
   g.lineCap = "round";
   g.globalAlpha = light ? 0.85 : 0.82;
@@ -97,7 +97,14 @@ function print(g, r, kind, light) {
 }
 
 /** One balloon of half-width r, its middle at the centre of the picture. */
-function paintBalloon(r, [lite, body, deep], kind, dim, k, blur = 0) {
+export function paintBalloon(
+  r,
+  [lite, body, deep, ink],
+  kind,
+  dim,
+  k,
+  blur = 0,
+) {
   const pad = blur * 3 + 2,
     s = sheet(r * 2 + pad * 2, r * 2.9 + pad * 2, k),
     { g } = s;
@@ -138,7 +145,7 @@ function paintBalloon(r, [lite, body, deep], kind, dim, k, blur = 0) {
   q.addColorStop(1, deep);
   p.fillStyle = q;
   full();
-  if (kind !== "plain") print(p, r, kind, body === "#dfe7f5");
+  if (kind !== "plain") print(p, r, kind, body === "#dfe7f5", ink);
   // Shade gathering round the edge.
   q = p.createRadialGradient(
     -0.16 * r,
@@ -203,6 +210,58 @@ function paintBalloon(r, [lite, body, deep], kind, dim, k, blur = 0) {
   }
   if (blur) g.drawImage(t.cv, 0, 0, s.w, s.h);
   return s;
+}
+
+/** What a balloon of half-width r and paint p throws out when it goes, into a flying().
+    papers: the colours of the paper snow inside. */
+export function burstBits(
+  add,
+  x,
+  y,
+  r,
+  p,
+  papers = ["#ffffff", "#d9fff0", "#ff6b80", "#4fd99c"],
+) {
+  add({ k: "flash", x, y, r, life: 190 });
+  add({ k: "ring", x, y, r, life: 340, c: p[0] });
+  // The torn rubber: curled pieces thrown out and tumbling down.
+  for (let i = 0; i < 17; i++) {
+    const a = (i / 17) * TAU + rnd(-0.2, 0.2),
+      v = r * rnd(5, 10);
+    add({
+      k: "rag",
+      x: x + Math.cos(a) * r * 0.6,
+      y: y + Math.sin(a) * r * 0.7,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v - r * 2,
+      s: r * rnd(0.18, 0.42),
+      a,
+      va: rnd(-14, 14),
+      sp: rnd(8, 18),
+      life: rnd(480, 820),
+      c: p[1],
+      c2: p[0],
+      c3: p[2],
+    });
+  }
+  // Paper snow that was inside it.
+  for (let i = 0; i < 30; i++) {
+    const a = rnd(0, TAU),
+      v = r * rnd(1.5, 9);
+    add({
+      k: i % 4 ? "paper" : "flake",
+      x,
+      y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v - r * 1.6,
+      s: r * rnd(0.05, 0.1),
+      a,
+      va: rnd(-9, 9),
+      sp: rnd(6, 15),
+      life: rnd(700, 1250),
+      c: pick([...papers, p[0]]),
+    });
+  }
 }
 
 /** The pop gun seen from behind, barrel up, its pivot at the foot of the picture. */
@@ -548,49 +607,9 @@ export function balloonRange({ root, W, H, D, targets, plan, others = 26 }) {
   };
 
   function burst(o) {
-    const [x, y] = pos(o),
-      r = o.r;
+    const [x, y] = pos(o);
     o.gone = true;
-    add({ k: "flash", x, y, r, life: 190 });
-    add({ k: "ring", x, y, r, life: 340, c: o.p[0] });
-    // The torn rubber: curled pieces thrown out and tumbling down.
-    for (let i = 0; i < 17; i++) {
-      const a = (i / 17) * TAU + rnd(-0.2, 0.2),
-        v = r * rnd(5, 10);
-      add({
-        k: "rag",
-        x: x + Math.cos(a) * r * 0.6,
-        y: y + Math.sin(a) * r * 0.7,
-        vx: Math.cos(a) * v,
-        vy: Math.sin(a) * v - r * 2,
-        s: r * rnd(0.18, 0.42),
-        a,
-        va: rnd(-14, 14),
-        sp: rnd(8, 18),
-        life: rnd(480, 820),
-        c: o.p[1],
-        c2: o.p[0],
-        c3: o.p[2],
-      });
-    }
-    // Paper snow that was inside it.
-    for (let i = 0; i < 30; i++) {
-      const a = rnd(0, TAU),
-        v = r * rnd(1.5, 9);
-      add({
-        k: i % 4 ? "paper" : "flake",
-        x,
-        y,
-        vx: Math.cos(a) * v,
-        vy: Math.sin(a) * v - r * 1.6,
-        s: r * rnd(0.05, 0.1),
-        a,
-        va: rnd(-9, 9),
-        sp: rnd(6, 15),
-        life: rnd(700, 1250),
-        c: pick(["#ffffff", "#d9fff0", "#ff6b80", "#4fd99c", o.p[0]]),
-      });
-    }
+    burstBits(add, x, y, o.r, o.p);
     // The air it gives off shoves its neighbours, and they make room for the number.
     for (const b of all) {
       if (b.gone) continue;

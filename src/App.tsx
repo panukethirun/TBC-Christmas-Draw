@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   CircleHelp,
   Clock3,
+  FlaskConical,
   Gift,
   History,
   LayoutDashboard,
@@ -42,6 +43,7 @@ import Snowfall from "./Snowfall";
 import { CardSnow, NightBackdrop, sceneClass, StageNight } from "./DrawScene";
 import { StandbyCollections } from "./StandbyCollections";
 import { BrightnessControl } from "./BrightnessControl";
+import { AnimationTrialPanel, useAnimationTrial } from "./AnimationTrial";
 import { useAdminMusic } from "./Music";
 import {
   hasTrack,
@@ -562,9 +564,13 @@ const STAGE_DECOR = (
 function DrawDisplay({
   state,
   presentation = false,
+  trialName,
 }: {
   state: DrawState;
   presentation?: boolean;
+  /** Set while the Admin tries out an animation: the stage is labelled with it, so
+      its made-up winners are never taken for real ones. */
+  trialName?: string;
 }) {
   const winner = latestAward(state);
   const { show, fxRef, cardRef, canvasRef } = useDrawShow(state, true);
@@ -706,8 +712,12 @@ function DrawDisplay({
               SHARING A LITTLE CHRISTMAS JOY
             </span>
           )}
-          <span className="round-label">
-            {groupDrawing ? "กำลังสุ่ม" : `รอบที่ ${roundCount(state)}`}
+          <span className={`round-label ${trialName ? "is-trial" : ""}`}>
+            {trialName
+              ? `ทดลอง · ${trialName}`
+              : groupDrawing
+                ? "กำลังสุ่ม"
+                : `รอบที่ ${roundCount(state)}`}
           </span>
         </div>
         <div className="display-center" aria-busy={groupDrawing}>
@@ -741,14 +751,16 @@ function DrawDisplay({
           )}
         </div>
         <span className="sr-only" role="status">
-          {groupAnnounced?.length
-            ? `ผู้ได้รับรางวัล ${groupAnnounced
-                .map(
-                  (a) =>
-                    `${groups[a.color].name} ${bandPalette[awardBand(a)].label} หมายเลข ${a.number}`,
-                )
-                .join(", ")} ได้รับ ${groupAnnounced[0].prize}`
-            : "กำลังจับรางวัล"}
+          {trialName
+            ? `ทดลองแอนิเมชัน ${trialName}`
+            : groupAnnounced?.length
+              ? `ผู้ได้รับรางวัล ${groupAnnounced
+                  .map(
+                    (a) =>
+                      `${groups[a.color].name} ${bandPalette[awardBand(a)].label} หมายเลข ${a.number}`,
+                  )
+                  .join(", ")} ได้รับ ${groupAnnounced[0].prize}`
+              : "กำลังจับรางวัล"}
         </span>
       </div>
     );
@@ -774,8 +786,12 @@ function DrawDisplay({
             {drawing ? "SHARING A LITTLE CHRISTMAS JOY" : "LET THE JOY BEGIN"}
           </span>
         )}
-        <span className="round-label">
-          {drawing ? "กำลังสุ่ม" : `รอบที่ ${roundCount(state) + (winner ? 0 : 1)}`}
+        <span className={`round-label ${trialName ? "is-trial" : ""}`}>
+          {trialName
+            ? `ทดลอง · ${trialName}`
+            : drawing
+              ? "กำลังสุ่ม"
+              : `รอบที่ ${roundCount(state) + (winner ? 0 : 1)}`}
         </span>
       </div>
       {animating && (
@@ -824,11 +840,13 @@ function DrawDisplay({
         )}
       </div>
       <span className="sr-only" role="status">
-        {announced
-          ? `ผู้ได้รับรางวัล ${groups[announced.color].name} ${bandPalette[awardBand(announced)].label} หมายเลข ${announced.number} ได้รับ ${announced.prize}`
-          : drawing || revealed
-            ? "กำลังจับรางวัล"
-            : "พร้อมเริ่มจับรางวัล"}
+        {trialName
+          ? `ทดลองแอนิเมชัน ${trialName}`
+          : announced
+            ? `ผู้ได้รับรางวัล ${groups[announced.color].name} ${bandPalette[awardBand(announced)].label} หมายเลข ${announced.number} ได้รับ ${announced.prize}`
+            : drawing || revealed
+              ? "กำลังจับรางวัล"
+              : "พร้อมเริ่มจับรางวัล"}
       </span>
     </div>
   );
@@ -1813,6 +1831,12 @@ export default function App() {
     performer.stop();
     return run(() => transact((s) => setPerformance(s, null)));
   };
+  const trial = useAnimationTrial(state);
+  const trialButton = useRef<HTMLButtonElement>(null);
+  const closeTrial = () => {
+    trial.close();
+    trialButton.current?.focus({ preventScroll: true });
+  };
   const reducedMotion = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** Moves and scales a box from `at` onto `to` (both viewport rects), for FLIP. */
@@ -1924,6 +1948,10 @@ export default function App() {
     if (setupView === "open" && !setupRequired) void closeSetup(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setupView, setupRequired]);
+  useEffect(() => {
+    if (page !== "draw") trial.close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
   useEffect(() => {
     if (setupView !== "open") return;
     const onKey = (e: KeyboardEvent) => {
@@ -2493,7 +2521,11 @@ export default function App() {
                         />
                       </>
                     ) : (
-                      <DrawDisplay state={state} />
+                      <DrawDisplay
+                        key={trial.stageKey}
+                        state={trial.trial?.state ?? state}
+                        trialName={trial.trial?.name}
+                      />
                     )}
                     <div className="draw-action-area" hidden={!!onStage}>
                       <div className="draw-mode-settings">
@@ -2740,6 +2772,25 @@ export default function App() {
                             1000}{" "}
                           วิ
                         </button>
+                        <button
+                          ref={trialButton}
+                          className="button draw-timing-toggle"
+                          type="button"
+                          aria-label="ทดลอง Animation"
+                          aria-expanded={trial.open}
+                          aria-controls="trial-panel"
+                          title="ทดลอง Animation"
+                          disabled={!!state.pending}
+                          onClick={() => {
+                            setShowDrawSize(false);
+                            closeDrawTiming();
+                            if (trial.open) closeTrial();
+                            else trial.setOpen(true);
+                          }}
+                        >
+                          <FlaskConical size={16} aria-hidden="true" />
+                          ทดลอง
+                        </button>
                         <div
                           className="draw-timing-panel"
                           id="draw-timing-panel"
@@ -2868,6 +2919,22 @@ export default function App() {
                     {participantsCard}
                   </div>
                   <RecentAwards state={state} />
+                  {/* Over setup and winners, so the stage stays in view while the
+                      animations are tried one after another. */}
+                  {trial.open && !setupFull && (
+                    <AnimationTrialPanel
+                      trial={trial.trial}
+                      defaultSize={groupSize}
+                      onStart={(index, size) => {
+                        trial.start(index, size);
+                        // On a small screen the list can be below the stage.
+                        document
+                          .querySelector(".draw-card .admin-preview")
+                          ?.scrollIntoView?.({ block: "nearest" });
+                      }}
+                      onClose={closeTrial}
+                    />
+                  )}
                 </div>
               </div>
             )}

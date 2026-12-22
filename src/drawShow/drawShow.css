@@ -2965,134 +2965,46 @@
   transform: rotate(-35deg);
   transform-origin: 0 50%;
 }
-/* N25 dart into a balloon, seen from behind the thrower */
-.draw-fx .dzw,
+/* N25 dart stall: everything but the slip with the number is drawn in dartBooth.js */
+.draw-fx .db-cam,
+.draw-fx .db-tags {
+  position: absolute;
+  inset: 0;
+}
+.draw-fx .db-cam {
+  will-change: transform;
+}
+.draw-fx .db-pin {
+  position: absolute;
+}
+/* The slip of paper: it hangs from the dart, so it turns about a point near its top. */
+.draw-fx .card.bare.db-slip {
+  position: absolute;
+  top: -0.13em;
+  left: 0;
+  translate: -50% 0;
+  transform-origin: 50% 0.13em;
+  padding: 0.24em 0.36em 0.12em;
+  border-radius: 0.08em;
+  background: #f6efdc;
+  color: #163e33;
+  text-shadow: none;
+  box-shadow:
+    0 0.06em 0.16em #0009,
+    inset 0 0 0 0.03em #f6efdc,
+    inset 0 0 0 0.045em #8f323859;
+}
 .draw-fx .wmw,
 .draw-fx .spw,
 .draw-fx .sdw,
 .draw-fx .egw {
   position: relative;
 }
-.draw-fx .dz-cam {
-  position: absolute;
-  inset: 0;
-  transform-origin: 10em 4.9em;
-}
-.draw-fx .dz-spot {
-  position: absolute;
-  left: 1em;
-  top: -3em;
-  width: 18em;
-  height: 16em;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    #ffe9b030,
-    #ffe9b010 60%,
-    #ffe9b000
-  );
-}
-.draw-fx .dz-bal,
-.draw-fx .dz-str,
-.draw-fx .dz-arm,
-.draw-fx .dz-dart {
-  position: absolute;
-}
-.draw-fx
-  :is(
-    .dz-bal,
-    .dz-str,
-    .dz-arm,
-    .dz-dart,
-    .wm-mole,
-    .wm-mallet,
-    .sd-hand,
-    .eg-part,
-    .eg-cup,
-    .eg-spoon
-  )
-  svg {
+.draw-fx :is(.wm-mole, .wm-mallet, .sd-hand, .eg-part, .eg-cup, .eg-spoon) svg {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
-}
-.draw-fx .dz-bal {
-  left: 7.4em;
-  top: 1.6em;
-  width: 5.2em;
-  height: 6.93em;
-  transform-origin: 50% 100%;
-  filter: drop-shadow(0 0.3em 0.4em #0006);
-}
-.draw-fx .dz-str {
-  left: 9.75em;
-  top: 8.45em;
-  width: 0.5em;
-  height: 3.4em;
-  transform-origin: 50% 0;
-}
-.draw-fx .dz-hold {
-  position: absolute;
-  transform: translate(-50%, -50%);
-}
-.draw-fx .dz-arm {
-  left: 13em;
-  top: 7.4em;
-  width: 7em;
-  height: 7em;
-  transform-origin: 100% 100%;
-  filter: drop-shadow(0 0.2em 0.4em #0008);
-}
-.draw-fx .dz-body {
-  position: absolute;
-  left: 6em;
-  top: 10em;
-  width: 14em;
-  height: 11.7em;
-  transform-origin: 50% 100%;
-  filter: blur(0.04em) drop-shadow(0 -0.1em 0.5em #0006);
-}
-.draw-fx .dz-body svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.draw-fx .dz-dart {
-  left: 0;
-  top: 0;
-  width: 4em;
-  height: 1em;
-  transform-origin: 3.93em 0.5em;
-  filter: drop-shadow(0 0.12em 0.12em #0007);
-}
-.draw-fx .dz-dart.ghost {
-  filter: blur(0.06em);
-}
-.draw-fx .dz-flash,
-.draw-fx .dz-ring {
-  position: absolute;
-  left: 10em;
-  top: 4.9em;
-  border-radius: 50%;
-  opacity: 0;
-}
-.draw-fx .dz-flash {
-  width: 6em;
-  height: 6em;
-  margin: -3em 0 0 -3em;
-  background: radial-gradient(closest-side, #fffaf0, #ffe7a8cc 35%, #ffe7a800);
-}
-.draw-fx .dz-ring {
-  width: 4em;
-  height: 4em;
-  margin: -2em 0 0 -2em;
-  border: 0.12em solid #fff3d0;
-}
-.draw-fx .dz-shred {
-  position: absolute;
-  left: 0;
-  top: 0;
 }
 /* N26 whack-a-mole on a snowy board */
 .draw-fx .wm-board {
@@ -4176,4 +4088,25 @@
 .draw-fx .mr-hold {
   position: absolute;
   transform: translate(-50%, -50%);
+}
+
+/* The ring of sparks round a result card, single or group (sparkCard.js): the dark in its
+   middle behind the bare number, the sparks over the card. */
+.result-card .ring-dark {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #000000e6 0 62%,
+    #00000099 80%,
+    transparent 96%
+  );
+  pointer-events: none;
+}
+.result-card .ring-sparks {
+  position: absolute;
+  z-index: 3;
+  max-width: none;
+  pointer-events: none;
 }

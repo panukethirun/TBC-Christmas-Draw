@@ -1,5 +1,7 @@
+import { carryRing, openRingColor } from "./sparkCard.js";
 import { sparkPortal } from "./sparkPortal.js";
 import { balloonRange } from "./balloonRange.js";
+import { dartBooth } from "./dartBooth.js";
 import { giftPile, giftWraps } from "./giftPile.js";
 import { lantern, PL_SCENES } from "./sharedArt.js";
 /* Group draw show: 2–5 winners drawn together, with their own set of animations.
@@ -378,23 +380,7 @@ def("polaroid","กล้องโพลารอยด์","กล้องโ�
 });
 
 /* ===== Darts, rubber stamp, sparklers and paper planes ===== */
-/* Their props, copied from engine.js (darts, sparkler, plane). */
-const DZ_DART = `<svg viewBox="0 0 120 30"><path d="M2 4 L30 13 L30 17 L2 26 L10 15Z" fill="#3f7d5f"/><path d="M2 4 L30 13 L16 15Z" fill="#6aa585"/><rect x="28" y="13.2" width="24" height="3.6" rx="1.2" fill="#e8dcbc"/><path d="M50 10 Q54 8 60 9 L90 10.5 Q94 15 90 19.5 L60 21 Q54 22 50 20Z" fill="#c9a24f"/><path d="M60 9.5 L90 11 Q91 12.5 90.5 13 L60 12.5Z" fill="#f1d79a"/><path d="M62 10v10M68 10v10M74 10.3v9.4" stroke="#8e6a2b" stroke-width="1.6"/><path d="M90 13 L118 15 L90 17Z" fill="#dfe7ea" stroke="#9aa5a2" stroke-width=".8"/></svg>`;
-// Balloon colours: five that differ, shuffled each draw, so a colour never points
-// at a winner's band (no yellow or orange, the bands' own colours).
-const DZ_COLS = ["#c8323a", "#2f8a5a", "#2f6fc4", "#8a4bb0", "#e06aa0"];
-const DZ_BALLOON = `<svg viewBox="0 0 60 80"><path d="M30 3C12 3 3 19 3 36c0 20 15 34 25 38l-3 6h10l-3-6c10-4 25-18 25-38C57 19 48 3 30 3Z" fill="var(--c)"/><path d="M44 11c12 12 14 34 2 50-6 6-12 10-16 12 14-13 20-37 14-62Z" fill="#000" opacity=".14"/><ellipse cx="19" cy="23" rx="5.5" ry="10" fill="#fff" opacity=".45" transform="rotate(-22 19 23)"/></svg>`;
-const DZ_STRING = `<svg viewBox="0 0 10 60"><path d="M5 0q-5 8 0 16t0 16t0 16t0 12" stroke="#e8dcbc" stroke-width="1.4" fill="none"/></svg>`;
-// The thrower's right arm, seen from behind the shoulder: a knitted sleeve and the hand
-// pinching the dart at its top left.
-const DZ_ARM = `<svg viewBox="0 0 100 100"><path d="M100 50 L48 27 L29 47 L76 100 L100 100Z" fill="#24543f"/><path d="M100 62 L60 44M100 76 L52 54M92 92 L44 62" stroke="#1b4433" stroke-width="2.4" stroke-linecap="round"/><path d="M52 30 L43 22 L24 43 L33 51Z" fill="#efe2c2"/><path d="M44 26 L30 41" stroke="#d8c79f" stroke-width="2"/><path d="M40 22 Q30 10 18 14 Q10 18 14 28 Q18 38 28 40Z" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><path d="M18 15 Q14 9 19 7 Q24 7 26 13" fill="#e9c29a" stroke="#c9976b" stroke-width="1.2"/><path d="M20 22 Q24 25 28 24M22 29 Q26 31 31 29" stroke="#c9976b" stroke-width="1" fill="none"/></svg>`;
-// The thrower from behind: the back of a head in a knitted hat and the shoulders.
-const DZ_BODY = `<svg viewBox="0 0 120 100"><path d="M0 100 Q4 62 34 54 Q60 48 84 56 Q112 66 120 100Z" fill="#183c2f"/><path d="M38 57 Q60 66 82 58" stroke="#efe2c2" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="38" rx="4" ry="6" fill="#d9a87e"/><ellipse cx="80" cy="38" rx="4" ry="6" fill="#d9a87e"/><ellipse cx="58" cy="36" rx="22" ry="24" fill="#3a2a1e"/><path d="M36 28 Q38 3 60 3 Q82 3 82 28 Q60 20 36 28Z" fill="#2f6b52"/><rect x="34" y="23" width="50" height="9" rx="4.5" fill="#efe2c2"/><circle cx="59" cy="3" r="5" fill="#efe2c2"/></svg>`;
-const DZ_SHREDS = [
-  "polygon(0 20%,40% 0,100% 30%,80% 100%,20% 80%)",
-  "polygon(10% 0,100% 10%,70% 60%,90% 100%,0 70%)",
-  "polygon(0 0,60% 20%,100% 0,80% 100%,30% 70%)",
-];
+/* Their props, copied from engine.js (sparkler, plane). */
 const PEN = {
   0: "M30 4 C50 4 56 28 56 50 C56 74 48 96 30 96 C12 96 4 74 4 50 C4 28 10 4 30 4",
   1: "M13 23 L37 5 L37 96",
@@ -473,99 +459,35 @@ function emWrap(c, cls, wEm, hEm, fw = 0.92) {
   return { wrap, u };
 }
 
-/* Darts: one thrower, seen from behind, pops balloons picked at random from a field. */
-let dzLast="";
-def("darts","ปาลูกดอกใส่ลูกโป่ง","มองจากด้านหลังคนปา ลูกโป่งหลากสีลอยอยู่เต็มฉาก มือง้างแล้วปาลูกดอกใส่ทีละลูก สุ่มลูกที่โดนปาไม่ซ้ำกันทุกรอบ ลูกโป่งแตกโพละ เศษยางกระจาย แล้วหมายเลขเด้งออกมาจากกลางลูกโป่ง","one","burst","confetti",async c=>{
-  const n=c.n,D=c.D,BW=3.9,BH=BW*80/60;
-  // A field of balloons in two staggered rows; n of them, picked at random each draw
-  // (never the same set twice running), hold the numbers.
-  const PER=[5,4],GAP=4.5,dy=5.4,Wem=Math.max(22,PER[0]*GAP+2),Hem=14+dy;
-  const {wrap,u}=emWrap(c,"dzw",Wem,Hem);
-  const off=Wem/2-10,ROWY=[3.1,3.1+BH*.95];
-  const cam=c.el("div","dz-cam",wrap);cam.style.transformOrigin=`${Wem/2}em ${ROWY[0]}em`;
-  c.el("i","dz-spot",cam).style.cssText+=`left:${Wem/2-9}em`;
-  const spots=[];PER.forEach((m,r)=>{for(let k=0;k<m;k++)spots.push([Wem/2+(k-(m-1)/2)*GAP+rand(-.25,.25),ROWY[r]+rand(-.25,.25)])});
-  let pick;do pick=shuffle(spots.map((_,j)=>j)).slice(0,n);while(spots.length>n&&pick.slice().sort().join()===dzLast);
-  dzLast=pick.slice().sort().join();
-  const COLS=shuffle([...BL_BRIGHT]);
-  const balloon=(x,TY,col)=>{const top=TY-BH*.476,str=c.el("div","dz-str",cam,DZ_STRING),bal=c.el("div","dz-bal",cam,DZ_BALLOON);
-    str.style.cssText+=`left:${x-.25}em;top:${top+BH*.988}em;height:${BH*.49}em`;
-    bal.style.cssText+=`left:${x-BW/2}em;top:${top}em;width:${BW}em;height:${BH}em`;bal.style.setProperty("--c",col);return {str,bal}};
-  // Back row first so the front row overlaps it.
-  const made=spots.map(([x,y],j)=>({j,...balloon(x,y,COLS[j%COLS.length]),col:COLS[j%COLS.length],ph:rand(0,6)}));
-  const decoys=made.filter(m=>!pick.includes(m.j));
-  // The balloons nobody hit drift off before the numbers move to the row.
-  c.at(D*.86,()=>decoys.forEach(m=>[m.bal,m.str].forEach(e=>e.animate([{opacity:1},{opacity:0,translate:"0 -1.2em"}],{duration:300,fill:"forwards"}))));
-  const bx=pick.map(j=>spots[j][0]),by=pick.map(j=>spots[j][1]);
-  const B=c.texts.map((t,i)=>{const m=made[pick[i]];
-    const hold=c.el("div","dz-hold",cam);hold.style.left=bx[i]+"em";hold.style.top=by[i]+"em";
-    const card=c.card(hold,c.cfit(u*GAP*.94),t);card.style.opacity=0;c.final(i,card);
-    const dart=c.el("div","dz-dart",cam,DZ_DART);dart.style.opacity=0;
-    return {str:m.str,bal:m.bal,col:m.col,card,dart,ph:m.ph,R0:null,popped:false};
-  });
-  const body=c.el("div","dz-body",cam,DZ_BODY),arm=c.el("div","dz-arm",cam,DZ_ARM);
-  body.style.left=6+off+"em";arm.style.left=13+off+"em";body.style.top=10+dy+"em";arm.style.top=7.4+dy+"em";
-  const O=[20+off,14.4+dy],P0=[14.33+off,8.24+dy];
-  const HIT=c.seq(.34,.8),FLY=.2*D,REL=HIT.map(h=>h-FLY),SNAP=.05*D;
-  const place=(e,x,y,a,sx,sy)=>{e.style.transform=`translate(${x-3.93}em,${y-.5}em) rotate(${a}rad) scale(${sx},${sy})`};
-  const fly=(o,i,q)=>{const R0=o.R0,ty=by[i],C=[(R0[0]+bx[i])/2+.4,Math.min(R0[1],ty)-1.3],Bp=[bx[i],ty],m=1-q;
-    return {x:m*m*R0[0]+2*m*q*C[0]+q*q*Bp[0],y:m*m*R0[1]+2*m*q*C[1]+q*q*Bp[1],
-      a:Math.atan2(2*m*(C[1]-R0[1])+2*q*(Bp[1]-C[1]),2*m*(C[0]-R0[0])+2*q*(Bp[0]-C[0])),s:1-.55*q,q}};
-  // The arm: wind up, throw, and wind up again for the next dart; after the last it drops away.
-  const BACK=[.5,.7,8],FWD=[-.9,-1.1,-14];
-  const pose=t=>{
-    const k=REL.findIndex(r=>t<r+SNAP);
-    if(k<0){const q=easeInOut(clamp((t-REL[n-1]-SNAP)/(.22*D),0,1));return [-.9+.8*q,-1.1+9*q,-14+10*q]}
-    const r=REL[k];
-    if(t<r){const s0=k?REL[k-1]+SNAP:0,q=easeInOut(clamp((t-s0)/Math.max(1,r-s0),0,1)),from=k?FWD:[0,0,0];return from.map((f,j)=>f+(BACK[j]-f)*q)}
-    const q=easeOutCubic((t-r)/SNAP);return BACK.map((b,j)=>b+(FWD[j]-b)*q);
-  };
-  let shake=-1;
-  const pop=(o,i)=>{
-    o.popped=true;shake=performance.now();
-    const cur=o.bal.style.transform;
-    o.bal.animate([{transform:cur,opacity:1},{transform:cur+" scale(1.08,.93)",opacity:1,offset:.4},{transform:cur+" scale(1.3)",opacity:0}],{duration:120,easing:"ease-out",fill:"forwards"});
-    const fl=c.el("i","dz-flash",cam),rg=c.el("i","dz-ring",cam);
-    const TY=by[i];fl.style.cssText+=`left:${bx[i]}em;top:${TY}em`;rg.style.cssText+=`left:${bx[i]}em;top:${TY}em`;
-    fl.animate([{transform:"scale(.2)",opacity:1},{transform:"scale(1.3)",opacity:0}],{duration:300,easing:"ease-out",fill:"forwards"});
-    rg.animate([{transform:"scale(.3)",opacity:.9},{transform:"scale(2.4)",opacity:0}],{duration:420,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
-    for(let k=0;k<12;k++){const s=c.el("i","dz-shred",cam),a=rand(0,6.283),r0=rand(.5,2),d=rand(1.8,3.6),w=rand(.4,.95);
-      s.style.cssText+=`width:${w}em;height:${w*rand(.6,1.1)}em;background:${o.col};clip-path:${DZ_SHREDS[k%3]}`;
-      const x0=bx[i]+Math.cos(a)*r0,y0=TY+Math.sin(a)*r0*1.2,x1=bx[i]+Math.cos(a)*(r0+d),y1=TY+Math.sin(a)*(r0+d)*1.1,rot=rand(-540,540);
-      s.animate([{transform:`translate(${x0}em,${y0}em) rotate(0deg)`,opacity:1},{transform:`translate(${(x0+x1)/2}em,${(y0+y1)/2-.4}em) rotate(${rot/2}deg) scale(.9)`,opacity:1,offset:.45},{transform:`translate(${x1}em,${y1+1.8}em) rotate(${rot}deg) scale(.7)`,opacity:0}],{duration:rand(480,760),easing:"cubic-bezier(.15,.7,.4,1)",fill:"forwards"})}
-    o.str.animate([{transform:o.str.style.transform,opacity:1},{transform:"translateY(3em) rotate(25deg)",opacity:0}],{duration:480,easing:"ease-in",fill:"forwards"});
-    const dc=o.dart.style.transform;
-    o.dart.animate([{transform:dc,opacity:1},{transform:dc,opacity:1,offset:.2},{transform:`translate(0.4em,3em) ${dc} rotate(70deg)`,opacity:0}],{duration:Math.max(300,D*.28),easing:"ease-in",fill:"forwards"});
-    o.card.animate([{opacity:0,transform:"scale(.2)"},{opacity:1,transform:"scale(1.12)",offset:.6},{opacity:1,transform:"none"}],{duration:Math.max(220,D*.18),easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"});
-  };
-  await c.loop(t=>{
-    if(t>D)return false;
-    decoys.forEach(o=>{const bob=Math.sin(t/300+o.ph)*.12,sway=Math.sin(t/430+o.ph)*2.5;
-      o.bal.style.transform=`translateY(${bob}em) rotate(${sway}deg)`;o.str.style.transform=`translateY(${bob}em) rotate(${-sway*1.5}deg)`});
-    B.forEach((o,i)=>{if(o.popped)return;const bob=Math.sin(t/300+o.ph)*.12,sway=Math.sin(t/430+o.ph)*2.5;
-      o.bal.style.transform=`translateY(${bob}em) rotate(${sway}deg)`;o.str.style.transform=`translateY(${bob}em) rotate(${-sway*1.5}deg)`});
-    const [dx,dy,r]=pose(t);
-    arm.style.transform=`translate(${dx}em,${dy}em) rotate(${r}deg)`;
-    const turn=easeInOut(clamp((t-REL[0]+.06*D)/(.1*D),0,1)),sink=easeInOut(clamp((t-REL[n-1]-SNAP)/(.28*D),0,1));
-    body.style.transform=`translate(${-.4*turn}em,${5*sink}em) rotate(${-4*turn}deg)`;
-    // The next dart waits in the hand; thrown ones fly to their balloon.
-    const rr=r*Math.PI/180,vx=P0[0]-O[0],vy=P0[1]-O[1],P=[O[0]+vx*Math.cos(rr)-vy*Math.sin(rr)+dx,O[1]+vx*Math.sin(rr)+vy*Math.cos(rr)+dy];
-    B.forEach((o,i)=>{
-      if(o.popped)return;
-      if(t<REL[i]){
-        if(i&&t<REL[i-1]+SNAP){o.dart.style.opacity=0;return}
-        const ux=bx[i]-P[0],uy=by[i]-.8-P[1],L=Math.hypot(ux,uy);
-        o.R0=[P[0]+ux/L*3.1,P[1]+uy/L*3.1];o.dart.style.opacity=1;
-        place(o.dart,o.R0[0],o.R0[1],Math.atan2(uy,ux),1,1);return;
-      }
-      if(!o.R0)return;
-      const k=clamp((t-REL[i])/FLY,0,1),f=fly(o,i,1-(1-k)**1.5);
-      o.dart.style.opacity=1;place(o.dart,f.x,f.y,f.a,f.s*(1-.3*f.q),f.s);
-      if(k>=1)pop(o,i);
-    });
-    const sh=shake<0?0:Math.max(0,1-(performance.now()-shake)/180);
-    cam.style.transform=`translate(${Math.sin(t*.11)*.12*sh}em,${Math.cos(t*.13)*.1*sh}em)`;
-  });
+/* Darts: a stall at the Christmas market; one thrower, seen from behind, pops the balloons
+   that hold a number, picked at random each round (dartBooth.js). */
+let boothLast="";
+def("darts","ปาลูกดอกใส่ลูกโป่ง","ซุ้มปาลูกโป่งในตลาดคริสต์มาส หลังคาผ้าใบลายทางมีหิมะ ไฟราวกะพริบ ลูกโป่งติดเต็มผนังไม้ คนใส่หมวกไหมพรมปาลูกดอกทีละดอก สุ่มลูกที่โดนปาไม่ซ้ำกันทุกรอบ ลูกโป่งแตกโพละ แล้วกระดาษที่ซ่อนอยู่ข้างในคลี่ห้อยลงมาจากลูกดอก เผยหมายเลขทีละใบ","one","burst","confetti",async c=>{
+  const {W,H,D,n,texts}=c,root=c.el("div","br-stage"),two=c.rows>1,STEP=W*(c.cols===2?.36:.26);
+  let size=Math.min(c.cfit(STEP*.9),H*(two?.135:.17));
+  // Where each slip should hang: spread out, on two lines for 4 and 5; one line goes up and
+  // down. On the lower line the middle is left to the thrower.
+  const up=Math.random()<.5?0:1,want=texts.map((_,i)=>{const {k,m}=c.spot(i),line=c.line(i);
+    return {side:!!line,x:W/2+(k-(m-1)/2)*(line?W*.44:STEP),row:two?line*2:(i+up)%2}});
+  const booth=dartBooth({root,W,H,D,top:H*.12,order:shuffle(texts.map((_,i)=>i)),hits:c.seq(.27,.83),aim:cells=>{
+    // Balloons near those places, at random, whose slips will hang between the posts without
+    // covering one another, and not the same ones as last round. Where a small stage has no
+    // room for that, the slips are made a little smaller.
+    let spare=null;
+    for(let k=0;k<400;k++){
+      if(k&&k%40===0&&!spare)size*=.95;
+      const wide=size*(c.len*.62+.72)*1.04,far=W*.395-wide/2;
+      const got=want.map(q=>shuffle(cells.filter(b=>b.row===q.row&&Math.abs(b.x-W/2)<far&&(!q.side||Math.abs(b.x-W/2)>far*.6))
+        .sort((a,b)=>Math.abs(a.x-q.x)-Math.abs(b.x-q.x)).slice(0,3))[0]);
+      if(got.includes(undefined)||got.some((a,i)=>got.some((b,j)=>j<i&&(b.row===a.row&&b.x>a.x||Math.abs(a.x-b.x)<wide&&Math.abs(a.y-b.y)<size*1.52))))continue;
+      const key=got.map(b=>b.row+"-"+b.i).join();
+      if(key!==boothLast){boothLast=key;return got}
+      spare=got;
+    }
+    return spare??want.map((q,i)=>cells.filter(b=>b.row===q.row)[i])}});
+  texts.forEach((t,i)=>{const h=c.el("div","db-pin",booth.tags);h.style.left=booth.pins[i].x+"px";h.style.top=booth.pins[i].y+"px";
+    const card=c.card(h,size,t);card.classList.add("ink","db-slip");c.final(i,card,{bg:"#f6efdc"});booth.hang(i,card)});
+  await c.loop((t,dt)=>{if(t>D)return false;booth.step(t,dt)});
 });
 
 /* Stamp: one rubber stamp, inked once, prints each number in turn along a greeting sheet. */
@@ -646,12 +568,33 @@ def("gallery","ยิงลูกโป่ง","ลูกโป่งมัน�
   await c.loop((t,dt)=>{if(t>D)return false;range.step(t,dt)});
 });
 
-/* Window cleaning: the numbers are painted on a grimy, fogged window pane. A cloth
-   rubs each one clean in turn, a glint shows it polished, then a shine runs across
-   the whole glass. */
-const CLOTH=`<svg viewBox="0 0 100 80"><path d="M14 22 Q8 6 30 8 Q48 2 62 10 Q86 6 90 26 Q98 44 84 58 Q78 76 54 72 Q32 80 18 64 Q2 52 10 38Z" fill="#3f93d1"/><path d="M14 22 Q8 6 30 8 Q48 2 62 10 Q86 6 90 26 Q70 18 50 24 Q30 30 14 22Z" fill="#6ab4e6"/><path d="M24 34 Q44 28 70 36M20 48 Q42 42 78 50M30 62 Q50 56 70 62" fill="none" stroke="#2a73ac" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M28 16 Q44 12 60 16" stroke="#b5dcf5" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+/* Window cleaning: the numbers are already on a grimy, fogged window pane. A spray bottle
+   wets it, a can covers it in foam, then one big cloth
+   wipes the whole glass in long diagonal strokes, back and forth from one corner to the
+   opposite one, so the numbers come out bit by bit wherever it passes. Then a shine runs
+   across the clean pane. */
+const CLOTH=`<svg viewBox="0 0 120 64"><path d="M7 9 Q30 5 58 8 Q90 4 115 8 Q118 9 117 14 Q114 34 118 56 Q118 61 113 61 Q84 58 60 62 Q30 59 8 62 Q3 62 4 57 Q7 34 3 14 Q3 9 7 9Z" fill="#256a9f"/><path d="M6 5 Q32 1 60 4 Q90 0 113 4 Q117 5 116 10 Q113 30 116 51 Q116 55 112 55 Q86 52 60 56 Q32 53 9 56 Q5 56 5 52 Q8 30 3 10 Q3 6 6 5Z" fill="#4a9cd8"/><path d="M116 10 Q113 30 116 51 Q116 55 112 55 Q86 52 60 56 Q46 54.6 34 54.6 Q74 44 92 3 Q104 2.6 113 4 Q117 5 116 10Z" fill="#2f7fbd" opacity=".45"/><path d="M12 45 Q30 34 40 10M50 50 Q62 34 78 9M84 48 Q98 38 106 18" fill="none" stroke="#2a73ac" stroke-width="2.2" stroke-linecap="round" opacity=".5"/><path d="M16 46 Q34 36 45 11M54 51 Q67 36 83 10" fill="none" stroke="#a9d6f3" stroke-width="1.8" stroke-linecap="round" opacity=".6"/><path d="M9 9 Q34 5 60 8 Q88 4 111 8 Q109 30 111 50 Q86 47.5 60 51 Q32 48 10 51 Q12.5 30 9 9Z" fill="none" stroke="#d8eefb" stroke-width="1" stroke-dasharray="3 2.6" opacity=".75"/></svg>`;
+// The bottle and the can face left; their nozzle tips are at NOZ, as fractions of the box.
+const SPRAY=`<svg viewBox="0 0 100 170"><path d="M36 76 Q33 92 24 104 Q14 118 14 134 V154 Q14 167 27 167 H77 Q90 167 90 154 V134 Q90 118 80 104 Q71 92 68 76Z" fill="#bfe6f5"/><path d="M19 122 Q34 116 52 121 T86 119 Q90 126 90 134 V154 Q90 167 77 167 H27 Q14 167 14 154 V134 Q14 128 19 122Z" fill="#4fb3dc"/><path d="M50 78 L56 158" stroke="#ffffff66" stroke-width="3"/><rect x="28" y="126" width="48" height="30" rx="6" fill="#f7fbfc"/><path d="M52 129 Q61 141 61 146 A9 9 0 0 1 43 146 Q43 141 52 129Z" fill="#3f93d1"/><path d="M29 108 Q20 120 20 136 V150" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/><rect x="34" y="62" width="36" height="16" rx="4" fill="#e3ecef"/><path d="M40 62V78M47 62V78M54 62V78M61 62V78" stroke="#b9c9cf" stroke-width="2"/><g class="wn-trigger"><path d="M30 42 Q19 56 25 78 Q30 80 33 76 Q30 60 42 46Z" fill="#1f7f8f"/></g><path d="M12 20 H66 Q92 20 96 46 Q96 53 89 51 Q78 44 69 48 V62 H37 V46 H12Z" fill="#f7fbfc"/><path d="M12 38 H70 Q84 38 95 46 Q96 53 89 51 Q78 44 69 48 V62 H37 V46 H12Z" fill="#d3e0e5"/><rect x="2" y="22" width="13" height="20" rx="3" fill="#2a9aab"/></svg>`;
+const FOAMCAN=`<svg viewBox="0 0 100 170"><path d="M30 62 Q30 48 44 46 H74 Q88 48 88 62Z" fill="#dfe8eb"/><path d="M62 46 H74 Q88 48 88 62 H68Z" fill="#b4c4ca"/><rect x="26" y="60" width="66" height="107" rx="8" fill="#2f8f78"/><path d="M76 60 H84 Q92 60 92 68 V159 Q92 167 84 167 H76Z" fill="#1f6b59"/><path d="M34 66 V160" stroke="#8fd6c2" stroke-width="5" stroke-linecap="round" opacity=".7"/><rect x="26" y="86" width="66" height="52" fill="#f7fbfc"/><rect x="76" y="86" width="16" height="52" fill="#d3e0e5"/><g fill="#bfe3ee" stroke="#5fb0c9" stroke-width="2"><circle cx="52" cy="116" r="12"/><circle cx="67" cy="107" r="7"/><circle cx="65" cy="123" r="5"/></g><path d="M46 112 Q48 108 52 108" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M48 46 V30 L6 26 Q2 26 2 22 V18 Q2 14 6 14 L62 12 Q72 12 72 22 V46Z" fill="#f7fbfc"/><path d="M48 46 V30 L6 26 Q2 26 2 22 L60 26 Q72 28 72 34 V46Z" fill="#cfdde2"/></svg>`;
+const NOZ={x:.02,y:{spray:32/170,foam:20/170}};
+// A heap of foam along an edge: uneven bubbles, all the shaded rims under all the white.
+const SUDS=(()=>{const b=Array.from({length:34},(_,k)=>({x:4+k*3.4+rand(-1.5,1.5),y:rand(6,14),r:rand(2.5,8)}));
+  return `<svg viewBox="0 0 120 20">${b.map(o=>`<circle cx="${o.x}" cy="${o.y+.9}" r="${o.r}" fill="#cfe1e8"/>`).join("")}${b.map(o=>`<circle cx="${o.x}" cy="${o.y}" r="${o.r-.5}" fill="#fbfdfe"/>`).join("")}${b.filter((_,k)=>k%3===0).map(o=>`<circle cx="${o.x}" cy="${o.y}" r="${o.r*.3}" fill="none" stroke="#c3dae3" stroke-width=".5"/>`).join("")}</svg>`})();
+// A puff of foam: a heap of small bubbles, light from the top left. px: its size.
+function foamPuff(px){
+  const cv=document.createElement("canvas"),g=cv.getContext("2d"),R=px/2;cv.width=cv.height=px;
+  const dot=(x,y,r,rim)=>{const gr=g.createRadialGradient(x-r*.2,y-r*.3,r*.1,x,y,r);gr.addColorStop(0,"#fff");gr.addColorStop(.7,"#fcfeff");gr.addColorStop(.93,rim);gr.addColorStop(1,"rgba(225,238,243,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+  // An uneven outline first, then a smooth white middle with a few soft lumps on it.
+  for(let k=0;k<26;k++){const a=k*2.4+rand(-.4,.4),r=R*rand(.12,.36),q=R*rand(.86,.98)-r;dot(R+Math.cos(a)*q,R+Math.sin(a)*q,r,"#dfecf1")}
+  dot(R,R,R*.8,"rgba(252,254,255,.6)");
+  for(let k=0;k<9;k++){const a=rand(0,6.3),q=rand(0,.5)*R;dot(R+Math.cos(a)*q,R+Math.sin(a)*q,R*rand(.12,.3),"#eef6f9")}
+  g.lineWidth=Math.max(1,px*.006);
+  for(let k=0;k<34;k++){const a=rand(0,6.3),q=rand(0,.8)*R,r=R*rand(.012,.05),x=R+Math.cos(a)*q,y=R+Math.sin(a)*q;g.strokeStyle="rgba(150,185,200,.45)";g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(x-r*.3,y-r*.3,r*.35,0,7);g.fill()}
+  return cv;
+}
 const HOLLY=`<svg viewBox="0 0 60 40"><path d="M30 22 C22 14 10 16 4 24 C10 24 12 28 10 32 C18 32 26 30 30 22Z" fill="#2f7a4f"/><path d="M30 22 C38 14 50 16 56 24 C50 24 48 28 50 32 C42 32 34 30 30 22Z" fill="#256644"/><circle cx="27" cy="20" r="4" fill="#d2333a"/><circle cx="33" cy="19" r="3.6" fill="#e04048"/><circle cx="30" cy="25" r="3.6" fill="#c42a31"/></svg>`;
-def("window","เช็ดกระจก","ทั้งจอเป็นกระจกหน้าต่างที่เลอะฝุ่นและคราบทึบจนแทบมองไม่เห็น ผ้าเช็ดกระจกถูทีละจุดจนเห็นหมายเลขที่ติดอยู่บนกระจก ประกายวิ้งขึ้นตรงที่ขัดเงาแล้ว สุดท้ายแสงเงาวับวิ่งผ่านกระจกทั้งบาน","one","polish","glitter",async c=>{
+def("window","เช็ดกระจก","ทั้งจอเป็นกระจกหน้าต่างที่เลอะฝุ่นและคราบทึบจนแทบมองไม่เห็นหมายเลขที่อยู่บนกระจก ขวดสเปรย์ฉีดน้ำจนเปียกและมีหยดน้ำไหล กระป๋องโฟมฉีดโฟมขาวจนเต็มบาน แล้วผ้าผืนใหญ่ผืนเดียวปาดทแยงไปมาจนทั่ว หมายเลขค่อยๆ โผล่ตามรอยที่ผ้าปาดผ่าน ประกายวิ้งขึ้นเมื่อเห็นครบทั้งตัว สุดท้ายแสงเงาวับวิ่งผ่านกระจกทั้งบาน","one","polish","glitter",async c=>{
   const {W,H,D,texts,cols,rows}=c;
   // The whole stage is the glass. In em: each number has a cell on it, laid out round
   // the stage's centre line, where the result row also sits.
@@ -676,40 +619,143 @@ def("window","เช็ดกระจก","ทั้งจอเป็นกร
   g.strokeStyle="rgba(110,100,84,.3)";
   for(let k=0;k<50;k++){const x=rand(0,pw),y=rand(0,ph*.8);g.lineWidth=rand(.05,.16)*u;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+rand(-.3,.3)*u,y+u,x+rand(-.2,.2)*u,y+rand(1.5,4)*u);g.stroke()}
   for(let k=0;k<500;k++){g.fillStyle=k%2?"rgba(90,80,64,.35)":"rgba(236,236,228,.4)";g.beginPath();g.arc(rand(0,pw),rand(0,ph),rand(.02,.07)*u,0,7);g.fill()}
-  const rub=(x,y,r,a=.5)=>{g.save();g.globalCompositeOperation="destination-out";const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(.7,`rgba(0,0,0,${a*.6})`);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()};
-  const cloth=c.el("div","wn-cloth",pane,CLOTH);
-  // One cloth works along the numbers: it moves to each one, rubs it in loops, and
-  // the number is clean by its lock time.
-  const locks=c.seq(.3,.84),gap=texts.length>1?locks[1]-locks[0]:D*.5,WIPE=Math.min(620,gap*.88),MOVE=Math.min(160,WIPE*.25);
-  const start={x:PW*.5+CW*cols*.5+2,y:PH+1.5};
-  const where=t=>{
-    for(let i=0;i<P.length;i++){const o=P[i],a=o.lock-WIPE;
-      if(t<a){const prev=i?P[i-1]:start,q=easeInOut(clamp((t-(a-MOVE))/MOVE,0,1));if(!i&&t<a-MOVE)return {...start,rub:false};return {x:prev.x+(o.x-prev.x)*q,y:prev.y+(o.y-prev.y)*q,rub:false}}
-      if(t<o.lock){const q=(t-a)/WIPE,ph=q*Math.PI*2*2.6;return {x:o.x+Math.sin(ph)*CW*.38*(1-.2*q),y:o.y+Math.cos(ph*.5)*CH*.3,rub:true,i}}}
-    const last=P[P.length-1],q=easeInOut(clamp((t-last.lock)/300,0,1));return {x:last.x+(PW+2-last.x)*q,y:last.y+(-3-last.y)*q,rub:false};
+  // The wipe: parallel diagonal strokes, d along a stroke and nv across them, from one top
+  // corner (either one) to the opposite bottom corner. The cloth turns round at the edge of
+  // the glass, half of it still in view; what one stroke leaves there the next one takes.
+  const ANG=rand(50,58)*Math.PI/180,side=Math.random()<.5?-1:1,d={x:side*Math.cos(ANG),y:-Math.sin(ANG)},nv={x:side*Math.sin(ANG),y:Math.cos(ANG)};
+  const across=(x,y)=>x*nv.x+y*nv.y,along=(x,y)=>x*d.x+y*d.y;
+  const corners=[[0,0],[pw,0],[0,ph],[pw,ph]].map(p=>across(...p)),s0=Math.min(...corners),span=Math.max(...corners)-s0;
+  const N=clamp(Math.round(span/(ph*.4)),5,7),pitch=span/N,BAND=pitch*1.4;
+  // Where the line at s across the strokes enters and leaves the glass.
+  const clip=s=>{let a=-1e9,b=1e9;for(const [o,v,m] of [[s*nv.x,d.x,pw],[s*nv.y,d.y,ph]]){const p=-o/v,q=(m-o)/v;a=Math.max(a,Math.min(p,q));b=Math.min(b,Math.max(p,q))}return a<b?[a,b]:null};
+  const S=Array.from({length:N},(_,i)=>{const s=s0+(i+.5)*pitch,r=[];
+    for(const k of [-.1,0,.1]){const e=clip(s+k*BAND);if(e)r.push(...e)}
+    const lo=Math.min(...r)-.05*BAND,hi=Math.max(...r)+.05*BAND;return i%2?{s,a:hi,b:lo}:{s,a:lo,b:hi}});
+  // Longer strokes take longer, though not in full proportion, with a short turn between.
+  const T0=.4*D,T1=.86*D,TURN=.016*D,ws=S.map(o=>Math.pow(Math.abs(o.b-o.a),.65)),wt=ws.reduce((a,b)=>a+b,0);
+  let tt=T0;S.forEach((o,i)=>{o.t0=tt;o.t1=tt+=(T1-T0-TURN*(N-1))*ws[i]/wt;tt+=TURN});
+  const sway=q=>(1-Math.cos(Math.PI*q))/2,at=(o,t)=>o.a+(o.b-o.a)*sway(clamp((t-o.t0)/(o.t1-o.t0),0,1));
+  // Before the wipe, on a layer over the grime: water, then foam. The tools come in from the
+  // side opposite the cloth's first corner and face it (fx turns a left-facing x round).
+  const fx=x=>side>0?x:pw-x,{cv:ov,g:o2}=c.canvasIn(pane,pw,ph),dpr=cv.width/pw;ov.classList.add("wn-fog");
+  const tool=(svg,h,ny)=>{const e=c.el("div","wn-tool",pane,svg),w=h*100/170;e.style.width=w+"px";e.style.height=h+"px";
+    const nx=side>0?w*NOZ.x:w*(1-NOZ.x);e.style.transformOrigin=`${nx}px ${h*ny}px`;e.style.transform="translate(-999px)";
+    if(side<0)e.firstElementChild.style.transform="scaleX(-1)";
+    return (x,y,rot)=>{e.style.transform=`translate(${fx(x)-nx}px,${y-h*ny}px) rotate(${rot*side}deg)`}};
+  const bottle=tool(SPRAY,ph*.58,NOZ.y.spray),can=tool(FOAMCAN,ph*.58,NOZ.y.foam),trigger=pane.querySelector(".wn-trigger");
+  // Three squirts of water across the pane: drops fly out of the nozzle and stick, and the
+  // heavy ones run down. x, y: where the nozzle is.
+  const SQ=[.86,.56,.27].map((x,i)=>({t:(.04+i*.052)*D,x:x*pw,y:ph*[.4,.32,.42][i]})),PUMP=.03*D,FLY=.035*D;
+  const drops=SQ.flatMap(q=>Array.from({length:95},()=>{const a=rand(0,6.3),m=Math.sqrt(Math.random()),big=Math.random()<.12;
+    return {q,t0:q.t+rand(0,PUMP),x:q.x-.13*pw+Math.cos(a)*m*.25*pw,y:clamp(ph*.47+Math.sin(a)*m*ph*.52,0,ph),r:ph*(big?rand(.012,.018):rand(.004,.01)),run:big?ph*rand(.12,.4):0,w:rand(-.01,.01)*ph}}));
+  const bead=document.createElement("canvas"),bg=bead.getContext("2d");bead.width=bead.height=48;
+  {const gr=bg.createRadialGradient(24,27,2,24,24,22);gr.addColorStop(0,"rgba(232,246,252,.75)");gr.addColorStop(.6,"rgba(150,186,200,.6)");gr.addColorStop(.92,"rgba(52,80,94,.75)");gr.addColorStop(1,"rgba(52,80,94,0)");
+    bg.fillStyle=gr;bg.beginPath();bg.arc(24,24,22,0,7);bg.fill();bg.fillStyle="#fff";bg.beginPath();bg.ellipse(17,15,5,3.4,-.6,0,7);bg.fill()}
+  // The foam lands along two rows, there and back, and each puff swells where it lands.
+  const F0=.205*D,F1=.345*D,SWELL=.05*D,JET=.018*D,puffs=[0,1,2].map(()=>foamPuff(Math.round(ph*.42*dpr))),bits=[0,1,2].map(()=>foamPuff(Math.round(ph*.05*dpr)));
+  const foamAt=t=>{const q=clamp((t-F0)/(F1-F0),0,1)*2;return q<1?{x:pw*(1.02-1.04*q),y:ph*(.24+.05*Math.sin(q*12))}:{x:pw*(-.02+1.04*(q-1)),y:ph*(.77+.05*Math.sin(q*12))}};
+  // Every other one lands towards the middle, where the two rows meet.
+  const NB=Math.round(pw/ph*36),foam=Array.from({length:NB},(_,k)=>{const t0=F0+(F1-F0)*k/(NB-1),p=foamAt(t0);
+    return {t0,x:p.x+rand(-.05,.05)*ph,y:p.y+(k%2?(p.y<ph/2?1:-1)*rand(.12,.22):(p.y<ph/2?-1:1)*rand(.03,.2))*ph,r:ph*rand(.165,.215),img:puffs[k%3],rot:rand(0,6.3)}});
+  const damp=document.createElement("canvas"),mg=damp.getContext("2d");damp.width=damp.height=128;
+  {const gr=mg.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(58,82,88,.34)");gr.addColorStop(.6,"rgba(58,82,88,.24)");gr.addColorStop(1,"rgba(58,82,88,0)");mg.fillStyle=gr;mg.fillRect(0,0,128,128)}
+  // Puffs that have finished swelling are kept here, so only the growing ones are redrawn.
+  const coat=document.createElement("canvas"),kg=coat.getContext("2d");coat.width=ov.width;coat.height=ov.height;kg.scale(dpr,dpr);
+  const shade=(q,x,y,z)=>{q.fillStyle="rgba(108,140,152,.32)";q.beginPath();q.arc(x,y+z*.13,z*.93,0,7);q.fill()};
+  const puff=(q,f,x,y,z)=>{q.save();q.translate(x,y);q.rotate(f.rot*.12);q.drawImage(f.img,-z,-z,z*2,z*2);q.restore()};
+  let set=0;
+  const REACH=.17*ph;
+  const wet=t=>{
+    o2.clearRect(0,0,pw,ph);
+    for(const q of SQ){const k=clamp((t-q.t-FLY)/(.05*D),0,1);if(!k)continue;
+      // The dirt darkens where it is wet.
+      o2.globalAlpha=k;o2.drawImage(damp,fx(q.x-.13*pw)-pw*.3,-ph*.15,pw*.6,ph*1.24);o2.globalAlpha=1}
+    o2.lineCap="round";
+    for(const p of drops){const q=(t-p.t0)/FLY;if(q<=0)continue;const x=fx(p.x);
+      if(q<1){const e=1-(1-q)*(1-q);o2.fillStyle="rgba(235,248,255,.9)";o2.beginPath();o2.arc(fx(p.q.x+(p.x-p.q.x)*e),p.q.y+(p.y-p.q.y)*e,p.r*(.35+.4*q),0,7);o2.fill();continue}
+      const run=p.run*easeInOut(clamp((t-p.t0-FLY)/(.2*D),0,1)),y=p.y+run,r=p.r*(1+.5*Math.max(0,1-(q-1)*1.5));
+      if(run>1){o2.strokeStyle="rgba(196,222,232,.42)";o2.lineWidth=p.r*.9;o2.beginPath();o2.moveTo(x,p.y);o2.quadraticCurveTo(x+p.w,p.y+run/2,x,y);o2.stroke()}
+      o2.drawImage(bead,x-r,y-r*1.1,r*2,r*2.3)}
+    // A mist in front of the nozzle while it squirts.
+    for(const q of SQ){const k=(t-q.t)/PUMP;if(k<=0||k>=1.6)continue;const a=.4*Math.sin(Math.PI*k/1.6),R=ph*(.2+.14*k),x=fx(q.x-R*.7),gr=o2.createRadialGradient(fx(q.x),q.y,0,x,q.y,R);gr.addColorStop(0,`rgba(240,250,255,${a})`);gr.addColorStop(1,"rgba(240,250,255,0)");o2.fillStyle=gr;o2.beginPath();o2.arc(x,q.y,R,0,7);o2.fill()}
+    // The foam: every puff's cool shadow goes under all the others, so the heaps read as
+    // one thick coat.
+    for(;set<NB&&t>=foam[set].t0+JET+SWELL;set++){const f=foam[set],x=fx(f.x),y=f.y+ph*.02;
+      kg.globalCompositeOperation="destination-over";shade(kg,x,y,f.r);kg.globalCompositeOperation="source-over";puff(kg,f,x,y,f.r)}
+    const grow=[];
+    for(let k=set;k<NB&&t>foam[k].t0;k++){const f=foam[k],land=(t-f.t0)/JET;
+      if(land<1){const n=foamAt(f.t0);grow.push([f,fx(n.x+REACH*(1-land)+(f.x-n.x)*land),n.y+(f.y-n.y)*land,f.r*(.12+.2*land),0])}
+      else{const q=clamp((t-f.t0-JET)/SWELL,0,1);grow.push([f,fx(f.x),f.y+ph*.02*q,f.r*(.32+.68*(1-Math.pow(1-q,3))),1])}}
+    for(const [,x,y,z,on] of grow)if(on)shade(o2,x,y,z);
+    if(set)o2.drawImage(coat,0,0,pw,ph);
+    for(const [f,x,y,z] of grow)puff(o2,f,x,y,z);
   };
-  P.forEach((o,i)=>o.lock=locks[i]);
-  P.forEach(o=>c.at(o.lock,()=>{
-    // The last few smears go, the number comes clean with a glint.
-    g.save();g.globalCompositeOperation="destination-out";g.translate(o.x*u,o.y*u);g.scale(CW/CH,1);
-    const r=CH*.62*u,gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,"#000");gr.addColorStop(.72,"#000");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore();
-    o.card.animate([{filter:"brightness(1)"},{filter:"brightness(1.6) drop-shadow(0 0 .12em #fff)",offset:.35},{filter:"none"}],{duration:520});
-    for(const [dx,dy,s] of [[.32,-.26,1],[-.3,.22,.6]]){const st=c.el("i","wn-glint",pane);st.style.cssText+=`left:${o.x+dx*CW}em;top:${o.y+dy*CH}em`;
-      st.animate([{transform:"translate(-50%,-50%) scale(0) rotate(0deg)",opacity:1},{transform:`translate(-50%,-50%) scale(${s}) rotate(45deg)`,opacity:1,offset:.4},{transform:"translate(-50%,-50%) scale(0) rotate(90deg)",opacity:0}],{duration:560,fill:"forwards"})}
-  }));
-  // When every number is clean, a shine sweeps the whole pane.
-  c.at(Math.min(D-300,locks[locks.length-1]+260),()=>{const sh=c.el("i","wn-shine",pane);
-    sh.animate([{transform:"translateX(-60%) skewX(-20deg)",opacity:0},{opacity:1,offset:.25},{transform:"translateX(260%) skewX(-20deg)",opacity:0}],{duration:620,easing:"ease-in-out",fill:"forwards"})});
-  cloth.animate([{opacity:0},{opacity:1}],{duration:200,delay:Math.max(0,locks[0]-WIPE-MOVE-200),fill:"backwards"});
-  let prev=null;
-  await c.loop(t=>{
+  const tools=t=>{
+    // Bottle: in from the side, a stop at each squirt with a kick, and off past the far side.
+    const pts=[{t:0,x:pw*1.02+ph*.1,y:ph*.55},...SQ.map(q=>({t:q.t-.006*D,x:q.x,y:q.y,end:q.t+PUMP*.7})),{t:.215*D,x:-ph*.6,y:ph*.6}];
+    let i=1;while(i<pts.length-1&&t>pts[i].end)i++;
+    const a=pts[i-1],b=pts[i],s=a.end??a.t,q=easeInOut(clamp((t-s)/(b.t-s),0,1)),hit=SQ.reduce((m,z)=>Math.max(m,t>z.t&&t<z.t+PUMP*1.5?Math.sin(Math.PI*(t-z.t)/(PUMP*1.5)):0),0);
+    bottle(a.x+(b.x-a.x)*q+hit*ph*.015,a.y+(b.y-a.y)*q,-8+hit*7);trigger.style.transform=`rotate(${-16*hit}deg)`;
+    // Can: its nozzle stays a little behind where the foam lands, shaking as it sprays.
+    const n=foamAt(t),inn=easeOutCubic(clamp((t-(F0-.04*D))/(.04*D),0,1)),out=clamp((t-F1)/(.045*D),0,1),sh=t>F0&&t<F1?Math.sin(t*.09)*ph*.004:0;
+    can(n.x+REACH+(1-inn)*ph*.5+out*out*ph*.7,n.y+sh,-6);
+  };
+  // One stroke's trail: soft uneven edges, a few thin wet streaks, and a ridge of pushed
+  // foam on the side still to be wiped, which the next stroke takes away.
+  S.forEach((o,i)=>{const L=o.s-BAND/2,gr=g.createLinearGradient(L,0,L+BAND,0);
+    gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(rand(.04,.07),"rgba(0,0,0,.55)");gr.addColorStop(.12,"#000");gr.addColorStop(.88,"#000");gr.addColorStop(rand(.93,.96),"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");
+    o.fill=gr;o.streaks=Array.from({length:5},()=>({s:o.s+rand(-.36,.36)*BAND,w:rand(.03,.09)*u,a:rand(.05,.13)}));
+    if(i<N-1){const lo=Math.min(o.a,o.b)-BAND*.4,len=Math.abs(o.b-o.a)+BAND*.8,n=Math.ceil(len/(BAND*.045));
+      o.ridge=Array.from({length:n},(_,k)=>({b:lo+len*(k+rand(-.5,.5))/n,s:L+BAND*rand(.93,1),r:BAND*rand(.012,.06),img:bits[k%3]}))}});
+  // Each frame redraws the running stroke whole over the glass as it was when the stroke
+  // began (kept in was), so no seams show across the trail. The trail reaches a little under
+  // the cloth, and past both ends by the time the stroke is done, to clean the edges.
+  const was=document.createElement("canvas"),wg=was.getContext("2d");was.width=cv.width;was.height=cv.height;
+  let cur=null;
+  const wipe=(o,t)=>{const p=clamp((t-o.t0)/(o.t1-o.t0),0,1),dir=Math.sign(o.b-o.a),
+      from=o.a-dir*BAND*.42*clamp(p*4,0,1),to=at(o,t)+dir*BAND*(.22+.2*clamp(p*6-5,0,1)),y=Math.min(from,to),h=Math.abs(to-from);
+    if(cur!==o){cur=o;wg.globalCompositeOperation="copy";wg.drawImage(cv,0,0)}
+    g.save();g.globalCompositeOperation="copy";g.drawImage(was,0,0,pw,ph);
+    g.transform(nv.x,nv.y,d.x,d.y,0,0);
+    g.globalCompositeOperation="destination-out";g.fillStyle=o.fill;g.fillRect(o.s-BAND/2,y,BAND,h);
+    g.globalCompositeOperation="source-over";
+    for(const k of o.streaks){g.fillStyle=`rgba(226,240,246,${k.a})`;g.fillRect(k.s,y,k.w,h)}
+    if(o.ridge)for(const k of o.ridge)if(k.b>y&&k.b<y+h)g.drawImage(k.img,k.s-k.r,k.b-k.r,k.r*2,k.r*2);
+    g.restore();if(p===1)o.done=true};
+  // A number is clean once the cloth has passed the last corner of its digits.
+  P.forEach(o=>{o.lock=Math.max(...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,j])=>{const x=(o.x+i*CW*.34)*u,y=(o.y+j*CH*.23)*u,
+      k=S.find(k=>across(x,y)<k.s+BAND*.43)||S[N-1],q=clamp((along(x,y)-k.a)/(k.b-k.a),0,1);return k.t0+(k.t1-k.t0)*Math.acos(1-2*q)/Math.PI}))+40;
+    c.at(o.lock,()=>{
+      o.card.animate([{filter:"brightness(1)"},{filter:"brightness(1.6) drop-shadow(0 0 .12em #fff)",offset:.35},{filter:"none"}],{duration:520});
+      for(const [dx,dy,s] of [[.32,-.26,1],[-.3,.22,.6]]){const st=c.el("i","wn-glint",pane);st.style.cssText+=`left:${o.x+dx*CW}em;top:${o.y+dy*CH}em`;
+        st.animate([{transform:"translate(-50%,-50%) scale(0) rotate(0deg)",opacity:1},{transform:`translate(-50%,-50%) scale(${s}) rotate(45deg)`,opacity:1,offset:.4},{transform:"translate(-50%,-50%) scale(0) rotate(90deg)",opacity:0}],{duration:560,fill:"forwards"})}
+    })});
+  // The whole pane is wiped: the last streaks dry off and a shine sweeps across.
+  c.at(T1,()=>{cv.animate([{opacity:1},{opacity:0}],{duration:320,fill:"forwards"});
+    const sh=c.el("i","wn-shine",pane);
+    sh.animate([{transform:"translateX(-60%) skewX(-20deg)",opacity:0},{opacity:1,offset:.25},{transform:"translateX(260%) skewX(-20deg)",opacity:0}],{duration:Math.min(560,D*.13),easing:"ease-in-out",fill:"forwards"})});
+  // The cloth lies across its stroke, as wide as the trail it leaves, and trails its turn a little.
+  const cloth=c.el("div","wn-cloth",pane,CLOTH),CWpx=BAND*1.04,CHpx=CWpx*64/120,suds=["a","b"].map(k=>c.el("div","wn-suds "+k,cloth,SUDS)),tilt=Math.atan2(nv.y,nv.x)*180/Math.PI+(side<0?180:0);
+  cloth.style.width=CWpx+"px";cloth.style.height=CHpx+"px";
+  const where=t=>{
+    let i=S.findIndex(o=>t<o.t1);
+    if(i<0){const o=S[N-1],q=clamp((t-T1)/220,0,1);return {s:o.s+BAND*1.3*q*q,b:o.b}}
+    const o=S[i];if(!i&&t<o.t0){const q=1-easeOutCubic(clamp((t-T0)/(.05*D)+1,0,1));return {s:o.s-BAND*1.5*q,b:o.a}}
+    if(t>=o.t0)return {s:o.s,b:at(o,t)};
+    const p=S[i-1],q=sway((t-p.t1)/TURN);return {s:p.s+(o.s-p.s)*q,b:p.b+(o.a-p.b)*q}};
+  let pb=null,lean=0,baked=false;
+  await c.loop((t,dt)=>{
     if(t>D)return false;
-    const w=where(t);
-    cloth.style.transform=`translate(${w.x}em,${w.y}em) translate(-50%,-40%) rotate(${Math.sin(t/120)*10}deg)`;
-    if(w.rub){const x=w.x*u,y=w.y*u;
-      // Rub along the path since the last frame, so fast strokes leave no gaps.
-      if(prev){const d=Math.hypot(x-prev[0],y-prev[1]),k=Math.max(1,Math.ceil(d/(u*.35)));for(let j=1;j<=k;j++)rub(prev[0]+(x-prev[0])*j/k,prev[1]+(y-prev[1])*j/k,u*1.25,.32)}
-      prev=[x,y]}else prev=null;
+    if(!baked){
+      tools(t);wet(Math.min(t,T0));
+      // The water and foam become part of what the cloth wipes off.
+      if(t>=T0){baked=true;g.drawImage(ov,0,0,pw,ph);ov.remove()}
+    }
+    for(const o of S)if(t>o.t0&&!o.done)wipe(o,t);
+    const w=where(t),v=pb==null||!dt?0:(w.b-pb)/dt/ph*1000;pb=w.b;lean+=(clamp(v*2.2,-9,9)-lean)*Math.min(1,dt/70);
+    cloth.style.transform=`translate(${w.s*nv.x+w.b*d.x-CWpx/2}px,${w.s*nv.y+w.b*d.y-CHpx/2}px) rotate(${tilt+lean}deg)`;
+    // Foam gathers on the cloth's leading edge.
+    suds[0].style.opacity=clamp(v*2,0,1);suds[1].style.opacity=clamp(-v*2,0,1);
   });
 });
 
@@ -1021,7 +1067,7 @@ def("grill","ย่างหมูบนเตา","ชิ้นเนื้อ�
 });
 
 /* ===== G14. Rings of sparks — one portal per number, opening one by one in random order ===== */
-def("spellring","วงแหวนประกายไฟ","เวทีมืดลง จุดประกายไฟเล็กๆ ผุดขึ้นทีละจุดแบบสุ่ม แต่ละจุดหมุนวนขยายออกเป็นวงแหวนประกายไฟ สะเก็ดไฟพุ่งรอบวงและกระเด็นร่วง แล้วหมายเลขผู้ได้รับรางวัลปรากฏขึ้นกลางวง","one","sparkle","glitter",async c=>{
+def("spellring","วงแหวนประกายไฟ","เวทีมืดลง จุดประกายไฟเล็กๆ ผุดขึ้นทีละจุดแบบสุ่ม แต่ละจุดหมุนวนขยายออกเป็นวงแหวนประกายไฟ สะเก็ดไฟพุ่งรอบวงและกระเด็นร่วง แล้วหมายเลขผู้ได้รับรางวัลปรากฏขึ้นกลางวง","one","portal","glitter",async c=>{
   const {W,H,SH,D,texts,cols,rows,n}=c;
   // Ring size from the grid, with room for the sparks thrown round each one.
   const R=Math.min(W*.86/cols/2.55,SH*(rows>1?.2:.34),H*(rows>1?.17:.3)),XS=Math.min(W*.92/cols,R*2.6);
@@ -1033,13 +1079,131 @@ def("spellring","วงแหวนประกายไฟ","เวทีมื
   const Rg=texts.map((t,i)=>{const {k,m}=c.spot(i),x=W/2+(k-(m-1)/2)*XS,y=YS[c.line(i)],at=starts[order.indexOf(i)];
     const hole=c.el("i","mr-hole");hole.style.cssText+=`left:${x}px;top:${y}px;width:${2*R}px;height:${2*R}px`;
     const hold=c.el("div","mr-hold");hold.style.cssText+=`left:${x}px;top:${y}px`;
-    const card=c.card(hold,c.cfit(R*1.45),t);card.style.opacity=0;c.final(i,card);
+    const card=c.card(hold,c.cfit(R*1.45),t);card.style.opacity=0;card.dataset.ring=R;c.final(i,card);
     c.at(at+GROW*.85,()=>card.animate([{opacity:0,transform:"scale(.55)",filter:"blur(5px) brightness(2)"},{opacity:1,transform:"scale(1.06)",filter:"brightness(1.3)",offset:.6},{opacity:1,transform:"none",filter:"none"}],{duration:Math.min(600,D*.22),easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"}));
     return {hole,ring:sparkPortal({x,y,R,at,dur:GROW,density:.75})}});
   await c.loop((t,dt)=>{if(t>D)return false;
     g.clearRect(0,0,W,H);g.globalCompositeOperation="lighter";
     Rg.forEach(o=>{o.hole.style.transform=`translate(-50%,-50%) scale(${o.ring.radius(t)/R})`;o.ring.step(g,t,dt)});
     g.globalCompositeOperation="source-over"});
+});
+
+/* Label line: goods ride a tray conveyor through Santa's workshop, stopping one by one under
+   the label printer, which prints a number and presses the label onto each. */
+let cvId=0;
+// Goods on a 100 x 134 box, standing on its bottom edge, sides straight behind the label
+// (y 60-108). None of them wristband orange or yellow.
+const CV_CAN="M16 14 H84 L93 28 V122 L86 133 H14 L7 122 V28Z";
+const CV_FLAKE=(x,y,r,o=.9)=>`<path transform="translate(${x} ${y}) scale(${r/6})" d="M0 -6V6M-5.2 -3L5.2 3M-5.2 3L5.2 -3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="${o}"/>`;
+const CV_GOODS={
+  // body: the silhouette that is shaded round; art: drawn inside it; top: drawn over it.
+  water:{body:"M38 18 H62 V24 C62 37 93 36 93 56 V122 Q93 133 82 133 H18 Q7 133 7 122 V56 C7 36 38 37 38 24Z",fill:"#bfe6fa",
+    art:`<path d="M0 41 Q25 37 50 41 T100 41 V134 H0Z" fill="#5db7ea"/><path d="M0 41 Q25 37 50 41 T100 41" stroke="#eefaff" stroke-width="1.8" fill="none"/><g fill="#fff" opacity=".7"><circle cx="30" cy="52" r="1.8"/><circle cx="68" cy="49" r="1.3"/><circle cx="58" cy="55" r="2"/></g><path d="M7 115 H93M7 122 H93" stroke="#2b86c0" stroke-width="1.6" opacity=".55"/>`,
+    top:`<rect x="34" y="3" width="32" height="14" rx="3" fill="#1f6fb2"/><path d="M39 4V16M44 4V16M49 4V16M54 4V16M59 4V16" stroke="#fff" stroke-width="1" opacity=".35"/><rect x="36" y="17" width="28" height="3" rx="1.5" fill="#dff3fc"/>`},
+  milk:{body:"M35 14 H65 V26 C65 42 93 42 93 60 V123 Q93 133 83 133 H17 Q7 133 7 123 V60 C7 42 35 42 35 26Z",fill:"#dfeaea",
+    art:`<path d="M0 32 H100 V134 H0Z" fill="#fffdf6"/><path d="M7 116 H93" stroke="#cfd8d2" stroke-width="1.6"/>`,
+    top:`<rect x="32" y="11" width="36" height="6" rx="3" fill="#eef6f5"/><path d="M34 12 Q34 3 50 3 T66 12Z" fill="#2f7a5c"/><path d="M40 10V6M46 10V5M54 10V5M60 10V6" stroke="#fff" stroke-width="1" opacity=".45"/>`},
+  jam:{body:"M20 32 H80 Q93 36 93 50 V120 Q93 133 80 133 H20 Q7 133 7 120 V50 Q7 36 20 32Z",fill:"#8c1c40",
+    art:`<g fill="#b8315c"><circle cx="22" cy="50" r="7"/><circle cx="40" cy="46" r="6"/><circle cx="62" cy="51" r="7"/><circle cx="80" cy="47" r="6"/><circle cx="28" cy="119" r="7"/><circle cx="52" cy="122" r="7"/><circle cx="76" cy="118" r="7"/></g><g fill="#f3b4c6" opacity=".6"><circle cx="20" cy="48" r="1.6"/><circle cx="60" cy="49" r="1.6"/><circle cx="50" cy="120" r="1.6"/></g>`,
+    top:`<path d="M16 30 Q14 8 26 8 H74 Q86 8 84 30 L92 39 L82 36 L74 41 L64 36 L54 41 L44 36 L34 41 L25 36 L8 39Z" fill="#f7f1e2"/><path d="M27 8L22 37M40 8L38 38M53 8L54 41M66 8L69 39M78 9L83 36M15 17H85M14 25H86" stroke="#2f7a5c" stroke-width="3.4" opacity=".75"/><path d="M15 31 Q50 36 85 31" stroke="#c9a24f" stroke-width="2.6" fill="none"/>`},
+  cocoa:{body:"M7 26 H93 V126 Q93 133 86 133 H14 Q7 133 7 126Z",fill:"#1f5a44",
+    art:`<path d="M0 54 H100M0 115 H100" stroke="#d8bc83" stroke-width="2"/><g transform="translate(50 41)"><path d="M-9 -5 H8 V3 Q8 9 2 9 H-3 Q-9 9 -9 3Z" fill="#fffaf0"/><path d="M8 -3 Q14 -3 13 1 T7 5" stroke="#fffaf0" stroke-width="2" fill="none"/><path d="M-4 -8q-2-2 0-4M2 -8q-2-2 0-4" stroke="#fffaf0" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>${CV_FLAKE(22,41,6)}${CV_FLAKE(78,41,6)}${CV_FLAKE(50,124,4,.7)}${CV_FLAKE(26,124,4,.7)}${CV_FLAKE(74,124,4,.7)}`,
+    top:`<rect x="4" y="13" width="92" height="14" rx="3.5" fill="#d8bc83"/><path d="M4 23 H96" stroke="#8e6a2b" stroke-width="1.4" opacity=".7"/><path d="M9 16.5 H70" stroke="#fff6dd" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>`},
+  carton:{body:"M7 42 L22 16 H78 L93 42 V133 H7Z",fill:"#2f5f9e",
+    art:`<path d="M0 0H100V42H0Z" fill="#f4f7fb"/><path d="M7 42 H93" stroke="#1d3f6e" stroke-width="1.6"/><path d="M28 42 L50 20 L72 42" stroke="#c3cfdf" stroke-width="1.6" fill="none"/><path d="M0 124 Q22 112 48 122 T100 116 V134 H0Z" fill="#eef4fa"/>${CV_FLAKE(20,51,4)}${CV_FLAKE(42,52,3)}${CV_FLAKE(62,50,4)}${CV_FLAKE(82,52,3)}`,
+    top:`<rect x="21" y="5" width="58" height="12" rx="1.5" fill="#dfe7f1"/><path d="M21 11 H79" stroke="#b4c1d2" stroke-width="1.2"/>`},
+  soda:{body:CV_CAN,fill:"#7b2f86",
+    art:`<path d="M0 0H100V20H0ZM0 127H100V134H0Z" fill="#d5dbe0"/><path d="M0 52 Q25 40 50 50 T100 44 V56 Q75 62 50 58 T0 62Z" fill="#fff" opacity=".85"/>${CV_FLAKE(24,33,6)}${CV_FLAKE(50,37,4)}${CV_FLAKE(76,31,6)}${CV_FLAKE(34,118,4)}${CV_FLAKE(66,118,4)}`,
+    top:`<rect x="14" y="9" width="72" height="6" rx="3" fill="#eef1f3"/><path d="M42 9 q8 -6 16 0Z" fill="#aab4bb"/>`},
+};
+const cvGood=kind=>{const id="cv"+ ++cvId,{body,fill,art,top}=CV_GOODS[kind];
+  return `<svg viewBox="0 0 100 134"><defs><clipPath id="${id}c"><path d="${body}"/></clipPath><linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#0a1c18" stop-opacity=".42"/><stop offset=".2" stop-color="#0a1c18" stop-opacity="0"/><stop offset=".72" stop-color="#0a1c18" stop-opacity="0"/><stop offset="1" stop-color="#0a1c18" stop-opacity=".46"/></linearGradient></defs><g clip-path="url(#${id}c)"><path d="${body}" fill="${fill}"/>${art}<rect width="100" height="134" fill="url(#${id}s)"/><rect x="17" y="${kind==="water"||kind==="milk"?52:30}" width="5" height="78" rx="2.5" fill="#fff" opacity=".4"/></g>${top}</svg>`};
+// The printer: a cream enamel box with a brass trim, a snowy top and a slot underneath.
+const CV_BOX=`<svg viewBox="0 0 136 56"><defs><linearGradient id="cvb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf5e6"/><stop offset="1" stop-color="#d9ccb0"/></linearGradient></defs>
+<rect x="2" y="6" width="132" height="43" rx="8" fill="url(#cvb)" stroke="#b79a63" stroke-width="1.6"/>
+<rect x="10" y="17" width="84" height="21" rx="4" fill="#173f33" stroke="#c9a24f" stroke-width="1.4"/><text x="52" y="31.6" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="10.5" letter-spacing="1.6" fill="#f4e7c5">NOËL LABEL</text>
+<circle cx="117" cy="27.500" r="9" fill="#fffaf0" stroke="#b79a63" stroke-width="1.6"/><path d="M110.500 30.500 A7 7 0 0 1 123.500 30.500" stroke="#2f7a5c" stroke-width="2" fill="none"/>
+<path d="M12 48 H124 L118 55 H18Z" fill="#4b5458"/><rect x="21" y="51.500" width="94" height="3.500" rx="1.700" fill="#14191b"/>
+<path d="M3 13 Q1 3 13 4 Q20 -1 31 3 Q44 -2 57 3 Q72 -2 85 3 Q100 -1 109 3 Q124 -1 130 5 Q137 8 133 14 Q128 18 123 12 Q117 9 111 13 Q104 17 98 11 Q82 8 74 12 Q68 17 60 11 Q44 8 36 13 Q30 18 24 12 Q18 9 13 14 Q6 19 3 13Z" fill="#fff"/><path d="M8 13 Q20 9 30 14M66 13 Q80 9 96 12" stroke="#cfe0e6" stroke-width="1.200" fill="none"/></svg>`;
+def("conveyor","สายพานติดฉลาก","สายพานถาดในโรงงานของซานต้า ขวดน้ำ ขวดนม โหลแยม และสินค้าอื่นๆ สุ่มไม่ซ้ำกัน ไหลมาบนถาดทีละชิ้น หยุดใต้เครื่องพิมพ์ ฉลากหมายเลขเลื่อนออกจากช่องพิมพ์ แล้วแท่นกดแปะลงบนสินค้าดังปึ้ก ก่อนสายพานพาไปเรียงกันจนครบ","one","stamp","confetti",async c=>{
+  const {W,H,D,n,texts,len}=c;
+  // One belt for any round size: the stage is wide and low, so a second line would halve
+  // the labels. Sizes in em: goods 10 x 13.4, printer 13.6 x 5.6, a gap of .8 between.
+  const PH=13.4,MH=5.6,GAP=.8,ROLL=1.9,FOOT=3.3,LW=9,LH=4.9,LY=5.9,GMIN=10.7;
+  const u=Math.min(H*.85/(ROLL+MH+GAP+PH+FOOT),W*.95/((n-1)*GMIN+13.6));
+  const GX=Math.min(15.5,n>1?(W*.95/u-13.6)/(n-1):15.5)*u;
+  // The printer stands over the last place, so the row is centred when the belt stops.
+  const P=W/2+(n-1)/2*GX,BY=H*.975-FOOT*u,SLOT=BY-(PH+GAP)*u;
+  const S=c.el("div","cv");S.style.fontSize=u+"px";
+  const put=(e,x,y)=>{e.style.left=x+"px";e.style.top=y+"px";return e};
+  // Behind the goods: the printer's two posts.
+  for(const s of [-1,1])put(c.el("i","cv-post",S),P+s*6*u,SLOT-2*u).style.height=(PH+GAP+2.6)*u+"px";
+  const belt=put(c.el("div","cv-belt",S),0,BY);
+  const slats=c.el("i","cv-slats",belt),bed=c.el("div","cv-bed",belt);
+  const rollers=Array.from({length:Math.ceil(W/(2.6*u))+1},(_,i)=>{const e=c.el("i","cv-roller",bed);e.style.left=i*2.6+"em";return e});
+  c.el("div","cv-beam",belt);
+  for(const x of [.12,.5,.88])c.el("i","cv-leg",belt).style.left=x*100+"%";
+  // Trays all along the belt, one every GX; the first n carry the goods. A bottle of water
+  // is always among them.
+  const S0=-(W-P+6*u),END=(n-1)*GX;
+  const kinds=shuffle(["water",...shuffle(Object.keys(CV_GOODS).filter(k=>k!=="water")).slice(0,n-1)]);
+  const slots=[];
+  for(let j=Math.floor((S0-P)/GX)-1;j<=Math.ceil((END+W-P)/GX)+1;j++){
+    const e=put(c.el("div","cv-slot",S),0,BY),o={e,x:P+j*GX,j};
+    if(j>=0&&j<n){
+      o.good=c.el("div","cv-good",e,cvGood(kinds[j]));
+      o.label=c.el("div","cv-label",o.good);
+      o.card=c.card(o.label,u*Math.min(LH*.76,(LW-.7)/(len*.62+.12)),texts[j]);o.card.classList.add("cv-num");
+      o.label.style.opacity=0;c.final(j,o.card,{bg:"#fffaf0"})}
+    c.el("i","cv-tray",e);slots.push(o)}
+  const G=slots.filter(o=>o.good);
+  // In front: the label on its way down, held by the press, clipped at the printer's slot.
+  const feed=put(c.el("div","cv-feed",S),P,SLOT),fl=c.el("div","cv-label",feed);
+  const fnum=c.card(fl,parseFloat(G[0].card.style.fontSize),"");fnum.classList.add("cv-num");
+  const press=c.el("div","cv-press",feed,"<i></i><i></i><b></b>");
+  const roll=put(c.el("i","cv-roll",S),P+2.4*u,SLOT-(MH+.1)*u);
+  const box=put(c.el("div","cv-box",S,CV_BOX),P,SLOT-MH*u);
+  const needle=c.el("i","cv-needle",box),lamp=c.el("i","cv-lamp",box);
+  // The clock: label k is pressed on at L[k]. The belt moves between presses, and the next
+  // label is already printing as its bottle rolls in.
+  const L=n>2?c.seq(.25,.84):c.seq(.36,.76),C=n>1?L[1]-L[0]:L[0];
+  const F=Math.min(700,C*.68),MV=Math.min(620,C*.52),HOLD=C*.1,DROP=GAP+LY;
+  const at=k=>k*GX;
+  const M=L.map((l,k)=>k?{a:L[k-1]+HOLD,b:Math.min(L[k-1]+HOLD+MV,l-F*.3),from:at(k-1),to:at(k)}:{a:0,b:l-F*.42,from:S0,to:0});
+  const beltAt=t=>{let s=S0;for(const m of M){if(t<m.a)break;const q=clamp((t-m.a)/(m.b-m.a),0,1);s=m.from+(m.to-m.from)*(m.from===S0?easeOutCubic(q):easeInOut(q))}return s};
+  const stick=k=>{const o=G[k];o.hit=performance.now();o.label.style.opacity=1;
+    o.label.animate([{transform:"scale(1.1,.9)"},{transform:"scale(.98,1.03)",offset:.5},{transform:"none"}],{duration:240,easing:"ease-out"});
+    lamp.animate([{opacity:1},{opacity:1,offset:.6},{opacity:.25}],{duration:420});
+    box.animate([{transform:"translate(-50%,0)"},{transform:"translate(-50%,-.18em)"},{transform:"translate(-50%,0)"}],{duration:170});
+    // Two little puffs of air from under the press.
+    for(const s of [-1,1]){const p=put(c.el("i","cv-puff",S),P+s*4.3*u,SLOT+(DROP+LH/2)*u);
+      p.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:.85},{transform:`translate(calc(-50% + ${s*2.1}em),-80%) scale(1.25)`,opacity:0}],{duration:380,easing:"ease-out",fill:"forwards"})}};
+  let shown=-1;const done=L.map(()=>false);
+  await c.loop(t=>{if(t>D)return false;
+    const s=beltAt(t),v=(s-beltAt(t-16))/u;
+    slats.style.transform=`translateX(${-(((s%(1.3*u))+1.3*u)%(1.3*u))}px)`;
+    rollers.forEach(r=>{r.style.transform=`rotate(${-s/(.62*u)}rad)`});
+    L.forEach((l,k)=>{if(t>=l&&!done[k]){done[k]=true;stick(k)}});
+    slots.forEach(o=>{const x=o.x-s;o.e.style.transform=`translateX(${x}px)`;
+      if(!o.good)return;
+      // Goods lean back as the belt pulls, and squash a little as the label lands.
+      const h=o.hit?(performance.now()-o.hit)/200:9,sq=h<1?Math.sin(h*Math.PI)*.045:0;
+      o.good.style.transform=`rotate(${clamp(v*2.2,-3.2,3.2)}deg) scale(${1+sq},${1-sq})`});
+    // The label being printed: out of the slot in steady steps, then the press drives it down.
+    const k=L.findIndex(l=>t<l);let y=-LH-.6,py=y;
+    if(k>=0&&t>L[k]-F){const q=(t-L[k]+F)/F;
+      if(shown!==k){shown=k;fnum.textContent=texts[k]}
+      if(q<.76){const z=q/.76,st=Math.floor(z*14)/14;y=py=-LH+(LH+.25)*(st+(z-st)*.35)}
+      else y=py=.25+(DROP-.25)*((q-.76)/.24)**2;
+      fl.style.opacity=1}
+    else{fl.style.opacity=0;const last=k<0?n-1:k-1;
+      // The press goes back up into the printer.
+      if(last>=0)py=DROP+(-LH-1-DROP)*easeOutCubic(clamp((t-L[last]-35)/Math.min(200,C*.3),0,1))}
+    fl.style.transform=`translate(-50%,${y}em)`;press.style.transform=`translate(-50%,${py}em)`;
+    const busy=k>=0&&t>L[k]-F;
+    roll.style.transform=`translate(-50%,-50%) rotate(${-(Math.max(0,shown)*2+(busy?clamp((t-L[k]+F)/(F*.76),0,1)*2:2))}rad)`;
+    needle.style.transform=`rotate(${busy?35+Math.sin(t/28)*14:-45}deg)`;
+  });
 });
 
 /* ================= the result row ================= */
@@ -1090,6 +1254,25 @@ export async function handoffGroup(finals, cards, numbers, host) {
       dx = from.left + from.width / 2 - (to.left + to.width / 2),
       dy = from.top + from.height / 2 - (to.top + to.height / 2);
     e.style.visibility = "hidden";
+    // A number in a ring of sparks brings it along, still burning, to its card.
+    if (e.dataset.ring) {
+      const stage = host.getBoundingClientRect(),
+        y = to.top + to.height / 2;
+      carryRing(card, num, {
+        // s takes the card's number down to the scene's size; the ring goes the other way.
+        from: Number(e.dataset.ring) / s,
+        // Clear of the stage's edges; on two lines the rings also lie flatter, to keep off
+        // the numbers above and below.
+        maxRy: Math.min(
+          (y - stage.top) * 0.92,
+          (stage.bottom - y) * 0.92,
+          new Set(cards.map((c) => c.offsetTop)).size > 1 ? to.height * 0.66 : Infinity,
+        ),
+        density: 0.6,
+        // Drawn in before the numbers reach full size, so the rings keep apart.
+        travel: 480,
+      });
+    }
     card.animate(
       [
         { transform: `translate(${dx}px,${dy}px) scale(${s})` },
@@ -1099,8 +1282,13 @@ export async function handoffGroup(finals, cards, numbers, host) {
       { duration: HANDOFF_MS, delay: i * 60, easing: "cubic-bezier(.3,.1,.3,1)", fill: "backwards" },
     );
   });
+  // The rings leave with their numbers, so only the dark is left to lift.
+  const rings = finals.some((f) => f?.e.dataset.ring);
+  if (rings)
+    for (const e of host.querySelectorAll("canvas, .mr-hole"))
+      e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" });
   host.animate(
-    [
+    rings ? [{ opacity: 1 }, { opacity: 0 }] : [
       { opacity: 1, filter: "none", transform: "none" },
       { opacity: 0, filter: "blur(8px)", transform: "scale(1.05)" },
     ],
@@ -1166,6 +1354,9 @@ async function colorizeOne(card, number, band, ink, kind) {
       requestAnimationFrame(st);
     });
   switch (kind) {
+    case "portal":
+      await openRingColor(card, number, layer(), band);
+      break;
     case "scan": {
       const l = layer(),
         ln = cx("scanline");
@@ -1383,8 +1574,9 @@ async function colorizeOne(card, number, band, ink, kind) {
 // The colour effects a round may use, in turn. Each pass through the list starts one
 // further along, so with the tempo flipping every round each effect comes up both
 // together and one by one.
-// Scenes whose own colour effect always ends them (smoke from the grill, the cloth's polish).
-const SCENE_COLOR = ["smoke", "polish", "develop"];
+// Scenes whose own colour effect always ends them (smoke from the grill, the cloth's polish,
+// the ring of sparks opening onto the card).
+const SCENE_COLOR = ["smoke", "polish", "develop", "portal"];
 const COLOR_EFFECTS = ["burst", "shutter", "sparkle", "ripple", "drip", "split", "stamp", "pop", "scan", "lightup"];
 /** The colour step for the n-th round: its effect, and whether the cards form
     all at once or one after another. */
@@ -1398,7 +1590,9 @@ export const groupColorPlanFor = (round, index) => ({
     from the left, each starting as the one before is nearly done. */
 export async function colorizeGroup(cards, numbers, bands, { kind, together }) {
   const my = ++colorId;
-  const gap = together || cards.length < 2 ? 0 : Math.min(450, 1500 / (cards.length - 1));
+  // The rings take longer than the other effects, so they follow closer on each other.
+  const spread = kind === "portal" ? 700 : 1500;
+  const gap = together || cards.length < 2 ? 0 : Math.min(450, spread / (cards.length - 1));
   await Promise.all(
     cards.map((card, i) =>
       sleep(i * gap).then(() =>

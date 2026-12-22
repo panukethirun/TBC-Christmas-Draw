@@ -638,12 +638,42 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 3.2em;
-  height: 2.6em;
   z-index: 3;
+  will-change: transform;
+}
+/* The shadow sits on the drawing, not on the moving box, so it is not redrawn each frame. */
+.group-fx :is(.wn-cloth, .wn-tool) svg {
+  overflow: visible;
   filter: drop-shadow(0 0.2em 0.3em #0008);
 }
-.group-fx :is(.wn-cloth, .wn-holly) svg {
+.group-fx .wn-tool {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  will-change: transform;
+}
+.group-fx .wn-trigger {
+  transform-origin: 38px 44px;
+}
+/* Foam pushed along by the cloth, on whichever long edge leads */
+.group-fx .wn-suds {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 31%;
+  opacity: 0;
+}
+.group-fx .wn-suds.a {
+  top: -14%;
+}
+.group-fx .wn-suds.b {
+  bottom: -14%;
+}
+.group-fx .wn-suds svg {
+  filter: none;
+}
+.group-fx :is(.wn-cloth, .wn-tool, .wn-holly) svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -711,118 +741,37 @@
   position: absolute;
   transform: translate(-50%, -50%);
 }
-/* N25 dart into a balloon, seen from behind the thrower */
-.group-fx .dzw,
-.group-fx .spw {
-  position: relative;
-}
-.group-fx .dz-cam {
+/* dart stall: everything but the slips with the numbers is drawn in dartBooth.js */
+.group-fx .db-cam,
+.group-fx .db-tags {
   position: absolute;
   inset: 0;
-  transform-origin: 10em 4.9em;
 }
-.group-fx .dz-spot {
-  position: absolute;
-  left: 1em;
-  top: -3em;
-  width: 18em;
-  height: 16em;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    #ffe9b030,
-    #ffe9b010 60%,
-    #ffe9b000
-  );
+.group-fx .db-cam {
+  will-change: transform;
 }
-.group-fx .dz-bal,
-.group-fx .dz-str,
-.group-fx .dz-arm,
-.group-fx .dz-dart {
+.group-fx .db-pin {
   position: absolute;
 }
-.group-fx :is(.dz-bal, .dz-str, .dz-arm, .dz-dart) svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.group-fx .dz-bal {
-  left: 7.4em;
-  top: 1.6em;
-  width: 5.2em;
-  height: 6.93em;
-  transform-origin: 50% 100%;
-  filter: drop-shadow(0 0.3em 0.4em #0006);
-}
-.group-fx .dz-str {
-  left: 9.75em;
-  top: 8.45em;
-  width: 0.5em;
-  height: 3.4em;
-  transform-origin: 50% 0;
-}
-.group-fx .dz-hold {
+/* The slip of paper: it hangs from the dart, so it turns about a point near its top. */
+.group-fx .card.bare.db-slip {
   position: absolute;
-  transform: translate(-50%, -50%);
-}
-.group-fx .dz-arm {
-  left: 13em;
-  top: 7.4em;
-  width: 7em;
-  height: 7em;
-  transform-origin: 100% 100%;
-  filter: drop-shadow(0 0.2em 0.4em #0008);
-}
-.group-fx .dz-body {
-  position: absolute;
-  left: 6em;
-  top: 10em;
-  width: 14em;
-  height: 11.7em;
-  transform-origin: 50% 100%;
-  filter: blur(0.04em) drop-shadow(0 -0.1em 0.5em #0006);
-}
-.group-fx .dz-body svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.group-fx .dz-dart {
+  top: -0.13em;
   left: 0;
-  top: 0;
-  width: 4em;
-  height: 1em;
-  transform-origin: 3.93em 0.5em;
-  filter: drop-shadow(0 0.12em 0.12em #0007);
+  translate: -50% 0;
+  transform-origin: 50% 0.13em;
+  padding: 0.24em 0.36em 0.12em;
+  border-radius: 0.08em;
+  background: #f6efdc;
+  color: #163e33;
+  text-shadow: none;
+  box-shadow:
+    0 0.06em 0.16em #0009,
+    inset 0 0 0 0.03em #f6efdc,
+    inset 0 0 0 0.045em #8f323859;
 }
-.group-fx .dz-dart.ghost {
-  filter: blur(0.06em);
-}
-.group-fx .dz-flash,
-.group-fx .dz-ring {
-  position: absolute;
-  left: 10em;
-  top: 4.9em;
-  border-radius: 50%;
-  opacity: 0;
-}
-.group-fx .dz-flash {
-  width: 6em;
-  height: 6em;
-  margin: -3em 0 0 -3em;
-  background: radial-gradient(closest-side, #fffaf0, #ffe7a8cc 35%, #ffe7a800);
-}
-.group-fx .dz-ring {
-  width: 4em;
-  height: 4em;
-  margin: -2em 0 0 -2em;
-  border: 0.12em solid #fff3d0;
-}
-.group-fx .dz-shred {
-  position: absolute;
-  left: 0;
-  top: 0;
+.group-fx .spw {
+  position: relative;
 }
 /* N27 rubber stamp on Christmas paper */
 .group-fx .sp-paper {
@@ -1359,4 +1308,249 @@
 .group-fx .mr-hold {
   position: absolute;
   transform: translate(-50%, -50%);
+}
+
+/* ---------- label line (conveyor) ----------
+   Every piece that moves has its own layer, so nothing is painted again as it moves. */
+.group-fx .cv {
+  position: absolute;
+  inset: 0;
+}
+.group-fx .cv i,
+.group-fx .cv b {
+  display: block;
+}
+.group-fx .cv-belt {
+  position: absolute;
+  width: 100%;
+  height: 4em;
+}
+/* The belt's moving surface: slats sliding under a soft top light. */
+.group-fx .cv-slats {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% + 1.3em);
+  height: 0.55em;
+  background:
+    linear-gradient(#ffffff40, transparent 45%),
+    repeating-linear-gradient(90deg, #2c3533 0 1.12em, #0f1514 1.12em 1.3em);
+  will-change: transform;
+}
+.group-fx .cv-bed {
+  position: absolute;
+  inset: 0.55em 0 auto;
+  height: 1.3em;
+  background: linear-gradient(#0c1412, #1c2a26);
+  overflow: hidden;
+}
+.group-fx .cv-roller {
+  will-change: transform;
+  position: absolute;
+  top: 0.03em;
+  width: 1.24em;
+  height: 1.24em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #59666a 0 18%, transparent 19%),
+    conic-gradient(
+      #dfe5e6 0 12%,
+      #98a4a8 12% 38%,
+      #dfe5e6 38% 62%,
+      #98a4a8 62% 88%,
+      #dfe5e6 88%
+    );
+}
+/* The wooden side beam with its row of lights, like the stockings' mantel. */
+.group-fx .cv-beam {
+  position: absolute;
+  top: 1.7em;
+  left: 0;
+  right: 0;
+  height: 0.95em;
+  background:
+    radial-gradient(
+        circle,
+        #fff6dd 0 0.13em,
+        #ffe7a866 0.15em,
+        transparent 0.34em
+      )
+      0.6em 0 / 1.9em 100%,
+    linear-gradient(#94623a, #5e3b1f);
+  box-shadow: 0 0.25em 0.5em #0007;
+}
+.group-fx .cv-leg {
+  position: absolute;
+  top: 2.6em;
+  width: 1em;
+  height: 4em;
+  margin-left: -0.5em;
+  background: linear-gradient(90deg, #5e3b1f, #8a5a33 45%, #4c2f18);
+}
+.group-fx .cv-post {
+  position: absolute;
+  width: 0.7em;
+  margin-left: -0.35em;
+  background: linear-gradient(90deg, #7d878b, #e4e9ea 40%, #6d777b);
+}
+.group-fx .cv-slot {
+  position: absolute;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.group-fx .cv-tray {
+  position: absolute;
+  left: -4.95em;
+  top: -0.85em;
+  width: 9.9em;
+  height: 0.9em;
+  border-radius: 0.12em 0.12em 0.4em 0.4em;
+  background:
+    linear-gradient(#fff9, transparent 28%),
+    linear-gradient(90deg, #8a969a, #dbe2e3 30%, #b3bdc0 70%, #78848a);
+}
+.group-fx .cv-good {
+  position: absolute;
+  left: -5em;
+  bottom: 0.3em;
+  width: 10em;
+  height: 13.4em;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.group-fx .cv-good > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* The label: cream paper wrapped round the goods, so its ends fall into shade. */
+.group-fx .cv-label {
+  position: absolute;
+  left: 0.5em;
+  top: 5.9em;
+  width: 9em;
+  height: 4.9em;
+  display: grid;
+  place-items: center;
+  border-radius: 0.18em;
+  background:
+    linear-gradient(90deg, #6b573326, transparent 12% 88%, #6b573333),
+    linear-gradient(
+      transparent 0.22em,
+      #2f7a5c 0.22em 0.38em,
+      transparent 0.38em calc(100% - 0.38em),
+      #2f7a5c calc(100% - 0.38em) calc(100% - 0.22em),
+      transparent calc(100% - 0.22em)
+    ),
+    #fffaf0;
+  box-shadow: 0 0.12em 0.3em #0005;
+}
+.group-fx .card.bare.cv-num {
+  padding: 0;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #17402f;
+  /* Not none: a see-through shadow goes along to the result row, so no shadow pops in. */
+  text-shadow: 0 0 1px #17402f00;
+}
+.group-fx .cv-feed {
+  position: absolute;
+  width: 12em;
+  height: 14em;
+  margin-left: -6em;
+  overflow: hidden;
+}
+.group-fx .cv-feed .cv-label {
+  left: 50%;
+  top: 0;
+  will-change: transform;
+}
+/* The press: a rubber bar on two rods, sliding out of the slot behind the label's top edge. */
+.group-fx .cv-press {
+  position: absolute;
+  left: 50%;
+  top: -14em;
+  width: 9.4em;
+  height: 14.3em;
+  will-change: transform;
+}
+.group-fx .cv-press i {
+  position: absolute;
+  top: 0;
+  bottom: 0.6em;
+  left: 1.6em;
+  width: 0.4em;
+  background: linear-gradient(90deg, #8c979b, #f1f4f4 45%, #7b868a);
+}
+.group-fx .cv-press i + i {
+  left: auto;
+  right: 1.6em;
+}
+.group-fx .cv-press b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.7em;
+  border-radius: 0.2em;
+  background: linear-gradient(#5d686c, #2a3235);
+}
+.group-fx .cv-roll {
+  will-change: transform;
+  position: absolute;
+  width: 4.2em;
+  height: 4.2em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #6a4e2c 0 14%, #b98a52 15% 24%, transparent 25%),
+    conic-gradient(#e9dfc6, #fffaf0 25%, #e0d4b8 50%, #fffaf0 75%, #e9dfc6);
+  box-shadow: inset 0 0 0 0.08em #cdbf9f;
+}
+.group-fx .cv-box {
+  will-change: transform;
+  position: absolute;
+  width: 13.6em;
+  height: 5.6em;
+  transform: translate(-50%, 0);
+}
+.group-fx .cv-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0.25em 0.3em #0007);
+}
+.group-fx .cv-needle {
+  will-change: transform;
+  position: absolute;
+  left: 11.63em;
+  top: 2.05em;
+  width: 0.14em;
+  height: 0.8em;
+  border-radius: 0.1em;
+  background: #17402f;
+  transform-origin: 50% 90%;
+}
+.group-fx .cv-lamp {
+  will-change: opacity;
+  position: absolute;
+  left: 9.75em;
+  top: 2.45em;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #4be08a;
+  box-shadow: 0 0 0.6em #4be08a;
+  opacity: 0.25;
+}
+.group-fx .cv-puff {
+  position: absolute;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffffd9, #ffffff00 68%);
+  transform: translate(-50%, -50%) scale(0.3);
 }

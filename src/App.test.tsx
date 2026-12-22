@@ -1,4 +1,10 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
 import { beginDraw, initialState, parseState, STORAGE_KEY } from "./domain";
@@ -50,3 +56,21 @@ it.each(["focus", "pageshow", "visibilitychange"])(
     expect(read().pending).toBeNull();
   },
 );
+
+it("tries out an animation on the preview without saving anything", async () => {
+  await transact(() => ({ ...initialState(), counts: { red: 5, blue: 5 } }));
+  const saved = localStorage.getItem(STORAGE_KEY);
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "ทดลอง Animation" }));
+  fireEvent.click(screen.getByRole("button", { name: "กล่องของขวัญ" }));
+  await act(async () => vi.advanceTimersByTimeAsync(5000));
+  expect(screen.getByText("ทดลอง · กล่องของขวัญ")).toBeInTheDocument();
+  expect(screen.getByTestId("winning-number")).toHaveAttribute("data-band");
+  fireEvent.click(screen.getByRole("button", { name: "3 เบอร์" }));
+  fireEvent.click(screen.getByRole("button", { name: "กองของขวัญ" }));
+  await act(async () => vi.advanceTimersByTimeAsync(5000));
+  expect(screen.getAllByTestId("winning-number")).toHaveLength(3);
+  fireEvent.click(screen.getByRole("button", { name: "ปิดการทดลอง" }));
+  expect(screen.queryByTestId("winning-number")).toBeNull();
+  expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
+});
