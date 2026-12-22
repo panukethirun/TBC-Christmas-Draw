@@ -5,82 +5,114 @@
   pointer-events: none;
 }
 
-/* ---- The keyboard along the bottom, in the gold of the old level meter. Each
-   key goes down and lights up as loud as its part of the music (--p, 0 to 1). ---- */
+/* ---- The intro's notes on their way down to the keys (fallingNotes.ts). ---- */
+.iac-fall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.6s ease;
+}
+.performance-stage[data-audio="paused"] .iac-fall,
+.performance-stage[data-piano="done"] .iac-fall {
+  opacity: 0;
+}
+
+/* ---- The keyboard along the bottom: ivory in low light and dark green lacquer,
+   lying in the same tilt as the lanes the notes come down in. The middle catches
+   the stage's light and the ends go off into the dark. Each key goes down and
+   lights up as loud as its part of the music (--p, 0 to 1). ---- */
 .iac-keys {
   position: absolute;
   left: 5cqw;
   right: 5cqw;
-  bottom: 0;
-  height: 10cqh;
-  /* The rail the keys hang from. */
-  background: linear-gradient(#e3c58e88, #e3c58e44) top / 100% 0.5cqh no-repeat;
+  bottom: -1cqh;
+  height: 15cqh;
+  /* The angle at which the keys carry on the lines of the lanes. */
+  transform: perspective(90cqh) rotateX(26deg);
+  transform-origin: 50% 0;
+  background: linear-gradient(#030d0a, #0a211b);
   -webkit-mask-image: linear-gradient(
     90deg,
     transparent,
-    #000 14%,
-    #000 86%,
+    #000 30%,
+    #000 70%,
     transparent
   );
   mask-image: linear-gradient(
     90deg,
     transparent,
-    #000 14%,
-    #000 86%,
+    #000 30%,
+    #000 70%,
     transparent
   );
 }
+/* The edge the keys come out from under: a thin line of light. */
+.iac-keys::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.3cqh;
+  z-index: 3;
+  background: linear-gradient(90deg, #e8cd8e00, #f3dfae 50%, #e8cd8e00);
+  opacity: 0.75;
+}
 .iac-whites {
   position: absolute;
-  inset: 0.5cqh 0 0;
+  inset: 0 0 2.4cqh;
   display: flex;
-  gap: 0.3cqw;
+  gap: 0.14cqw;
 }
 .iac-key {
   --p: 0;
   position: relative;
   flex: 1;
-  border-radius: 0 0 0.6cqh 0.6cqh;
-  background: linear-gradient(#e3c58e1f, #e3c58e5c 75%, #e3c58e3d);
-  box-shadow: inset 0 -0.6cqh 0 #e3c58e33;
-  translate: 0 calc(var(--p) * 1.1cqh);
+  border-radius: 0 0 0.55cqh 0.55cqh;
+  background: linear-gradient(#1d3028, #6b6a4f 36%, #978d68 88%, #b0a378);
+  /* The front of the key, below its edge. */
+  box-shadow: 0 0.8cqh 0 #4b4c38;
+  translate: 0 calc(var(--p) * 0.6cqh);
   animation: iac-press 5s ease-out infinite;
   animation-delay: calc(var(--k) * 0.1s - 5s);
 }
-/* Lit while it is down. */
+/* Lit while it is down, most of all at the front. */
 .iac-key::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(#f6dc8f, #d9a940);
-  box-shadow: 0 -0.6cqh 1.6cqh #f3d69022;
+  background: linear-gradient(#e3b95a66, #f3d690);
+  box-shadow: 0 0 2.4cqh #f3d69066;
   /* Soft, so the keys never draw the eye from the stage. */
-  opacity: calc(var(--p) * 0.38);
+  opacity: calc(var(--p) * 0.6);
 }
-/* The shadow of the rail on a key that has gone down. */
+/* The shadow of the edge on a key that has gone down. */
 .iac-key::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 1.4cqh;
+  height: 3cqh;
   z-index: 1;
   background: linear-gradient(#04140fb0, transparent);
   opacity: var(--p);
 }
 .iac-key.is-black {
   position: absolute;
-  top: 0.5cqh;
-  width: calc(100% / 35 * 0.58);
+  top: 0;
+  width: calc(100% / 35 * 0.56);
   height: 58%;
-  margin-left: calc(100% / 35 * -0.29);
+  margin-left: calc(100% / 35 * -0.28);
   z-index: 2;
-  border-radius: 0 0 0.4cqh 0.4cqh;
-  background: linear-gradient(#173229, #24443a 85%, #e3c58e66);
-  box-shadow: 0 0.4cqh 0.6cqh #04140f88;
+  border-radius: 0 0 0.45cqh 0.45cqh;
+  /* The front slope, then the rounded top. */
+  background:
+    linear-gradient(#0000 86%, #35514688 87%, #0d211b 100%),
+    linear-gradient(90deg, #071510, #1d3a31 22%, #122a23 75%, #071510);
+  box-shadow: 0 0.5cqh 0.9cqh #020a08b0;
 }
 .iac-key.is-black::after {
-  opacity: calc(var(--p) * 0.3);
+  background: linear-gradient(#d9a94000 10%, #d9a940 90%, #f3d690);
+  opacity: calc(var(--p) * 0.6);
 }
 /* Without music from the Admin window, a scale is played up the keys. */
 @keyframes iac-press {
@@ -144,6 +176,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .iac-fall {
+    display: none;
+  }
   .performance-stage .iac-key {
     --p: 0 !important;
   }

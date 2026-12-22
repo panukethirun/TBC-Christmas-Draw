@@ -1,13 +1,15 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties, RefObject } from "react";
+import { fallingNotes } from "./fallingNotes";
 import { songTime } from "./Lyrics";
 import type { SongClock } from "./Lyrics";
 import { iAmACIntro, pianoIntroEnd } from "./lyrics/iAmACIntro";
 import "./i-am-a-c.css";
 
 /* Decoration for "I am a C": a piano keyboard along the bottom, clear of the
-   lyrics. Through the intro its keys play the notes heard in the song; then the
-   keyboard gives way to the stage's level meter. */
+   lyrics. Through the intro its keys play the notes heard in the song, which come
+   down to them from the top of the stage; then the keyboard gives way to the
+   stage's level meter. */
 
 const BANDS = 16;
 
@@ -25,17 +27,22 @@ const blacks = whites.filter(
 
 export function IAmACDecor({ clock }: { clock: RefObject<SongClock> }) {
   const keyboard = useRef<HTMLDivElement>(null);
+  const fall = useRef<HTMLCanvasElement>(null);
 
   // Follow the song: press the intro's notes, then hand over to the level meter.
   useEffect(() => {
     const board = keyboard.current;
     const stage = board?.closest<HTMLElement>(".performance-stage");
-    if (!board || !stage) return;
+    if (!board || !stage || !fall.current) return;
     const keys = new Map<number, HTMLElement>();
     board
       .querySelectorAll<HTMLElement>("[data-midi]")
       .forEach((el) => keys.set(Number(el.dataset.midi), el));
     const down = new Set<number>();
+    const falling = fallingNotes(fall.current, board, keys, iAmACIntro);
+    // The song's place comes in small uneven steps; the notes glide over them.
+    let glide = 0;
+    let last = performance.now();
     let frame = 0;
     const tick = () => {
       const c = clock.current;
@@ -54,17 +61,25 @@ export function IAmACDecor({ clock }: { clock: RefObject<SongClock> }) {
         if (!down.has(midi)) keys.get(midi)?.classList.add("is-down");
       down.clear();
       now.forEach((midi) => down.add(midi));
+      const at = performance.now();
+      if (c.playing) glide += (at - last) / 1000;
+      last = at;
+      const off = t - glide;
+      glide = Math.abs(off) > 0.15 || !c.playing ? t : glide + off * 0.08;
+      falling.draw(c.known ? glide : 0);
       frame = requestAnimationFrame(tick);
     };
     tick();
     return () => {
       cancelAnimationFrame(frame);
+      falling.stop();
       delete stage.dataset.piano;
     };
   }, [clock]);
 
   return (
     <div className="iac-decor" aria-hidden="true">
+      <canvas className="iac-fall" ref={fall} />
       <div className="iac-keys" ref={keyboard}>
         <div className="iac-whites">
           {whites.map((k) => (
