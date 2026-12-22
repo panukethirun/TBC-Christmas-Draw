@@ -3,6 +3,7 @@ import { sparkPortal } from "./sparkPortal.js";
 import { balloonRange } from "./balloonRange.js";
 import { dartBooth } from "./dartBooth.js";
 import { giftPile, giftWraps } from "./giftPile.js";
+import { foamPuff, glassWash } from "./glassWash.js";
 import { lantern, PL_SCENES } from "./sharedArt.js";
 /* Group draw show: 2–5 winners drawn together, with their own set of animations.
    Each scene is the group version of a single-number animation in engine.js, scaled
@@ -568,33 +569,17 @@ def("gallery","ยิงลูกโป่ง","ลูกโป่งมัน�
   await c.loop((t,dt)=>{if(t>D)return false;range.step(t,dt)});
 });
 
-/* Window cleaning: the numbers are already on a grimy, fogged window pane. A spray bottle
-   wets it, a can covers it in foam, then one big cloth
-   wipes the whole glass in long diagonal strokes, back and forth from one corner to the
+/* Window cleaning: the numbers are already on a grimy, fogged window pane. A pressure
+   washer strips the dirt, a foam gun covers the glass in foam (both in glassWash.js), then
+   one big cloth wipes the whole glass in long diagonal strokes, back and forth from one corner to the
    opposite one, so the numbers come out bit by bit wherever it passes. Then a shine runs
    across the clean pane. */
 const CLOTH=`<svg viewBox="0 0 120 64"><path d="M7 9 Q30 5 58 8 Q90 4 115 8 Q118 9 117 14 Q114 34 118 56 Q118 61 113 61 Q84 58 60 62 Q30 59 8 62 Q3 62 4 57 Q7 34 3 14 Q3 9 7 9Z" fill="#256a9f"/><path d="M6 5 Q32 1 60 4 Q90 0 113 4 Q117 5 116 10 Q113 30 116 51 Q116 55 112 55 Q86 52 60 56 Q32 53 9 56 Q5 56 5 52 Q8 30 3 10 Q3 6 6 5Z" fill="#4a9cd8"/><path d="M116 10 Q113 30 116 51 Q116 55 112 55 Q86 52 60 56 Q46 54.6 34 54.6 Q74 44 92 3 Q104 2.6 113 4 Q117 5 116 10Z" fill="#2f7fbd" opacity=".45"/><path d="M12 45 Q30 34 40 10M50 50 Q62 34 78 9M84 48 Q98 38 106 18" fill="none" stroke="#2a73ac" stroke-width="2.2" stroke-linecap="round" opacity=".5"/><path d="M16 46 Q34 36 45 11M54 51 Q67 36 83 10" fill="none" stroke="#a9d6f3" stroke-width="1.8" stroke-linecap="round" opacity=".6"/><path d="M9 9 Q34 5 60 8 Q88 4 111 8 Q109 30 111 50 Q86 47.5 60 51 Q32 48 10 51 Q12.5 30 9 9Z" fill="none" stroke="#d8eefb" stroke-width="1" stroke-dasharray="3 2.6" opacity=".75"/></svg>`;
-// The bottle and the can face left; their nozzle tips are at NOZ, as fractions of the box.
-const SPRAY=`<svg viewBox="0 0 100 170"><path d="M36 76 Q33 92 24 104 Q14 118 14 134 V154 Q14 167 27 167 H77 Q90 167 90 154 V134 Q90 118 80 104 Q71 92 68 76Z" fill="#bfe6f5"/><path d="M19 122 Q34 116 52 121 T86 119 Q90 126 90 134 V154 Q90 167 77 167 H27 Q14 167 14 154 V134 Q14 128 19 122Z" fill="#4fb3dc"/><path d="M50 78 L56 158" stroke="#ffffff66" stroke-width="3"/><rect x="28" y="126" width="48" height="30" rx="6" fill="#f7fbfc"/><path d="M52 129 Q61 141 61 146 A9 9 0 0 1 43 146 Q43 141 52 129Z" fill="#3f93d1"/><path d="M29 108 Q20 120 20 136 V150" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/><rect x="34" y="62" width="36" height="16" rx="4" fill="#e3ecef"/><path d="M40 62V78M47 62V78M54 62V78M61 62V78" stroke="#b9c9cf" stroke-width="2"/><g class="wn-trigger"><path d="M30 42 Q19 56 25 78 Q30 80 33 76 Q30 60 42 46Z" fill="#1f7f8f"/></g><path d="M12 20 H66 Q92 20 96 46 Q96 53 89 51 Q78 44 69 48 V62 H37 V46 H12Z" fill="#f7fbfc"/><path d="M12 38 H70 Q84 38 95 46 Q96 53 89 51 Q78 44 69 48 V62 H37 V46 H12Z" fill="#d3e0e5"/><rect x="2" y="22" width="13" height="20" rx="3" fill="#2a9aab"/></svg>`;
-const FOAMCAN=`<svg viewBox="0 0 100 170"><path d="M30 62 Q30 48 44 46 H74 Q88 48 88 62Z" fill="#dfe8eb"/><path d="M62 46 H74 Q88 48 88 62 H68Z" fill="#b4c4ca"/><rect x="26" y="60" width="66" height="107" rx="8" fill="#2f8f78"/><path d="M76 60 H84 Q92 60 92 68 V159 Q92 167 84 167 H76Z" fill="#1f6b59"/><path d="M34 66 V160" stroke="#8fd6c2" stroke-width="5" stroke-linecap="round" opacity=".7"/><rect x="26" y="86" width="66" height="52" fill="#f7fbfc"/><rect x="76" y="86" width="16" height="52" fill="#d3e0e5"/><g fill="#bfe3ee" stroke="#5fb0c9" stroke-width="2"><circle cx="52" cy="116" r="12"/><circle cx="67" cy="107" r="7"/><circle cx="65" cy="123" r="5"/></g><path d="M46 112 Q48 108 52 108" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M48 46 V30 L6 26 Q2 26 2 22 V18 Q2 14 6 14 L62 12 Q72 12 72 22 V46Z" fill="#f7fbfc"/><path d="M48 46 V30 L6 26 Q2 26 2 22 L60 26 Q72 28 72 34 V46Z" fill="#cfdde2"/></svg>`;
-const NOZ={x:.02,y:{spray:32/170,foam:20/170}};
 // A heap of foam along an edge: uneven bubbles, all the shaded rims under all the white.
 const SUDS=(()=>{const b=Array.from({length:34},(_,k)=>({x:4+k*3.4+rand(-1.5,1.5),y:rand(6,14),r:rand(2.5,8)}));
   return `<svg viewBox="0 0 120 20">${b.map(o=>`<circle cx="${o.x}" cy="${o.y+.9}" r="${o.r}" fill="#cfe1e8"/>`).join("")}${b.map(o=>`<circle cx="${o.x}" cy="${o.y}" r="${o.r-.5}" fill="#fbfdfe"/>`).join("")}${b.filter((_,k)=>k%3===0).map(o=>`<circle cx="${o.x}" cy="${o.y}" r="${o.r*.3}" fill="none" stroke="#c3dae3" stroke-width=".5"/>`).join("")}</svg>`})();
-// A puff of foam: a heap of small bubbles, light from the top left. px: its size.
-function foamPuff(px){
-  const cv=document.createElement("canvas"),g=cv.getContext("2d"),R=px/2;cv.width=cv.height=px;
-  const dot=(x,y,r,rim)=>{const gr=g.createRadialGradient(x-r*.2,y-r*.3,r*.1,x,y,r);gr.addColorStop(0,"#fff");gr.addColorStop(.7,"#fcfeff");gr.addColorStop(.93,rim);gr.addColorStop(1,"rgba(225,238,243,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-  // An uneven outline first, then a smooth white middle with a few soft lumps on it.
-  for(let k=0;k<26;k++){const a=k*2.4+rand(-.4,.4),r=R*rand(.12,.36),q=R*rand(.86,.98)-r;dot(R+Math.cos(a)*q,R+Math.sin(a)*q,r,"#dfecf1")}
-  dot(R,R,R*.8,"rgba(252,254,255,.6)");
-  for(let k=0;k<9;k++){const a=rand(0,6.3),q=rand(0,.5)*R;dot(R+Math.cos(a)*q,R+Math.sin(a)*q,R*rand(.12,.3),"#eef6f9")}
-  g.lineWidth=Math.max(1,px*.006);
-  for(let k=0;k<34;k++){const a=rand(0,6.3),q=rand(0,.8)*R,r=R*rand(.012,.05),x=R+Math.cos(a)*q,y=R+Math.sin(a)*q;g.strokeStyle="rgba(150,185,200,.45)";g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(x-r*.3,y-r*.3,r*.35,0,7);g.fill()}
-  return cv;
-}
 const HOLLY=`<svg viewBox="0 0 60 40"><path d="M30 22 C22 14 10 16 4 24 C10 24 12 28 10 32 C18 32 26 30 30 22Z" fill="#2f7a4f"/><path d="M30 22 C38 14 50 16 56 24 C50 24 48 28 50 32 C42 32 34 30 30 22Z" fill="#256644"/><circle cx="27" cy="20" r="4" fill="#d2333a"/><circle cx="33" cy="19" r="3.6" fill="#e04048"/><circle cx="30" cy="25" r="3.6" fill="#c42a31"/></svg>`;
-def("window","เช็ดกระจก","ทั้งจอเป็นกระจกหน้าต่างที่เลอะฝุ่นและคราบทึบจนแทบมองไม่เห็นหมายเลขที่อยู่บนกระจก ขวดสเปรย์ฉีดน้ำจนเปียกและมีหยดน้ำไหล กระป๋องโฟมฉีดโฟมขาวจนเต็มบาน แล้วผ้าผืนใหญ่ผืนเดียวปาดทแยงไปมาจนทั่ว หมายเลขค่อยๆ โผล่ตามรอยที่ผ้าปาดผ่าน ประกายวิ้งขึ้นเมื่อเห็นครบทั้งตัว สุดท้ายแสงเงาวับวิ่งผ่านกระจกทั้งบาน","one","polish","glitter",async c=>{
+def("window","เช็ดกระจก","ทั้งจอเป็นกระจกหน้าต่างที่เลอะฝุ่นและคราบทึบจนแทบมองไม่เห็นหมายเลขที่อยู่บนกระจก เครื่องฉีดน้ำแรงดันสูงลากสายยางเข้ามา ฉีดน้ำเป็นพัดกวาดคราบหลุดเป็นแถบไปกลับทั้งบาน ถังฉีดโฟมสแตนเลสเข้ามาแทน พ่นโฟมขาวหนาจนเต็มบาน แล้วผ้าผืนใหญ่ผืนเดียวปาดทแยงไปมาจนทั่ว หมายเลขค่อยๆ โผล่ตามรอยที่ผ้าปาดผ่าน ประกายวิ้งขึ้นเมื่อเห็นครบทั้งตัว สุดท้ายแสงเงาวับวิ่งผ่านกระจกทั้งบาน","one","polish","glitter",async c=>{
   const {W,H,D,texts,cols,rows}=c;
   // The whole stage is the glass. In em: each number has a cell on it, laid out round
   // the stage's centre line, where the result row also sits.
@@ -632,74 +617,13 @@ def("window","เช็ดกระจก","ทั้งจอเป็นกร
     for(const k of [-.1,0,.1]){const e=clip(s+k*BAND);if(e)r.push(...e)}
     const lo=Math.min(...r)-.05*BAND,hi=Math.max(...r)+.05*BAND;return i%2?{s,a:hi,b:lo}:{s,a:lo,b:hi}});
   // Longer strokes take longer, though not in full proportion, with a short turn between.
-  const T0=.4*D,T1=.86*D,TURN=.016*D,ws=S.map(o=>Math.pow(Math.abs(o.b-o.a),.65)),wt=ws.reduce((a,b)=>a+b,0);
+  const T0=.46*D,T1=.87*D,TURN=.016*D,ws=S.map(o=>Math.pow(Math.abs(o.b-o.a),.65)),wt=ws.reduce((a,b)=>a+b,0);
   let tt=T0;S.forEach((o,i)=>{o.t0=tt;o.t1=tt+=(T1-T0-TURN*(N-1))*ws[i]/wt;tt+=TURN});
   const sway=q=>(1-Math.cos(Math.PI*q))/2,at=(o,t)=>o.a+(o.b-o.a)*sway(clamp((t-o.t0)/(o.t1-o.t0),0,1));
-  // Before the wipe, on a layer over the grime: water, then foam. The tools come in from the
-  // side opposite the cloth's first corner and face it (fx turns a left-facing x round).
-  const fx=x=>side>0?x:pw-x,{cv:ov,g:o2}=c.canvasIn(pane,pw,ph),dpr=cv.width/pw;ov.classList.add("wn-fog");
-  const tool=(svg,h,ny)=>{const e=c.el("div","wn-tool",pane,svg),w=h*100/170;e.style.width=w+"px";e.style.height=h+"px";
-    const nx=side>0?w*NOZ.x:w*(1-NOZ.x);e.style.transformOrigin=`${nx}px ${h*ny}px`;e.style.transform="translate(-999px)";
-    if(side<0)e.firstElementChild.style.transform="scaleX(-1)";
-    return (x,y,rot)=>{e.style.transform=`translate(${fx(x)-nx}px,${y-h*ny}px) rotate(${rot*side}deg)`}};
-  const bottle=tool(SPRAY,ph*.58,NOZ.y.spray),can=tool(FOAMCAN,ph*.58,NOZ.y.foam),trigger=pane.querySelector(".wn-trigger");
-  // Three squirts of water across the pane: drops fly out of the nozzle and stick, and the
-  // heavy ones run down. x, y: where the nozzle is.
-  const SQ=[.86,.56,.27].map((x,i)=>({t:(.04+i*.052)*D,x:x*pw,y:ph*[.4,.32,.42][i]})),PUMP=.03*D,FLY=.035*D;
-  const drops=SQ.flatMap(q=>Array.from({length:95},()=>{const a=rand(0,6.3),m=Math.sqrt(Math.random()),big=Math.random()<.12;
-    return {q,t0:q.t+rand(0,PUMP),x:q.x-.13*pw+Math.cos(a)*m*.25*pw,y:clamp(ph*.47+Math.sin(a)*m*ph*.52,0,ph),r:ph*(big?rand(.012,.018):rand(.004,.01)),run:big?ph*rand(.12,.4):0,w:rand(-.01,.01)*ph}}));
-  const bead=document.createElement("canvas"),bg=bead.getContext("2d");bead.width=bead.height=48;
-  {const gr=bg.createRadialGradient(24,27,2,24,24,22);gr.addColorStop(0,"rgba(232,246,252,.75)");gr.addColorStop(.6,"rgba(150,186,200,.6)");gr.addColorStop(.92,"rgba(52,80,94,.75)");gr.addColorStop(1,"rgba(52,80,94,0)");
-    bg.fillStyle=gr;bg.beginPath();bg.arc(24,24,22,0,7);bg.fill();bg.fillStyle="#fff";bg.beginPath();bg.ellipse(17,15,5,3.4,-.6,0,7);bg.fill()}
-  // The foam lands along two rows, there and back, and each puff swells where it lands.
-  const F0=.205*D,F1=.345*D,SWELL=.05*D,JET=.018*D,puffs=[0,1,2].map(()=>foamPuff(Math.round(ph*.42*dpr))),bits=[0,1,2].map(()=>foamPuff(Math.round(ph*.05*dpr)));
-  const foamAt=t=>{const q=clamp((t-F0)/(F1-F0),0,1)*2;return q<1?{x:pw*(1.02-1.04*q),y:ph*(.24+.05*Math.sin(q*12))}:{x:pw*(-.02+1.04*(q-1)),y:ph*(.77+.05*Math.sin(q*12))}};
-  // Every other one lands towards the middle, where the two rows meet.
-  const NB=Math.round(pw/ph*36),foam=Array.from({length:NB},(_,k)=>{const t0=F0+(F1-F0)*k/(NB-1),p=foamAt(t0);
-    return {t0,x:p.x+rand(-.05,.05)*ph,y:p.y+(k%2?(p.y<ph/2?1:-1)*rand(.12,.22):(p.y<ph/2?-1:1)*rand(.03,.2))*ph,r:ph*rand(.165,.215),img:puffs[k%3],rot:rand(0,6.3)}});
-  const damp=document.createElement("canvas"),mg=damp.getContext("2d");damp.width=damp.height=128;
-  {const gr=mg.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(58,82,88,.34)");gr.addColorStop(.6,"rgba(58,82,88,.24)");gr.addColorStop(1,"rgba(58,82,88,0)");mg.fillStyle=gr;mg.fillRect(0,0,128,128)}
-  // Puffs that have finished swelling are kept here, so only the growing ones are redrawn.
-  const coat=document.createElement("canvas"),kg=coat.getContext("2d");coat.width=ov.width;coat.height=ov.height;kg.scale(dpr,dpr);
-  const shade=(q,x,y,z)=>{q.fillStyle="rgba(108,140,152,.32)";q.beginPath();q.arc(x,y+z*.13,z*.93,0,7);q.fill()};
-  const puff=(q,f,x,y,z)=>{q.save();q.translate(x,y);q.rotate(f.rot*.12);q.drawImage(f.img,-z,-z,z*2,z*2);q.restore()};
-  let set=0;
-  const REACH=.17*ph;
-  const wet=t=>{
-    o2.clearRect(0,0,pw,ph);
-    for(const q of SQ){const k=clamp((t-q.t-FLY)/(.05*D),0,1);if(!k)continue;
-      // The dirt darkens where it is wet.
-      o2.globalAlpha=k;o2.drawImage(damp,fx(q.x-.13*pw)-pw*.3,-ph*.15,pw*.6,ph*1.24);o2.globalAlpha=1}
-    o2.lineCap="round";
-    for(const p of drops){const q=(t-p.t0)/FLY;if(q<=0)continue;const x=fx(p.x);
-      if(q<1){const e=1-(1-q)*(1-q);o2.fillStyle="rgba(235,248,255,.9)";o2.beginPath();o2.arc(fx(p.q.x+(p.x-p.q.x)*e),p.q.y+(p.y-p.q.y)*e,p.r*(.35+.4*q),0,7);o2.fill();continue}
-      const run=p.run*easeInOut(clamp((t-p.t0-FLY)/(.2*D),0,1)),y=p.y+run,r=p.r*(1+.5*Math.max(0,1-(q-1)*1.5));
-      if(run>1){o2.strokeStyle="rgba(196,222,232,.42)";o2.lineWidth=p.r*.9;o2.beginPath();o2.moveTo(x,p.y);o2.quadraticCurveTo(x+p.w,p.y+run/2,x,y);o2.stroke()}
-      o2.drawImage(bead,x-r,y-r*1.1,r*2,r*2.3)}
-    // A mist in front of the nozzle while it squirts.
-    for(const q of SQ){const k=(t-q.t)/PUMP;if(k<=0||k>=1.6)continue;const a=.4*Math.sin(Math.PI*k/1.6),R=ph*(.2+.14*k),x=fx(q.x-R*.7),gr=o2.createRadialGradient(fx(q.x),q.y,0,x,q.y,R);gr.addColorStop(0,`rgba(240,250,255,${a})`);gr.addColorStop(1,"rgba(240,250,255,0)");o2.fillStyle=gr;o2.beginPath();o2.arc(x,q.y,R,0,7);o2.fill()}
-    // The foam: every puff's cool shadow goes under all the others, so the heaps read as
-    // one thick coat.
-    for(;set<NB&&t>=foam[set].t0+JET+SWELL;set++){const f=foam[set],x=fx(f.x),y=f.y+ph*.02;
-      kg.globalCompositeOperation="destination-over";shade(kg,x,y,f.r);kg.globalCompositeOperation="source-over";puff(kg,f,x,y,f.r)}
-    const grow=[];
-    for(let k=set;k<NB&&t>foam[k].t0;k++){const f=foam[k],land=(t-f.t0)/JET;
-      if(land<1){const n=foamAt(f.t0);grow.push([f,fx(n.x+REACH*(1-land)+(f.x-n.x)*land),n.y+(f.y-n.y)*land,f.r*(.12+.2*land),0])}
-      else{const q=clamp((t-f.t0-JET)/SWELL,0,1);grow.push([f,fx(f.x),f.y+ph*.02*q,f.r*(.32+.68*(1-Math.pow(1-q,3))),1])}}
-    for(const [,x,y,z,on] of grow)if(on)shade(o2,x,y,z);
-    if(set)o2.drawImage(coat,0,0,pw,ph);
-    for(const [f,x,y,z] of grow)puff(o2,f,x,y,z);
-  };
-  const tools=t=>{
-    // Bottle: in from the side, a stop at each squirt with a kick, and off past the far side.
-    const pts=[{t:0,x:pw*1.02+ph*.1,y:ph*.55},...SQ.map(q=>({t:q.t-.006*D,x:q.x,y:q.y,end:q.t+PUMP*.7})),{t:.215*D,x:-ph*.6,y:ph*.6}];
-    let i=1;while(i<pts.length-1&&t>pts[i].end)i++;
-    const a=pts[i-1],b=pts[i],s=a.end??a.t,q=easeInOut(clamp((t-s)/(b.t-s),0,1)),hit=SQ.reduce((m,z)=>Math.max(m,t>z.t&&t<z.t+PUMP*1.5?Math.sin(Math.PI*(t-z.t)/(PUMP*1.5)):0),0);
-    bottle(a.x+(b.x-a.x)*q+hit*ph*.015,a.y+(b.y-a.y)*q,-8+hit*7);trigger.style.transform=`rotate(${-16*hit}deg)`;
-    // Can: its nozzle stays a little behind where the foam lands, shaking as it sprays.
-    const n=foamAt(t),inn=easeOutCubic(clamp((t-(F0-.04*D))/(.04*D),0,1)),out=clamp((t-F1)/(.045*D),0,1),sh=t>F0&&t<F1?Math.sin(t*.09)*ph*.004:0;
-    can(n.x+REACH+(1-inn)*ph*.5+out*out*ph*.7,n.y+sh,-6);
-  };
+  // Before the wipe: the pressure washer, then the foam. The machines stand on the side the
+  // cloth starts from.
+  const wash=glassWash({pane,dirt:g,W,H,flip:side<0,pace:D/4000,at:{water:[.045*D,.23*D],foam:[.262*D,.415*D],end:T0}}),
+    bits=[0,1,2].map(()=>foamPuff(Math.round(ph*.05*cv.width/pw)));
   // One stroke's trail: soft uneven edges, a few thin wet streaks, and a ridge of pushed
   // foam on the side still to be wiped, which the next stroke takes away.
   S.forEach((o,i)=>{const L=o.s-BAND/2,gr=g.createLinearGradient(L,0,L+BAND,0);
@@ -747,9 +671,9 @@ def("window","เช็ดกระจก","ทั้งจอเป็นกร
   await c.loop((t,dt)=>{
     if(t>D)return false;
     if(!baked){
-      tools(t);wet(Math.min(t,T0));
+      wash.step(t,dt);
       // The water and foam become part of what the cloth wipes off.
-      if(t>=T0){baked=true;g.drawImage(ov,0,0,pw,ph);ov.remove()}
+      if(t>=T0){baked=true;wash.bake()}
     }
     for(const o of S)if(t>o.t0&&!o.done)wipe(o,t);
     const w=where(t),v=pb==null||!dt?0:(w.b-pb)/dt/ph*1000;pb=w.b;lean+=(clamp(v*2.2,-9,9)-lean)*Math.min(1,dt/70);

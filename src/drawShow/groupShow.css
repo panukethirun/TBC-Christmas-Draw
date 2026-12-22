@@ -642,19 +642,9 @@
   will-change: transform;
 }
 /* The shadow sits on the drawing, not on the moving box, so it is not redrawn each frame. */
-.group-fx :is(.wn-cloth, .wn-tool) svg {
+.group-fx .wn-cloth svg {
   overflow: visible;
   filter: drop-shadow(0 0.2em 0.3em #0008);
-}
-.group-fx .wn-tool {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  will-change: transform;
-}
-.group-fx .wn-trigger {
-  transform-origin: 38px 44px;
 }
 /* Foam pushed along by the cloth, on whichever long edge leads */
 .group-fx .wn-suds {
@@ -673,7 +663,7 @@
 .group-fx .wn-suds svg {
   filter: none;
 }
-.group-fx :is(.wn-cloth, .wn-tool, .wn-holly) svg {
+.group-fx :is(.wn-cloth, .wn-holly) svg {
   display: block;
   width: 100%;
   height: 100%;
