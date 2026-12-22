@@ -9,6 +9,7 @@ import { Lyrics, songTime } from "./Lyrics";
 import type { SongClock } from "./Lyrics";
 import { iAmACLyrics } from "./lyrics/iAmAC";
 import { IAmACDecor } from "./IAmACDecor";
+import { PerformanceFireworks } from "./PerformanceFireworks";
 import { Standby } from "./Standby";
 import type { PerformanceId, StandbyStyle } from "./domain";
 import "./performance.css";
@@ -349,43 +350,91 @@ const notes = Array.from({ length: 12 }, (_, i) => ({
   drift: (i % 2 ? 1 : -1) * (3 + (i % 4)),
 }));
 
+const Line = ({ d, w }: { d: string; w: number }) => (
+  <path className="perf-line" d={d} style={{ "--w": w } as CSSProperties} />
+);
+
+/* A reindeer at full gallop, facing right. */
+function Reindeer() {
+  return (
+    <>
+      <Line
+        w={7.5}
+        d="M72 90C58 104 46 112 30 121M130 86C146 92 158 89 171 96M60 84C48 100 36 107 14 107M122 88C136 104 152 105 161 118"
+      />
+      <Line
+        w={4.8}
+        d="M147 26C146 14 138 5 124 3M142 13C148 7 150 0 148-8M133 6C137 0 137-7 133-13M149 22C155 16 161 15 167 9"
+      />
+      <path d="M44 77C31 74 22 64 24 52C35 53 46 62 50 70Z" />
+      <path d="M37 84C33 69 45 61 60 61C78 61 97 67 111 60C123 54 131 43 137 32C141 24 149 20 157 23C165 26 171 31 179 36C184 40 182 46 176 47C168 48 161 48 156 52C151 58 150 68 146 80C141 94 131 101 118 102C100 103 86 95 70 97C53 100 40 99 37 84Z" />
+      <path d="M145 32C137 24 129 23 123 27C128 35 137 38 146 37Z" />
+    </>
+  );
+}
+
+/* Santa with his sack, and two reindeer: plain silhouettes, nothing drawn inside. */
+function SleighShapes() {
+  return (
+    <>
+      <g transform="translate(414 12) scale(0.84)">
+        <Reindeer />
+      </g>
+      <g transform="translate(262 24) scale(0.84)">
+        <Reindeer />
+      </g>
+      {/* The sack and two presents, clear of Santa's back. */}
+      <path d="M54 100C44 84 44 60 58 48H76C90 58 92 82 84 100Z" />
+      <rect
+        x="45"
+        y="32"
+        width="19"
+        height="20"
+        rx="2"
+        transform="rotate(-18 54 42)"
+      />
+      <rect
+        x="66"
+        y="28"
+        width="20"
+        height="24"
+        rx="2"
+        transform="rotate(10 76 40)"
+      />
+      {/* Santa: coat, arm, beard, face and cap. */}
+      <path d="M105 122C100 94 106 70 126 66C146 70 150 92 148 122Z" />
+      <Line w={13} d="M126 86 164 82" />
+      <circle cx="170" cy="81" r="7" />
+      <path d="M116 46H145C147 49 147 51 147 52C154 53 154 60 148 61C155 64 157 73 153 81C138 86 116 70 116 46Z" />
+      <path d="M116 45C112 38 107 40 103 48L95 45C99 28 114 19 129 25C140 30 144 37 144 45Z" />
+      <circle cx="98" cy="50" r="6.8" />
+      <rect
+        x="112"
+        y="40"
+        width="37"
+        height="9.6"
+        rx="4.8"
+        transform="rotate(4 130 45)"
+      />
+      <Line w={1.8} d="M170 82C232 98 300 112 366 88C420 104 470 92 518 76" />
+      {/* The runners and the body. */}
+      <Line w={4.4} d="M66 138 56 167M104 140V168M152 140 162 167" />
+      <Line
+        w={5.4}
+        d="M10 166C60 170 140 170 190 167C226 164 246 144 240 124C235 111 220 114 223 125"
+      />
+      <path d="M22 72C26 102 32 135 62 140H168C198 139 218 122 221 94C223 77 216 65 204 65C195 65 191 73 195 79C200 87 199 97 187 103C172 110 144 105 124 105C99 105 88 100 82 82C77 66 60 52 41 53C27 54 20 62 22 72Z" />
+    </>
+  );
+}
 function Sleigh() {
   return (
-    <svg className="perf-sleigh-art" viewBox="0 0 380 120" aria-hidden="true">
-      <g className="perf-reindeer">
-        {[0, 1].map((n) => (
-          <g key={n} transform={`translate(${214 + n * 82} ${n ? 2 : 8})`}>
-            <ellipse cx="30" cy="34" rx="22" ry="9" />
-            <path d="M44 30 55 13l6 2-10 19Z" />
-            <ellipse
-              cx="61"
-              cy="14"
-              rx="8"
-              ry="4.2"
-              transform="rotate(18 61 14)"
-            />
-            <path d="M8 31c-5-1-8 1-9 4 3-1 6 0 9 1Z" />
-            <g className="perf-line">
-              <path d="M57 10 53 1m1.5 4L49 3.5M59 9l2-9m-1 4 5-2.5" />
-              <path d="M44 39 57 47M41 41 50 53M15 40 2 45M18 41 9 53" />
-            </g>
-          </g>
-        ))}
-        <path
-          className="perf-line perf-harness"
-          d="M140 58C175 50 200 46 224 42M296 38l12-4"
-        />
+    <svg className="perf-sleigh-art" viewBox="0 0 580 178" aria-hidden="true">
+      {/* A dark rim behind it all, shown only while it passes the moon. */}
+      <g className="perf-rim">
+        <SleighShapes />
       </g>
-      <g className="perf-sleigh-body">
-        <path d="M24 72C18 46 34 34 54 44l2 4h62c10 0 14-10 22-16l5 4c-6 10-8 30-24 36Z" />
-        <circle cx="42" cy="40" r="11" />
-        <rect x="50" y="26" width="17" height="17" rx="2" />
-        <rect x="64" y="34" width="14" height="12" rx="2" />
-        <path
-          className="perf-line"
-          d="M8 88h112c18 0 24-12 16-20M40 72v16M100 72v16"
-        />
-      </g>
+      <SleighShapes />
     </svg>
   );
 }
@@ -419,22 +468,20 @@ function Star() {
   );
 }
 
-const bursts = [
-  { x: 22, y: 30, delay: 0, hue: "#f3d690" },
-  { x: 76, y: 24, delay: 1.3, hue: "#fbf3dc" },
-  { x: 50, y: 18, delay: 2.4, hue: "#9fd8b2" },
-  { x: 36, y: 48, delay: 3.1, hue: "#f0a2a9" },
-  { x: 86, y: 52, delay: 0.7, hue: "#f3d690" },
-  { x: 12, y: 58, delay: 2, hue: "#fbf3dc" },
-];
-// Candles stand in two groups at the sides, so the song's name stays clear.
+// Candles stand close together in a group at each side, so the song's name stays clear.
+// x is the middle of the candle from its own side; those at the back come first.
 const candles = [
-  { x: 4, h: 22, w: 4.2 },
-  { x: 9.5, h: 30, w: 4.8 },
-  { x: 15.5, h: 17, w: 4 },
-  { x: 81, h: 19, w: 4 },
-  { x: 86.5, h: 28, w: 4.8 },
-  { x: 92.5, h: 21, w: 4.2 },
+  { side: "left", x: 6, h: 28, w: 4.6 },
+  { side: "left", x: 12.4, h: 37, w: 5 },
+  { side: "left", x: 18.6, h: 24, w: 4.6 },
+  { side: "left", x: 9.2, h: 15, w: 4.8 },
+  { side: "left", x: 24.2, h: 13, w: 4.4 },
+  // The gap after this one leaves the fullscreen button in the corner readable.
+  { side: "right", x: 4.2, h: 24, w: 4.6 },
+  { side: "right", x: 12.8, h: 34, w: 5 },
+  { side: "right", x: 19, h: 27, w: 4.6 },
+  { side: "right", x: 15.8, h: 14, w: 4.8 },
+  { side: "right", x: 24.8, h: 17, w: 4.4 },
 ].map((c, i) => ({ ...c, delay: -i * 0.37 }));
 // Small lights that rise from the candles.
 const sparks = Array.from({ length: 16 }, (_, i) => ({
@@ -554,27 +601,7 @@ export function PerformanceStage({
       )}
       {info.theme === "fireworks" && (
         <div className="perf-theme">
-          {bursts.map((b, i) => (
-            <div
-              key={i}
-              className="perf-burst"
-              style={
-                {
-                  left: `${b.x}%`,
-                  top: `${b.y}%`,
-                  "--delay": `${b.delay}s`,
-                  "--hue": b.hue,
-                } as CSSProperties
-              }
-            >
-              {Array.from({ length: 14 }, (_, r) => (
-                <i
-                  key={r}
-                  style={{ "--a": `${(r * 360) / 14}deg` } as CSSProperties}
-                />
-              ))}
-            </div>
-          ))}
+          <PerformanceFireworks />
         </div>
       )}
       {info.theme === "candles" && (
@@ -597,22 +624,24 @@ export function PerformanceStage({
               }
             />
           ))}
-          {candles.map((c, i) => (
-            <div
-              key={i}
-              className="perf-candle"
-              style={
-                {
-                  left: `${c.x}%`,
-                  "--h": `${c.h}cqh`,
-                  "--w": `${c.w}cqh`,
-                  "--delay": `${c.delay}s`,
-                } as CSSProperties
-              }
-            >
-              <span className="perf-flame" />
-            </div>
-          ))}
+          <div className="perf-candles">
+            {candles.map((c, i) => (
+              <div
+                key={i}
+                className="perf-candle"
+                style={
+                  {
+                    [c.side]: `calc(${c.x - c.w / 2} * var(--u))`,
+                    "--h": `calc(${c.h} * var(--u))`,
+                    "--w": `calc(${c.w} * var(--u))`,
+                    "--delay": `${c.delay}s`,
+                  } as CSSProperties
+                }
+              >
+                <span className="perf-flame" />
+              </div>
+            ))}
+          </div>
         </div>
       )}
       {lyrics && <IAmACDecor clock={clock} />}

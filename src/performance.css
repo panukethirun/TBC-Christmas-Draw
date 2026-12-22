@@ -132,7 +132,8 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 36cqw;
+  z-index: 1; /* in front of the notes */
+  width: min(38cqw, 68cqh);
   animation: perf-fly 19s linear infinite;
   filter: drop-shadow(0 0 1.2cqh #f3d69055);
 }
@@ -145,24 +146,51 @@
   animation: perf-bob 0.5s ease-in-out infinite alternate;
 }
 .perf-sleigh-art .perf-line {
-  stroke-width: 3.4;
+  stroke-width: calc(var(--w) * 1px);
 }
-.perf-sleigh-art .perf-harness {
-  stroke-width: 1.6;
-  opacity: 0.8;
+.perf-rim {
+  color: #12352c;
+  fill: #12352c;
+  stroke: #12352c;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: perf-rim 19s linear infinite; /* in step with perf-fly */
 }
+@keyframes perf-rim {
+  0%,
+  36% {
+    opacity: 0;
+  }
+  40%,
+  62% {
+    opacity: 1;
+  }
+  66%,
+  100% {
+    opacity: 0;
+  }
+}
+.perf-rim .perf-line {
+  stroke-width: calc(var(--w) * 1px + 3px);
+}
+/* Up from the left and over the song's name, levelling out past the moon. */
 @keyframes perf-fly {
   0% {
-    transform: translate(-40cqw, 58cqh) rotate(-9deg);
+    transform: translate(-45cqw, 44cqh) rotate(-15deg);
   }
-  35% {
-    transform: translate(24cqw, 34cqh) rotate(-11deg);
+  18% {
+    transform: translate(-6.75cqw, 27cqh) rotate(-12deg);
   }
-  72% {
-    transform: translate(108cqw, 4cqh) rotate(-13deg);
+  36% {
+    transform: translate(31.5cqw, 15cqh) rotate(-8deg);
   }
+  54% {
+    transform: translate(69.75cqw, 8cqh) rotate(-4.5deg);
+  }
+  72%,
   100% {
-    transform: translate(108cqw, 4cqh) rotate(-13deg);
+    transform: translate(108cqw, 5cqh) rotate(-2deg);
   }
 }
 @keyframes perf-bob {
@@ -173,7 +201,7 @@
 .perf-trail {
   position: absolute;
   left: 0;
-  top: 72%;
+  top: 92%;
 }
 .perf-trail i {
   position: absolute;
@@ -196,82 +224,12 @@
 }
 
 /* ---- 4 · Celebration: soft fireworks ---- */
-.perf-burst {
-  --r: 15cqh;
+/* Drawn on a canvas (PerformanceFireworks.tsx). */
+.perf-fireworks {
   position: absolute;
-  width: 0;
-  height: 0;
-  scale: calc(0.8 + var(--level) * 0.6);
-  transition: scale 0.2s ease-out;
-}
-.perf-burst::before {
-  content: "";
-  position: absolute;
-  left: -3cqh;
-  top: -3cqh;
-  width: 6cqh;
-  height: 6cqh;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff8e6, transparent 65%);
-  opacity: 0;
-  animation: perf-flash 3.8s var(--delay) ease-out infinite;
-}
-.perf-burst i {
-  position: absolute;
-  left: -0.25cqh;
-  top: -4cqh;
-  width: 0.5cqh;
-  height: 4cqh;
-  border-radius: 1cqh;
-  background: linear-gradient(to top, transparent, var(--hue));
-  transform-origin: 50% 100%;
-  opacity: 0;
-  animation: perf-ray 3.8s var(--delay) cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
-}
-.perf-burst i::after {
-  content: "";
-  position: absolute;
-  left: -0.2cqh;
-  top: -0.4cqh;
-  width: 0.9cqh;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--hue);
-  box-shadow: 0 0 1cqh var(--hue);
-}
-@keyframes perf-ray {
-  0% {
-    opacity: 0;
-    transform: rotate(var(--a)) translateY(0) scaleY(0.3);
-  }
-  5% {
-    opacity: 1;
-  }
-  40% {
-    opacity: 0.95;
-    transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scaleY(1);
-  }
-  62%,
-  100% {
-    opacity: 0;
-    transform: rotate(var(--a)) translateY(calc(var(--r) * -1.15)) translateX(0)
-      scaleY(0.5);
-  }
-}
-@keyframes perf-flash {
-  0% {
-    opacity: 0;
-    scale: 0.3;
-  }
-  5% {
-    opacity: 0.9;
-    scale: 1;
-  }
-  22%,
-  100% {
-    opacity: 0;
-    scale: 1.6;
-  }
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* ---- 2 · Lift Up Your Voice: candlelight, rising lights and the star ---- */
@@ -326,17 +284,24 @@
     opacity: 1;
   }
 }
+/* The candles stand in front of the level meter and the notes. */
+.perf-candles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* A hundredth of the stage's height; less on a narrow stage, to stay off the name. */
+  --u: min(1cqh, 0.57cqw);
+}
 .perf-candle {
   position: absolute;
   bottom: 0;
   width: var(--w);
   height: var(--h);
-  margin-left: calc(var(--w) / -2);
-  border-radius: 0.7cqh 0.7cqh 0 0;
+  border-radius: calc(0.7 * var(--u)) calc(0.7 * var(--u)) 0 0;
   background:
     radial-gradient(ellipse 60% 10% at 50% 0, #fff8e8, transparent),
     linear-gradient(90deg, #cdbb93, #fff6e2 38%, #f1e6cc 62%, #bba77c);
-  box-shadow: 0 0 4cqh #ffcf6b33;
+  box-shadow: 0 0 calc(4 * var(--u)) #ffcf6b33;
 }
 /* A drip of wax and the wick. */
 .perf-candle::before {
@@ -346,7 +311,7 @@
   left: 22%;
   width: 22%;
   height: 18%;
-  border-radius: 0 0 1cqh 1cqh;
+  border-radius: 0 0 calc(1 * var(--u)) calc(1 * var(--u));
   background: #fff6e2;
 }
 .perf-candle::after {
@@ -354,19 +319,19 @@
   position: absolute;
   bottom: 100%;
   left: 50%;
-  width: 0.35cqh;
-  height: 1.3cqh;
-  margin-left: -0.175cqh;
+  width: calc(0.35 * var(--u));
+  height: calc(1.3 * var(--u));
+  margin-left: calc(-0.175 * var(--u));
   background: #3a2a18;
-  border-radius: 0.2cqh;
+  border-radius: calc(0.2 * var(--u));
 }
 .perf-flame {
   position: absolute;
-  bottom: calc(100% + 0.6cqh);
+  bottom: calc(100% + 0.6 * var(--u));
   left: 50%;
-  width: 2.3cqh;
-  height: 5.2cqh;
-  margin-left: -1.15cqh;
+  width: calc(2.3 * var(--u));
+  height: calc(5.2 * var(--u));
+  margin-left: calc(-1.15 * var(--u));
   border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
   background: radial-gradient(
     ellipse 50% 60% at 50% 72%,
@@ -384,7 +349,7 @@
   position: absolute;
   left: 50%;
   top: 55%;
-  width: 22cqh;
+  width: calc(22 * var(--u));
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
@@ -561,13 +526,11 @@
   }
   .perf-notes,
   .perf-eq,
-  .perf-burst,
   .perf-trail {
     display: none;
   }
   .perf-glow,
   .perf-bell,
-  .perf-burst,
   .perf-note svg,
   .perf-flame::after,
   .perf-rays {
@@ -576,7 +539,7 @@
     opacity: 0.6;
   }
   .perf-sleigh {
-    transform: translate(30cqw, 30cqh) rotate(-10deg);
+    transform: translate(31.5cqw, 15cqh) rotate(-8deg);
   }
   .perf-spark {
     display: none;
