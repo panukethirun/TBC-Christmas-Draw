@@ -1,7 +1,8 @@
-// Santa's sleigh for 2 to 5 numbers: the team of sleigh.js flies by with its banner, comes
-// back small along the top of the stage, and lets go a parcel over each place. They open one
-// after another as they arrive.
-import { easeOut, rnd, TAU } from "../paintKit.js";
+// Santa's sleigh for 2 to 5 numbers: the team of sleigh.js flies by with its banner and
+// tosses out the first few parcels, how many and where being different every time; then it
+// comes back small along the top of the stage and lets go the rest. They open one after
+// another as they arrive.
+import { easeOut, mixUp, rnd, TAU } from "../paintKit.js";
 import { layer, number, play, putAt, smooth, span } from "./kit.js";
 import {
   BL,
@@ -17,6 +18,19 @@ import {
 
 // How fast a parcel opens, as in the single scene's 1.5 s.
 const PACE = 1700;
+
+// The places the first pass served last time, so that it is not the same twice running.
+let served = "";
+function firstPlaces(n) {
+  const all = Array.from({ length: n }, (_, i) => i);
+  let some, key;
+  do {
+    some = mixUp(all).slice(0, 1 + Math.floor(Math.random() * (n - 1)));
+    key = `${n}:${some.sort().join()}`;
+  } while (n > 2 && key === served);
+  served = key;
+  return new Set(some);
+}
 
 export async function scene(c) {
   const { W, H, D, texts, rows, cols } = c;
@@ -43,6 +57,21 @@ export async function scene(c) {
     // The small sleigh's own left edge: its sack is 72 units in from its back.
     flight = (q) => W + 40 * m - q * (W + 700 * m * FAR),
     sackAt = (q) => flight(q) + (480 - 72) * m * FAR;
+  // The first pass: the sleigh's back at t, the line it follows, and when its back is at x.
+  const passAt = (t) => lin1(t / OUT) * (W + LONG) - LONG + (52 + BL) * m,
+    wayAt = (x, u) =>
+      (H * 0.43) / m + Math.sin(((x + u * m) / W) * TAU * 0.82 + 0.5) * 30,
+    timeAt = (x) => {
+      let a = 0,
+        b = OUT;
+      for (let i = 0; i < 24; i++) {
+        const mid = (a + b) / 2;
+        if (passAt(mid) < x) a = mid;
+        else b = mid;
+      }
+      return b;
+    };
+  const early = firstPlaces(texts.length);
   const drops = texts.map((text, i) => {
     const { k: at, m: many } = c.spot(i),
       line = c.line(i),
@@ -52,7 +81,25 @@ export async function scene(c) {
       y = H * (two ? (line ? 0.81 : 0.5) : 0.6),
       num = number(c, root, x, y, size, NUMBER_LOOK);
     num.textContent = text;
-    c.final(i, num);
+    c.final(i, num, { reveal: "sleigh" });
+    if (early.has(i)) {
+      // Tossed up out of the sack just before the place: it hangs in the air while the
+      // banner goes by behind it, and lands when the cloth is out of the way.
+      const sx = x - gs * 0.7,
+        t = timeAt(sx - 72 * m),
+        clear = timeAt(x + (52 + BL) * m + size * 0.5);
+      return {
+        x,
+        y,
+        num,
+        toss: H * (two ? 0.2 : 0.24),
+        from: { x: sx, y: (wayAt(sx - 72 * m, 72) + 8) * m },
+        drop: t,
+        open: Math.max(t + FALL * 1.35, clear),
+        turn: -rnd(5.4, 6.8),
+        burst: false,
+      };
+    }
     // Let go when the sack is a little past the place, so it swings in under it.
     const lead = W * 0.035,
       q = (sackAt(0) - x - lead) / (sackAt(0) - sackAt(1)),
@@ -81,9 +128,8 @@ export async function scene(c) {
 
     // First pass: in fast, easy past the middle so the banner is seen, and away.
     if (t < OUT) {
-      const x = lin1(t / OUT) * (W + LONG) - LONG + (52 + BL) * m,
-        way = (u) =>
-          (H * 0.43) / m + Math.sin(((x + u * m) / W) * TAU * 0.82 + 0.5) * 30;
+      const x = passAt(t),
+        way = (u) => wayAt(x, u);
       g.save();
       g.translate(x, 0);
       team(g, t, way, true);
@@ -109,7 +155,11 @@ export async function scene(c) {
       const q = span(t, p.drop, p.open),
         since = t - p.open,
         x = p.from.x + (p.x - p.from.x) * easeOut(q),
-        y = p.from.y + (p.y + gs * 0.12 - p.from.y) * q ** 1.7;
+        down = p.y + gs * 0.12 - p.from.y,
+        y =
+          p.from.y +
+          // A throw: up by p.toss, then down past where it began.
+          (p.toss ? down * q * q - 4 * p.toss * q * (1 - q) : down * q ** 1.7);
       if (since > 0) {
         const o = span(since, 0, PACE * 0.24);
         putAt(g, halo, p.x, p.y, {

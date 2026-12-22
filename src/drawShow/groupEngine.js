@@ -15,6 +15,7 @@ import { porkGrill, sliceWidth } from "./porkGrill.js";
 import { carryLetter, leaveVillage, planeFlock, unfoldCard } from "./paperMail.js";
 import { LETTER, paperVillage } from "./paperVillage.js";
 import { scene as polaroidGroup } from "./scenes/polaroidGroup.js";
+import { REVEALS } from "./scenes/reveals.js";
 import { scene as sleighGroup } from "./scenes/sleighGroup.js";
 import { leaveWood, shedSparks, sparklerCheer, traceCard } from "./sparkTrace.js";
 import { sparkWrite } from "./sparkWrite.js";
@@ -162,14 +163,14 @@ const A=[];
 const def=(id,name,desc,tempo,effect,celeb,run)=>A.push({id,name,desc,tempo,effect,celeb,run});
 
 /* ===== G4. Pile of presents (from gift) ===== */
-def("gifts","กองของขวัญ","กล่องของขวัญคนละสีผูกโบว์ผ้าซาตินหล่นลงบนพื้นหิมะ สั่นแรงขึ้นเรื่อยๆ จนมีแสงลอดใต้ฝา แล้วฝากระเด็นออกทีละกล่องแบบสุ่มลำดับ หมายเลขลอยขึ้นจากในกล่องพร้อมกระดาษหิมะ","one","burst","streamers",async c=>{
+def("gifts","กองของขวัญ","กล่องของขวัญคนละสีผูกโบว์ผ้าซาตินหล่นลงบนพื้นหิมะ สั่นแรงขึ้นเรื่อยๆ จนมีแสงลอดใต้ฝา แล้วฝากระเด็นออกทีละกล่องแบบสุ่มลำดับ หมายเลขลอยขึ้นจากในกล่องพร้อมกระดาษหิมะ","one","own:gift","own:gift",async c=>{
   const {W,H,D,n,texts,rows}=c,s=Math.min(H*(rows>1?.285:.44),W*(rows>1?.2:.26)),wraps=giftWraps(n),locks=c.seq(.44,.82);
   const STEP=W*(rows>1?.27:.3),size=Math.min(c.cfit(STEP*.86),H*(rows>1?.17:.24)),order=shuffle(texts.map((_,i)=>i));
   // Two rows of the same length stand staggered, so the back one shows between the front.
   const shift=rows>1&&n%2===0?STEP*.25:0;
   const pile=giftPile({root:c.el("div","gp-stage"),W,H,D,boxes:texts.map((t,i)=>{const {k,m}=c.spot(i),l=c.line(i);
     return {x:W/2+(k-(m-1)/2)*STEP+(l?shift:-shift),y:H*(rows>1?(l?.955:.53):.89),s,wrap:wraps[i],open:locks[order[i]],rise:s*.64+size*.5,
-      card:el=>{const card=c.card(el,size,t);c.final(i,card);return card}}})});
+      card:el=>{const card=c.card(el,size,t);c.final(i,card,{reveal:"gift"});return card}}})});
   await c.loop((t,dt)=>{if(t>D)return false;pile.step(t,dt)});
 });
 
@@ -238,7 +239,7 @@ def("lanterns","ปล่อยโคมลอย","คืนสีคราม�
 
 /* The painted scenes of scenes/: Santa's sleigh drops a parcel for each number, and the
    instant camera takes a picture of each. */
-def("sleigh","เลื่อนซานต้า","เลื่อนซานต้าสีทองแชมเปญโทนเดียวทั้งชุดเทียมกวางเรนเดียร์สองตัว ลากธงที่มีตัวเลขสลับไปมาบินผ่าน แล้วบินกลับมาไกลๆ หย่อนกล่องของขวัญลงมาทีละกล่อง กล่องหมุนลงมาถึงที่แล้วฝาเปิดออก หมายเลขพุ่งขึ้นมาพร้อมละอองหิมะทีละเบอร์","one","sparkle","stars",sleighGroup);
+def("sleigh","เลื่อนซานต้า","เลื่อนซานต้าสีงาช้างขอบทองเทียมกวางเรนเดียร์สองตัว ลากธงผ้าลินินที่มีตัวเลขสลับไปมาบินผ่าน โยนกล่องของขวัญลงมาก่อนบางกล่องแบบสุ่ม แล้วบินกลับมาไกลๆ หย่อนกล่องที่เหลือลงมาจนครบ กล่องหมุนลงมาถึงที่แล้วฝาเปิดออก หมายเลขพุ่งขึ้นมาพร้อมละอองหิมะทีละเบอร์","one","own:sleigh","own:sleigh",sleighGroup);
 def("polaroid","กล้องโพลารอยด์","กล้องโพลารอยด์หุ้มหนังเลื่อนไปถ่ายทีละที่ กดชัตเตอร์ ไฟแฟลชวาบที่ตัวกล้อง รูปเลื่อนออกจากช่องแล้วลอยขึ้นมาเรียงกัน สะบัดเบาๆ จนภาพคริสต์มาสและหมายเลขค่อยๆ ชัดขึ้นทีละใบ","one","develop","confetti",polaroidGroup);
 
 /* Darts: balloons floating over the stage's own background; one thrower, seen from behind,
@@ -584,6 +585,7 @@ function textRect(e) {
  * fades. cards are the .group-card boxes; numbers their .winning-number.
  */
 export async function handoffGroup(finals, cards, numbers, host) {
+  const own = REVEALS[finals.find((f) => f?.look.reveal)?.look.reveal];
   cards.forEach((card, i) => {
     const f = finals[i],
       e = f && f.e,
@@ -622,6 +624,12 @@ export async function handoffGroup(finals, cards, numbers, host) {
     const s = from.height / to.height,
       dx = from.left + from.width / 2 - (to.left + to.width / 2),
       dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    // A painted scene has its own way out (scenes/revealKit.js).
+    if (own) {
+      e.style.visibility = "hidden";
+      own.carry({ card, number: num, finals: [e], scene: host, x: dx, y: dy, kx: s, ky: s, ms: HANDOFF_MS, delay: i * 60, i, n: cards.length });
+      return;
+    }
     // Written on a letter, it brings the letter along.
     const letter = f.look.letter && e.closest(".pv-letter");
     if (letter) {
@@ -680,7 +688,8 @@ export async function handoffGroup(finals, cards, numbers, host) {
   if (rings)
     for (const e of host.querySelectorAll("canvas, .mr-hole"))
       e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" });
-  if (finals.some((f) => f?.look.lit)) floatAway(host, HANDOFF_MS);
+  if (own) own.exit(host, HANDOFF_MS);
+  else if (finals.some((f) => f?.look.lit)) floatAway(host, HANDOFF_MS);
   else if (finals.some((f) => f?.look.sparks)) leaveWood(host, HANDOFF_MS);
   else if (host.querySelector(".pv-stage")) leaveVillage(host, HANDOFF_MS);
   else if (host.querySelector(".fw-stage")) lookUp(host, HANDOFF_MS);
@@ -704,7 +713,7 @@ export async function handoffGroup(finals, cards, numbers, host) {
 
 /* ================= colour step: each card takes its own band colour ================= */
 let colorId = 0;
-async function colorizeOne(card, number, band, ink, kind) {
+async function colorizeOne(card, number, band, ink, kind, i, cards) {
   const my = colorId;
   const text = number.textContent;
   // The colour layers match the number's box, as in useDrawShow's colour step.
@@ -758,6 +767,10 @@ async function colorizeOne(card, number, band, ink, kind) {
       };
       requestAnimationFrame(st);
     });
+  if (kind.startsWith("own:")) {
+    await REVEALS[kind.slice(4)].color({ card, number, layer: layer(), band, i, n: cards.length, cards });
+    return;
+  }
   switch (kind) {
     case "kindle":
       await kindleCard(card, number, layer(), band);
@@ -983,7 +996,7 @@ const COLOR_EFFECTS = ["burst", "shutter", "sparkle", "ripple", "drip", "split",
 /** The colour step for the n-th round: its effect, and whether the cards form
     all at once or one after another. */
 export const groupColorPlanFor = (round, index) => ({
-  kind: SCENE_COLOR.includes(A[index]?.effect) ? A[index].effect : COLOR_EFFECTS[(round + Math.floor(round / COLOR_EFFECTS.length)) % COLOR_EFFECTS.length],
+  kind: SCENE_COLOR.includes(A[index]?.effect) || A[index]?.effect.startsWith("own:") ? A[index].effect : COLOR_EFFECTS[(round + Math.floor(round / COLOR_EFFECTS.length)) % COLOR_EFFECTS.length],
   // Photos develop in the order they were taken, so that scene always goes one by one.
   // and the polished window always shines all at once.
   together: A[index]?.effect === "develop" ? false : ["polish", "kindle", "wax", "mail", "trace"].includes(A[index]?.effect) ? true : round % 2 === 0,
@@ -995,12 +1008,12 @@ export async function colorizeGroup(cards, numbers, bands, { kind, together }) {
   // The rings take longer than the other effects, so they follow closer on each other.
   const spread = kind === "portal" ? 700 : 1500;
   // The flames under the lanterns are lit in quick succession.
-  const gap = kind === "kindle" || kind === "wax" || kind === "trace" ? 80 : together || cards.length < 2 ? 0 : Math.min(450, spread / (cards.length - 1));
+  const gap = kind.startsWith("own:") ? (REVEALS[kind.slice(4)].gap ?? 0) : kind === "kindle" || kind === "wax" || kind === "trace" ? 80 : together || cards.length < 2 ? 0 : Math.min(450, spread / (cards.length - 1));
   await Promise.all(
     cards.map((card, i) =>
       sleep(i * gap).then(() =>
         my === colorId
-          ? colorizeOne(card, numbers[i], bands[i].hex, bands[i].ink, kind)
+          ? colorizeOne(card, numbers[i], bands[i].hex, bands[i].ink, kind, i, cards)
           : undefined,
       ),
     ),
@@ -1032,7 +1045,7 @@ export function celebrateGroup(cf, cards, bands, kind) {
   const gold = "#f1d79a",
     cream = "#fff6dd",
     P = [];
-  const own = { lanterns: lanternRelease, greens: greensToss, candlelight: candleWave, planes: planeFlock, sparklers: sparklerCheer, finale, postmarks }[kind];
+  const own = { lanterns: lanternRelease, greens: greensToss, candlelight: candleWave, planes: planeFlock, sparklers: sparklerCheer, finale, postmarks }[kind] ?? (kind.startsWith("own:") && REVEALS[kind.slice(4)].cheer);
   if (own)
     return own({
       g,

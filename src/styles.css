@@ -3129,8 +3129,12 @@ td {
 .presentation-display .result-card {
   margin-top: clamp(6px, 1.8cqi, 20px);
 }
-.presentation-display .result-card > .winning-number {
+/* The card is just as large as its number, so that the colour layers over it line up. */
+.result-card > .winning-number {
   margin-top: 0;
+}
+.admin-preview .result-card {
+  margin-top: clamp(5px, 1.26cqi, 9px);
 }
 .result-card.is-new {
   animation: draw-result-in 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;

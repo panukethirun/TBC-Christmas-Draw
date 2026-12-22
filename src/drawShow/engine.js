@@ -50,6 +50,7 @@ import { scene as treeScene } from "./scenes/tree.js";
 import { scene as typewriterScene } from "./scenes/typewriter.js";
 import { scene as warpScene } from "./scenes/warp.js";
 import { scene as whackScene } from "./scenes/whack.js";
+import { REVEALS } from "./scenes/reveals.js";
 /* Presentation draw animations: the draw animations, the zoom of the bare number, the card forming in the band colour and
    the celebration. Rules: no casino imagery, number first then colour, each phase <= 2 s. */
 let fx = null;
@@ -374,7 +375,7 @@ def(
 def(
   "sleigh",
   "เลื่อนซานต้า",
-  "เลื่อนซานต้าสีทองแชมเปญโทนเดียวทั้งชุดเทียมกวางเรนเดียร์สองตัว ลากธงพลิ้วที่มีตัวเลขสลับไปมาบินผ่าน ทิ้งละอองหิมะระยิบ แล้วบินกลับมาไกลๆ หย่อนกล่องของขวัญผูกโบว์หมุนลงมา ฝากล่องเปิดออก หมายเลขผู้ได้รับรางวัลพุ่งขึ้นมา",
+  "เลื่อนซานต้าสีงาช้างขอบทองเทียมกวางเรนเดียร์สองตัว ลากธงผ้าลินินพลิ้วที่มีตัวเลขสลับไปมาบินผ่าน ทิ้งละอองหิมะระยิบ แล้วบินกลับมาไกลๆ หย่อนกล่องของขวัญผูกโบว์หมุนลงมา ฝากล่องเปิดออก หมายเลขผู้ได้รับรางวัลพุ่งขึ้นมา",
   sleighScene,
 );
 
@@ -1106,6 +1107,20 @@ async function colorize(card, text, band, kind) {
       );
     }
   };
+  // A painted scene forms the card its own way.
+  if (kind.startsWith("own:")) {
+    const number = card.querySelector(".winning-number");
+    await REVEALS[kind.slice(4)].color({
+      card,
+      number,
+      layer: layer(),
+      band,
+      i: 0,
+      n: 1,
+      cards: [card],
+    });
+    return;
+  }
   switch (kind) {
     case "portal":
       await openRingColor(
@@ -1951,6 +1966,9 @@ function celebrate(cf, card, kind, band) {
     sparklers: sparklerCheer,
     finale,
     postmarks,
+    ...(kind.startsWith("own:") && {
+      [kind]: REVEALS[kind.slice(4)].cheer,
+    }),
   }[kind];
   if (own)
     return own({
@@ -2493,12 +2511,15 @@ const ENDING = {
   lantern: "float",
   curtain: "push",
 };
-export const endingFor = (id) => ENDING[id] ?? "push";
+// "own": the scene has a reveal of its own for all three steps (scenes/reveals.js).
+export const endingFor = (id) => (REVEALS[id] ? "own" : (ENDING[id] ?? "push"));
 export const ANIMATIONS = A.map(({ id, name }) => ({ id, name }));
 /** How long a scene runs whatever the draw setting; 0 when it follows the setting. */
 export const ownDrawMs = (index) => A[index]?.ms ?? 0;
-export const colorEffectFor = (id) => EFFECT[id] ?? "fade";
-export const celebrationFor = (id) => CELEB[id] ?? "confetti";
+export const colorEffectFor = (id) =>
+  REVEALS[id] ? `own:${id}` : (EFFECT[id] ?? "fade");
+export const celebrationFor = (id) =>
+  REVEALS[id] ? `own:${id}` : (CELEB[id] ?? "confetti");
 export const supportsDrawShow = () =>
   typeof Element !== "undefined" &&
   typeof Element.prototype.animate === "function" &&

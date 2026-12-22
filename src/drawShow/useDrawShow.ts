@@ -26,6 +26,7 @@ import { carryRing, dropRing } from "./sparkCard";
 import { carrySpot, dropSpot, spotLit } from "./spotCard";
 import { leaveWood, shedSparks } from "./sparkTrace";
 import { leaveDesk, tearLabel } from "./stampPress";
+import { REVEALS } from "./scenes/reveals";
 import { animationForAward } from "./sequence";
 import "./drawShow.css";
 
@@ -53,6 +54,8 @@ const PEAK = 1.22;
 // With a ring round it the number has less room to grow past its size.
 const CARRY_PEAK = 1.08;
 const REVEAL_MS = 1400;
+// Where the scene goes on into the colour step there is less to wait for.
+const OWN_REVEAL_MS = 1120;
 
 /**
  * wait: the draw setting is longer than 2 s, so the number ticker runs first.
@@ -290,6 +293,30 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
         easing: "ease-in",
         fill: "forwards",
       });
+      return;
+    }
+
+    const own = REVEALS[ANIMATIONS[show!.index].id];
+    if (ending === "own" && own && number) {
+      // A painted scene has a way of its own out (scenes/revealKit.js).
+      const { look, fade: finals } = handoff!;
+      applyLook(
+        number,
+        look && { color: look.color, textShadow: look.textShadow },
+      );
+      for (const e of finals) (e as HTMLElement).style.visibility = "hidden";
+      own.carry({
+        card,
+        number,
+        finals,
+        scene,
+        x: -dx,
+        y: -dy,
+        kx: 1 / sx,
+        ky: 1 / sy,
+        ms: ZOOM_MS,
+      });
+      own.exit(scene, ZOOM_MS);
       return;
     }
 
@@ -592,13 +619,13 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     }, ZOOM_MS + 50);
     const next = window.setTimeout(
       () => advance(id, "reveal", "color"),
-      REVEAL_MS,
+      ending === "own" ? OWN_REVEAL_MS : REVEAL_MS,
     );
     return () => {
       window.clearTimeout(clear);
       window.clearTimeout(next);
     };
-  }, [phase, id]);
+  }, [phase, id, ending]);
   // Form the card around the bare number in the band colour with the effect matched to the animation.
   useEffect(() => {
     if (phase !== "color" || !show) return;

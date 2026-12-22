@@ -78,7 +78,7 @@ function ribbon(g, [lo, mid, hi], w, y0, y1) {
   for (const x of [-0.4, 0.37]) g.fillRect(x * w, y0, w * 0.03, y1 - y0);
 }
 
-function paintBody({ p: [lo, mid, hi], r }, s, k) {
+export function paintBody({ p: [lo, mid, hi], r }, s, k) {
   const a = canvas(s, s * 0.66, s / 2, s * 0.62, k),
     { g } = a,
     face = [
@@ -122,7 +122,7 @@ function paintBody({ p: [lo, mid, hi], r }, s, k) {
 }
 
 // What shows of the inside once the lid is off: the far wall, lit from within.
-function paintInside({ p: [lo, mid] }, s, k) {
+export function paintInside({ p: [lo, mid] }, s, k) {
   const a = canvas(s, s * 0.8, s / 2, s * 0.76, k),
     { g } = a,
     y = -BH * s;
@@ -144,7 +144,7 @@ function paintInside({ p: [lo, mid] }, s, k) {
   return a;
 }
 
-function paintBow(g, [lo, mid, hi], s) {
+export function paintBow(g, [lo, mid, hi], s) {
   const loop = (dir, turn, L, w) => {
     g.save();
     g.scale(dir, 1);
@@ -246,7 +246,7 @@ function paintBow(g, [lo, mid, hi], s) {
   }
 }
 
-function paintLid({ p: [lo, mid, hi], r }, s, k) {
+export function paintLid({ p: [lo, mid, hi], r }, s, k) {
   const a = canvas(s * 1.1, s * 0.75, s * 0.55, s * 0.5, k),
     { g } = a,
     h = (LT - LB) * s,

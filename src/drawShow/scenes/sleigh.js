@@ -1,7 +1,17 @@
-// Santa's sleigh, all of it in one tone of champagne gold with no other colour: two reindeer
-// in harness and a banner in tow with numbers passing over it. It flies by, comes back small and far off, and lets a parcel
+// Santa's sleigh: ivory and brass, two reindeer in harness, and a linen banner in tow with
+// numbers passing over it. It flies by, comes back small and far off, and lets a parcel
 // fall that opens into the number.
-import { clamp, easeInOut, easeOut, pick, put, rnd, TAU } from "../paintKit.js";
+import {
+  berry,
+  clamp,
+  easeInOut,
+  easeOut,
+  fir,
+  pick,
+  put,
+  rnd,
+  TAU,
+} from "../paintKit.js";
 import {
   box,
   BRASS,
@@ -9,6 +19,7 @@ import {
   disc,
   easeBack,
   grain,
+  INK,
   layer,
   lin,
   number,
@@ -28,10 +39,10 @@ const once = (d) => {
   return () => (p ??= P(d));
 };
 const COAT = [
-  [0, "#c6ac78"],
-  [0.35, "#9a7f4c"],
-  [0.75, "#725a30"],
-  [1, "#554120"],
+  [0, "#c39a72"],
+  [0.35, "#94694a"],
+  [0.75, "#6a472f"],
+  [1, "#4a3020"],
 ];
 
 const DEER = once(
@@ -61,9 +72,9 @@ function antlers(g, dx, tone, lit) {
 const paintDeer = (m, k) =>
   pic(200 * m, 150 * m, 10 * m, 24 * m, k, (g) => {
     g.scale(m, m);
-    antlers(g, -5, "#836a3c", "#a38752");
+    antlers(g, -5, "#6f5a45", "#8d775e");
     // The tail, white below.
-    g.fillStyle = "#ecddb6";
+    g.fillStyle = "#e6d6bc";
     g.fill(P("M43 76C31 72 22 62 25 51C34 53 45 62 48 71Z"));
     g.fillStyle = lin(g, 60, 20, 84, 108, COAT);
     g.fill(DEER());
@@ -71,12 +82,12 @@ const paintDeer = (m, k) =>
     g.clip(DEER());
     // Pale throat, chest and belly, then the shade under the barrel.
     for (const [x, y, r, c] of [
-      [141, 72, 24, "rgba(241,227,193,.95)"],
-      [92, 106, 26, "rgba(231,213,172,.55)"],
-      [174, 45, 9, "rgba(241,227,193,.7)"],
-      [70, 60, 34, "rgba(227,208,165,.4)"],
-      [48, 92, 22, "rgba(52,38,17,.4)"],
-      [112, 88, 20, "rgba(52,38,17,.28)"],
+      [141, 72, 24, "rgba(238,222,194,.95)"],
+      [92, 106, 26, "rgba(226,205,172,.55)"],
+      [174, 45, 9, "rgba(238,222,194,.7)"],
+      [70, 60, 34, "rgba(232,196,152,.4)"],
+      [48, 92, 22, "rgba(40,22,12,.4)"],
+      [112, 88, 20, "rgba(40,22,12,.28)"],
     ]) {
       g.fillStyle = rad(g, x, y, 0, x, y, r, [
         [0, c],
@@ -90,14 +101,14 @@ const paintDeer = (m, k) =>
         x = ruff ? rnd(128, 152) : rnd(36, 176),
         y = ruff ? rnd(50, 100) : rnd(24, 102),
         l = rnd(2.5, 6);
-      g.strokeStyle = i % 2 ? "rgba(63,47,21,.22)" : "rgba(246,236,210,.24)";
+      g.strokeStyle = i % 2 ? "rgba(52,31,18,.22)" : "rgba(255,232,198,.24)";
       g.lineWidth = 0.6;
       g.beginPath();
       g.moveTo(x, y);
       g.lineTo(x - (ruff ? l * 0.35 : l), y + (ruff ? l : l * 0.25));
       g.stroke();
     }
-    g.strokeStyle = "rgba(249,241,220,.75)";
+    g.strokeStyle = "rgba(255,240,212,.75)";
     g.lineWidth = 2;
     g.stroke(DEER());
     g.restore();
@@ -106,20 +117,20 @@ const paintDeer = (m, k) =>
       "M66 59C79 62 95 65 108 60C110 70 110 79 107 88C94 92 79 91 67 88C64 78 64 69 66 59Z",
     );
     g.fillStyle = lin(g, 0, 58, 0, 92, [
-      [0, "#967b49"],
-      [1, "#49371a"],
+      [0, "#8d3d43"],
+      [1, "#4f1c24"],
     ]);
     g.fill(rug);
     g.save();
     g.clip(rug);
-    g.strokeStyle = "#ecddb7";
+    g.strokeStyle = "#e9d8ae";
     g.lineWidth = 1.6;
     g.stroke(P("M60 82C80 87 96 87 112 82"));
     g.lineWidth = 1;
     g.setLineDash([2, 3]);
     g.stroke(P("M60 66C80 71 96 71 112 66"));
     g.restore();
-    g.strokeStyle = "#ecddb7";
+    g.strokeStyle = "#e9d8ae";
     g.lineWidth = 1;
     g.beginPath();
     for (let x = 69; x < 107; x += 2.6) {
@@ -130,13 +141,13 @@ const paintDeer = (m, k) =>
     g.stroke();
     // Collar and bridle with brass bells.
     g.lineCap = "round";
-    g.strokeStyle = "#3e2e15";
+    g.strokeStyle = "#3a1a16";
     g.lineWidth = 6;
     g.stroke(P("M119 57C122 72 130 86 145 86"));
-    g.strokeStyle = "#896f40";
+    g.strokeStyle = "#7d3339";
     g.lineWidth = 4;
     g.stroke(P("M119 56C122 71 130 85 145 85"));
-    g.strokeStyle = "#3e2e15";
+    g.strokeStyle = "#3a1a16";
     g.lineWidth = 1.8;
     g.stroke(P("M145 33L158 49M167 28L163 48M145 33C150 34 160 32 166 30"));
     for (const [x, y, r] of [
@@ -147,25 +158,25 @@ const paintDeer = (m, k) =>
       [163, 38, 1.7],
     ]) {
       g.fillStyle = rad(g, x - r * 0.4, y - r * 0.5, 0, x, y, r, [
-        [0, "#f9f2de"],
-        [0.45, "#c9b07b"],
-        [1, "#71592e"],
+        [0, "#fff3cf"],
+        [0.45, "#c6a35c"],
+        [1, "#664a1b"],
       ]);
       disc(g, x, y, r);
       g.fill();
     }
     g.fillStyle = lin(g, 124, 22, 142, 36, [
-      [0, "#c6ac78"],
-      [1, "#725a30"],
+      [0, "#c39a72"],
+      [1, "#6a472f"],
     ]);
     g.fill(EAR());
-    antlers(g, 0, "#b79c67", "#f1e4c3");
-    g.fillStyle = "#2d200f";
+    antlers(g, 0, "#a98c68", "#f0e0bd");
+    g.fillStyle = "#1c110b";
     disc(g, 160, 32, 2.3, 2.7, -0.3);
     g.fill();
     disc(g, 179.6, 40, 3.3, 3, 0.4);
     g.fill();
-    g.fillStyle = "#fffbf1";
+    g.fillStyle = "#ffffff";
     disc(g, 160.6, 31, 0.8);
     g.fill();
     disc(g, 179, 38.8, 0.9);
@@ -184,16 +195,16 @@ const paintLimb = (m, k, top, low, len, far, hoof) =>
     g.arc(0, -3, top, 0, Math.PI, true);
     g.closePath();
     g.fillStyle = lin(g, -top, 0, top, 0, [
-      [0, far ? "#765e32" : "#ae935d"],
-      [0.5, far ? "#594522" : "#856c3d"],
-      [1, far ? "#463418" : "#5f4a25"],
+      [0, far ? "#6b4b34" : "#a87e5a"],
+      [0.5, far ? "#4d3423" : "#7d583c"],
+      [1, far ? "#38251a" : "#553824"],
     ]);
     g.fill();
     if (!hoof) return;
-    g.fillStyle = far ? "#c0a772" : "#ebdbb4";
+    g.fillStyle = far ? "#a89a84" : "#e4d4b8";
     box(g, -low - 0.3, len - 9, low * 2 + 0.6, 7, 1.5);
     g.fill();
-    g.fillStyle = far ? "#2a1e0e" : "#352712";
+    g.fillStyle = far ? "#15100c" : "#241911";
     g.fill(
       P(
         `M${-low - 0.8} ${len - 3}L${low + 0.6} ${len - 3}L${low + 3} ${len + 5}L${-low - 1.5} ${len + 5}Z`,
@@ -214,9 +225,9 @@ const paintSleigh = (m, k) =>
     g.lineCap = "round";
     // Struts and runners.
     for (const [c, w, dy] of [
-      ["#564220", 6.5, 0.8],
-      ["#bfa570", 4, 0],
-      ["#f3e8c9", 1.1, -1],
+      ["#4a3413", 6.5, 0.8],
+      ["#b8975a", 4, 0],
+      ["#f3e6bd", 1.1, -1],
     ]) {
       g.strokeStyle = c;
       g.lineWidth = w;
@@ -232,30 +243,30 @@ const paintSleigh = (m, k) =>
     }
     // The body: ivory lacquer on wood, turning under towards the bottom.
     g.fillStyle = lin(g, 60, 8, 90, 100, [
-      [0, "#fdf7ea"],
-      [0.45, "#f1e4c3"],
-      [0.8, "#cfb682"],
-      [1, "#997e4b"],
+      [0, "#fffaf0"],
+      [0.45, "#efe0c0"],
+      [0.8, "#c3a981"],
+      [1, "#8a6d4a"],
     ]);
     g.fill(BODY());
     g.save();
     g.clip(BODY());
     g.fillStyle = lin(g, 150, 0, 224, 0, [
-      [0, "rgba(81,62,30,0)"],
-      [1, "rgba(81,62,30,.42)"],
+      [0, "rgba(70,46,24,0)"],
+      [1, "rgba(70,46,24,.42)"],
     ]);
     g.fillRect(150, 0, 80, 110);
-    grain(g, 14, 8, 210, 92, 420, "#735b3024", "#fffbf130");
-    // The dark panel along its side, with a brass scroll and a snowflake at the end.
+    grain(g, 14, 8, 210, 92, 420, "#6b4a2424", "#ffffff30");
+    // The green panel along its side, with a brass scroll and a snowflake at the end.
     g.fillStyle = lin(g, 0, 68, 0, 96, [
-      [0, "#82683b"],
-      [1, "#4c391b"],
+      [0, "#35715b"],
+      [1, "#143c2f"],
     ]);
     const panel = P(
       "M44 70C48 84 54 89 66 89L164 89C184 89 200 82 206 66C192 74 176 74 160 73C130 71 80 74 44 70Z",
     );
     g.fill(panel);
-    g.strokeStyle = "#dbc696";
+    g.strokeStyle = "#d9bd7c";
     g.lineWidth = 1.4;
     g.stroke(panel);
     g.lineWidth = 1.5;
@@ -265,7 +276,7 @@ const paintSleigh = (m, k) =>
       ),
     );
     g.restore();
-    g.strokeStyle = "#796034";
+    g.strokeStyle = "#6e5220";
     g.lineWidth = 4;
     g.stroke(BODY());
     g.strokeStyle = lin(g, 20, 10, 220, 90, BRASS);
@@ -273,14 +284,14 @@ const paintSleigh = (m, k) =>
     g.stroke(BODY());
     // A lantern on the dash, for the light ahead.
     g.fillStyle = rad(g, 216, 28, 0, 216, 28, 22, [
-      [0, "rgba(243,232,202,.7)"],
-      [1, "rgba(243,232,202,0)"],
+      [0, "rgba(255,228,170,.7)"],
+      [1, "rgba(255,228,170,0)"],
     ]);
     g.fillRect(192, 4, 50, 50);
-    g.fillStyle = "#f8f0da";
+    g.fillStyle = "#fff0c8";
     box(g, 212, 23, 8, 10, 2);
     g.fill();
-    g.strokeStyle = "#83693b";
+    g.strokeStyle = "#7a5a26";
     g.lineWidth = 1.8;
     g.stroke();
     g.stroke(P("M211 22L216 17L221 22M216 23L216 33"));
@@ -305,23 +316,23 @@ const paintSack = (m, k) =>
       g.fillRect(-w / 2, -h * 0.16, w, h * 0.16);
       g.restore();
     };
-    parcel(-19, -76, 24, 26, -0.35, "#bda36e", "#7c6336", "#f4e8cb");
-    parcel(18, -78, 22, 26, 0.3, "#9d824e", "#5b4623", "#e6d5ac");
-    parcel(0, -82, 24, 24, -0.05, "#f5eace", "#c6ac78", "#896f40");
+    parcel(-19, -76, 24, 26, -0.35, "#7f9fb6", "#3f5d77", "#f1e6cc");
+    parcel(18, -78, 22, 26, 0.3, "#4f8a72", "#1f4a3a", "#e4cf98");
+    parcel(0, -82, 24, 24, -0.05, "#f3e8cf", "#b89f78", "#7d3339");
     const bag = P(
       "M-26 -66C-40 -58 -46 -30 -42 -8C-40 2 -20 4 0 4S40 2 42 -8C46 -32 38 -58 26 -66C14 -60 -14 -60 -26 -66Z",
     );
     g.fillStyle = rad(g, -14, -44, 4, 0, -30, 56, [
-      [0, "#d4bc89"],
-      [0.5, "#ac915b"],
-      [1, "#69522a"],
+      [0, "#cfae83"],
+      [0.5, "#a07f58"],
+      [1, "#5b4229"],
     ]);
     g.fill(bag);
     g.save();
     g.clip(bag);
     g.lineWidth = 0.5;
     for (let i = -110; i < 60; i += 2.4) {
-      g.strokeStyle = i % 4.8 ? "rgba(73,55,25,.2)" : "rgba(247,238,214,.16)";
+      g.strokeStyle = i % 4.8 ? "rgba(60,40,20,.2)" : "rgba(255,236,200,.16)";
       g.beginPath();
       g.moveTo(-50, i);
       g.lineTo(50, i + 30);
@@ -329,7 +340,7 @@ const paintSack = (m, k) =>
       g.lineTo(50, i + 20);
       g.stroke();
     }
-    g.strokeStyle = "rgba(69,51,23,.5)";
+    g.strokeStyle = "rgba(58,36,18,.5)";
     g.lineWidth = 2;
     g.stroke(
       P(
@@ -337,7 +348,7 @@ const paintSack = (m, k) =>
       ),
     );
     g.restore();
-    g.strokeStyle = "#e9d9b1";
+    g.strokeStyle = "#e4d3ad";
     g.lineWidth = 2.4;
     g.stroke(P("M-28 -64C-14 -57 14 -57 28 -64"));
   });
@@ -348,18 +359,18 @@ const paintSanta = (m, k) =>
     const wool = (pts) => {
       for (const [x, y, r] of pts) {
         g.fillStyle = rad(g, x - r * 0.4, y - r * 0.5, 0, x, y, r, [
-          [0, "#fffbf1"],
-          [0.6, "#f4e9cc"],
-          [1, "#d6bf8c"],
+          [0, "#ffffff"],
+          [0.6, "#f0e6d2"],
+          [1, "#c5b496"],
         ]);
         disc(g, x, y, r);
         g.fill();
       }
     };
     g.fillStyle = rad(g, -8, -28, 3, 0, -14, 40, [
-      [0, "#a98d57"],
-      [0.5, "#8a7041"],
-      [1, "#453317"],
+      [0, "#b0474c"],
+      [0.5, "#86303a"],
+      [1, "#4c1820"],
     ]);
     g.fill(P("M-22 14C-28 -10 -20 -38 0 -40C18 -40 24 -22 24 14Z"));
     wool([
@@ -370,8 +381,8 @@ const paintSanta = (m, k) =>
     ]);
     // Head, beard, moustache.
     g.fillStyle = rad(g, 3, -53, 1, 6, -49, 12, [
-      [0, "#ddc899"],
-      [1, "#a98d57"],
+      [0, "#f6d2b4"],
+      [1, "#c58a68"],
     ]);
     disc(g, 6, -49, 11);
     g.fill();
@@ -385,15 +396,15 @@ const paintSanta = (m, k) =>
       [3, -40, 5],
       [10, -43, 3.6],
     ]);
-    g.fillStyle = "#b29762";
+    g.fillStyle = "#d98f74";
     disc(g, 16.4, -47.4, 2.6, 2.3);
     g.fill();
-    g.fillStyle = "#382a13";
+    g.fillStyle = "#2a1a12";
     disc(g, 11, -51.4, 1.3);
     g.fill();
     g.fillStyle = lin(g, -8, -72, 12, -54, [
-      [0, "#a98d57"],
-      [1, "#70582e"],
+      [0, "#b0474c"],
+      [1, "#5e1f29"],
     ]);
     g.fill(P("M-6 -56C-8 -70 4 -76 12 -68C16 -64 17 -60 17 -56Z"));
     wool([
@@ -409,13 +420,13 @@ const paintCap = (m, k) =>
   pic(50 * m, 24 * m, 44 * m, 12 * m, k, (g) => {
     g.scale(m, m);
     g.fillStyle = lin(g, 0, -8, 0, 8, [
-      [0, "#a98d57"],
-      [1, "#70582e"],
+      [0, "#b0474c"],
+      [1, "#5e1f29"],
     ]);
     g.fill(P("M4 -8C-10 -9 -24 -4 -34 -1L-34 2C-22 4 -8 8 2 9Z"));
     g.fillStyle = rad(g, -38, -2, 0, -36, 0, 6, [
-      [0, "#fffbf1"],
-      [1, "#dcc697"],
+      [0, "#ffffff"],
+      [1, "#cdbd9f"],
     ]);
     disc(g, -36, 0, 5.6);
     g.fill();
@@ -424,54 +435,30 @@ const paintArm = (m, k) =>
   pic(50 * m, 30 * m, 8 * m, 12 * m, k, (g) => {
     g.scale(m, m);
     g.lineCap = "round";
-    g.strokeStyle = "#70582e";
+    g.strokeStyle = "#5e1f29";
     g.lineWidth = 12;
     g.stroke(P("M0 1L24 4"));
-    g.strokeStyle = "#9d824e";
+    g.strokeStyle = "#a03e45";
     g.lineWidth = 8;
     g.stroke(P("M0 -1L23 2"));
-    g.strokeStyle = "#f6ecd2";
+    g.strokeStyle = "#f4ead7";
     g.lineWidth = 5.5;
     g.stroke(P("M27 -2L26 9"));
-    g.fillStyle = "#564220";
+    g.fillStyle = "#4b3022";
     disc(g, 33, 4, 5.4, 4.8);
     g.fill();
   });
 
-/** A gilded sprig of fir, l long. */
-function sprig(g, l, a) {
-  g.save();
-  g.rotate(a);
-  g.lineCap = "round";
-  for (const [c, w, o] of [
-    ["#5d4722", 0.034, 0.012],
-    ["#c9ae74", 0.02, 0],
-  ]) {
-    g.strokeStyle = c;
-    g.lineWidth = l * w;
-    g.beginPath();
-    g.moveTo(0, l * o);
-    g.lineTo(l, l * o);
-    for (let u = 0.12; u < 1; u += 0.055)
-      for (const q of [-1, 1]) {
-        g.moveTo(l * u, l * o);
-        g.lineTo(l * (u + 0.13), l * (o + q * 0.2 * (1.1 - u)));
-      }
-    g.stroke();
-  }
-  g.restore();
-}
-
-/** The parcel: gold paper, ivory ribbon and a gilded sprig; its lid comes off. */
+/** The parcel: kraft paper, ivory ribbon and a sprig of fir; its lid comes off. */
 export function paintParcel(s, k) {
   const FRONT = [
-      [0, "#ccb47f"],
-      [0.6, "#a58954"],
-      [1, "#7c6336"],
+      [0, "#cda274"],
+      [0.6, "#a17448"],
+      [1, "#74502f"],
     ],
     SIDE = [
-      [0, "#846a3c"],
-      [1, "#503d1d"],
+      [0, "#7d5735"],
+      [1, "#472c17"],
     ],
     dx = s * 0.24,
     dy = -s * 0.13;
@@ -481,13 +468,13 @@ export function paintParcel(s, k) {
     if (side) g.transform(dx / w, dy / w, 0, 1, 0, 0);
     g.fillStyle = lin(g, 0, 0, side ? w : w * 0.5, h, c);
     g.fillRect(0, 0, w, h);
-    grain(g, 0, 0, w, h, 240, "#503d1e30", "#f6ecd33a");
+    grain(g, 0, 0, w, h, 240, "#4a2c1430", "#ffe9c43a");
     // The ribbon round the middle.
     g.fillStyle = lin(g, w * 0.41, 0, w * 0.59, 0, [
-      [0, side ? "#a78b55" : "#dac494"],
-      [0.3, side ? "#dac493" : "#fdf7ea"],
-      [0.65, side ? "#c8af7b" : "#efe1bc"],
-      [1, side ? "#907645" : "#c5ab76"],
+      [0, side ? "#8f7d5a" : "#cdbb95"],
+      [0.3, side ? "#cbbb96" : "#fffaf0"],
+      [0.65, side ? "#b5a47e" : "#e9dcbd"],
+      [1, side ? "#7a6846" : "#b49f76"],
     ]);
     g.fillRect(w * 0.41, 0, w * 0.18, h);
     g.restore();
@@ -501,28 +488,28 @@ export function paintParcel(s, k) {
   };
   const body = pic(s * 1.3, s * 1.1, s * 0.62, s * 0.3, k, (g) => {
     top(g, -s * 0.52, 0, s * 0.8, [
-      [0, "#53401f"],
-      [1, "#332511"],
+      [0, "#4a2f1a"],
+      [1, "#26150a"],
     ]);
     face(g, -s * 0.52, 0, s * 0.8, s * 0.64, false, FRONT);
     face(g, s * 0.28, 0, s * 0.8, s * 0.64, true, SIDE);
     g.fillStyle = lin(g, 0, 0, 0, s * 0.14, [
-      [0, "rgba(42,31,14,.55)"],
-      [1, "rgba(42,31,14,0)"],
+      [0, "rgba(30,14,4,.55)"],
+      [1, "rgba(30,14,4,0)"],
     ]);
     g.fillRect(-s * 0.52, 0, s * 0.8, s * 0.14);
   });
   const lid = pic(s * 1.4, s * 1.1, s * 0.66, s * 0.62, k, (g) => {
     top(g, -s * 0.56, -s * 0.06, s * 0.88, [
-      [0, "#dac494"],
-      [1, "#bea46f"],
+      [0, "#dcb686"],
+      [1, "#bd9163"],
     ]);
     face(g, -s * 0.56, -s * 0.06, s * 0.88, s * 0.18, false, FRONT);
     face(g, s * 0.32, -s * 0.06, s * 0.88, s * 0.18, true, SIDE);
     // The ribbon over the top, a sprig under the bow, and the bow.
     const x0 = -s * 0.12,
       x1 = x0 + dx;
-    g.fillStyle = "#f3e7c8";
+    g.fillStyle = "#efe4c8";
     g.beginPath();
     g.moveTo(x0 - s * 0.08, -s * 0.06);
     g.lineTo(x1 - s * 0.08, -s * 0.06 + dy);
@@ -531,17 +518,17 @@ export function paintParcel(s, k) {
     g.fill();
     g.save();
     g.translate(0, -s * 0.12);
-    sprig(g, s * 0.42, -0.32);
-    sprig(g, s * 0.38, Math.PI + 0.38);
+    fir(g, 0, 0, s * 0.42, -0.32);
+    fir(g, 0, 0, s * 0.38, Math.PI + 0.38);
     for (const q of [-1, 1]) {
       g.save();
       g.scale(q, 1);
-      g.fillStyle = "#d8c290";
+      g.fillStyle = "#cbb88f";
       g.fill(P(`M0 0L${s * 0.17} ${s * 0.16}L${s * 0.25} ${s * 0.08}Z`));
       g.fillStyle = lin(g, 0, -s * 0.3, s * 0.1, 0, [
-        [0, "#fef9ee"],
-        [0.6, "#ecddb7"],
-        [1, "#c3a975"],
+        [0, "#fffdf6"],
+        [0.6, "#e6d8b6"],
+        [1, "#b39d72"],
       ]);
       g.beginPath();
       g.moveTo(0, 0);
@@ -555,7 +542,7 @@ export function paintParcel(s, k) {
       );
       g.bezierCurveTo(s * 0.28, s * 0.02, s * 0.12, s * 0.03, 0, 0);
       g.fill();
-      g.fillStyle = "rgba(109,85,44,.55)";
+      g.fillStyle = "rgba(92,72,36,.55)";
       g.beginPath();
       g.moveTo(s * 0.05, -s * 0.03);
       g.quadraticCurveTo(s * 0.2, -s * 0.23, s * 0.25, -s * 0.13);
@@ -563,9 +550,14 @@ export function paintParcel(s, k) {
       g.fill();
       g.restore();
     }
-    g.fillStyle = "#f7eed7";
+    g.fillStyle = "#f7eed8";
     box(g, -s * 0.05, -s * 0.065, s * 0.1, s * 0.12, s * 0.035);
     g.fill();
+    for (const [x, y] of [
+      [-0.1, 0.06],
+      [-0.035, 0.09],
+    ])
+      berry(g, x * s, y * s, s * 0.032);
     g.restore();
   });
   return { body, lid };
@@ -600,13 +592,13 @@ export function sleighTeam(m, k, label) {
   // The banner's cloth: painted flat, numbers and all, then hung in the wind.
   const linen = pic(BL * m, BH * m, 0, 0, k, (g) => {
     g.scale(m, m);
-    g.fillStyle = "#f4e9cd";
+    g.fillStyle = "#f2e7cd";
     g.fill(P(`M0 0H${BL}V${BH}H0L26 ${BH / 2}Z`));
-    grain(g, 0, 0, BL, BH, 900, "#856b3d20", "#fffbf150");
-    g.strokeStyle = "#896f40";
+    grain(g, 0, 0, BL, BH, 900, "#7a5a3420", "#ffffff50");
+    g.strokeStyle = "#7d3339";
     g.lineWidth = 3;
     g.stroke(P(`M8 6H${BL - 14}V${BH - 6}H8L32 ${BH / 2}Z`));
-    g.strokeStyle = "#bfa570";
+    g.strokeStyle = "#b8975a";
     g.lineWidth = 1;
     g.setLineDash([4, 3]);
     g.stroke(P(`M17 11H${BL - 19}V${BH - 11}H17L38 ${BH / 2}Z`));
@@ -616,7 +608,7 @@ export function sleighTeam(m, k, label) {
     const g = cloth.g;
     g.clearRect(0, 0, BL * m, BH * m);
     put(g, linen, 0, 0);
-    g.fillStyle = "#3d2d14";
+    g.fillStyle = INK;
     g.font = `800 ${70 * m}px Manrope, sans-serif`;
     g.textAlign = "center";
     g.textBaseline = "middle";
@@ -708,8 +700,8 @@ export function sleighTeam(m, k, label) {
         dw = (BL * m) / n;
       const top = inSleigh(26, 40),
         low = inSleigh(36, 84);
-      rope(top, [lead + 2, yAt(0) + 4], 4, 1.4, "#e2cea2");
-      rope(low, [lead + 2, yAt(0) + BH - 4], 6, 1.4, "#ccb37e");
+      rope(top, [lead + 2, yAt(0) + 4], 4, 1.4, "#d9c79c");
+      rope(low, [lead + 2, yAt(0) + BH - 4], 6, 1.4, "#bda878");
       g.save();
       const edge = [];
       for (let i = 0; i <= n; i++)
@@ -726,8 +718,8 @@ export function sleighTeam(m, k, label) {
           return [
             u,
             slope > 0
-              ? `rgba(72,54,25,${Math.min(0.5, slope * 0.42)})`
-              : `rgba(255,251,241,${Math.min(0.55, -slope * 0.4)})`,
+              ? `rgba(58,40,20,${Math.min(0.5, slope * 0.42)})`
+              : `rgba(255,255,255,${Math.min(0.55, -slope * 0.4)})`,
           ];
         }),
       );
@@ -760,12 +752,12 @@ export function sleighTeam(m, k, label) {
       // The spar it is laced to.
       const y0 = yAt(0);
       g.lineCap = "round";
-      rope([lead, y0 - 5], [lead, y0 + BH + 5], 0, 6, "#634d27");
-      rope([lead - 1, y0 - 4], [lead - 1, y0 + BH + 4], 0, 2, "#c6ac78");
+      rope([lead, y0 - 5], [lead, y0 + BH + 5], 0, 6, "#5c3a22");
+      rope([lead - 1, y0 - 4], [lead - 1, y0 + BH + 4], 0, 2, "#c79a68");
     }
     // The harness runs behind the deer, the reins in front.
     const q0 = inSleigh(214, 70);
-    for (const q of pose) rope(q0, on(q, 88, 86), 6 + bob, 2.2, "#4c3a1b");
+    for (const q of pose) rope(q0, on(q, 88, 86), 6 + bob, 2.2, "#4a2420");
     g.save();
     g.translate(110 * m, sy + bob * m);
     g.rotate(sa);
@@ -788,7 +780,7 @@ export function sleighTeam(m, k, label) {
       g.translate(-95 * m, -80 * m);
       runDeer(g, q.p);
       g.restore();
-      rope(inSleigh(162, 38), on(q, 158, 48), 16 + bob * 2, 1.5, "#3e2e15");
+      rope(inSleigh(162, 38), on(q, 158, 48), 16 + bob * 2, 1.5, "#3a1a16");
     }
   };
 

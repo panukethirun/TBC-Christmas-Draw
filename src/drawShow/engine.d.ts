@@ -15,7 +15,8 @@ export type DrawEnding =
   | "glide"
   | "lookup"
   | "tear"
-  | "shed";
+  | "shed"
+  | "own";
 /** How long a scene runs whatever the draw setting; 0 when it follows the setting. */
 export function ownDrawMs(index: number): number;
 export function endingFor(id: string): DrawEnding;
