@@ -40,7 +40,9 @@ const SMALL = 0.655,
   // The pace of one picture, as the single scene runs in 1.5 s.
   PACE = 1500,
   FEED = [40, 230],
-  RISE = [230, 520];
+  RISE = [230, 520],
+  // The least the scene needs for its last picture to develop; a shorter one runs faster.
+  LEAST = 2800;
 
 export async function scene(c) {
   const { W, H, D, texts, rows, cols, len } = c;
@@ -54,7 +56,8 @@ export async function scene(c) {
     stepX = Math.min(PRINT.w * (rows > 1 ? 1.34 : 1.2) * Z, (W * 0.94) / cols),
     stepY = room / rows,
     K = k * Z,
-    shots = c.seq(texts.length < 4 ? 0.16 : 0.11, 0.62);
+    haste = Math.max(1, LEAST / D),
+    shots = c.seq(texts.length < 4 ? 0.16 : 0.11, 0.62).map((t) => t * haste);
   const size = Math.min(210, 424 / (len * 0.645)) * Z;
 
   const back = live();
@@ -197,7 +200,8 @@ export async function scene(c) {
     };
   };
 
-  await play({ D, root, wait: c.wait }, (t, dt) => {
+  await play({ D, root, wait: c.wait }, (now, dt) => {
+    const t = now * haste;
     back.begin(t, dt);
     front.begin(t, dt);
     const g = back.g,

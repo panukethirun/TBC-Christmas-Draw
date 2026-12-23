@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beginDraw, GROUP_DRAW_MS, initialState } from "../domain";
+import { beginDraw, groupDrawMs, initialState } from "../domain";
 import type { DrawState } from "../domain";
 import { ANIMATIONS, ownDrawMs } from "./engine";
 import { withOwnLength } from "./useDrawShow";
@@ -28,7 +28,7 @@ describe("scenes with a length of their own", () => {
     const other = ANIMATIONS.findIndex((_, i) => !ownDrawMs(i));
     expect(drawn(other, { drawDurationMs: 1500 }).pending!.revealAt).toBe(2500);
     expect(drawn(FIREWORKS, { groupSize: 3 }).pending!.revealAt).toBe(
-      1000 + GROUP_DRAW_MS,
+      1000 + groupDrawMs(3),
     );
   });
 });

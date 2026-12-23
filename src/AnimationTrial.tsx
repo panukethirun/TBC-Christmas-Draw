@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { FlaskConical, Play, RotateCcw, X } from "lucide-react";
-import { beginDraw, finishDraw, MAX_GROUP_SIZE } from "./domain";
+import {
+  beginDraw,
+  drawDurationFor,
+  finishDraw,
+  GROUP_DRAW_MS,
+  MAX_GROUP_SIZE,
+  setDrawDuration,
+} from "./domain";
 import type { DrawState } from "./domain";
 import { ANIMATIONS } from "./drawShow/engine";
 import { GROUP_ANIMATIONS } from "./drawShow/groupEngine";
@@ -34,16 +41,20 @@ export function useAnimationTrial(state: DrawState) {
       state.counts.red + state.counts.blue >= size
         ? state.counts
         : { red: 50, blue: 50 };
+    // A longer setting only adds rolling numbers before the animation.
+    const longest = size > 1 ? GROUP_DRAW_MS : MAX_DRAW_MS;
     const drawn = beginDraw({
-      ...state,
+      ...setDrawDuration(
+        state,
+        size,
+        Math.min(drawDurationFor(state, size), longest),
+      ),
       counts,
       mode: "all",
       allSplit: "standard",
       groupSize: size,
       performance: null,
       awards: [],
-      // A longer setting only adds rolling numbers before the animation.
-      drawDurationMs: Math.min(state.drawDurationMs, MAX_DRAW_MS),
     });
     setTrial((last) => ({
       index,

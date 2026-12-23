@@ -22,8 +22,9 @@ import {
 import { animationForAward, GROUP_ANIMATION_BAG_KEY } from "./sequence";
 import "./groupShow.css";
 
-// A group draw runs a fixed GROUP_DRAW_MS (longer than a single draw's 2 s cap);
-// a screen that opens late plays what is left of it, but never less than MIN_DRAW_MS.
+// A group scene runs as long as its size is set to, longer than a single draw's 2 s cap:
+// up to MAX_DRAW_MS, with rolling numbers before it when the setting is longer. A screen
+// that opens late plays what is left of it, but never less than MIN_DRAW_MS.
 const MAX_DRAW_MS = GROUP_DRAW_MS;
 const MIN_DRAW_MS = 1200;
 const COLOR_LIMIT_MS = 3000;
@@ -31,7 +32,7 @@ const COLOR_LIMIT_MS = 3000;
 const SETTLE_MS = 350;
 
 /**
- * wait: the draw setting is longer than 2 s, so the numbers roll first.
+ * wait: the draw setting is longer than MAX_DRAW_MS, so the numbers roll first.
  * draw: the group animation. reveal: its numbers fly into the result row, bare.
  * color: each card forms in its band colour. done: band colours and celebration.
  */

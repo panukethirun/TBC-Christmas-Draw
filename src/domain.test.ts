@@ -5,7 +5,8 @@ import {
   beginDraw,
   cancelAward,
   DRAW_DURATION,
-  GROUP_DRAW_MS,
+  drawDurationFor,
+  groupDrawMs,
   eligible,
   exportCSV,
   finishDraw,
@@ -18,6 +19,7 @@ import {
   ribbonAwards,
   roundCount,
   setBandColors,
+  setDrawDuration,
   setGroupSize,
   setCounts,
   setPerformance,
@@ -595,16 +597,40 @@ describe("group draws", () => {
     expect(new Set(g.map(identity)).size).toBe(5);
     expect(new Set(g.map((a) => a.groupId)).size).toBe(1);
     expect(g[0].groupId).toBeTruthy();
-    // A group runs its own fixed time, whatever the single-draw setting.
-    expect(s.pending!.revealAt).toBe(1000 + GROUP_DRAW_MS);
+    // A group runs a time of its own, whatever the single-draw setting.
+    expect(s.pending!.revealAt).toBe(1000 + groupDrawMs(5));
     expect(remaining(s).red + remaining(s).blue).toBe(2);
     expect(
       eligible(s).some((p) => g.some((a) => identity(a) === identity(p))),
     ).toBe(false);
-    const done = finishDraw(s, 1000 + GROUP_DRAW_MS);
+    const done = finishDraw(s, 1000 + groupDrawMs(5));
     expect(activeAwards(done)).toHaveLength(5);
     expect(latestRound(done).map((a) => a.id)).toEqual(g.map((a) => a.id));
     expect(roundCount(done)).toBe(1);
+  });
+  it("runs shorter the fewer winners a round has", () => {
+    const length = (size: number) =>
+      beginDraw(group(populated(4, 3), size), 0).pending!.revealAt;
+    expect([2, 3, 4, 5].map(length)).toEqual([3200, 3800, 4400, 5000]);
+  });
+  it("keeps a time of its own for each number of winners", () => {
+    let s = setDrawDuration(populated(4, 3), 2, 2500);
+    s = setDrawDuration(s, 4, 6000);
+    s = setDrawDuration(s, 1, 900);
+    const lengths = (x: DrawState) =>
+      [1, 2, 3, 4, 5].map((n) => drawDurationFor(group(x, n)));
+    expect(lengths(s)).toEqual([900, 2500, 3800, 6000, 5000]);
+    expect(beginDraw(group(s, 2), 1000).pending!.revealAt).toBe(3500);
+    expect(lengths(parseState(JSON.stringify(s)))).toEqual(lengths(s));
+  });
+  it("falls back to the default time for older saves and broken values", () => {
+    const load = (groupDurationsMs: unknown) =>
+      parseState(JSON.stringify({ ...populated(), groupDurationsMs }))
+        .groupDurationsMs;
+    expect(load(undefined)).toEqual({});
+    expect(load({ 1: 2000, 2: 5, 3: "x", 4: 2000, 9: 2000 })).toEqual({
+      4: 2000,
+    });
   });
   it("keeps a single draw as it was", () => {
     const s = beginDraw(populated(), 1000, () => 0);
@@ -623,12 +649,12 @@ describe("group draws", () => {
       beginDraw(populated(4, 3), 0, () => 0),
       DRAW_DURATION,
     );
-    s = finishDraw(beginDraw(group(s, 3), 0), GROUP_DRAW_MS);
+    s = finishDraw(beginDraw(group(s, 3), 0), groupDrawMs(3));
     expect(ribbonAwards(s).awards).toHaveLength(1);
     expect(roundCount(s)).toBe(2);
   });
   it("redraws a group without the winners it cancelled", () => {
-    let s = finishDraw(beginDraw(group(populated(6, 0), 3), 0), GROUP_DRAW_MS);
+    let s = finishDraw(beginDraw(group(populated(6, 0), 3), 0), groupDrawMs(3));
     const old = latestRound(s);
     for (const a of old) s = cancelAward(s, a.id);
     const next = beginDraw(s, 0, randomIndex, old);

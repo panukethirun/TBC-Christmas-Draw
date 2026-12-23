@@ -75,6 +75,31 @@ it("tries out an animation on the preview without saving anything", async () => 
   expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
 });
 
+it("keeps a duration of its own for each number of winners", async () => {
+  await transact(() => ({ ...initialState(), counts: { red: 5, blue: 5 } }));
+  render(<App />);
+  const clock = screen.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" });
+  const pick = async (size: number) => {
+    fireEvent.click(screen.getByRole("button", { name: /^จำนวนรางวัลต่อรอบ/ }));
+    fireEvent.click(screen.getByRole("button", { name: `${size} เบอร์` }));
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+  };
+  expect(clock).toHaveTextContent("1.5 วิ");
+  await pick(2);
+  expect(clock).toHaveTextContent("3.2 วิ");
+  fireEvent.click(clock);
+  const seconds = screen.getByLabelText(/^ระยะเวลาแอนิเมชัน/);
+  fireEvent.change(seconds, { target: { value: "2.5" } });
+  fireEvent.blur(seconds);
+  await act(async () => vi.advanceTimersByTimeAsync(0));
+  await pick(5);
+  expect(clock).toHaveTextContent("5 วิ");
+  await pick(1);
+  expect(clock).toHaveTextContent("1.5 วิ");
+  await pick(2);
+  expect(clock).toHaveTextContent("2.5 วิ");
+});
+
 it("dims the Admin along with the Presentation", async () => {
   await transact(() => ({ ...initialState(), counts: { red: 5, blue: 5 } }));
   const { container } = render(<App />);

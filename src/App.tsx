@@ -71,7 +71,8 @@ import {
   latestRound,
   MAX_DRAW_SECONDS,
   MAX_GROUP_SIZE,
-  GROUP_DRAW_MS,
+  drawDurationFor,
+  setDrawDuration,
   MAX_PARTICIPANTS,
   MIN_DRAW_SECONDS,
   modes,
@@ -1625,8 +1626,11 @@ export default function App() {
   const [toast, setToast] = useState<{ text: string; error: boolean } | null>(
     null,
   );
+  // The duration setting follows the winners per round: each size has its own.
+  const groupSize = state.groupSize;
+  const savedDurationMs = drawDurationFor(state);
   const [drawSeconds, setDrawSeconds] = useState(
-    String(state.drawDurationMs / 1000),
+    String(savedDurationMs / 1000),
   );
   const [showDrawTiming, setShowDrawTiming] = useState(false);
   const drawTimingButton = useRef<HTMLButtonElement>(null);
@@ -1719,8 +1723,8 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presentation, storageError, setupRequired, onStage, state.pending]);
   useEffect(() => {
-    setDrawSeconds(String(state.drawDurationMs / 1000));
-  }, [state.drawDurationMs]);
+    setDrawSeconds(String(savedDurationMs / 1000));
+  }, [savedDurationMs, groupSize]);
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   // Another window or a reset ended the performance: let its song go too.
   const { stop: stopSong, current: songId } = performer;
@@ -1807,13 +1811,11 @@ export default function App() {
       transact((s) =>
         withAnimation(
           beginDraw({
-            ...s,
+            ...(durationMs === savedDurationMs
+              ? s
+              : setDrawDuration(s, groupSize, durationMs)),
             prize: DEFAULT_PRIZE,
             allGuestWeight: pendingGuestWeight ?? s.allGuestWeight,
-            drawDurationMs:
-              durationMs === state.drawDurationMs
-                ? s.drawDurationMs
-                : durationMs,
           }),
         ),
       ),
@@ -1981,18 +1983,17 @@ export default function App() {
   const changeGroupSize = (size: number) => {
     void run(() => transact((s) => setGroupSize(s, size)));
   };
-  const groupSize = state.groupSize;
   const round = latestRound(state);
   const saveDuration = () => {
-    if (durationValid && durationMs !== state.drawDurationMs) {
+    if (durationValid && durationMs !== savedDurationMs) {
       void run(
-        () => transact((s) => ({ ...s, drawDurationMs: durationMs })),
-        `บันทึกระยะเวลา ${durationMs / 1000} วินาทีแล้ว`,
+        () => transact((s) => setDrawDuration(s, groupSize, durationMs)),
+        `บันทึกระยะเวลา${groupSize > 1 ? `แบบ ${groupSize} เบอร์` : ""} ${durationMs / 1000} วินาทีแล้ว`,
       );
     }
   };
   const closeDrawTiming = () => {
-    if (!durationValid) setDrawSeconds(String(state.drawDurationMs / 1000));
+    if (!durationValid) setDrawSeconds(String(savedDurationMs / 1000));
     setShowDrawTiming(false);
   };
   const changeSplit = (allSplit: AllSplit) => {
@@ -2670,7 +2671,7 @@ export default function App() {
                             busy ||
                             !!state.pending ||
                             selectedLeft < groupSize ||
-                            (groupSize === 1 && !durationValid) ||
+                            !durationValid ||
                             !canDrawWithWeight ||
                             !!storageError
                           }
@@ -2748,15 +2749,13 @@ export default function App() {
                               ))}
                             </div>
                             <p className="field-hint">
-                              มากกว่า 1 เบอร์ใช้แอนิเมชันกลุ่ม เวลาคงที่{" "}
-                              {GROUP_DRAW_MS / 1000} วินาที
+                              มากกว่า 1 เบอร์ใช้แอนิเมชันกลุ่ม
+                              แต่ละจำนวนเบอร์ตั้งเวลาแยกกันที่ปุ่มนาฬิกา
                             </p>
                           </div>
                         </div>
-                        {/* A group draw runs a fixed time, so its timing is not set here. */}
                         <button
                           ref={drawTimingButton}
-                          hidden={groupSize > 1}
                           className="button draw-timing-toggle"
                           type="button"
                           aria-label="ตั้งเวลาแอนิเมชัน"
@@ -2770,7 +2769,7 @@ export default function App() {
                           }}
                         >
                           <Clock3 size={16} aria-hidden="true" />
-                          {(durationValid ? durationMs : state.drawDurationMs) /
+                          {(durationValid ? durationMs : savedDurationMs) /
                             1000}{" "}
                           วิ
                         </button>
@@ -2796,13 +2795,14 @@ export default function App() {
                         <div
                           className="draw-timing-panel"
                           id="draw-timing-panel"
-                          hidden={!showDrawTiming || groupSize > 1}
+                          hidden={!showDrawTiming}
                         >
                           <label
                             className="field-label"
                             htmlFor="draw-duration"
                           >
-                            ระยะเวลาแอนิเมชัน<span>รอบถัดไป</span>
+                            ระยะเวลาแอนิเมชัน
+                            <span>{groupSize} เบอร์ · รอบถัดไป</span>
                           </label>
                           <div className="draw-value-input">
                             <input

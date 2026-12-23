@@ -43,7 +43,11 @@ export interface DrawState {
   bandColors: BandColors;
   mode: Mode;
   prize: string;
+  // How long a single draw's animation runs.
   drawDurationMs: number;
+  // The same for a group draw, by its size: only the sizes that were set. Read any size
+  // with drawDurationFor.
+  groupDurationsMs: Record<number, number>;
   allGuestWeight: number;
   // All mode: "ratio" first picks a group by allGuestWeight; "standard" gives every
   // remaining entrant the same chance, so each group's share follows its size.
@@ -149,13 +153,32 @@ export const STORAGE_KEY = "noel-church-lucky-draw-v1";
 export const DEFAULT_PRIZE = "ของขวัญคริสต์มาส";
 const DEFAULT_ALL_GUEST_WEIGHT = 70;
 export const DRAW_DURATION = 1500;
-// A group draw always runs this long: its scenes need the time, so it has no setting.
+// Until it is set, a full round of 5 runs GROUP_DRAW_MS and each winner fewer takes
+// GROUP_STEP_MS off, so a small round does not drag.
 export const GROUP_DRAW_MS = 5000;
+const GROUP_STEP_MS = 600;
+export const groupDrawMs = (size: number) =>
+  GROUP_DRAW_MS - GROUP_STEP_MS * (MAX_GROUP_SIZE - size);
 export const MIN_DRAW_SECONDS = 0.1;
 export const MAX_DRAW_SECONDS = 60;
 export const DRAW_SECONDS_STEP = 0.001;
 export const MAX_PARTICIPANTS = 100_000;
 export const MAX_GROUP_SIZE = 5;
+/** How long a round of that many winners runs: each size keeps a time of its own. */
+export const drawDurationFor = (s: DrawState, size = s.groupSize): number =>
+  size === 1
+    ? s.drawDurationMs
+    : (s.groupDurationsMs[size] ?? groupDrawMs(size));
+export function setDrawDuration(
+  s: DrawState,
+  size: number,
+  ms: number,
+): DrawState {
+  if (drawDurationFor(s, size) === ms) return s;
+  return size === 1
+    ? { ...s, drawDurationMs: ms }
+    : { ...s, groupDurationsMs: { ...s.groupDurationsMs, [size]: ms } };
+}
 export const isGroupSize = (value: unknown): value is number =>
   Number.isInteger(value) &&
   (value as number) >= 1 &&
@@ -185,6 +208,7 @@ export const initialState = (): DrawState => ({
   mode: "all",
   prize: DEFAULT_PRIZE,
   drawDurationMs: DRAW_DURATION,
+  groupDurationsMs: {},
   allGuestWeight: DEFAULT_ALL_GUEST_WEIGHT,
   allSplit: "ratio",
   awards: [],
@@ -352,7 +376,7 @@ export function beginDraw(
     ...s,
     pending: {
       award: awards[0],
-      revealAt: now + (groupId ? GROUP_DRAW_MS : s.drawDurationMs),
+      revealAt: now + drawDurationFor(s, size),
       ...(groupId ? { group: awards } : {}),
     },
   };
@@ -466,6 +490,12 @@ export function parseState(raw: string): DrawState {
     drawDurationMs: isDrawDuration(s.drawDurationMs)
       ? s.drawDurationMs
       : DRAW_DURATION,
+    groupDurationsMs: Object.fromEntries(
+      Object.entries(s.groupDurationsMs ?? {}).filter(
+        ([size, ms]) =>
+          Number(size) > 1 && isGroupSize(Number(size)) && isDrawDuration(ms),
+      ),
+    ),
     allGuestWeight: isAllGuestWeight(s.allGuestWeight)
       ? s.allGuestWeight
       : DEFAULT_ALL_GUEST_WEIGHT,
