@@ -21,7 +21,7 @@
 }
 .sc-options {
   display: grid;
-  grid-template-columns: repeat(3, 108px);
+  grid-template-columns: repeat(3, minmax(0, 148px));
   gap: 10px;
 }
 .sc-option:focus-visible {

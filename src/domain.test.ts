@@ -24,6 +24,9 @@ import {
   setBrightness,
   setDrawTheme,
   setStandbyStyle,
+  standbyScene,
+  standbyTime,
+  STANDBY_STYLES,
 } from "./domain";
 import type { DrawState, Mode } from "./domain";
 
@@ -536,6 +539,24 @@ describe("stage performances", () => {
     const { standby: _omit, ...old } = night;
     void _omit;
     expect(parseState(JSON.stringify(old)).standby).toBe("stable");
+  });
+});
+
+describe("standby scenes", () => {
+  it("has three scenes, each by day, after dark and under snow", () => {
+    expect(
+      STANDBY_STYLES.map((s) => [standbyScene(s), standbyTime(s)]),
+    ).toEqual(
+      ["stable", "manger", "redrawn"].flatMap((scene) =>
+        ["day", "night", "snow"].map((time) => [scene, time]),
+      ),
+    );
+  });
+  it("keeps each new picture when saved", () => {
+    for (const style of STANDBY_STYLES) {
+      const s = setStandbyStyle(populated(), style);
+      expect(parseState(JSON.stringify(s)).standby).toBe(style);
+    }
   });
 });
 

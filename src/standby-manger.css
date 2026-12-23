@@ -1,0 +1,215 @@
+/* The second nativity: the stable in the middle of the screen, under the star.
+   It is lit like the first (see "Time of day" in standby.css). */
+.sm-piece {
+  position: absolute;
+  --settle: 1.8s;
+}
+.sm-piece svg,
+.sm-star svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.sm-flip {
+  transform: scaleX(-1);
+}
+
+/* The greeting moves up between the ornaments and the roof. */
+.standby .sb-heading {
+  transition:
+    top 1.4s ease-in-out,
+    scale 1.4s ease-in-out;
+}
+.standby-manger .sb-heading {
+  top: 34.8%;
+  scale: 0.9;
+}
+
+/* The star, and its light falling onto the manger. */
+.sm-star {
+  position: absolute;
+  left: 50%;
+  top: 0.8cqh;
+  width: 11cqh;
+  margin-left: -5.5cqh;
+  transform-origin: 50% 30%;
+  animation: sm-star 3.6s ease-in-out infinite alternate;
+}
+@keyframes sm-star {
+  from {
+    opacity: 0.86;
+    scale: 0.95;
+  }
+  to {
+    opacity: 1;
+    scale: 1.05;
+  }
+}
+.sm-star-halo {
+  position: absolute;
+  left: calc(50cqw - 21cqh);
+  top: -14.7cqh;
+  width: 42cqh;
+  height: 42cqh;
+  background: radial-gradient(
+    closest-side,
+    #ffe9b073,
+    #f3cf7326 40%,
+    transparent
+  );
+}
+.sm-beam {
+  position: absolute;
+  left: calc(50cqw - 32cqh);
+  top: 6cqh;
+  width: 64cqh;
+  height: 84cqh;
+  border-radius: 0;
+  background: conic-gradient(
+    from 162deg at 50% 0,
+    transparent,
+    #ffe9b03d 9deg,
+    #fff0c44f 18deg,
+    #ffe9b03d 27deg,
+    transparent 36deg
+  );
+  mask-image: linear-gradient(#000, #000a 50%, transparent 92%);
+}
+
+/* The land. */
+.sm-land {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18cqh;
+  --settle: 0.9s;
+}
+.sm-land svg {
+  height: 18cqh;
+}
+.sm-land .sm-snow-far {
+  fill: url(#sm-snow-far);
+}
+.sm-land .sm-snow-near {
+  fill: url(#sm-snow-near);
+}
+.sm-land .sm-snow-track {
+  fill: #8390b0;
+  opacity: 0.5;
+}
+.sm-town {
+  opacity: 0.85;
+}
+.sm-window {
+  fill: #d9c07c;
+}
+.sb-dark .sm-window {
+  fill: #ffd687;
+}
+.sm-town .sb-snow,
+.sm-palm .sb-snow {
+  fill: #a9b6d1;
+}
+
+/* After dark: everything dims but what gives light, and the figures in the
+   manger's light keep more of their own colour. */
+.sm-piece .sb-dark svg > :not(defs, .sb-lamp) {
+  filter: brightness(0.7) saturate(0.88);
+}
+.sm-land .sb-dark svg > :not(defs) {
+  filter: brightness(0.42) saturate(0.6);
+}
+.sm-town .sb-dark svg > :not(.sb-lamp),
+.sm-palm .sb-dark svg > * {
+  filter: brightness(0.42) saturate(0.6);
+}
+.sm-piece .sb-dark svg > .sm-near {
+  filter: brightness(0.9);
+}
+.sb-day .sm-inside {
+  opacity: 0.8;
+}
+
+/* The child's light and the lantern's breathe a little. */
+.sm-breathe {
+  animation: sb-glow 3s ease-in-out infinite alternate;
+}
+
+/* The fire by the flock. */
+.sm-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sb-flicker 0.9s ease-in-out infinite alternate;
+}
+.sm-flame-2 {
+  animation-duration: 0.6s;
+}
+
+/* Glows. */
+.sm-stable-halo {
+  left: calc(50cqw - 43cqh);
+  bottom: -8cqh;
+  width: 86cqh;
+  height: 66cqh;
+  background: radial-gradient(
+    closest-side,
+    #f3d69030,
+    #f3d69010 60%,
+    transparent
+  );
+}
+.sm-stable-halo-night {
+  background: radial-gradient(
+    closest-side,
+    #f3c06a40,
+    #f3c06a14 62%,
+    transparent
+  );
+}
+.sm-manger-glow {
+  left: calc(50cqw - 19cqh);
+  bottom: 2cqh;
+  width: 38cqh;
+  height: 27cqh;
+  mix-blend-mode: screen;
+}
+.sm-manger-glow > i {
+  background: radial-gradient(
+    closest-side,
+    #ffe2a07a,
+    #f0b45a33 50%,
+    transparent
+  );
+  animation: sb-glow 3s ease-in-out infinite alternate;
+}
+.sm-manger-pool {
+  left: calc(50cqw - 44cqh);
+  bottom: -1cqh;
+  width: 88cqh;
+  height: 11cqh;
+  background: radial-gradient(closest-side, #ffcf7a59, transparent);
+  mix-blend-mode: screen;
+}
+.sm-fire-glow {
+  left: calc(50cqw + 53.7cqh);
+  bottom: -6cqh;
+  width: 26cqh;
+  height: 24cqh;
+  mix-blend-mode: screen;
+}
+.sm-fire-glow > i {
+  background: radial-gradient(
+    closest-side,
+    #ffb45a80,
+    #f0903a33 50%,
+    transparent
+  );
+  animation: sb-glow 0.9s ease-in-out infinite alternate;
+}
+
+/* No room for the camel on a screen narrower than 16:10. */
+@container (max-aspect-ratio: 3/2) {
+  .sm-camel {
+    display: none;
+  }
+}

@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from "react";
-import type { StandbyStyle } from "./domain";
+import { standbyTime, type StandbyStyle } from "./domain";
 import "./draw-scene.css";
 
 /* The draw screen follows the time of day picked for the standby: by day it
@@ -15,9 +15,9 @@ export function sceneClass({
   drawTheme: boolean;
 }) {
   if (!drawTheme) return "";
-  if (standby === "stableSnow") return "scene-night scene-snow";
-  if (standby === "stableStarry") return "scene-night";
-  return "";
+  const time = standbyTime(standby);
+  if (time === "snow") return "scene-night scene-snow";
+  return time === "night" ? "scene-night" : "";
 }
 
 const starStyle = (x: number, y: number, s: number, delay: number) =>

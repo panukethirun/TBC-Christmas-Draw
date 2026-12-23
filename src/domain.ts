@@ -90,8 +90,25 @@ function isStagePerformance(value: unknown): value is StagePerformance {
   );
 }
 // The standby screen's pictures, picked from Collections on the Admin preview.
-export const STANDBY_STYLES = ["stable", "stableStarry", "stableSnow"] as const;
+// Three scenes, each by day, after dark and under snow.
+export const STANDBY_STYLES = [
+  "stable",
+  "stableStarry",
+  "stableSnow",
+  "manger",
+  "mangerStarry",
+  "mangerSnow",
+  "redrawn",
+  "redrawnStarry",
+  "redrawnSnow",
+] as const;
 export type StandbyStyle = (typeof STANDBY_STYLES)[number];
+const STANDBY_SCENES = ["stable", "manger", "redrawn"] as const;
+export type StandbyScene = (typeof STANDBY_SCENES)[number];
+export const standbyScene = (style: StandbyStyle): StandbyScene =>
+  STANDBY_SCENES.find((scene) => style.startsWith(scene))!;
+export const standbyTime = (style: StandbyStyle): "day" | "night" | "snow" =>
+  style.endsWith("Snow") ? "snow" : style.endsWith("Starry") ? "night" : "day";
 export const isStandbyStyle = (value: unknown): value is StandbyStyle =>
   STANDBY_STYLES.includes(value as StandbyStyle);
 export function setStandbyStyle(s: DrawState, style: StandbyStyle): DrawState {

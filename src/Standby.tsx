@@ -1,55 +1,24 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import "./standby.css";
+import { standbyScene, standbyTime } from "./domain";
+import { StandbyManger } from "./StandbyManger";
+import { redrawnArt, redrawnOrnaments } from "./StandbyRedrawn";
+import {
+  Bell,
+  LanternOrnament,
+  Lit,
+  Ring,
+  snowEdge,
+  StarOrnament,
+} from "./StandbyPieces";
+import type { Snowy } from "./StandbyPieces";
 import { StandbyHeading } from "./StandbyVariants";
 import type { StandbyVariant } from "./StandbyVariants";
 
 /* The standby screen, shown between parts of the evening. Its pieces come from
    the event card (hanging ornaments, the nativity stable, the tree with presents,
    a lamb, the dated ribbon), drawn again in the app's green and gold. */
-
-/* Every ornament can carry snow, each in its own way: where it would settle
-   on that shape, thicker on one side than the other. */
-type Snowy = { snow?: boolean };
-
-function Bell({ snow = false }: Snowy) {
-  return (
-    <svg viewBox="0 0 60 66">
-      <defs>
-        <linearGradient id="sb-bell" x1="0" x2="1">
-          <stop offset="0" stopColor="#d9c7a2" />
-          <stop offset=".45" stopColor="#fbf3dc" />
-          <stop offset="1" stopColor="#c9b48a" />
-        </linearGradient>
-      </defs>
-      <circle
-        cx="30"
-        cy="5"
-        r="4"
-        fill="none"
-        stroke="#c9a24f"
-        strokeWidth="2.5"
-      />
-      <path
-        d="M30 9C18 9 15 20 15 33c0 12-4 17-9 22h48c-5-5-9-10-9-22 0-13-3-24-15-24Z"
-        fill="url(#sb-bell)"
-      />
-      <path d="M8.5 50h43l2.5 5h-48Z" fill="#a83a50" />
-      <circle cx="30" cy="60" r="5" fill="#c9a24f" />
-      {snow && (
-        <>
-          <path
-            className="sb-snow"
-            d="M16.6 22.5C17.6 13.4 22.8 8.4 30 8.4 37.2 8.4 42.4 13.4 43.4 22Q41.4 24.2 39.6 21.6 37 23.6 34.4 21.2 31.4 24.4 28.4 22 25.4 24.6 22.4 21.4 20.6 23 20.2 27.6 18.6 28.2 18.2 24.2 17.4 24.8 16.6 22.5Z"
-          />
-          <path
-            className="sb-snow"
-            d="M8.6 50.4C10.4 48.6 14 48.4 18 48.8 21 48.6 23 49.4 23.4 50.6Q21.4 51.8 19.6 50.8 17.4 51.8 15 50.6 12.6 51.8 10.6 50.8 9.4 51.6 8.6 50.4Z"
-          />
-        </>
-      )}
-    </svg>
-  );
-}
 
 function SnowBauble({ snow = false }: Snowy) {
   const arm = (a: number) => (
@@ -220,65 +189,6 @@ function TreeOrnament({ snow = false }: Snowy) {
       ))}
       {snow && <path className="sb-snow" d={treeOrnamentSnow} />}
       <rect x="21" y="64" width="8" height="6" fill="#7a5530" />
-    </svg>
-  );
-}
-
-/* A small gold ring at the top, where the thread is tied. */
-function Ring({ cx, cy = 4 }: { cx: number; cy?: number }) {
-  return (
-    <circle
-      cx={cx}
-      cy={cy}
-      r="2.6"
-      fill="none"
-      stroke="#c9a24f"
-      strokeWidth="2"
-    />
-  );
-}
-
-/* The star that stands over the stable, hung as a gold ornament. */
-function StarOrnament({ snow = false }: Snowy) {
-  const points = Array.from({ length: 10 }, (_, k) => {
-    const a = ((k * 36 - 90) * Math.PI) / 180;
-    const r = k % 2 ? 11.5 : 27;
-    return `${(30 + Math.cos(a) * r).toFixed(2)} ${(34 + Math.sin(a) * r).toFixed(2)}`;
-  });
-  return (
-    <svg viewBox="0 0 60 62">
-      <defs>
-        <linearGradient id="sb-star-g" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#fbe3a0" />
-          <stop offset=".5" stopColor="#f3cf73" />
-          <stop offset="1" stopColor="#c9a24f" />
-        </linearGradient>
-      </defs>
-      <Ring cx={30} cy={3.5} />
-      <path d={`M${points.join("L")}Z`} fill="url(#sb-star-g)" />
-      {/* one lit half on each point, like folded gold foil */}
-      <path
-        d={points
-          .filter((_, k) => k % 2 === 0)
-          .map((p) => `M30 34L${p}`)
-          .join("")}
-        stroke="#b88f3e"
-        strokeWidth="1"
-        strokeOpacity=".6"
-      />
-      <circle cx="30" cy="34" r="3" fill="#fff6d8" />
-      {snow && (
-        <>
-          <path
-            className="sb-snow"
-            d="M4.6 25.4C8 22.2 14 21.6 18.6 22.2 21 22.4 22.8 23.4 23.4 24.8 21.6 26.6 19.6 25.6 17.6 27.2 15 25.8 12.6 27.4 10.2 26 7.8 27.2 6 26.2 4.6 25.4Z"
-          />
-          <path
-            className="sb-snow"
-            d="M38.6 24.4Q45 22.6 53.6 24.6 52.4 25.8 50.4 25.4 48 26.4 45.6 25.6 43 26.4 40.6 25.6 39.4 26 38.6 24.4Z"
-          />
-        </>
-      )}
     </svg>
   );
 }
@@ -533,58 +443,6 @@ function CrownOrnament({ snow = false }: Snowy) {
   );
 }
 
-/* A lantern with a candle burning, the same warm light as the manger's. */
-function LanternOrnament({ snow = false }: Snowy) {
-  return (
-    <svg viewBox="0 0 44 76">
-      <defs>
-        <radialGradient id="sb-lantern-glow" cx=".5" cy=".6" r=".65">
-          <stop offset="0" stopColor="#ffe4a0" />
-          <stop offset=".6" stopColor="#e8a24a" stopOpacity=".7" />
-          <stop offset="1" stopColor="#7a4f2a" stopOpacity=".5" />
-        </radialGradient>
-      </defs>
-      <Ring cx={22} cy={4} />
-      <path d="M22 6.5v4" stroke="#c9a24f" strokeWidth="1.6" />
-      <path d="M7 23 22 10 37 23Z" fill="#c9a24f" />
-      <rect x="9" y="22" width="26" height="3" fill="#b88f3e" />
-      <rect
-        className="sb-lantern-light"
-        x="11"
-        y="25"
-        width="22"
-        height="33"
-        fill="url(#sb-lantern-glow)"
-      />
-      <rect x="19" y="44" width="6" height="12" rx="1" fill="#fbf3dc" />
-      <path
-        className="sb-lantern-flame"
-        d="M22 34C25 38 26 41 22 44 18 41 19 38 22 34Z"
-        fill="#fff6d8"
-      />
-      <g fill="#c9a24f">
-        <rect x="9" y="25" width="2.5" height="33" />
-        <rect x="32.5" y="25" width="2.5" height="33" />
-        <rect x="20.8" y="25" width="2.4" height="8" opacity=".9" />
-      </g>
-      <path d="M7 58H37L33 66H11Z" fill="#c9a24f" />
-      <circle cx="22" cy="70" r="3.4" fill="#b88f3e" />
-      {snow && (
-        <>
-          <path
-            className="sb-snow"
-            d="M5.2 23.6Q5.6 20.8 8.8 20L20.8 9.6Q22 8.6 23.2 9.6L35.2 20Q38.4 20.8 38.8 23.6 37 25.2 35.4 24.2 33.4 25.8 31.4 24.2 29.4 25.6 27.4 24.4 25.2 26.2 22.6 24.4 20 25.8 17.6 24.2 15 25.6 13 24.2 11 25.8 9 24.4 7 25.4 5.2 23.6Z"
-          />
-          <path
-            className="sb-snow"
-            d="M31.6 24.8 32.5 29.4 33.4 24.8ZM35.2 24.2 35.8 27.2 36.5 24.2Z"
-          />
-        </>
-      )}
-    </svg>
-  );
-}
-
 /* Santa's hat in red velvet, its tip flopped over to a cream pompom. */
 function SantaHat({ snow = false }: Snowy) {
   const brim = [11, 17, 23, 29, 35, 41, 47];
@@ -748,47 +606,6 @@ const ornaments = [
   { x: 89, len: 12, size: 9.5, kind: CrownOrnament },
   { x: 96, len: 5, size: 7.5, kind: LanternOrnament },
 ].map((o, i) => ({ ...o, delay: -i * 0.61 }));
-
-/* Snow lying along one slanted edge of a tree, from its tip (ax, ay) up
-   towards (bx, by): a clean outer line, and lumps on the inner side where it
-   sags between the needles. `cx` is the tree's middle, so the lumps fall
-   inwards whichever side the edge is on. */
-function snowEdge(
-  ax: number,
-  ay: number,
-  bx: number,
-  by: number,
-  cx: number,
-  depth: number,
-  lumps = 4,
-) {
-  const len = Math.hypot(bx - ax, by - ay);
-  const dx = (bx - ax) / len;
-  const dy = (by - ay) / len;
-  let nx = -dy;
-  let ny = dx;
-  if (nx * (cx - ax) < 0) {
-    nx = -nx;
-    ny = -ny;
-  }
-  const r = (v: number) => Math.round(v * 10) / 10;
-  const out = depth * 0.3;
-  const at = (t: number, k: number) =>
-    `${r(ax + dx * len * t + nx * k)} ${r(ay + dy * len * t + ny * k)}`;
-  // Round over the tip, run up the outer edge, round off at the top end.
-  let d =
-    `M${at(0, depth)}` +
-    ` Q${r(ax - dx * depth * 0.7 - nx * out)} ${r(ay - dy * depth * 0.7 - ny * out)} ${at(0, -out)}` +
-    ` L${at(1, -out)}` +
-    ` Q${r(bx + dx * depth * 0.5)} ${r(by + dy * depth * 0.5)} ${at(1, depth * 0.6)}`;
-  // Back down the inner side in lumps.
-  for (let i = lumps; i > 0; i--) {
-    const t0 = i / lumps;
-    const t1 = (i - 1) / lumps;
-    d += ` Q${at((t0 + t1) / 2, depth * 1.55)} ${at(t1, depth)}`;
-  }
-  return `${d}Z`;
-}
 
 function Stable({ snow = false }: { snow?: boolean }) {
   return (
@@ -1096,15 +913,30 @@ function Lamb() {
   );
 }
 
-const sparkles = [
-  { x: 14, y: 46, s: 2.2 },
-  { x: 24, y: 30, s: 1.4 },
-  { x: 78, y: 34, s: 1.8 },
-  { x: 88, y: 50, s: 1.3 },
-  { x: 33, y: 72, s: 1.2 },
-  { x: 68, y: 74, s: 1.6 },
-  { x: 50, y: 25, s: 1.1 },
-].map((p, i) => ({ ...p, delay: -i * 0.9 }));
+const sparkles = {
+  stable: [
+    { x: 14, y: 46, s: 2.2 },
+    { x: 24, y: 30, s: 1.4 },
+    { x: 78, y: 34, s: 1.8 },
+    { x: 88, y: 50, s: 1.3 },
+    { x: 33, y: 72, s: 1.2 },
+    { x: 68, y: 74, s: 1.6 },
+    { x: 50, y: 25, s: 1.1 },
+  ],
+  // Clear of the greeting, which stands higher in this one.
+  manger: [
+    { x: 11, y: 30, s: 1.8 },
+    { x: 18, y: 47, s: 1.3 },
+    { x: 85, y: 27, s: 1.6 },
+    { x: 91, y: 38, s: 2.1 },
+    { x: 15, y: 55, s: 1.4 },
+    { x: 84, y: 57, s: 1.2 },
+    { x: 28, y: 61, s: 1.7 },
+  ],
+};
+
+/* How long one scene takes to dissolve into another (see sb-scene-in). */
+const SCENE_CHANGE_MS = 1400;
 
 /* The same screen after dark: only the sky changes, with stars in it. */
 const nightStars = Array.from({ length: 64 }, (_, i) => ({
@@ -1168,33 +1000,21 @@ function SnowGround() {
    picking another picture does not cut: the scene passes into it, the sky
    darkening and the stars coming out, or the snow starting to fall and then
    settling, and back again the same way. */
-/* A piece of the scene in each light it can be seen in, stacked: by day,
-   after dark (dimmer, cooler, its own lights brighter), and the snow lying on
-   it. Changing the time of day only fades the after-dark copy and the snow in
-   or out, which the graphics card does on its own, instead of working the
-   light out again on every part at every frame. */
-function Lit({
-  children,
-  snow = true,
-}: {
-  children: ReactNode;
-  snow?: boolean;
-}) {
-  return (
-    <div className="sb-lit">
-      <div className="sb-day">{children}</div>
-      <div className="sb-dark">{children}</div>
-      {snow && <div className="sb-snowed">{children}</div>}
-    </div>
-  );
-}
-
 export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
-  const snowy = variant === "stableSnow";
-  const starry = variant === "stableStarry" || snowy;
+  const time = standbyTime(variant);
+  const scene = standbyScene(variant);
+  // Another scene dissolves in over the one before it, which stays until then.
+  const [shown, setShown] = useState(scene);
+  useEffect(() => {
+    if (shown === scene) return;
+    const timer = window.setTimeout(() => setShown(scene), SCENE_CHANGE_MS);
+    return () => window.clearTimeout(timer);
+  }, [scene, shown]);
+  const changing = shown !== scene;
+  const scenes = changing ? [shown, scene] : [scene];
   return (
     <div
-      className={`perf-theme standby ${starry ? "standby-starry" : ""} ${snowy ? "standby-snowy" : ""}`}
+      className={`perf-theme standby standby-${scene} ${time === "day" ? "" : "standby-starry"} ${time === "snow" ? "standby-snowy" : ""}`}
       aria-hidden="true"
     >
       <div className="sb-night">
@@ -1215,7 +1035,7 @@ export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
         ))}
         <span className="sb-night-shoot" />
       </div>
-      {sparkles.map((p, i) => (
+      {sparkles[scene === "manger" ? "manger" : "stable"].map((p, i) => (
         <span
           key={i}
           className="sb-sparkle"
@@ -1224,31 +1044,130 @@ export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
               left: `${p.x}%`,
               top: `${p.y}%`,
               "--s": p.s,
-              "--delay": `${p.delay}s`,
+              "--delay": `${-i * 0.9}s`,
             } as CSSProperties
           }
         />
       ))}
-      {ornaments.map(({ kind: Kind, ...o }, i) => (
+      {scenes.map((name) => (
         <div
-          key={i}
-          className="sb-ornament"
-          style={
-            {
-              left: `${o.x}%`,
-              "--len": `${o.len}cqh`,
-              "--size": `${o.size}cqh`,
-              "--delay": `${o.delay}s`,
-            } as CSSProperties
-          }
+          key={name}
+          className={`sb-scene sb-scene-${name} ${changing ? (name === scene ? "is-entering" : "is-leaving") : ""}`}
         >
-          <i />
-          <Lit>
-            <Kind snow />
-          </Lit>
+          {name === "manger" ? (
+            <StandbyManger>
+              <Ornaments items={ornamentsAroundStar} />
+            </StandbyManger>
+          ) : (
+            <StableScene
+              {...(name === "redrawn"
+                ? { hung: ornamentsRedrawn, art: redrawnArt }
+                : { hung: ornaments, art: firstArt })}
+            />
+          )}
         </div>
       ))}
       <StandbyHeading />
+      <div className="sb-snowfall">
+        {snowflakes.map((f, i) => (
+          <span
+            key={i}
+            className={`sb-flake sway-${f.sway} ${f.near ? "is-near" : ""}`}
+            style={
+              {
+                left: `${f.x}%`,
+                "--y": `${f.y}cqh`,
+                "--s": f.s,
+                "--o": f.o,
+                "--duration": `${f.duration}s`,
+                "--delay": `${f.delay}s`,
+              } as CSSProperties
+            }
+          >
+            <i />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* The third scene hangs the same thirteen in the same places, drawn again. */
+const ornamentsRedrawn = ornaments.map((o, i) => ({
+  ...o,
+  kind: redrawnOrnaments[i]!,
+}));
+
+/* The same ornaments in the second scene, where the star of Bethlehem shines
+   in the middle in place of the gold one: six on either side of it, evenly
+   spaced, each hanging level with the one across from it. They are a little
+   smaller and higher, to leave the greeting its room. */
+const ornamentsAroundStar = [
+  { x: 4, len: 3, size: 8.2, kind: Bell },
+  { x: 11.6, len: 6.3, size: 7.4, kind: SantaSack },
+  { x: 19.2, len: 2.1, size: 9, kind: SnowBauble },
+  { x: 26.8, len: 5, size: 7, kind: CandyCane },
+  { x: 34.4, len: 2, size: 7, kind: TreeOrnament },
+  { x: 42, len: 6.1, size: 9, kind: SantaHat },
+  { x: 58, len: 5.3, size: 8.6, kind: Reindeer },
+  { x: 65.6, len: 3.5, size: 10.2, kind: SleighOrnament },
+  { x: 73.2, len: 7, size: 7, kind: PresentOrnament },
+  { x: 80.8, len: 2.4, size: 7.8, kind: Gingerbread },
+  { x: 88.4, len: 7.5, size: 7.8, kind: CrownOrnament },
+  { x: 96, len: 2.2, size: 6.2, kind: LanternOrnament },
+].map((o, i) => ({ ...o, delay: -i * 0.61 }));
+
+/* Ornaments along the top edge. */
+function Ornaments({ items }: { items: typeof ornaments }) {
+  return items.map(({ kind: Kind, ...o }) => (
+    <div
+      key={o.x}
+      className="sb-ornament"
+      style={
+        {
+          left: `${o.x}%`,
+          "--len": `${o.len}cqh`,
+          "--size": `${o.size}cqh`,
+          "--delay": `${o.delay}s`,
+        } as CSSProperties
+      }
+    >
+      <i />
+      <Lit>
+        <Kind snow />
+      </Lit>
+    </div>
+  ));
+}
+
+function StableStar() {
+  return (
+    <svg className="sb-stable-star" viewBox="0 0 40 40">
+      <path
+        d="M20 0 23 15 40 20 23 25 20 40 17 25 0 20 17 15Z"
+        fill="#f3cf73"
+      />
+    </svg>
+  );
+}
+
+/* The drawings the first scene is made of; the third puts its own in the same
+   places. */
+const firstArt = { Stable, StableStar, Lamb, Tree, SmallTree, Present };
+
+/* The first scene: ornaments along the top, the stable on the left and the
+   decorated trees on the right. */
+function StableScene({
+  hung,
+  art,
+}: {
+  hung: typeof ornaments;
+  art: typeof firstArt;
+}) {
+  const { Stable, StableStar, Lamb, Tree, SmallTree, Present } = art;
+  return (
+    <>
+      <Ornaments items={hung} />
       <SnowGround />
       <div className="sb-stable">
         {/* a soft light round the stable, warmer after dark; drawn once, not
@@ -1263,12 +1182,7 @@ export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
           <i />
         </span>
         <span className="sb-glow sb-stable-pool" />
-        <svg className="sb-stable-star" viewBox="0 0 40 40">
-          <path
-            d="M20 0 23 15 40 20 23 25 20 40 17 25 0 20 17 15Z"
-            fill="#f3cf73"
-          />
-        </svg>
+        <StableStar />
       </div>
       <div className="sb-lamb">
         <Lit snow={false}>
@@ -1314,26 +1228,6 @@ export function Standby({ variant = "stable" }: { variant?: StandbyVariant }) {
           <i />
         </span>
       </div>
-      <div className="sb-snowfall">
-        {snowflakes.map((f, i) => (
-          <span
-            key={i}
-            className={`sb-flake sway-${f.sway} ${f.near ? "is-near" : ""}`}
-            style={
-              {
-                left: `${f.x}%`,
-                "--y": `${f.y}cqh`,
-                "--s": f.s,
-                "--o": f.o,
-                "--duration": `${f.duration}s`,
-                "--delay": `${f.delay}s`,
-              } as CSSProperties
-            }
-          >
-            <i />
-          </span>
-        ))}
-      </div>
-    </div>
+    </>
   );
 }
