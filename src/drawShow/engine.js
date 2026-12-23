@@ -12,8 +12,7 @@ import { baubleBurst } from "./baubleBurst.js";
 import { giftPile, giftWraps } from "./giftPile.js";
 import { candleHope } from "./candleHope.js";
 import { candleWave, waxCard } from "./candleWax.js";
-import { cornerOf, kindleCard, lanternRelease } from "./lanternLight.js";
-import { lanternInk, lanternNight } from "./lanternNight.js";
+import { cornerOf } from "./lanternLight.js";
 import { planeFlock, unfoldCard } from "./paperMail.js";
 import { LETTER, paperVillage } from "./paperVillage.js";
 import { sparklerCheer, traceCard } from "./sparkTrace.js";
@@ -27,7 +26,6 @@ import { scene as curtainScene } from "./scenes/curtain.js";
 import { scene as decodeScene } from "./scenes/decode.js";
 import { scene as eggScene } from "./scenes/egg.js";
 import { scene as examScene } from "./scenes/exam.js";
-import { scene as flapScene } from "./scenes/flap.js";
 import { scene as globeScene } from "./scenes/globe.js";
 import { scene as inkScene } from "./scenes/ink.js";
 import { scene as jackboxScene } from "./scenes/jackbox.js";
@@ -170,14 +168,6 @@ const A = [];
 // ms: the length of a scene that needs longer than the draw setting.
 const def = (id, name, desc, run, ms = 0) =>
   A.push({ id, name, desc, run, ms });
-
-/* ===== 2. Split-flap board ===== */
-def(
-  "flap",
-  "ป้ายสนามบิน",
-  "ป้ายสนามบินกรอบไม้วอลนัตขอบทองเหลืองประดับกิ่งสนหย่อนลงมา ตัวอักษรหัวป้ายพลิกเรียงเป็นคำ แผ่นตัวเลขพลิกตกแบบมีมิติแล้วช้าลง เด้งเบาๆ และล็อกทีละหลัก",
-  flapScene,
-);
 
 /* ===== 4. Gift box ===== */
 def(
@@ -758,48 +748,6 @@ def(
   inkScene,
 );
 
-/* ===== N36. Sky lanterns ===== */
-// One lantern with the whole number, drawn as in the group scene (lanternNight.js).
-def(
-  "lantern",
-  "โคมลอยแห่งความหวัง",
-  "คืนสีครามเหนือทะเลสาบ เด็กผู้หญิงผมยาวสวมมงกุฎดอกไม้ยืนอยู่บนเรือลำเล็ก ปล่อยโคมกระดาษทรงกระบอกสีส้มแดง กล้องเงยตามโคมที่ลอยขึ้นช้าๆ จนพ้นทะเลสาบและยอดไม้ ไปถึงฟ้าด้านบนที่มีโคมลอยอยู่เต็ม แล้วโคมหมุนเร็วๆ ให้เห็นหมายเลขผู้ได้รับรางวัล จากนั้นโคมลอยจากไป เหลือหมายเลขเรืองแสงอยู่กลางจอ",
-  async (c) => {
-    const { W, H, D } = c,
-      w = Math.min(H * 0.45, W * 0.5);
-    const night = lanternNight({
-      root: c.el("div", "ln-stage"),
-      W,
-      H,
-      D,
-      look: [D * 0.09, D * 0.8],
-      lanterns: [
-        {
-          // Below the question line, a little to one side or the other.
-          x: W * rand(0.41, 0.59),
-          y: H * 0.585,
-          w,
-          go: D * 0.09,
-          arrive: D * 0.84,
-          turn: D * 0.78,
-          lock: D * 0.91,
-          card: (el) => {
-            const card = c.card(el, lanternInk(w, c.len));
-            c.final(card);
-            return card;
-          },
-        },
-      ],
-    });
-    await c.loop((t, dt) => {
-      if (t > D) return false;
-      night.step(t, dt);
-    });
-  },
-  // Time in the air: the climb is the scene.
-  2700,
-);
-
 /* ===== N37. Christmas play curtain ===== */
 def(
   "curtain",
@@ -883,7 +831,6 @@ const FX_NAMES = {
   press: "ตรายางไม้ชุ่มหมึกสีกดทับจนเต็มการ์ด",
   mail: "เครื่องบินกระดาษสีบินวนแล้วคลี่ออกเป็นการ์ด",
   portal: "วงแหวนไฟหุบแล้วเปิดออกเป็นการ์ดสี",
-  kindle: "จุดไฟโคมแล้วแสงพองเต็มเป็นการ์ดสี",
   gel: "สปอตไลต์ใส่แผ่นสีกวาดเข้าหากันจนเต็มการ์ด",
   shell: "พลุสีระเบิดหลังหมายเลขแล้วประกายไฟระบายเต็มการ์ด",
   wax: "น้ำตาเทียนสีไหลลงมาเคลือบเป็นการ์ด",
@@ -897,7 +844,6 @@ const EFFECT = {
   stamp: "press",
   sparkler: "trace",
   plane: "mail",
-  lantern: "kindle",
 };
 let colorId = 0;
 // How much faster than first designed the card forms in its colour: every colour
@@ -1008,14 +954,6 @@ async function colorize(card, text, band, kind) {
         band,
       );
       break;
-    case "kindle":
-      await kindleCard(
-        card,
-        card.querySelector(".winning-number"),
-        layer(),
-        band,
-      );
-      break;
     case "burst": {
       const l = layer();
       sparks(16);
@@ -1048,7 +986,6 @@ let celebId = 0;
 // The canvas the latest celebration draws on, so stopping it can wipe its last frame.
 let celebCanvas = null;
 const CELEB_NAMES = {
-  lanterns: "ปล่อยฝูงโคมลอย",
   finale: "พลุชุดใหญ่ปิดท้ายงาน",
   planes: "ฝูงเครื่องบินกระดาษบินวนขึ้นรอบการ์ด",
   candlelight: "ส่งต่อแสงเทียนทั่วทั้งโบสถ์",
@@ -1065,7 +1002,6 @@ const CELEB = {
   stamp: "postmarks",
   sparkler: "sparklers",
   plane: "planes",
-  lantern: "lanterns",
 };
 const CELEB_MS = 2000;
 function shade(hex, f) {
@@ -1101,7 +1037,6 @@ function celebrate(cf, card, kind, band) {
     cw = C.width,
     ch = C.height;
   const own = {
-    lanterns: lanternRelease,
     candlelight: candleWave,
     planes: planeFlock,
     sparklers: sparklerCheer,
@@ -1252,7 +1187,6 @@ function celebrate(cf, card, kind, band) {
    lift    the number rises out of the scene, which sinks away behind it;
    carry   the number brings its ring of sparks along, and the dark lifts behind them;
    lookup  the camera looks up from the roofs while the number comes, its sparks falling;
-   float   the lantern rises on out of the picture and leaves its number, glowing;
    tear    the label is torn off its sheet and comes to the centre, paper and all;
    shed    the number comes away still glowing, shedding sparks, and the wood goes dark;
    glide   the open letter comes to the centre as the village sinks away;
@@ -1266,7 +1200,6 @@ const ENDING = {
   stamp: "tear",
   sparkler: "shed",
   plane: "glide",
-  lantern: "float",
 };
 // "own": the scene has a reveal of its own for all three steps (scenes/reveals.js).
 export const endingFor = (id) => (REVEALS[id] ? "own" : (ENDING[id] ?? "lift"));
@@ -1392,7 +1325,7 @@ function lookOf(el, root) {
 /**
  * The box of the digits an element shows, not of its frame (a tag, a tile with padding), so
  * the camera can bring the digits to the result card's digits. Only for an element whose
- * text lies in it directly or in spans; other markup (split-flap halves) keeps its own box.
+ * text lies in it directly or in spans; other markup keeps its own box.
  */
 export function digitsRect(e) {
   const box = e.getBoundingClientRect();

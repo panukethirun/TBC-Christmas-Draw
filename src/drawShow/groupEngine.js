@@ -13,7 +13,6 @@ import { LETTER, paperVillage } from "./paperVillage.js";
 import { scene as baubleGroup } from "./scenes/baubleGroup.js";
 import { scene as cuckooGroup } from "./scenes/cuckooGroup.js";
 import { scene as polaroidGroup } from "./scenes/polaroidGroup.js";
-import { scene as toyGroup } from "./scenes/toyGroup.js";
 import { REVEALS } from "./scenes/reveals.js";
 import { leaveWood, shedSparks, sparklerCheer, traceCard } from "./sparkTrace.js";
 import { sparkWrite } from "./sparkWrite.js";
@@ -305,9 +304,6 @@ def("spellring","วงแหวนประกายไฟ","เวทีมื
     Rg.forEach(o=>{o.hole.style.transform=`translate(-50%,-50%) scale(${o.ring.radius(t)/R})`;o.hole.style.opacity=o.ring.dark(t);o.ring.step(g,t,dt)});
     glow.apply(g,R);g.globalCompositeOperation="source-over"});
 });
-
-/* The elves' toy workshop, a toy to a number (scenes/toyGroup.js) */
-def("toys","โรงงานของเล่นเอลฟ์","เครื่องทำของเล่นทรงบ้านหลังคาหิมะพ่นไอน้ำ ปล่อยของเล่นไม้เปล่าๆ ไหลมาตามสายพานหยุดหน้าเอลฟ์คนละชิ้น เอลฟ์ปาดแปรงทาสี แล้วหยิบตัวเลขไม้มาวางตอกด้วยค้อนทีละตัวจนครบเป็นหมายเลขผู้ได้รับรางวัล ของเล่นที่เสร็จแล้วไขลานขยับได้ เอลฟ์ชูแขนดีใจ จากนั้นสายพานพาของเล่นออกไป เหลือหมายเลขกระโดดมาเรียงกัน","one","own:toys","own:toys",toyGroup);
 
 /* Cuckoo clocks, one to a number (scenes/cuckooGroup.js) */
 def("cuckoo","นาฬิกากุ๊กกู","นาฬิกากุ๊กกูทรงบ้านไม้แกะสลักหลังคามีหิมะ ลงมาแขวนเรียงกันคนละสี เข็มหมุนเร็วขึ้นเรื่อยๆ จนถึงเที่ยงตรง แล้วตีบอกเวลาทีละเรือนแบบสุ่มลำดับ ประตูบานเล็กเปิดผาง นกกุ๊กกูโผล่ออกมาร้อง ผืนผ้าใต้ชายคาทิ้งตัวลงมาให้เห็นหมายเลขผู้ได้รับรางวัล จากนั้นนกคาบหมายเลขบินมาเรียงกัน","one","own:cuckoo","own:cuckoo",cuckooGroup);

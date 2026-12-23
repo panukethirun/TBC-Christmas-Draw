@@ -38,70 +38,6 @@
 .draw-fx .fx-c.full {
   inset: 0;
 }
-/* 2 split-flap */
-.draw-fx .flap {
-  position: relative;
-  width: 0.82em;
-  height: 1.16em;
-  font-weight: 800;
-  color: #f5ecd2;
-}
-.draw-fx .flap .h {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 50%;
-  overflow: hidden;
-  background: #1d2f29;
-  backface-visibility: hidden;
-}
-.draw-fx .flap .t {
-  top: 0;
-  border-radius: 0.08em 0.08em 0 0;
-  transform-origin: 50% 100%;
-  background: linear-gradient(#26392f, #1f3029);
-}
-.draw-fx .flap .b {
-  bottom: 0;
-  border-radius: 0 0 0.08em 0.08em;
-  transform-origin: 50% 0;
-  background: linear-gradient(#1a2b25, #16251f);
-}
-.draw-fx .flap .b.f {
-  transform: rotateX(90deg);
-}
-.draw-fx .flap span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 200%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-.draw-fx .flap .t span {
-  top: 0;
-}
-.draw-fx .flap .b span {
-  bottom: 0;
-}
-.draw-fx .flap::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 0.02em;
-  background: #000a;
-  z-index: 3;
-}
-.draw-fx .flap.locked {
-  filter: drop-shadow(0 0 0.12em #ffd76e88);
-}
-.draw-fx .flap.locked .h {
-  color: #ffe3a1;
-}
 /* 4 gift: the present is painted in giftPile.js */
 .draw-fx .gp-stage {
   position: absolute;
@@ -917,36 +853,6 @@
     opacity: 0;
   }
 }
-/* N36 sky lanterns: everything but the numbers is drawn in lanternNight.js */
-.draw-fx .ln-stage {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.draw-fx .ln-inks {
-  position: absolute;
-  inset: 0;
-}
-/* Its place on the lantern is set from the middle, every frame. */
-.draw-fx .ln-ink {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  visibility: hidden;
-}
-.draw-fx .ln-ink .card.bare {
-  position: absolute;
-  translate: -50% -50%;
-  padding: 0;
-  color: #3c0e07;
-  text-shadow: 0 0 0.24em #ffd79acc;
-}
-.draw-fx .ln-ink span {
-  display: inline-block;
-}
-
 /* N50 ring of sparks: the stage dims, the portal's middle is dark, the number sits
    in it. The sparks themselves are drawn on the canvas. */
 .draw-fx .mr-dim {

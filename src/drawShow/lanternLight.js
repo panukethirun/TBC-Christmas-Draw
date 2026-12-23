@@ -1,4 +1,4 @@
-// What follows the sky-lantern scenes (lanternNight.js), single and group alike. The lantern
+// What follows the group's sky lanterns (lanternNight.js). Every lantern
 // floats on up out of the picture and leaves its number behind, bare and glowing. For the
 // colour step a flame is lit under the number and a paper lantern in the band colour fills
 // with its light, until it is the card. The celebration lets go a flock of small lanterns.

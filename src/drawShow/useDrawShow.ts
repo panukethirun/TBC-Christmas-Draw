@@ -20,7 +20,6 @@ import {
 import type { NumberLook } from "./engine";
 import { carryFlames, dropRoom, holdRoom, roomHeld } from "./candleWax";
 import { lookUp } from "./fireworkCard";
-import { floatAway, lightNumber } from "./lanternLight";
 import { carryLetter, leaveVillage } from "./paperMail";
 import { carryRing, dropRing } from "./sparkCard";
 import { carrySpot, dropSpot, spotLit } from "./spotCard";
@@ -117,7 +116,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     const card = cardRef.current;
     card
       ?.querySelectorAll(
-        ".cl, .cx, .kindle, .fw-burst, .spot-glint, .wax-flame, .wax-run, .spark-fire",
+        ".cl, .cx, .fw-burst, .spot-glint, .wax-flame, .wax-run, .spark-fire",
       )
       .forEach((e) => e.remove());
     if (card) {
@@ -306,37 +305,6 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
         ms: ZOOM_MS,
       });
       own.exit(scene, ZOOM_MS);
-      return;
-    }
-
-    if (ending === "float" && number) {
-      // The lantern rises on and out of the picture. Its number stays behind with nothing
-      // round it, takes on a light of its own and drifts to the centre.
-      const { look, fade: inks } = handoff!;
-      applyLook(number, null);
-      lightNumber(
-        number,
-        look?.color ?? "#3c0e07",
-        look?.textShadow ?? "none",
-        ZOOM_MS,
-      );
-      for (const e of inks) (e as HTMLElement).style.visibility = "hidden";
-      floatAway(scene, ZOOM_MS);
-      card.animate(
-        [
-          {
-            transform: `translate(${-dx}px, ${-dy}px) scale(${1 / sx}, ${1 / sy})`,
-            easing: "cubic-bezier(.35,0,.3,1)",
-          },
-          {
-            transform: "translateY(-7%) scale(1.1)",
-            offset: 0.68,
-            easing: "ease-in-out",
-          },
-          { transform: "none" },
-        ],
-        { duration: ZOOM_MS },
-      );
       return;
     }
 

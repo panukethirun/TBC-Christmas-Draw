@@ -91,10 +91,10 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 | `stamp` | `stampDesk.js`, `stampTool.js` | `stampPress.js` |
 | `sparkler` | `sparkWrite.js` | `sparkTrace.js` |
 | `plane` | `paperVillage.js` | `paperMail.js` |
-| `lantern` / `lanterns` | `lanternNight.js` | `lanternLight.js` |
+| `lanterns` (กลุ่มเท่านั้น) | `lanternNight.js` | `lanternLight.js` |
 
 - ฉากที่มี reveal แต่ไฟล์ฉากอยู่ที่ราก: `gift` / `gifts` = `giftPile.js`, `bauble` = `baubleBurst.js`, `darts` = `dartSky.js` + `balloonArt.js`
-- กลุ่มที่มีไฟล์ฉากของตัวเอง: `scenes/polaroidGroup.js`, `baubleGroup.js` (ใช้ `baubleBurst.js` ร่วมกับฉากเดี่ยว) และฉากที่มีเฉพาะแบบกลุ่ม `toyGroup.js` (ภาพใน `toyArt.js`), `cuckooGroup.js` (ภาพใน `cuckooArt.js`)
+- กลุ่มที่มีไฟล์ฉากของตัวเอง: `scenes/polaroidGroup.js`, `baubleGroup.js` (ใช้ `baubleBurst.js` ร่วมกับฉากเดี่ยว) และฉากที่มีเฉพาะแบบกลุ่ม `cuckooGroup.js` (ภาพใน `cuckooArt.js`)
 - เครื่องมือร่วม: `paintKit.js` (วาดพื้นฐาน), `scenes/kit.js` (ไม้ ทองเหลือง เงา `play` `layer` `number`), `scenes/paperArt.js` (กระดาษ), `sharedArt.js` (ภาพโพลารอยด์)
 - ไฟล์ `.js` ไม่ถูกตรวจ type ถ้าเปลี่ยน export ที่ไฟล์ `.ts` ใช้ ต้องแก้ `.d.ts` คู่กัน
 
@@ -116,7 +116,7 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 - เลขในฉากและตอน reveal เป็นเลขเปล่า ไม่มีการ์ดหรือกรอบ
 - แต่ละ phase ไม่เกินราว 2 วินาที ยกเว้นฉากที่กำหนดเวลาเอง และแบบกลุ่มที่ใช้ `GROUP_DRAW_MS`
 - ใช้โทนที่เข้ากับเวทีสีเขียว: เขียวเข้ม ครีม ไม้เก่า ทองหม่น แดงไวน์
-- ฉากที่ผู้ใช้สั่งเอาออกแล้ว ห้ามนำกลับมา: เลื่อนซานต้า เช็ดกระจก ย่างหมู ยิงลูกโป่ง จดหมายจากขั้วโลกเหนือ หน้าต่างน้ำแข็ง ถุงเท้าคริสต์มาส แต่งหน้าคุกกี้ไอซิ่ง สายพานติดฉลาก (แทนด้วยโรงงานของเล่นเอลฟ์)
+- ฉากที่ผู้ใช้สั่งเอาออกแล้ว ห้ามนำกลับมา: เลื่อนซานต้า เช็ดกระจก ย่างหมู ยิงลูกโป่ง จดหมายจากขั้วโลกเหนือ หน้าต่างน้ำแข็ง ถุงเท้าคริสต์มาส แต่งหน้าคุกกี้ไอซิ่ง สายพานติดฉลาก โรงงานของเล่นเอลฟ์ ป้ายสนามบิน โคมลอยแบบเดี่ยว (แบบกลุ่มยังอยู่)
 
 ## จุดที่ต้องแก้พร้อมกัน
 

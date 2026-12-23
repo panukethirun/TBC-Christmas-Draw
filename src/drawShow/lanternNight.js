@@ -1,7 +1,7 @@
-// The sky-lantern scenes, single (engine.js) and group (groupEngine.js): a lake on a dark
+// The sky-lantern scene of the group draw (groupEngine.js): a lake on a dark
 // blue night, a long-haired girl letting go of a paper lantern from her rowing boat, and the
-// camera looking up after it into a sky full of lights that glimmer on the water. In a group
-// draw the other numbers are up there already, and hers rises to join them.
+// camera looking up after it into a sky full of lights that glimmer on the water. The
+// other numbers are up there already, and hers rises to join them.
 import {
   clamp,
   easeInOut,

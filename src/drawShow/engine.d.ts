@@ -7,7 +7,6 @@ export function colorEffectFor(id: string): string;
 export type DrawEnding =
   | "lift"
   | "carry"
-  | "float"
   | "follow"
   | "flame"
   | "glide"

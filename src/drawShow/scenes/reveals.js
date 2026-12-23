@@ -10,7 +10,6 @@ import { reveal as darts } from "./dartsReveal.js";
 import { reveal as decode } from "./decodeReveal.js";
 import { reveal as egg } from "./eggReveal.js";
 import { reveal as exam } from "./examReveal.js";
-import { reveal as flap } from "./flapReveal.js";
 import { reveal as gift } from "./giftReveal.js";
 import { reveal as globe } from "./globeReveal.js";
 import { reveal as ink } from "./inkReveal.js";
@@ -26,7 +25,6 @@ import { reveal as snowball } from "./snowballReveal.js";
 import { reveal as snowflake } from "./snowflakeReveal.js";
 import { reveal as spotlight } from "./spotlightReveal.js";
 import { reveal as star } from "./starReveal.js";
-import { reveal as toys } from "./toyReveal.js";
 import { reveal as train } from "./trainReveal.js";
 import { reveal as tree } from "./treeReveal.js";
 import { reveal as typewriter } from "./typewriterReveal.js";
@@ -45,7 +43,6 @@ export const REVEALS = {
   decode,
   egg,
   exam,
-  flap,
   gift,
   globe,
   ink,
@@ -61,7 +58,6 @@ export const REVEALS = {
   snowflake,
   spotlight,
   star,
-  toys,
   train,
   tree,
   typewriter,
