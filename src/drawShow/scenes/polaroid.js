@@ -561,6 +561,7 @@ export async function scene(c) {
   lastPicture = nth;
   const s = PRINT.win / 2,
     photo = paintPhoto(nth, K);
+  num.rv = { photo, print, z: u / size, lean: 0 };
 
   const SLOT = 482,
     CLICK = 0.2 * D,
@@ -593,7 +594,8 @@ export async function scene(c) {
     g.restore();
 
     // The print: driven out in three pushes, taken up to its place, shaken.
-    if (feed <= 0) return;
+    // Taken along with its number (polaroidReveal.js), it is no longer here.
+    if (feed <= 0 || num.rv.taken) return;
     const push =
         (smooth((feed * 3) % 1 || (feed === 1 ? 1 : 0)) +
           Math.floor(Math.min(2.999, feed * 3))) /

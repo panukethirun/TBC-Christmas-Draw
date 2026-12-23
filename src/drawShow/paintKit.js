@@ -1,4 +1,4 @@
-// Shared by the painted scenes (balloonRange.js, giftPile.js): small pictures painted once,
+// Shared by the painted scenes (dartSky.js, giftPile.js): small pictures painted once,
 // the layers they are moved on, and the bits that fly when something bursts open.
 
 export const TAU = Math.PI * 2;

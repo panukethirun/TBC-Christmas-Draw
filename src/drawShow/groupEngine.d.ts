@@ -11,7 +11,7 @@ export interface GroupColorPlan {
   kind: string;
   together: boolean;
 }
-/** index: the scene; one that brings its own colour effect (the grill's hot bars) keeps it. */
+/** index: the scene; one that brings its own colour effect (the ring of sparks) keeps it. */
 export function groupColorPlanFor(round: number, index: number): GroupColorPlan;
 export function groupCelebrationFor(index: number): string;
 export function supportsGroupShow(): boolean;

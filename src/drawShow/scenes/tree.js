@@ -22,7 +22,7 @@ import {
 } from "./kit.js";
 
 /** One fir bough, len long, pointing right: a stem with twigs, all thick with needles. */
-const paintBough = (len, k) =>
+export const paintBough = (len, k) =>
   pic(len * 1.16, len * 0.84, len * 0.04, len * 0.42, k, (g) => {
     const twigs = [[0, 0, 0, len * 1.02]];
     for (let i = 1; i < 8; i++)
@@ -73,7 +73,7 @@ const paintBough = (len, k) =>
   });
 
 /** A glass ball of radius r: [light, body, deep] are its colours. */
-function glassBall(g, r, [light, body, deep]) {
+export function glassBall(g, r, [light, body, deep]) {
   disc(g, 0, 0, r);
   g.fillStyle = rad(g, -r * 0.34, -r * 0.42, r * 0.06, 0, 0, r * 1.02, [
     [0, light],
@@ -93,7 +93,7 @@ function glassBall(g, r, [light, body, deep]) {
   g.fillRect(-r, -r, r * 2, r * 2);
   g.restore();
 }
-function brassCap(g, r) {
+export function brassCap(g, r) {
   g.strokeStyle = "#c9ab6b";
   g.lineWidth = r * 0.05;
   disc(g, 0, -r * 1.27, r * 0.1);
@@ -121,7 +121,7 @@ function brassCap(g, r) {
   g.stroke();
 }
 
-const TINTS = {
+export const TINTS = {
   blue: ["#a9c1d0", "#4d7089", "#1c3447"],
   wine: ["#c99a9b", "#7c343d", "#38121a"],
   pearl: ["#fffaf0", "#cfc7b2", "#7c7461"],
@@ -657,6 +657,19 @@ export async function scene(c) {
   let beat = 0,
     step = 0,
     roll = 0;
+  // For treeReveal.js: it takes the lights off the tree, and the baubles rock as the
+  // figures leave them.
+  const rv = (baubles[0].num.rv = {
+    lights,
+    // Those a bauble hangs in front of.
+    under: (l) =>
+      baubles.some((b) => Math.hypot(l.x - b.x, l.y - BY) < R * 1.04),
+    bulb,
+    bloom,
+    H,
+    taken: false,
+  });
+  let left = 0;
 
   await play(c, (t, dt) => {
     back.begin(t, dt);
@@ -674,7 +687,9 @@ export async function scene(c) {
     const all = span(t, FLARE, FLARE + D * 0.08),
       wake = span(t, 0, D * 0.12);
     g.globalCompositeOperation = "lighter";
+    if (rv.taken) left += dt;
     lights.forEach((l, i) => {
+      if (rv.taken) return;
       let want =
         p < 0.3 ? l.on : p < 0.6 ? (i + step) % 4 < 2 : (i + step) % 2 === 0;
       want = Math.max(
@@ -736,7 +751,8 @@ export async function scene(c) {
         calm = 1 - smooth(span(t, D * 0.7, D * 0.88)),
         a =
           Math.sin(t / 210 + b.ph) * 0.028 * calm +
-          (done ? Math.sin(s * TAU * 1.5) * 0.085 * (1 - s) ** 1.5 : 0),
+          (done ? Math.sin(s * TAU * 1.5) * 0.085 * (1 - s) ** 1.5 : 0) +
+          Math.sin(left / 95 + i) * 0.12 * Math.exp(-left / 420) * (left > 0),
         drop =
           (1 - easeBack(span(t, D * 0.02 * i, D * (0.16 + 0.02 * i)))) *
           R *

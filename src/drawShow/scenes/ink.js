@@ -42,7 +42,7 @@ const PAPER = { w: 1100, h: 560, y: 430 },
   ];
 
 /** Smooth noise from 0 to 1 over an nx x ny grid, from layers of [cell size, weight]. */
-function noise(nx, ny, layers) {
+export function noise(nx, ny, layers) {
   const out = new Float32Array(nx * ny),
     total = layers.reduce((s, [, w]) => s + w, 0);
   for (const [size, weight] of layers) {
@@ -72,7 +72,9 @@ function noise(nx, ny, layers) {
 }
 
 /** The tooth of cold-press paper, lit from the upper left: a tile to lay over things. */
-function paintTooth() {
+let toothTile;
+export function paintTooth() {
+  if (toothTile) return toothTile;
   const n = 128,
     s = sheet(n, n, 1),
     // Sampled on a wrapped blend, so that the tile joins up with itself.
@@ -101,7 +103,7 @@ function paintTooth() {
       img.data[i + 3] = Math.min(120, Math.abs(slope) * 420);
     }
   s.g.putImageData(img, 0, 0);
-  return s.cv;
+  return (toothTile = s.cv);
 }
 
 const paintPaper = (tooth, k) =>
@@ -251,7 +253,7 @@ function mixWash(dabs, D) {
 }
 
 /** The brush, its tip end at 0, 0 where the ferrule ends; the hair is a picture of its own. */
-const paintHandle = (k) =>
+export const paintHandle = (k) =>
   pic(70, 480, 35, 470, k, (g) => {
     const wood = new Path2D();
     wood.moveTo(-13, -76);
@@ -305,7 +307,8 @@ const paintHandle = (k) =>
       g.stroke();
     }
   });
-const paintHair = (k) =>
+/** load: the colours of the paint in it, from the middle of the hair to its tip. */
+export const paintHair = (k, load = ["#2f4438", "#164a3b", "#0c3028"]) =>
   pic(80, 130, 40, 8, k, (g) => {
     const belly = new Path2D();
     belly.moveTo(-18, -2);
@@ -317,9 +320,9 @@ const paintHair = (k) =>
     g.fillStyle = lin(g, 0, 0, 0, 112, [
       [0, "#4d3320"],
       [0.22, "#6e4c2e"],
-      [0.42, "#2f4438"],
-      [0.6, "#164a3b"],
-      [1, "#0c3028"],
+      [0.42, load[0]],
+      [0.6, load[1]],
+      [1, load[2]],
     ]);
     g.fillRect(-40, -8, 80, 130);
     for (let i = 0; i < 46; i++) {
@@ -444,6 +447,14 @@ export async function scene(c) {
     g.globalCompositeOperation = "source-in";
     put(g, paper, 0, 0);
   });
+  // What the way out takes along: the wash, and where the sheet still shows it.
+  num.rv = {
+    u,
+    wash: full,
+    gathered,
+    paper,
+    layers: [lifted.cv, washed.cv],
+  };
   const grid = () => {
       const s = sheet(mx, my, 1),
         img = s.g.createImageData(mx, my);

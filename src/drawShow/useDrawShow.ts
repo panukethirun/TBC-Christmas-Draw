@@ -206,7 +206,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
 
   const phase = show?.phase;
   const id = show?.award.id;
-  const ending = show ? endingFor(ANIMATIONS[show.index].id) : "push";
+  const ending = show ? endingFor(ANIMATIONS[show.index].id) : "lift";
 
   // The draw ends by bringing its number to the centre, large and on its own, the way its
   // scene suggests (see ENDING in engine.js). The result card shows the bare number and
@@ -250,17 +250,6 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     const sx = fit > 0.55 && fit < 1.8 ? sy * fit : sy;
     const dx = to.left + to.width / 2 - (from.left + from.width / 2);
     const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-    const fade = (e: Element, at: number, until: number, fadeIn: boolean) =>
-      e.animate(
-        [
-          { opacity: fadeIn ? 0 : 1 },
-          { opacity: fadeIn ? 0 : 1, offset: at },
-          { opacity: fadeIn ? 1 : 0, offset: until },
-          { opacity: fadeIn ? 1 : 0 },
-        ],
-        { duration: ZOOM_MS, fill: "forwards" },
-      );
-    const timing = { duration: ZOOM_MS, fill: "forwards" as const };
     const ease = { offset: 0.62, easing: "cubic-bezier(.4,0,.3,1)" };
 
     if (ending === "carry" && number) {
@@ -527,84 +516,38 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
       return;
     }
 
-    if (ending === "lift") {
-      // The number rises out of the scene and comes to the centre; the scene sinks away.
-      const start = `translate(${-dx}px, ${-dy}px) scale(${1 / sx}, ${1 / sy})`;
-      card.animate(
-        [
-          { transform: start, opacity: 0 },
-          {
-            transform: start,
-            opacity: 1,
-            offset: 0.1,
-            easing: "cubic-bezier(.3,.7,.2,1)",
-          },
-          { transform: `translateY(-6%) scale(${PEAK})`, opacity: 1, ...ease },
-          { transform: "none", opacity: 1 },
-        ],
-        { duration: ZOOM_MS },
-      );
-      for (const e of handoff!.fade)
-        e.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: ZOOM_MS * 0.1,
-          fill: "forwards",
-        });
-      scene.animate(
-        [
-          { transform: "none", opacity: 1, filter: "none" },
-          {
-            transform: "translateY(7%) scale(.9)",
-            opacity: 0,
-            filter: "blur(4px)",
-          },
-        ],
-        { duration: ZOOM_MS * 0.7, easing: "ease-in", fill: "forwards" },
-      );
-      return;
-    }
-
-    // The camera moves in on the number: the scene grows around it while the result
-    // card follows the same path, then the scene gives way to the bare number.
-    const sb = scene.getBoundingClientRect();
-    scene.style.transformOrigin = `${from.left + from.width / 2 - sb.left}px ${from.top + from.height / 2 - sb.top}px`;
-    // Every keyframe lists the same functions in the same order, so scene and card
-    // interpolate alike and stay on top of each other. The camera moves straight in,
-    // never turning.
-    const move = (x: number, y: number, kx: number, ky: number) =>
-      `translate(${x}px, ${y}px) scale(${kx}, ${ky})`;
-    scene.animate(
-      [
-        { transform: move(0, 0, 1, 1) },
-        { transform: move(dx, dy, sx * PEAK, sy * PEAK), ...ease },
-        { transform: move(dx, dy, sx, sy) },
-      ],
-      timing,
-    );
+    // The number rises out of the scene and comes to the centre; the scene sinks away.
+    const start = `translate(${-dx}px, ${-dy}px) scale(${1 / sx}, ${1 / sy})`;
     card.animate(
       [
-        { transform: move(-dx, -dy, 1 / sx, 1 / sy) },
-        { transform: move(0, 0, PEAK, PEAK), ...ease },
-        { transform: move(0, 0, 1, 1) },
+        { transform: start, opacity: 0 },
+        {
+          transform: start,
+          opacity: 1,
+          offset: 0.1,
+          easing: "cubic-bezier(.3,.7,.2,1)",
+        },
+        { transform: `translateY(-6%) scale(${PEAK})`, opacity: 1, ...ease },
+        { transform: "none", opacity: 1 },
       ],
       { duration: ZOOM_MS },
     );
-    // The scene blurs as the camera moves, so where its digits are spaced differently
-    // from the bare number (tiles, candles, train cars) they melt away rather than doubling.
-    // Through glass or a doorway it also brightens, as if passing through.
-    const through = ending === "through";
+    for (const e of handoff!.fade)
+      e.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: ZOOM_MS * 0.1,
+        fill: "forwards",
+      });
     scene.animate(
       [
-        { filter: "none" },
+        { transform: "none", opacity: 1, filter: "none" },
         {
-          filter: through ? "blur(10px) brightness(1.5)" : "blur(7px)",
-          offset: through ? 0.55 : 0.5,
+          transform: "translateY(7%) scale(.9)",
+          opacity: 0,
+          filter: "blur(4px)",
         },
-        { filter: through ? "blur(10px) brightness(1.5)" : "blur(7px)" },
       ],
-      timing,
+      { duration: ZOOM_MS * 0.7, easing: "ease-in", fill: "forwards" },
     );
-    fade(scene, through ? 0.2 : 0.25, through ? 0.55 : 0.6, false);
-    fade(card, through ? 0.22 : 0.3, through ? 0.5 : 0.58, true);
   }, [phase, id, ending]);
 
   // Clear the animation once its number has reached the centre, then form the card.

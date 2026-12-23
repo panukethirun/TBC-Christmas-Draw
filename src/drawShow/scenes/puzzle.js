@@ -34,10 +34,9 @@ import {
 
 const PAPER = "#f4ecd6",
   INK = "#163e33",
-  COLS = 6,
-  ROWS = 3,
+  SIX = 6,
   // Where the rows part: the middle one is taller, so the number is nearly all in it.
-  LINES = [-0.5, -0.2, 0.2, 0.5];
+  ROW_LINES = [-0.5, -0.2, 0.2, 0.5];
 
 /** One cut from a to b, with a knob to the side s, as the points of four curves. */
 function cut([ax, ay], [bx, by], s, size) {
@@ -65,8 +64,9 @@ function cut([ax, ay], [bx, by], s, size) {
 }
 
 /** The pieces of a w x h board about its middle: { r, k, x, y, path }, path about x, y. */
-function cutBoard(w, h) {
-  const pw = w / COLS,
+export function cutBoard(w, h, COLS = SIX, LINES = ROW_LINES) {
+  const ROWS = LINES.length - 1,
+    pw = w / COLS,
     size = Math.min(pw, h * 0.3),
     at = (r, k) => [(k - COLS / 2) * pw, LINES[r] * h],
     side = () => pick([-1, 1]),
@@ -110,7 +110,7 @@ function cutBoard(w, h) {
 }
 
 /** Rounds the cut edges of a piece: light along the upper left, dark along the lower right. */
-function bevel(g, path, s) {
+export function bevel(g, path, s) {
   g.save();
   g.clip(path);
   g.lineWidth = s * 1.5;
@@ -140,8 +140,11 @@ function paintDigits(g, { font, size, digits, y }) {
   }
 }
 
-/** The picture on the puzzle, about its middle: a knitted-green border round winter paper. */
-function paintPicture(g, w, h, type) {
+/**
+ * The picture on the puzzle, about its middle: a knitted-green border round winter paper.
+ * before() is called when all but the number is on the paper.
+ */
+function paintPicture(g, w, h, type, before) {
   const X = -w / 2,
     Y = -h / 2,
     edge = h * 0.115;
@@ -182,6 +185,7 @@ function paintPicture(g, w, h, type) {
       lerp(Y + edge * 1.5, h * 0.14, ((i * 7) % 11) / 10),
       h * rnd(0.016, 0.034),
     );
+  before();
   g.fillStyle = INK;
   paintDigits(g, type);
 
@@ -408,7 +412,11 @@ export async function scene(c) {
   const picture = sheet(w, h, k);
   picture.g.translate(w / 2, h / 2);
   const type = { font, size, digits, y };
-  paintPicture(picture.g, w, h, type);
+  // The paper as it is without the number, for the reveal to put back.
+  const clean = pic(w * 0.72, h * 0.6, w * 0.36, h * 0.3, k, () => {});
+  paintPicture(picture.g, w, h, type, () => {
+    clean.g.drawImage(picture.cv, -w / 2, -h / 2, w, h);
+  });
   const tray = paintTray(w, h, rim, pieces, k);
   // The board as far as it is done, and the cuts across the digits, to lie over the number.
   const board = pic(w, h, w / 2, h / 2, k, () => {}),
@@ -469,7 +477,7 @@ export async function scene(c) {
   }
 
   // The edge first, then the row with the number; the last piece is one from its middle.
-  const last = pieces[COLS + pick([2, 3])],
+  const last = pieces[SIX + pick([2, 3])],
     row = mixUp(pieces.filter((p) => p.r === 1 && p !== last)),
     rest = mixUp(pieces.filter((p) => p.r !== 1)),
     FLY = D * 0.27;
@@ -526,10 +534,31 @@ export async function scene(c) {
     lay(cos > 0 ? p.face : p.under, 1, 0, 0, cos > 0 ? 0 : 1);
   };
 
+  // For the reveal: once it sets `out`, the board is its own to draw, and the empty tray here
+  // tips over and drops away.
+  const rv = (num.rv = {
+    out: 0,
+    w,
+    h,
+    s,
+    thick,
+    pieces,
+    picture,
+    clean,
+    cuts,
+  });
   let knock = 0;
-  await play(c, (t, dt, sec) => {
+  const step = (t, dt, sec) => {
     back.begin(t, dt);
     const g = back.g;
+    if (rv.out) {
+      front.begin(t, dt);
+      const q = span(performance.now() - rv.out, 60, 900);
+      return putAt(g, tray, CX, CY + H * 1.15 * q ** 2.4, {
+        a: 0.16 * q ** 1.6,
+        sx: 1 - 0.06 * q,
+      });
+    }
     for (const p of order)
       if (!p.in && t >= p.at) {
         p.in = true;
@@ -573,5 +602,6 @@ export async function scene(c) {
     num.style.opacity = still ? 1 : 0;
     front.begin(t, dt);
     if (still) put(front.g, cuts, CX, CY);
-  });
+  };
+  await play(c, step, 1100);
 }

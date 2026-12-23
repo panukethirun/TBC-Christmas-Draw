@@ -17,7 +17,7 @@ import {
 } from "./kit.js";
 
 // One ray of light: a needle fading from white through cream to the blue of the sky.
-function ray(g, a, len, w, o) {
+export function ray(g, a, len, w, o) {
   g.save();
   g.rotate(a);
   g.globalAlpha = o;
@@ -38,7 +38,7 @@ function ray(g, a, len, w, o) {
 const DOWN = TAU / 4;
 
 /** The four long rays, the lower one longest, with the short ones between them. */
-const paintRays = (S, k) =>
+export const paintRays = (S, k) =>
   pic(S * 4, S * 5, S * 2, S * 2, k, (g) => {
     g.globalCompositeOperation = "lighter";
     for (const [a, len, w] of [
@@ -54,7 +54,7 @@ const paintRays = (S, k) =>
       ray(g, DOWN / 2 + i * DOWN, S * 0.72, S * 0.036, 0.8);
   });
 /** Hair-thin rays all round, turned slowly over the others so the star shimmers. */
-const paintHairs = (S, k) =>
+export const paintHairs = (S, k) =>
   pic(S * 3, S * 3, S * 1.5, S * 1.5, k, (g) => {
     g.globalCompositeOperation = "lighter";
     for (let i = 0; i < 46; i++)
@@ -66,7 +66,7 @@ const paintHairs = (S, k) =>
         rnd(0.25, 0.65),
       );
   });
-const paintCore = (S, k) =>
+export const paintCore = (S, k) =>
   pic(S * 4, S * 4, S * 2, S * 2, k, (g) => {
     g.fillStyle = rad(g, 0, 0, 0, 0, 0, S * 2, [
       [0, "rgba(255,240,208,.6)"],
@@ -91,7 +91,7 @@ const paintCore = (S, k) =>
     ]);
     g.fillRect(-S, -S, S * 2, S * 2);
   });
-const paintGlint = (r, k) =>
+export const paintGlint = (r, k) =>
   pic(r * 2, r * 2, r, r, k, (g) => {
     for (let i = 0; i < 4; i++) ray(g, i * DOWN, r, r * 0.1, 1);
     g.fillStyle = rad(g, 0, 0, 0, 0, 0, r * 0.34, [
@@ -103,9 +103,9 @@ const paintGlint = (r, k) =>
   });
 
 /** How wide the beam opens: half its width at a distance of 1. */
-const OPEN = 0.86;
+export const OPEN = 0.86;
 /** The beam, from its tip at the top: soft at the sides, with finer shafts inside it. */
-function paintBeam(L) {
+export function paintBeam(L) {
   const half = L * OPEN,
     k = 240 / L;
   return pic(half * 2, L, half, 0, k, (g) => {
@@ -130,6 +130,18 @@ function paintBeam(L) {
       }
     }
     g.putImageData(img, 0, 0);
+  });
+}
+
+/** The star at x, y from its pictures: the core, and rays and hairs that shimmer over time. */
+export function drawStar(g, { rays, hairs, core }, x, y, size, t, o) {
+  putAt(g, core, x, y, { sx: size * 1.1, o });
+  putAt(g, hairs, x, y, { a: t / 2600, sx: size, o: o * 0.9 });
+  putAt(g, hairs, x, y, { a: -t / 3400, sx: size * 0.8, o: o * 0.6 });
+  putAt(g, rays, x, y, {
+    sx: size * (1 + 0.05 * Math.sin(t / 61)),
+    sy: size * (1 + 0.05 * Math.sin(t / 74 + 1)),
+    o,
   });
 }
 
@@ -226,6 +238,9 @@ export async function scene(c) {
     owed = 0,
     [px, py] = at(0);
 
+  // For starReveal.js: once go is set, the star and its beam are drawn there.
+  const rv = (num.rv = { go: false, t: 0, rays, hairs, core, END, NY, L });
+
   await play(c, (t, dt, sec) => {
     sky.style.opacity = smooth(span(t, 0, OUT));
     back.begin(t, dt);
@@ -252,7 +267,9 @@ export async function scene(c) {
       const mix = 0.5 + 0.5 * Math.sin(t / 420);
       beams.forEach((b, i) => {
         b.transform = `rotate(${Math.sin(t / 700 + i * 2) * 0.012}rad) scale(${0.35 + 0.65 * open},${open})`;
-        b.opacity = (i ? mix : 1 - mix) * flick * (0.4 + 0.6 * open) * 1.25;
+        b.opacity = rv.go
+          ? 0
+          : (i ? mix : 1 - mix) * flick * (0.4 + 0.6 * open) * 1.25;
       });
       for (const m of motes) {
         m.q += m.sp * sec;
@@ -320,14 +337,8 @@ export async function scene(c) {
       swell = 1 + 0.42 * Math.sin(Math.PI * rest) ** 2 * (1 - rest * 0.4),
       size = lerp(0.62, 1, smooth(span(t, 0, T1))) * swell * flick;
     f.globalAlpha = 1;
-    putAt(f, core, x, y, { sx: size * 1.1, o: night });
-    putAt(f, hairs, x, y, { a: t / 2600, sx: size, o: night * 0.9 });
-    putAt(f, hairs, x, y, { a: -t / 3400, sx: size * 0.8, o: night * 0.6 });
-    putAt(f, rays, x, y, {
-      sx: size * (1 + 0.05 * Math.sin(t / 61)),
-      sy: size * (1 + 0.05 * Math.sin(t / 74 + 1)),
-      o: night,
-    });
+    if (!rv.go) drawStar(f, rv, x, y, size, t, night);
+    rv.t = t;
 
     // A spark runs down the beam to each digit and lights it.
     lit.forEach((at, i) => {

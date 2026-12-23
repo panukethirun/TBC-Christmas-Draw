@@ -20,7 +20,7 @@ import {
   smooth,
   span,
 } from "./kit.js";
-import { fonts, paper, twig } from "./letter.js";
+import { fonts, paper, twig } from "./paperArt.js";
 
 const THAI = '"Noto Sans Thai", sans-serif';
 const SCRIPT = '"Dancing Script", cursive';
@@ -57,7 +57,7 @@ function line(g, col, w, pts) {
  * Someone 32 tall with their feet at x, y: a robe, and a mantle over head and shoulders.
  * o: kneel, crown, staff, beard, hold (a colour: a gift in the hands), dir (-1: to the left).
  */
-function person(g, x, y, s, robe, mantle, o = {}) {
+export function person(g, x, y, s, robe, mantle, o = {}) {
   const k = o.kneel ? 11 : 0;
   g.save();
   g.translate(x, y);
@@ -176,7 +176,7 @@ function person(g, x, y, s, robe, mantle, o = {}) {
 }
 
 /** An angel with its robe trailing off, s big, its middle over x and foot at y. */
-function angel(g, x, y, s) {
+export function angel(g, x, y, s, glow = true) {
   g.save();
   g.translate(x, y);
   g.fillStyle = rad(g, 0, -18 * s, 0, 0, -18 * s, 34 * s, [
@@ -184,7 +184,7 @@ function angel(g, x, y, s) {
     [0.4, "rgba(255,240,200,.26)"],
     [1, "rgba(255,240,200,0)"],
   ]);
-  g.fillRect(-36 * s, -54 * s, 72 * s, 72 * s);
+  if (glow) g.fillRect(-36 * s, -54 * s, 72 * s, 72 * s);
   g.scale(s, s);
   // Wings of three rows of feathers.
   for (const m of [-1, 1])
@@ -302,7 +302,7 @@ const land = (g, [a, b, c], top, low) => {
   g.fill();
 };
 /** Bethlehem far off: flat-roofed houses with a few lit windows. */
-const bethlehem = (g, x, y, s) => {
+export const bethlehem = (g, x, y, s) => {
   for (const [a, w, h] of [
     [-12, 7, 5],
     [-6, 6, 8],
@@ -321,7 +321,7 @@ const bethlehem = (g, x, y, s) => {
       g.fillRect(x + (a + w * 0.65) * s, y - h * s * 0.7, 1.1 * s, 1.5 * s);
   }
 };
-function sheep(g, x, y, s) {
+export function sheep(g, x, y, s) {
   g.save();
   g.translate(x, y);
   g.scale(s, s);
@@ -483,7 +483,7 @@ function manger(g, x, y, s) {
   line(g, "#3f2a1a", 0.4, [[-8.4, -4.8, 8.4, -4.8]]);
   g.restore();
 }
-function donkey(g, x, y, s) {
+export function donkey(g, x, y, s) {
   g.save();
   g.translate(x, y);
   disc(g, 2 * s, 0, 14 * s, 1.6 * s);
@@ -561,12 +561,12 @@ function camel(g, x, y, s) {
 }
 
 const MARY = ["#5a7a9c", "#ece5d6"],
-  JOSEPH = ["#8a6244", "#5b7258"],
-  KINGS = [
-    ["#7c2f38", "#b79a78"],
-    ["#5d5078", "#a7a3ad"],
-    ["#2f5c4c", "#c2ae8c"],
-  ];
+  JOSEPH = ["#8a6244", "#5b7258"];
+export const KINGS = [
+  ["#7c2f38", "#b79a78"],
+  ["#5d5078", "#a7a3ad"],
+  ["#2f5c4c", "#c2ae8c"],
+];
 const NATIVITY = [
   [
     "ทูตสวรรค์แจ้งข่าวดีแก่มารีย์",
@@ -992,7 +992,7 @@ export async function scene(c) {
       g.fillText(BORN, x, P * 0.79);
       spray(g, x, P * 1.0);
     });
-  const last = leaf(true, (g) => {
+  const ending = (g) => {
     const x = P * 0.51;
     gilt(g, P * 0.09, P * 0.08, P * 0.84, PH - P * 0.16, P * 0.02);
     g.textAlign = "center";
@@ -1000,7 +1000,8 @@ export async function scene(c) {
     g.font = `600 ${P * 0.066}px ${THAI}`;
     g.fillText(JOY, x, P * 0.33);
     spray(g, x, P * 1.0);
-  });
+  };
+  const last = leaf(true, ending);
 
   // The cover, outside and in. Its spine side is at x = 0 outside, at the right inside.
   const CW = P + m,
@@ -1174,6 +1175,19 @@ export async function scene(c) {
       `color:${INK};text-shadow:none;visibility:hidden`,
     );
   c.final(num);
+  // For the reveal: once it sets `out`, the last page is its own to draw (sheet: that page
+  // without the shade of the spine) and the book here closes and sinks away.
+  const rv = (num.rv = {
+    P,
+    PH,
+    out: 0,
+    sheet: () =>
+      pic(P, PH, 0, 0, k * 1.4, (g) => {
+        put(g, blank, 0, 0);
+        ending(g);
+      }),
+    page: last,
+  });
   const over = live();
 
   /** Leaf i part way over, q 0 to 1, its spine at x: strips along the bend of the page. */
@@ -1240,12 +1254,31 @@ export async function scene(c) {
     g.fillRect(0, -5, 100, 10);
   });
 
-  await play(c, (t, dt) => {
+  /** The book after its last page has gone: shuts its covers and drops off the stage. */
+  const close = (g, f, since) => {
+    const v = 1 - smooth(span(since, 90, 520)),
+      x = CX - (P / 2) * smooth(span(since, 200, 560)),
+      dy = H * 1.02 * span(since, 430, 900) ** 2;
+    for (const q of [g, f]) q.translate(0, dy);
+    const wide = Math.max(0, -Math.cos(Math.PI * easeInOut(v)));
+    putAt(g, shadow, x + (CW / 2) * (1 - wide) + P * 0.02, CY + P * 0.035, {
+      sx: (1 + wide) / 2,
+      sy: 1,
+    });
+    put(g, boards[1], x, CY);
+    // The pages lie inside the cover: over it on the left, under it on the right.
+    if (v >= 0.5) bent(f, 0, v, x);
+    if (v > 0) bent(f, LEAVES.length - 1, v, x);
+    if (v < 0.5) bent(f, 0, v, x);
+  };
+
+  const step = (t, dt) => {
     under.begin(t, dt);
     over.begin(t, dt);
     const g = under.g,
       f = over.g,
       p = t / D;
+    if (rv.out) return close(g, f, performance.now() - rv.out);
     const come = easeBack(span(p, 0, 0.16)),
       q = TURN.map(([a, b]) => span(p, a, b)),
       opened = smooth(span(p, 0.12, 0.34)),
@@ -1307,5 +1340,6 @@ export async function scene(c) {
     for (const [v, i] of [...going].reverse()) if (v < 0.5) bent(f, i, v, x);
     for (const [v, i] of going) if (v >= 0.5) bent(f, i, v, x);
     num.style.visibility = q[4] > 0 ? "visible" : "hidden";
-  });
+  };
+  await play(c, step, 1100);
 }

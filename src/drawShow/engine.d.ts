@@ -5,8 +5,6 @@ export interface DrawAnimationInfo {
 export const ANIMATIONS: readonly DrawAnimationInfo[];
 export function colorEffectFor(id: string): string;
 export type DrawEnding =
-  | "push"
-  | "through"
   | "lift"
   | "carry"
   | "float"

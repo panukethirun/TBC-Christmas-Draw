@@ -26,7 +26,7 @@ import {
 
 const SOFT = 128;
 /** Cloudy noise around 0 that repeats every SOFT steps, read with cloud(x, y). */
-function makeCloud() {
+export function makeCloud() {
   const n = new Float32Array(SOFT * SOFT);
   for (const [cells, amp] of [
     [4, 0.5],
@@ -70,8 +70,12 @@ function makeCloud() {
   };
 }
 
-/** Lights a height map from the upper left: white where it faces the light, blue where not. */
-function light(h, cover, w, H) {
+/**
+ * Lights a height map from the upper left: white where it faces the light, blue where not.
+ * dye: 256 colours from the darkest to the lightest, r, g, b one after another, for snow
+ * that is not white.
+ */
+export function light(h, cover, w, H, dye) {
   const img = new ImageData(w, H),
     d = img.data;
   for (let y = 1; y < H - 1; y++)
@@ -86,6 +90,14 @@ function light(h, cover, w, H) {
         spark = Math.random(),
         s = clamp(q + (spark - 0.5) * 0.05 + (spark > 0.996 ? 0.3 : 0), 0, 1),
         j = i * 4;
+      if (dye) {
+        const c = Math.round(s * 255) * 3;
+        d[j] = dye[c];
+        d[j + 1] = dye[c + 1];
+        d[j + 2] = dye[c + 2];
+        d[j + 3] = 255 * a;
+        continue;
+      }
       // Shadow blue, then the pale blue of thin snow, then white.
       d[j] = s < 0.5 ? 118 + 176 * s : 206 + 96 * (s - 0.5);
       d[j + 1] = s < 0.5 ? 148 + 150 * s : 223 + 62 * (s - 0.5);
@@ -94,7 +106,7 @@ function light(h, cover, w, H) {
     }
   return img;
 }
-const asPic = (img, size) => {
+export const asPic = (img, size) => {
   const p = pic(img.width, img.height, img.width / 2, img.height / 2, 1, (g) =>
     g.putImageData(img, 0, 0),
   );
@@ -109,7 +121,7 @@ const asPic = (img, size) => {
  * The snow a ball leaves on the glass: a thick lumpy middle, rx by ry, with arms and drops
  * thrown outwards. size: pixels per unit.
  */
-function splatMap(rx, ry, size, cloud, arms) {
+export function splatMap(rx, ry, size, cloud, arms) {
   const reach = arms ? 1.72 : 1.35,
     w = Math.ceil(rx * reach * 2 * size),
     H = Math.ceil(ry * reach * 2 * size),
@@ -285,7 +297,7 @@ function crumble(map, rx, ry, size, cloud) {
 }
 
 /** A snowball part way through its roll: the light stays, the lumps turn. */
-function ballPic(r, size, turn, cloud) {
+export function ballPic(r, size, turn, cloud, dye) {
   const w = Math.ceil(r * 2.3 * size),
     h = new Float32Array(w * w),
     cover = new Float32Array(w * w),
@@ -307,7 +319,7 @@ function ballPic(r, size, turn, cloud) {
         R *
         (0.95 * Math.sqrt(1 - d * d) + 0.16 * c + 0.03 * cloud(u * 4, v * 4));
     }
-  return asPic(light(h, cover, w, w), size);
+  return asPic(light(h, cover, w, w, dye), size);
 }
 
 export async function scene(c) {
@@ -466,7 +478,16 @@ export async function scene(c) {
     ];
   };
 
+  // For snowballReveal.js: once go is set, what is left on the glass loses its hold.
+  const rv = (num.rv = { go: false, crumbs, fleck });
+  let since = 0;
+  const loose = (i) => {
+    const q = Math.max(0, since - 60 * i) / 1000;
+    return H * (0.22 * q + 2.5 * q * q);
+  };
+
   await play(c, (t, dt, sec) => {
+    if (rv.go) since += dt;
     back.begin(t, dt);
     front.begin(t, dt);
     const g = back.g,
@@ -478,7 +499,7 @@ export async function scene(c) {
     g.translate(jx, jy);
     f.translate(jx, jy);
 
-    for (const b of hits) {
+    for (const [i, b] of hits.entries()) {
       if (!b.done && t >= b.at) {
         b.done = true;
         knock = t;
@@ -511,8 +532,10 @@ export async function scene(c) {
           ? 0
           : smooth(span(t, b.at + D * 0.1, D * 1.5)) * b.r * 0.22;
       if (b.main) continue;
-      putAt(g, b.shade, b.x, b.y + sag, { sx: land, o: q });
-      putAt(g, b.p, b.x, b.y + sag, {
+      const y = b.y + sag + loose(i);
+      if (y > H * 1.4) continue;
+      putAt(g, b.shade, b.x, y, { sx: land, o: q });
+      putAt(g, b.p, b.x, y, {
         sx: land * (1 - (sag / b.r) * 0.1),
         sy: land * (1 + (sag / b.r) * 0.3),
       });
@@ -521,6 +544,7 @@ export async function scene(c) {
     // Clumps creep down the glass, catching and slipping, and leave it wet behind them.
     for (const s of slides) {
       if (t > s.wait) {
+        if (rv.go) s.y += (H * (0.3 + since / 260) * since * sec) / 260;
         s.y += s.v * (0.35 + Math.max(0, Math.sin(t / 95 + s.ph)) * 1.6) * sec;
         s.x += Math.sin(s.y / (H * 0.021) + s.ph) * H * 0.008 * sec;
         const w = H * 0.02 * s.s,

@@ -21,7 +21,7 @@ const GLYPHS = "0123456789*0123456789*+";
 const FONT = (s, w = 800) => `${w} ${s}px Manrope, sans-serif`;
 
 /** One falling sign about x, y: a digit, a snowflake (*) or a star (+). */
-function glyph(g, ch, x, y, s, ink) {
+export function glyph(g, ch, x, y, s, ink) {
   g.fillStyle = g.strokeStyle = ink;
   if (ch === "*") {
     g.lineCap = "round";
@@ -249,6 +249,8 @@ export async function scene(c) {
     return e;
   });
   c.final(nums);
+  // Once the reveal has the number the rain goes on a while round it.
+  const rv = (nums[0].rv = { gone: false });
   const front = live(),
     // What splashes off a digit as it fills stays behind it.
     sparks = flying(back.g, H);
@@ -258,7 +260,7 @@ export async function scene(c) {
     front.begin(t, dt);
     const g = back.g,
       f = front.g;
-    const out = 1 - smooth(span(t, D, D + 300));
+    const out = 1 - smooth(span(t, D, D + (rv.gone ? 820 : 300)));
     veil.style.opacity = smooth(span(t, 0, D * 0.15)) * out;
     const pace = lerp(1, 0.28, smooth(span(t, D * 0.78, D))),
       wet = smooth(span(t, 0, D * 0.14)) * out;
@@ -336,6 +338,7 @@ export async function scene(c) {
             });
           }
         }
+      if (rv.gone) continue;
       const e = nums[i].style;
       e.visibility = full > 0 ? "visible" : "hidden";
       // The ink of a digit lies between .15 and .87 of its box.

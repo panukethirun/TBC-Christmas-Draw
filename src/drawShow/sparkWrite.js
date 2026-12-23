@@ -73,7 +73,7 @@ function planOf(d) {
 }
 
 /** The strokes of a number, laid over the figures of the card that shows it. */
-function strokesOf(card, text, F, box) {
+export function strokesOf(card, text, F, box) {
   const m = sheet(1, 1, 1).g;
   m.font = `800 ${F}px Manrope, "Noto Sans Thai", sans-serif`;
   const range = document.createRange(),
@@ -114,7 +114,7 @@ function strokesOf(card, text, F, box) {
     return { pts, at, len };
   });
 }
-function along(s, f) {
+export function along(s, f) {
   const d = clamp(f, 0, 1) * s.len;
   let j = 1;
   while (j < s.at.length - 1 && s.at[j] < d) j++;

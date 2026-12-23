@@ -13,6 +13,7 @@ import {
   TAU,
 } from "../paintKit.js";
 import {
+  bounce,
   box,
   BRASS,
   disc,
@@ -33,8 +34,9 @@ import {
 } from "./kit.js";
 
 const P = (d) => new Path2D(d);
-// The chest: its front, and how far the side runs back on the stage and in truth.
-const BW = 452,
+// The chest: its front, and how far the side runs back on the stage and in truth. The sign
+// it throws up is SW x SH.
+export const BW = 452,
   BH = 246,
   DX = 104,
   DY = 62,
@@ -217,7 +219,7 @@ function wall(g, w, h, tone, medal) {
   }
 }
 
-const paintFront = (s, k) =>
+export const paintFront = (s, k) =>
   pic(BW * s, BH * s, 0, 0, k, (g) => {
     g.scale(s, s);
     wall(g, BW, BH, WINE, true);
@@ -234,7 +236,7 @@ const paintFront = (s, k) =>
     ]);
     g.fillRect(0, BH - 30, BW, 30);
   });
-const paintSide = (s, k) =>
+export const paintSide = (s, k) =>
   pic(DEEP * s, BH * s, 0, 0, k, (g) => {
     g.scale(s, s);
     wall(g, DEEP, BH, DARK, false);
@@ -257,7 +259,7 @@ const paintSide = (s, k) =>
         4,
       );
   });
-const paintLid = (s, k, inside) =>
+export const paintLid = (s, k, inside) =>
   pic(BW * s, DEEP * s, 0, 0, k, (g) => {
     g.scale(s, s);
     if (inside) {
@@ -287,7 +289,7 @@ const paintLid = (s, k, inside) =>
   });
 
 /** The sign: enamel on wood in a brass frame, a sprig tied on top. Origin: its middle. */
-const paintSign = (s, k) =>
+export const paintSign = (s, k) =>
   pic(
     (SW + 40) * s,
     (SH + 110) * s,
@@ -367,6 +369,44 @@ const paintSign = (s, k) =>
     },
   );
 
+/** The brass spring, from its foot at x0, y0 up to x1, y1; s: the scale of the chest. */
+export function drawSpring(g, s, x0, y0, x1, y1, coils = 9) {
+  const R = 40 * s,
+    steps = 14;
+  // The far half of every coil first, then the near half over the sign's socket.
+  for (const near of [0, 1]) {
+    const path = new Path2D();
+    for (let i = 0; i < coils; i++)
+      for (let j = 0; j <= steps; j++) {
+        const q = (i + (near * 0.5 + (j / steps) * 0.5)) / coils,
+          a = (near ? 0 : Math.PI) + (j / steps) * Math.PI,
+          mx = x0 + (x1 - x0) * q ** 1.7,
+          px = mx + Math.cos(a) * R,
+          py = y0 + (y1 - y0) * q + Math.sin(a) * R * 0.3;
+        if (j) path.lineTo(px, py);
+        else path.moveTo(px, py);
+      }
+    g.lineCap = "round";
+    for (const [col, w, dy] of near
+      ? [
+          ["#3d2a0d", 12, 1],
+          [lin(g, x0 - R, 0, x0 + R, 0, BRASS), 8.6, 0],
+          ["rgba(255,248,224,.85)", 1.8, -2.2],
+        ]
+      : [
+          ["#23170a", 10, 1],
+          ["#74572a", 6.6, 0],
+        ]) {
+      g.strokeStyle = col;
+      g.lineWidth = w * s;
+      g.save();
+      g.translate(0, dy * s);
+      g.stroke(path);
+      g.restore();
+    }
+  }
+}
+
 /** A note cut from brass. */
 const paintNote = (s, k, kind) =>
   pic(60 * s, 70 * s, 30 * s, 40 * s, k, (g) => {
@@ -422,6 +462,15 @@ export async function scene(c) {
     SIZE,
     `color:${INK};text-shadow:none;padding:0;visibility:hidden`,
   );
+  // For the way out: carry() sets left, the moment the sign takes off for good.
+  num.rv = {
+    sign,
+    s,
+    foot: Y + 130 * s,
+    rim: Y - 2 * s,
+    y: REST + 3 * s,
+    left: 0,
+  };
   c.final(num);
   const over = live(),
     bits = flying(back.g, H);
@@ -501,7 +550,12 @@ export async function scene(c) {
         deg += Math.sin(Math.PI * q) * (9 + 8 * i);
       }
     });
-    const kick = t > POP ? Math.exp(-since / 95) * Math.cos(since / 38) : 0,
+    const off = num.rv.left ? performance.now() - num.rv.left + 1 : 0,
+      kick = off
+        ? Math.exp(-off / 110) * Math.sin(off / 30) * 0.9
+        : t > POP
+          ? Math.exp(-since / 95) * Math.cos(since / 38)
+          : 0,
       squash = 1 - 0.075 * kick,
       tilt = wind * Math.sin(t / 19) * 0.0065 + (t > POP ? 0.012 * kick : 0);
     // The lid: thrown open, it swings back and forth on its hinge until it rests.
@@ -509,6 +563,8 @@ export async function scene(c) {
       deg =
         112 * easeOut(clamp(since / (D * 0.05), 0, 1)) +
         15 * Math.exp(-since / 150) * Math.sin(since / 42);
+    // Nothing holds the lid up any more: it claps shut.
+    if (off) deg *= 1 - bounce(span(off, 190, 560));
 
     const stand = (q) => {
       q.save();
@@ -601,46 +657,15 @@ export async function scene(c) {
             Math.sin((since / HALF) * 2.05) *
             calm,
       sx = CX + Math.sin(sa) * 150 * s;
-    if (t > POP - 20) {
-      const x0 = CX,
-        y0 = Y + 130 * s,
-        x1 = sx - Math.sin(sa) * (SH / 2) * s,
-        y1 = sy + Math.cos(sa) * (SH / 2 + 8) * s,
-        coils = 9,
-        R = 40 * s,
-        steps = 14;
-      // The far half of every coil first, then the near half over the sign's socket.
-      for (const near of [0, 1]) {
-        const path = new Path2D();
-        for (let i = 0; i < coils; i++)
-          for (let j = 0; j <= steps; j++) {
-            const q = (i + (near * 0.5 + (j / steps) * 0.5)) / coils,
-              a = (near ? 0 : Math.PI) + (j / steps) * Math.PI,
-              mx = x0 + (x1 - x0) * q ** 1.7,
-              px = mx + Math.cos(a) * R,
-              py = y0 + (y1 - y0) * q + Math.sin(a) * R * 0.3;
-            if (j) path.lineTo(px, py);
-            else path.moveTo(px, py);
-          }
-        g.lineCap = "round";
-        for (const [col, w, dy] of near
-          ? [
-              ["#3d2a0d", 12, 1],
-              [lin(g, x0 - R, 0, x0 + R, 0, BRASS), 8.6, 0],
-              ["rgba(255,248,224,.85)", 1.8, -2.2],
-            ]
-          : [
-              ["#23170a", 10, 1],
-              ["#74572a", 6.6, 0],
-            ]) {
-          g.strokeStyle = col;
-          g.lineWidth = w * s;
-          g.save();
-          g.translate(0, dy * s);
-          g.stroke(path);
-          g.restore();
-        }
-      }
+    if (t > POP - 20 && !off) {
+      drawSpring(
+        g,
+        s,
+        CX,
+        Y + 130 * s,
+        sx - Math.sin(sa) * (SH / 2) * s,
+        sy + Math.cos(sa) * (SH / 2 + 8) * s,
+      );
       putAt(g, sign, sx, sy, { a: sa });
       num.style.visibility = "visible";
       num.style.transform =

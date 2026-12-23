@@ -19,7 +19,7 @@ import {
   span,
   WOOD,
 } from "./kit.js";
-import { fonts, paper, twig, waxSeal } from "./letter.js";
+import { fonts, paper, twig, waxSeal } from "./paperArt.js";
 
 const SCRIPT = '"Dancing Script", cursive';
 const TITLE = "Glad Tidings";
@@ -182,16 +182,28 @@ const paintHandle = (R, k) =>
     g.fill();
   });
 
-export async function scene(c) {
-  const { W, H, D } = c;
-  await fonts(c, [[`600 20px ${SCRIPT}`, TITLE]]);
-  const { root, k, live } = layer(c);
-  const top = Math.max(H * 0.155, 104),
-    room = H * 0.945 - top,
-    w = Math.min(room * 1.06, W * 0.6),
-    S = Math.min(room, w / 0.95),
-    CX = W / 2,
-    CY = top + room / 2;
+/** The end of what is wound round a rod: rings from the outside in, about 0, 0. */
+export const paintWound = (tones, line) =>
+  pic(28, 84, 6, 42, 2, (g) => {
+    disc(g, 0, 0, 12, 40);
+    g.fillStyle = lin(g, 0, -40, 0, 40, [
+      [0, tones[0]],
+      [0.35, tones[1]],
+      [1, tones[2]],
+    ]);
+    g.fill();
+    g.strokeStyle = line;
+    for (let i = 1; i < 5; i++) {
+      disc(g, 0.4 * i, 0, 12 - i * 1.5, 40 - i * 4.6);
+      g.stroke();
+    }
+  });
+
+/**
+ * The scroll w wide on a stage part S high: its sheet, and roll(), which draws a rod with
+ * what is wound round it. skin: { hide, wound }, the parchment unless told otherwise.
+ */
+export function scrollParts(w, S, k) {
   // The rolls are fat while the sheet is on them, and thin once it is out.
   const R0 = S * 0.062,
     R1 = S * 0.034,
@@ -226,20 +238,7 @@ export async function scene(c) {
     ]);
     g.fillRect(-w / 2, -50, w, 100);
   });
-  const wound = pic(28, 84, 6, 42, 2, (g) => {
-    disc(g, 0, 0, 12, 40);
-    g.fillStyle = lin(g, 0, -40, 0, 40, [
-      [0, "#9c7c48"],
-      [0.35, "#d8bf8b"],
-      [1, "#5a4120"],
-    ]);
-    g.fill();
-    g.strokeStyle = "#4d351799";
-    for (let i = 1; i < 5; i++) {
-      disc(g, 0.4 * i, 0, 12 - i * 1.5, 40 - i * 4.6);
-      g.stroke();
-    }
-  });
+  const wound = paintWound(["#9c7c48", "#d8bf8b", "#5a4120"], "#4d351799");
   const soft = (bw, bh, blur, a) =>
     pic(
       bw + blur * 4,
@@ -263,6 +262,53 @@ export async function scene(c) {
     ]);
     g.fillRect(-w / 2 + 3, 0, w - 6, 100);
   });
+  const roll = (g, x, y, r, turn, skin = { hide, wound }) => {
+    // The rod, and the edges of the parchment wound round it, seen a little from the end.
+    for (const s of [-1, 1]) {
+      putAt(g, handle, x + (s * w) / 2, y, { sx: s, sy: 1 });
+      putAt(g, skin.wound, x + s * (w / 2 - r * 0.02), y, {
+        sx: (s * r) / 40,
+        sy: r / 40,
+      });
+    }
+    // Rows of the parchment laid round the cylinder; they go by as it turns.
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n - 0.5) * Math.PI,
+        a1 = ((i + 1) / n - 0.5) * Math.PI,
+        y0 = Math.round((y + r * Math.sin(a0)) * k) / k,
+        y1 = Math.round((y + r * Math.sin(a1)) * k) / k,
+        len = r * (a1 - a0),
+        u = (((turn + r * a0) % (wrap - len)) + wrap - len) % (wrap - len);
+      g.drawImage(
+        skin.hide.cv,
+        0,
+        u * k,
+        skin.hide.cv.width,
+        len * k,
+        x - skin.hide.ox,
+        y0,
+        skin.hide.w,
+        y1 - y0,
+      );
+    }
+    putAt(g, round, x, y, { sx: 0.994, sy: (r * 2) / 100 });
+  };
+  return { sheet, curl, cast, wrap, R0, R1, OPEN, roll };
+}
+
+export async function scene(c) {
+  const { W, H, D } = c;
+  await fonts(c, [[`600 20px ${SCRIPT}`, TITLE]]);
+  const { root, k, live } = layer(c);
+  const top = Math.max(H * 0.155, 104),
+    room = H * 0.945 - top,
+    w = Math.min(room * 1.06, W * 0.6),
+    S = Math.min(room, w / 0.95),
+    CX = W / 2,
+    CY = top + room / 2;
+  const parts = scrollParts(w, S, k),
+    { sheet, curl, cast, R0, R1, OPEN, roll } = parts;
   const sealR = S * 0.066,
     halves = [-1, 1].map((s) =>
       pic(sealR * 3.4, sealR * 3.4, sealR * 1.7, sealR * 1.7, k, (g) =>
@@ -284,41 +330,10 @@ export async function scene(c) {
     Math.min(c.fit(w * 0.9), S * 0.32),
     "color:#2a1f16;text-shadow:none;visibility:hidden",
   );
+  // For the way out: carry() sets gone, and the number here is left hidden.
+  num.rv = { gone: false, parts, w, S, dy: CY - numY };
   c.final(num);
   const front = live();
-
-  const roll = (g, y, r, turn) => {
-    // The rod, and the edges of the parchment wound round it, seen a little from the end.
-    for (const s of [-1, 1]) {
-      putAt(g, handle, CX + (s * w) / 2, y, { sx: s, sy: 1 });
-      putAt(g, wound, CX + s * (w / 2 - r * 0.02), y, {
-        sx: (s * r) / 40,
-        sy: r / 40,
-      });
-    }
-    // Rows of the parchment laid round the cylinder; they go by as it turns.
-    const n = 14;
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n - 0.5) * Math.PI,
-        a1 = ((i + 1) / n - 0.5) * Math.PI,
-        y0 = Math.round((y + r * Math.sin(a0)) * k) / k,
-        y1 = Math.round((y + r * Math.sin(a1)) * k) / k,
-        len = r * (a1 - a0),
-        u = (((turn + r * a0) % (wrap - len)) + wrap - len) % (wrap - len);
-      g.drawImage(
-        hide.cv,
-        0,
-        u * k,
-        hide.cv.width,
-        len * k,
-        CX - hide.ox,
-        y0,
-        hide.w,
-        y1 - y0,
-      );
-    }
-    putAt(g, round, CX, y, { sx: 0.994, sy: (r * 2) / 100 });
-  };
 
   /** A length of ribbon from x, y, curling as it goes; slack is how much it has let go. */
   const ribbon = (g, x, y, len, ang, slack, ph, wide) => {
@@ -409,7 +424,7 @@ export async function scene(c) {
         sheet.w,
         shown * 2,
       );
-      num.style.visibility = "visible";
+      if (!num.rv.gone) num.style.visibility = "visible";
       const half = num.offsetHeight / 2,
         cut = Math.max(0, half + numY - (y + shown)),
         cutTop = Math.max(0, half - numY + (y - shown));
@@ -420,8 +435,8 @@ export async function scene(c) {
       putAt(f, curl, CX, y - shown, { sx: 1, sy: (deep * 1.25) / 100 });
       putAt(f, curl, CX, y + shown, { sx: 1, sy: -deep / 100, o: 0.8 });
     }
-    roll(f, y - h, r, -left * OPEN);
-    roll(f, y + h, r, left * OPEN);
+    roll(f, CX, y - h, r, -left * OPEN);
+    roll(f, CX, y + h, r, left * OPEN);
 
     // The ribbon round it lets go at the seal, and both ends fall away.
     const free = Math.max(0, t - BREAK) / 1000,

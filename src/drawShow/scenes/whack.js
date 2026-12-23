@@ -34,7 +34,7 @@ import {
 const OAK = ["#3b2413", "#7a5232", "#a87c50", "#d3ab7a"];
 
 /** A little fir with snow on its boughs. */
-function firTree(g, x, y, h) {
+export function firTree(g, x, y, h) {
   g.fillStyle = "#3a281c";
   g.fillRect(x - h * 0.035, y - h * 0.12, h * 0.07, h * 0.13);
   for (let i = 0; i < 4; i++) {
@@ -195,7 +195,7 @@ function paintField(g, H, CX, X, y0, y1, k) {
 }
 
 /** A burrow: snow heaped round it, earth inside. With lip, only the part in front of it. */
-const paintHole = (r, k, lip) =>
+export const paintHole = (r, k, lip) =>
   pic(r * 3.2, r * 1.6, r * 1.6, r * 0.75, k, (g) => {
     const ry = r * 0.29;
     if (lip) {
@@ -262,7 +262,7 @@ const paintHole = (r, k, lip) =>
   });
 
 /** The mole without its hat and eyes, standing at 0; s is about its height. */
-const paintMole = (s, k) =>
+export const paintMole = (s, k) =>
   pic(s * 1.3, s * 1.45, s * 0.65, s * 1.05, k, (g) => {
     const body = () => {
       g.beginPath();
@@ -415,7 +415,7 @@ const paintMole = (s, k) =>
   });
 
 /** Both eyes: open and shining, or shut in a smile. */
-const paintEyes = (s, k, shut) =>
+export const paintEyes = (s, k, shut) =>
   pic(s * 0.6, s * 0.3, s * 0.3, s * 0.15, k, (g) => {
     for (const m of [-1, 1]) {
       const x = m * s * 0.155;
@@ -449,7 +449,7 @@ const paintEyes = (s, k, shut) =>
   });
 
 /** A pink digging paw laid over the snow. */
-const paintPaw = (s, k) =>
+export const paintPaw = (s, k) =>
   pic(s * 0.4, s * 0.3, s * 0.2, s * 0.1, k, (g) => {
     g.fillStyle = "rgba(96,132,154,.45)";
     disc(g, s * 0.012, s * 0.06, s * 0.13, s * 0.07);
@@ -480,7 +480,7 @@ const paintPaw = (s, k) =>
   });
 
 /** The elf hat, its fur band centred on 0. */
-const paintHat = (s, k) =>
+export const paintHat = (s, k) =>
   pic(s * 1.2, s * 1.0, s * 0.5, s * 0.78, k, (g) => {
     const felt = () => {
       g.beginPath();
@@ -574,7 +574,7 @@ const paintHat = (s, k) =>
   });
 
 /** The mallet, held at 0 with its handle straight up; d is the thickness of its head. */
-const paintMallet = (L, d, k) =>
+export const paintMallet = (L, d, k) =>
   pic(d * 2, L + d * 1.4, d, L + d * 0.8, k, (g) => {
     const hw = d * 0.1;
     g.beginPath();
@@ -716,6 +716,18 @@ export async function scene(c) {
     return e;
   });
   c.final(digs);
+  // For the reveal: the moles come up once more, one under each digit, and toss it.
+  let clock = 0;
+  const dents = [];
+  digs[0].rv = {
+    s,
+    toss(gap, lead) {
+      row.forEach((h, i) => {
+        h.ev.push({ t: clock + i * gap, kind: "cheer" });
+        dents.push({ t: clock + i * gap + lead, x: h.x });
+      });
+    },
+  };
   const front = live(),
     bits = flying(front.g, H);
 
@@ -865,8 +877,25 @@ export async function scene(c) {
   };
   let struck = 0;
   await play(c, (t, dt, sec) => {
+    clock = t;
     back.begin(t, dt);
     front.begin(t, dt);
+    // Where the snow under a digit went with it, a hollow is left.
+    for (const q of dents)
+      if (t >= q.t && !q.done) {
+        q.done = true;
+        const y = DY + size * 0.05;
+        disc(field.g, q.x, y, size * 0.4, size * 0.33);
+        field.g.fillStyle = lin(field.g, 0, y - size * 0.4, 0, y + size * 0.4, [
+          [0, "#93b0c0"],
+          [0.5, "#bcd0db"],
+          [1, "#e4eef2"],
+        ]);
+        field.g.fill();
+        disc(field.g, q.x, y + size * 0.05, size * 0.36, size * 0.27);
+        field.g.fillStyle = "rgba(226,237,243,.75)";
+        field.g.fill();
+      }
     const g = back.g,
       f = front.g,
       p = t / D;

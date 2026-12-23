@@ -82,15 +82,6 @@
     0 0 0.2em #ffd76e,
     0 0 0.5em #ffd76e;
 }
-.group-card .cx.cshine {
-  left: 0;
-  top: -10%;
-  bottom: -10%;
-  width: 22%;
-  background: linear-gradient(90deg, transparent, #fffc 50%, transparent);
-  mix-blend-mode: overlay;
-  z-index: 3;
-}
 .group-card .cx.scanline {
   left: -4%;
   right: -4%;
@@ -182,6 +173,12 @@
   box-shadow:
     0 12px 28px #061f1a4d,
     inset 0 0 0 0.02em #d8bc83;
+}
+
+/* bauble: the glass is painted in baubleBurst.js */
+.group-fx .bb-num {
+  position: absolute;
+  translate: -50% -50%;
 }
 
 /* gifts: the presents are painted in giftPile.js */
@@ -287,164 +284,11 @@
   color: #163e33;
   text-shadow: none;
 }
-/* Window cleaning: a grimy pane in a wooden frame */
-.group-fx .wn {
-  position: relative;
-}
-.group-fx .wn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 0.35em;
-  background: linear-gradient(
-    135deg,
-    #8a5a30,
-    #5e3a1c 40%,
-    #7a4e28 70%,
-    #4a2c14
-  );
-  box-shadow:
-    0 0.5em 1.2em #0009,
-    inset 0 0.08em 0.1em #c08a5466,
-    inset 0 -0.1em 0.2em #0006;
-}
-.group-fx .wn.full {
-  position: absolute;
-  inset: 0;
-}
-.group-fx .wn.full::before {
-  display: none;
-}
-.group-fx .wn.full .wn-pane {
-  inset: 0;
-  border-radius: 0;
-  box-shadow:
-    inset 0 0 0 0.35em #5e3a1c,
-    inset 0 0 0 0.45em #3a2210,
-    inset 0 0 2em #0008;
-}
-.group-fx .wn.full .wn-holly {
-  left: 0.2em;
-  top: 0.1em;
-  width: 4em;
-  height: 2.6em;
-}
-.group-fx .wn-pane {
-  position: absolute;
-  overflow: hidden;
-  border-radius: 0.12em;
-  background:
-    radial-gradient(circle at 18% 28%, #ffd98a55 0 0.35em, transparent 0.9em),
-    radial-gradient(circle at 74% 22%, #ffe9b844 0 0.3em, transparent 0.8em),
-    radial-gradient(circle at 58% 70%, #9fd6ff33 0 0.4em, transparent 1em),
-    linear-gradient(#0f2b3d, #173d4f 60%, #1d4a50);
-  box-shadow:
-    inset 0 0 0 0.12em #3a2210,
-    inset 0 0.2em 0.6em #0008;
-}
-.group-fx .wn-num {
-  position: absolute;
-  translate: -50% -50%;
-}
-.group-fx .wn-fog {
-  z-index: 1;
-}
-.group-fx .wn-cloth {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  will-change: transform;
-}
-/* The shadow sits on the drawing, not on the moving box, so it is not redrawn each frame. */
-.group-fx .wn-cloth svg {
-  overflow: visible;
-  filter: drop-shadow(0 0.2em 0.3em #0008);
-}
-/* Foam pushed along by the cloth, on whichever long edge leads */
-.group-fx .wn-suds {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 31%;
-  opacity: 0;
-}
-.group-fx .wn-suds.a {
-  top: -14%;
-}
-.group-fx .wn-suds.b {
-  bottom: -14%;
-}
-.group-fx .wn-suds svg {
-  filter: none;
-}
-.group-fx :is(.wn-cloth, .wn-holly) svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.group-fx .wn-glint {
-  position: absolute;
-  z-index: 2;
-  width: 1.1em;
-  height: 1.1em;
-  background: #fff;
-  clip-path: polygon(
-    50% 0,
-    58% 42%,
-    100% 50%,
-    58% 58%,
-    50% 100%,
-    42% 58%,
-    0 50%,
-    42% 42%
-  );
-  filter: drop-shadow(0 0 0.2em #dff4ff);
-}
-.group-fx .wn-shine {
-  position: absolute;
-  z-index: 2;
-  top: -20%;
-  bottom: -20%;
-  left: 0;
-  width: 30%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #ffffff55 45%,
-    #ffffffaa 50%,
-    #ffffff55 55%,
-    transparent
-  );
-}
-.group-fx .wn-sill {
-  position: absolute;
-  left: -0.3em;
-  right: -0.3em;
-  bottom: -0.25em;
-  height: 0.7em;
-  border-radius: 0.4em 0.4em 0.2em 0.2em;
-  background: radial-gradient(ellipse at 40% 20%, #fff, #dfe8e4 70%, #c3d1cb);
-  box-shadow: 0 0.15em 0.3em #0006;
-}
-.group-fx .wn-holly {
-  position: absolute;
-  left: -0.6em;
-  top: -0.7em;
-  width: 3em;
-  height: 2em;
-  rotate: -18deg;
-  filter: drop-shadow(0 0.1em 0.15em #0007);
-}
-/* balloon shooting: everything but the numbers is drawn in balloonRange.js */
+/* The painted sky of the darts scene */
 .group-fx .br-stage {
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-.group-fx .br-hold {
-  position: absolute;
-  transform: translate(-50%, -50%);
 }
 /* darts at balloons in the sky: everything but the slips with the numbers is drawn in dartSky.js */
 .group-fx .dk-cam,
@@ -557,54 +401,6 @@
     600 0.105em "Dancing Script",
     cursive;
   color: #8f4242;
-}
-
-/* ---------- G13. pork on the grill (porkGrill.js) ---------- */
-.group-fx .pg-stage {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  transform-origin: 50% 52%;
-  animation: pg-in 0.24s ease-out;
-}
-@keyframes pg-in {
-  from {
-    opacity: 0;
-  }
-}
-.group-fx .pg-pit,
-.group-fx .pg-meat,
-.group-fx .pg-cut {
-  position: absolute;
-}
-/* Kept to itself, so the smoke and the tongs pass over a slice in the air. */
-.group-fx .pg-meat {
-  inset: 0;
-  isolation: isolate;
-}
-.group-fx .pg-slab {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-.group-fx .pg-face {
-  backface-visibility: hidden;
-}
-/* The cooked side, with the number printed straight onto the meat. */
-.group-fx .pg-done {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-.group-fx .card.bare.pg-num {
-  position: relative;
-  color: #fff3df;
-  text-shadow:
-    0 0.035em 0.05em #1c0a03f2,
-    0 0 0.16em #1c0a03cc,
-    0 0 0.34em #2a100699;
 }
 
 /* Rings of sparks: each portal's dark middle and its number (sparks on the canvas). */

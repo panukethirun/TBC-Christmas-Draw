@@ -1,6 +1,7 @@
-// The glass bauble of the single draw (engine.js): it hangs over the stage, cracks in
+// The glass bauble ("bauble", single and group): it hangs over the stage, cracks in
 // three knocks with light building up inside, and shatters, leaving its cap on the cord and
-// the number in its place.
+// the number in its place. In a group (scenes/baubleGroup.js) each number has one, in a
+// colour of its own.
 // The cracks run along the very edges it then breaks at, and each splinter is cut out of the
 // painted bauble, silvered on the inside. Everything is painted once and then only moved.
 import {
@@ -51,13 +52,41 @@ const GLASS = {
   b: ["#0c3326", "#2b6b51", "#64a486"],
   ink: "#f7f0de",
 };
+// The glasses of a group: the same painting, each in one colour with ivory flakes on its band.
+export const GLASSES = [
+  {
+    g: ["#f3c9cc", "#c25c68", "#93303f", "#5f1b28", "#2c0c13"],
+    b: ["#3d0f1a", "#7d2636", "#b9606c"],
+    ink: "#fbf1e0",
+  },
+  {
+    g: ["#cfe4f0", "#6c9fc0", "#3d6f94", "#234a68", "#0e2333"],
+    b: ["#12283c", "#2a5272", "#5f93b5"],
+    ink: "#fbf1e0",
+  },
+  {
+    g: ["#e3d3ee", "#9f7dbb", "#6d4c8b", "#46305e", "#1f1430"],
+    b: ["#2a1a3d", "#533a70", "#8b6ba8"],
+    ink: "#fbf1e0",
+  },
+  {
+    g: ["#cdeadd", "#6db597", "#3b8569", "#1f5a45", "#0b2a20"],
+    b: ["#0c3326", "#22614a", "#5aa384"],
+    ink: "#fbf1e0",
+  },
+  {
+    g: ["#f8dde4", "#dc9fb0", "#b87388", "#7f4a5c", "#38202a"],
+    b: ["#542c3b", "#935468", "#cd8ea0"],
+    ink: "#fff6ea",
+  },
+];
 const TILT = 0.2;
 
 /** A painted glass bauble of radius R, its middle at the origin. */
-function paintBall(R, k) {
+export function paintBall(R, k, glass = GLASS) {
   const a = canvas(R * 2.04, R * 2.04, R * 1.02, R * 1.02, k),
     { g } = a,
-    { g: G, b: B, ink } = GLASS;
+    { g: G, b: B, ink } = glass;
   // A point on the globe, seen from a little below its middle.
   const P = (lon, lat) => [
     R * Math.cos(lat) * Math.sin(lon),
@@ -224,7 +253,7 @@ function paintBall(R, k) {
 }
 
 /** The gold cap, its wire loop, and the ring the cord goes through; origin: the ball's. */
-function paintCap(R, k) {
+export function paintCap(R, k) {
   const a = canvas(R * 0.8, R * 0.72, R * 0.4, R * 1.56, k),
     { g } = a,
     y = -0.965 * R,
@@ -340,7 +369,7 @@ function shatter(R, hx, hy) {
 }
 
 /** One piece of the bauble: its painted side, and the silver of the inside. */
-function splinter(ball, pts, R, k) {
+function splinter(ball, pts, R, k, glass) {
   let cx = 0,
     cy = 0;
   for (const [x, y] of pts) {
@@ -374,11 +403,11 @@ function splinter(ball, pts, R, k) {
     front: side((g) => put(g, ball, -cx, -cy)),
     back: side((g) => {
       g.fillStyle = grad(g, -dx, -dy, dx, dy, [
-        [0, "#6f8a80"],
-        [0.35, "#dfe9e4"],
+        [0, glass?.g[2] ?? "#6f8a80"],
+        [0.35, glass?.g[0] ?? "#dfe9e4"],
         [0.5, "#ffffff"],
-        [0.62, "#b4c7be"],
-        [1, "#4d6a5f"],
+        [0.62, glass?.g[1] ?? "#b4c7be"],
+        [1, glass?.g[3] ?? "#4d6a5f"],
       ]);
       g.fillRect(-r, -r, 2 * r, 2 * r);
     }),
@@ -388,23 +417,29 @@ function splinter(ball, pts, R, k) {
 /**
  * Hang the bauble up in `root`. card(holder) puts the number in and returns it. The caller
  * runs step(t, dt) every frame, on past D as well while the scene gives way.
+ *
+ * For one of several, one says { x, y, R, glass, at }: its place, radius, colours and when it
+ * breaks. They share the layers { k, under, over }, which the caller clears every frame.
  */
-export function baubleBurst({ root, W, H, D, card }) {
-  const { k, live } = stage(root, W, H),
-    R = Math.min(W * 0.16, H * 0.28),
+export function baubleBurst({ root, W, H, D, card, one, layers }) {
+  const own = layers ? null : stage(root, W, H),
+    k = layers?.k ?? own.k,
+    R = one?.R ?? Math.min(W * 0.16, H * 0.28),
     // The middle of the area the number is centred in.
-    CX = W / 2,
-    CY = H * 0.55,
+    CX = one?.x ?? W / 2,
+    CY = one?.y ?? H * 0.55,
+    // What flies off goes as far as suits the size of the bauble.
+    F = one ? one.R / 0.28 : H,
     // The cord comes down from above the stage.
     TOP = -H * 0.02,
-    BREAK = D * 0.56,
+    BREAK = one?.at ?? D * 0.56,
     KNOCKS = [
-      [D * 0.27, 0.42],
-      [D * 0.39, 0.95],
-      [D * 0.49, 2.2],
+      [BREAK - D * 0.29, 0.42],
+      [BREAK - D * 0.17, 0.95],
+      [BREAK - D * 0.07, 2.2],
     ];
 
-  const ball = paintBall(R, k),
+  const ball = paintBall(R, k, one?.glass),
     cap = paintCap(R, k),
     hx = rnd(-0.22, 0.22) * R,
     hy = rnd(-0.12, 0.16) * R,
@@ -427,31 +462,33 @@ export function baubleBurst({ root, W, H, D, card }) {
 
   const glow = paintGlow(R * 1.9, "255,244,216", k / 4),
     inner = paintGlow(R, "255,246,220", k / 2);
-  const under = live(),
+  const under = layers?.under ?? own.live(),
     holder = document.createElement("div");
   holder.className = "bb-num";
-  root.append(holder);
+  if (one) holder.style.cssText = `left:${CX}px;top:${CY}px`;
+  root.insertBefore(holder, layers?.over.cv ?? null);
   const number = card(holder);
   number.style.opacity = 0;
-  const over = live(),
-    { add, step: fly } = flying(over.g, H);
+  const over = layers?.over ?? own.live(),
+    { add, step: fly } = flying(over.g, F);
 
   // Splinters: x, y from the bauble's middle, z toward the viewer.
   const pieces = cells.map((pts) => {
-    const p = splinter(ball, pts, R, k),
+    const p = splinter(ball, pts, R, k, one?.glass),
       dx = p.cx - hx,
       dy = p.cy - hy,
       d = Math.hypot(dx, dy) || 1,
       a = d < R * 0.12 ? rnd(0, TAU) : Math.atan2(dy, dx) + rnd(-0.2, 0.2),
-      v = H * rnd(0.95, 1.9) * (1.15 - 0.3 * (d / R));
+      v = F * rnd(0.95, 1.9) * (1.15 - 0.3 * (d / R));
     return {
       ...p,
       x: p.cx,
       y: p.cy,
       z: 0,
       vx: Math.cos(a) * v * 1.25,
-      vy: Math.sin(a) * v - H * 0.32,
-      vz: rnd(-0.9, 1.5),
+      vy: Math.sin(a) * v - F * 0.32,
+      // Of several, few come close: they would hide the numbers beside them.
+      vz: one ? rnd(-1.1, 0.42) : rnd(-0.9, 1.5),
       axis: rnd(0, TAU),
       flip: 0,
       vf: rnd(5, 13) * (Math.random() < 0.5 ? -1 : 1),
@@ -474,17 +511,20 @@ export function baubleBurst({ root, W, H, D, card }) {
       a: rnd(0, TAU),
       va: rnd(-14, 14),
       sp: rnd(8, 20),
-      c: Math.random() < 0.7 ? "#f6f2e6" : "#a9cdb9",
+      c: Math.random() < 0.7 ? "#f6f2e6" : (one?.glass.g[1] ?? "#a9cdb9"),
       q: [rnd(0.3, 0.7), rnd(-0.6, 0.6)],
     });
 
-  let knock = 0,
+  let now = 0,
+    // Once the number leaves: { t, ms, x, y }, when, for how long, and where it goes.
+    left = null,
+    knock = 0,
     broken = false,
     // The swing: angle and speed, and the cord's stretch, each on a spring.
     ang = 0.11,
     va = 0,
-    drop = -H * 0.34,
-    vd = H * 1.4;
+    drop = -F * 0.34,
+    vd = F * 1.4;
 
   // Where a point of the bauble is on the screen now.
   const at = (x, y) => {
@@ -503,19 +543,19 @@ export function baubleBurst({ root, W, H, D, card }) {
       p.y += by - CY;
     }
     // Freed of its weight, the cord springs back up.
-    vd = -H * 1.5;
+    vd = -F * 1.5;
     va += rnd(0.5, 1) * (Math.random() < 0.5 ? -1 : 1);
     add({ k: "flash", x: bx, y: by, r: R * 0.95, life: 260 });
     for (let i = 0; i < 90; i++) {
       const a = rnd(0, TAU),
-        v = H * rnd(0.5, 2.6),
+        v = F * rnd(0.5, 2.6),
         r = Math.sqrt(Math.random()) * R * 0.9;
       sliver(
         bx + Math.cos(a) * r,
         by + Math.sin(a) * r,
         Math.cos(a) * v,
-        Math.sin(a) * v - H * 0.2,
-        H * rnd(0.003, 0.011),
+        Math.sin(a) * v - F * 0.2,
+        F * rnd(0.003, 0.011),
         rnd(600, 1300),
       );
     }
@@ -526,9 +566,9 @@ export function baubleBurst({ root, W, H, D, card }) {
         y: CY + rnd(-1.05, 1.05) * R,
         vx: 0,
         vy: 0,
-        fall: H * 0.05,
+        fall: F * 0.05,
         a: rnd(-0.25, 0.25),
-        s: H * rnd(0.014, 0.032),
+        s: F * rnd(0.014, 0.032),
         c: "#fffdf4",
         life: rnd(300, 700),
         age: -rnd(0, 520),
@@ -565,10 +605,11 @@ export function baubleBurst({ root, W, H, D, card }) {
   };
 
   const drawPiece = (g, p) => {
-    const s = 1 / (1 - clamp(p.z, -1.5, 0.62)),
+    const s = (p.small ?? 1) / (1 - clamp(p.z, -1.5, 0.62)),
       turn = Math.cos(p.flip);
     g.save();
-    g.translate(CX + p.x * s, CY + p.y * s);
+    const far = s / (p.small ?? 1);
+    g.translate(CX + p.x * far, CY + p.y * far);
     g.rotate(p.axis);
     g.scale(s, s * (Math.abs(turn) < 0.06 ? 0.06 : turn));
     g.rotate(p.spin - p.axis);
@@ -584,17 +625,51 @@ export function baubleBurst({ root, W, H, D, card }) {
     g.restore();
   };
 
+  /**
+   * The glass after the number has left: it hangs in the air for a moment, then every piece
+   * is drawn in a turn after the number and is gone when it gets there.
+   */
+  const gather = (g, o, t) => {
+    const u = (t - left.t) / left.ms,
+      tx = left.x - CX,
+      ty = left.y - CY;
+    pieces.forEach((p, i) => {
+      p.from ??= [p.x - tx, Math.min(p.y, F * 0.62) - ty, p.z];
+      const q = clamp((u - 0.1 - 0.3 * (i / pieces.length)) / 0.5, 0, 1),
+        e = q * q * (2 - q),
+        a = e * 1.5,
+        r = (1 - e) * (1 + 0.12 * Math.sin(q * Math.PI));
+      if (q >= 1) return;
+      const [x, y, z] = p.from;
+      p.x = tx + (x * Math.cos(a) - y * Math.sin(a)) * r;
+      p.y = ty + (x * Math.sin(a) + y * Math.cos(a)) * r;
+      // Nearer to us or further off, it ends up as deep as the number.
+      p.z = z * (1 - e);
+      p.small = 1 - 0.72 * e;
+      drawPiece(p.vz > 0.35 ? o : g, p);
+    });
+  };
+
   return {
+    /** The number leaves for x, y on the stage; what is left goes within ms. */
+    leave(ms, x, y) {
+      left = { t: now, ms, x, y };
+    },
     step(t, dt) {
       const sec = dt / 1000;
-      under.begin(t, dt);
-      over.begin(t, dt);
+      now = t;
+      if (!layers) {
+        under.begin(t, dt);
+        over.begin(t, dt);
+      }
       const g = under.g,
         o = over.g;
 
       // The bauble drops in on its cord, bobs and swings.
       const bob = broken ? 260 : 420;
-      vd += (-bob * drop - 15 * vd) * sec;
+      // With the number gone the cord is pulled up out of the picture.
+      if (left && t - left.t > left.ms * 0.12) vd -= H * 9 * sec;
+      else vd += (-bob * drop - 15 * vd) * sec;
       drop += vd * sec;
       va += (-30 * ang - (broken ? 1.6 : 2.4) * va) * sec;
       ang += va * sec;
@@ -602,16 +677,16 @@ export function baubleBurst({ root, W, H, D, card }) {
       while (!broken && knock < 3 && t >= KNOCKS[knock][0]) {
         // Each knock cracks it further, jolts it and lets a few chips fall.
         va += (knock % 2 ? 1 : -1) * (0.35 + 0.22 * knock);
-        vd += H * (0.22 + 0.12 * knock);
+        vd += F * (0.22 + 0.12 * knock);
         for (let i = 0; i < 5 + knock * 5; i++) {
           const a = rnd(0, TAU),
             [x, y] = at(hx + rnd(-0.25, 0.25) * R, hy + rnd(-0.25, 0.25) * R);
           sliver(
             x,
             y,
-            Math.cos(a) * H * rnd(0.1, 0.5),
-            Math.sin(a) * H * 0.35 - H * 0.1,
-            H * rnd(0.003, 0.007),
+            Math.cos(a) * F * rnd(0.1, 0.5),
+            Math.sin(a) * F * 0.35 - F * 0.1,
+            F * rnd(0.003, 0.007),
             rnd(400, 800),
           );
         }
@@ -621,7 +696,7 @@ export function baubleBurst({ root, W, H, D, card }) {
           x,
           y,
           a: 0.2,
-          s: H * (0.05 + 0.02 * knock),
+          s: F * (0.05 + 0.02 * knock),
           c: "#fffdf4",
           life: 220,
         });
@@ -639,6 +714,8 @@ export function baubleBurst({ root, W, H, D, card }) {
       g.globalAlpha = broken
         ? 0.8 * Math.exp(-since / 130) + 0.15
         : 0.12 + inside ** 2 * 0.6;
+      if (left)
+        g.globalAlpha *= clamp(1 - (t - left.t) / (left.ms * 0.5), 0, 1);
       if (broken) {
         const s = 1 + 0.35 * easeOut(clamp(since / 300, 0, 1));
         g.translate(CX, CY);
@@ -694,16 +771,18 @@ export function baubleBurst({ root, W, H, D, card }) {
 
       if (broken) {
         for (const p of pieces) {
+          p.flip += p.vf * sec * (left ? 0.5 : 1);
+          p.spin += p.vs * sec;
+          if (left) continue;
           const e = Math.exp(-1.5 * sec);
           p.vx *= e;
-          p.vy = p.vy * e + H * 2.5 * sec;
+          p.vy = p.vy * e + F * 2.5 * sec;
           p.x += p.vx * sec;
           p.y += p.vy * sec;
           p.z += p.vz * sec;
-          p.flip += p.vf * sec;
-          p.spin += p.vs * sec;
-          if (p.y < H * 1.2) drawPiece(p.vz > 0.35 ? o : g, p);
+          if (CY + p.y < H * 1.75) drawPiece(p.vz > 0.35 ? o : g, p);
         }
+        if (left) gather(g, o, t);
         // The number was inside all along: it comes forward out of the glass.
         const q = clamp((since - 20) / Math.min(430, D * 0.3), 0, 1),
           back = 1 + 2.2 * (q - 1) ** 3 + 1.2 * (q - 1) ** 2;
@@ -716,7 +795,7 @@ export function baubleBurst({ root, W, H, D, card }) {
       for (const q of dust) {
         const e = Math.exp(-2.2 * sec);
         q.vx *= e;
-        q.vy = q.vy * e + H * 1.9 * sec;
+        q.vy = q.vy * e + F * 1.9 * sec;
         q.x += q.vx * sec;
         q.y += q.vy * sec;
         const f = q.age / q.life,

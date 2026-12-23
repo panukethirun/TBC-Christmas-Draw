@@ -455,7 +455,7 @@ function jarPath(g, J, h) {
   g.closePath();
 }
 const RIM = 0.115; // how flat its mouth is seen
-const paintJarBack = (J, h, k) =>
+export const paintJarBack = (J, h, k) =>
   pic(J * 2.4, h * 1.3, J * 1.2, h * 0.12, k, (g) => {
     jarPath(g, J, h);
     g.fillStyle = lin(g, -J, 0, J, 0, [
@@ -489,7 +489,7 @@ const paintJarBack = (J, h, k) =>
     g.ellipse(0, -J * 0.018, J * 0.73, J * RIM, 0, Math.PI, TAU);
     g.stroke();
   });
-const paintJarFront = (J, h, k) =>
+export const paintJarFront = (J, h, k) =>
   pic(J * 2.6, h * 1.3, J * 1.3, h * 0.12, k, (g) => {
     g.save();
     jarPath(g, J, h);
@@ -638,6 +638,52 @@ const paintJarFront = (J, h, k) =>
     }
   });
 
+/** The paper opened out, w x h, its two folds still in it; H is the height of the stage. */
+export const paintNote = (w, h, H, k, paint) =>
+  pic(w + 4, h + 4, w / 2 + 2, h / 2 + 2, k, (g) => {
+    box(g, -w / 2, -h / 2, w, h, H * 0.004);
+    g.fillStyle = lin(g, -w / 2, -h / 2, w / 2, h / 2, [
+      [0, "#fffbef"],
+      [0.6, "#f7efdb"],
+      [1, "#ebdfc3"],
+    ]);
+    g.fill();
+    grain(
+      g,
+      -w / 2,
+      -h / 2,
+      w,
+      h,
+      1500,
+      "rgba(150,130,92,.16)",
+      "rgba(255,255,255,.45)",
+    );
+    // The two folds stay in it.
+    for (const [x0, y0, x1, y1, gw, gh] of [
+      [0, -h / 2, H * 0.03, -h / 2, H * 0.03, h],
+      [-w / 2, 0, -w / 2, H * 0.03, w, H * 0.03],
+    ]) {
+      for (const [m, col] of [
+        [1, "rgba(128,108,74,.3)"],
+        [-1, "rgba(255,255,255,.7)"],
+      ]) {
+        g.save();
+        g.scale(gw < gh ? m : 1, gw < gh ? 1 : m);
+        g.fillStyle = lin(g, x0, gw < gh ? 0 : y0, x1, gw < gh ? 0 : y1, [
+          [0, col],
+          [1, col.replace(/[\d.]+\)$/, "0)")],
+        ]);
+        g.fillRect(x0, gw < gh ? y0 : 0, gw, gh);
+        g.restore();
+      }
+    }
+    paint?.(g);
+    box(g, -w / 2, -h / 2, w, h, H * 0.004);
+    g.strokeStyle = "rgba(120,100,66,.55)";
+    g.lineWidth = Math.max(0.8, H * 0.0016);
+    g.stroke();
+  });
+
 /** Where the digits of the number stand, to paint them exactly under the real one. */
 function digitSpots(num) {
   const at = num.getBoundingClientRect(),
@@ -660,6 +706,9 @@ function digitSpots(num) {
     }),
   };
 }
+
+/** For how long after the paper is taken the thumb is drawn by who took it. */
+export const THUMB_MS = 170;
 
 export async function scene(c) {
   const { W, H, D } = c;
@@ -725,52 +774,8 @@ export async function scene(c) {
   );
   c.final(num);
   const spots = digitSpots(num);
-  const sheetOf = (paint) =>
-    pic(w + 4, h + 4, w / 2 + 2, h / 2 + 2, k, (g) => {
-      box(g, -w / 2, -h / 2, w, h, H * 0.004);
-      g.fillStyle = lin(g, -w / 2, -h / 2, w / 2, h / 2, [
-        [0, "#fffbef"],
-        [0.6, "#f7efdb"],
-        [1, "#ebdfc3"],
-      ]);
-      g.fill();
-      grain(
-        g,
-        -w / 2,
-        -h / 2,
-        w,
-        h,
-        1500,
-        "rgba(150,130,92,.16)",
-        "rgba(255,255,255,.45)",
-      );
-      // The two folds stay in it.
-      for (const [x0, y0, x1, y1, gw, gh] of [
-        [0, -h / 2, H * 0.03, -h / 2, H * 0.03, h],
-        [-w / 2, 0, -w / 2, H * 0.03, w, H * 0.03],
-      ]) {
-        for (const [m, col] of [
-          [1, "rgba(128,108,74,.3)"],
-          [-1, "rgba(255,255,255,.7)"],
-        ]) {
-          g.save();
-          g.scale(gw < gh ? m : 1, gw < gh ? 1 : m);
-          g.fillStyle = lin(g, x0, gw < gh ? 0 : y0, x1, gw < gh ? 0 : y1, [
-            [0, col],
-            [1, col.replace(/[\d.]+\)$/, "0)")],
-          ]);
-          g.fillRect(x0, gw < gh ? y0 : 0, gw, gh);
-          g.restore();
-        }
-      }
-      paint?.(g);
-      box(g, -w / 2, -h / 2, w, h, H * 0.004);
-      g.strokeStyle = "rgba(120,100,66,.55)";
-      g.lineWidth = Math.max(0.8, H * 0.0016);
-      g.stroke();
-    });
-  const outside = sheetOf(),
-    inside = sheetOf((g) => {
+  const outside = paintNote(w, h, H, k),
+    blank = paintNote(w, h, H, k, (g) => {
       g.strokeStyle = "rgba(18,63,49,.5)";
       g.lineWidth = Math.max(0.8, H * 0.002);
       box(
@@ -782,6 +787,9 @@ export async function scene(c) {
         H * 0.008,
       );
       g.stroke();
+    }),
+    inside = pic(w + 4, h + 4, w / 2 + 2, h / 2 + 2, k, (g) => {
+      put(g, blank, 0, 0);
       g.font = spots.font;
       g.textAlign = "center";
       g.fillStyle = INK;
@@ -876,13 +884,22 @@ export async function scene(c) {
       a: lerp(stir.a, 0.72, over),
     };
   };
+  // What jarReveal.js goes on with. Once it has the paper (gone) the hand lets go and is off,
+  // and the jar sinks; the thumb, which lay over the paper, is drawn by it for a moment.
+  const rv = { paper: blank, w, h, fs: spots.fs, gone: false, since: 0 };
+  num.rv = rv;
+  let left = 0;
   await play(c, (t, dt, sec) => {
     back.begin(t, dt);
+    if (rv.gone) rv.since = t - (left ||= t);
     const g = back.g,
+      after = rv.since,
       p = t / D,
       beat = (sec * 1500) / D;
     g.globalAlpha = clamp(p / 0.07, 0, 1);
     const at = way(p),
+      off = span(after, 40, 460) ** 2.2,
+      sink = span(after, 90, 760) ** 2.4,
       stirring = 1 - smooth(span(p, 0.46, 0.62)),
       // Fingers part to take hold, and close on the slip.
       open =
@@ -890,8 +907,16 @@ export async function scene(c) {
         0.3 * Math.sin(t / 95) * stirring +
         0.7 * smooth(span(p, 0.47, 0.54)),
       grip = easeOut(span(p, 0.555, 0.59)),
-      gap = open * (1 - grip);
-    putAt(g, shadow, CX, FLOOR + J * 0.06);
+      gap = open * (1 - grip) + 1.5 * easeOut(span(after, 0, 170));
+    at.x += off * H * 0.42;
+    at.y -= off * H * 0.8;
+    at.a -= off * 0.3;
+    putAt(g, shadow, CX, FLOOR + J * 0.06, { o: 1 - sink });
+    g.save();
+    // It rocks as it goes down, and what is in it hops.
+    g.translate(CX, FLOOR + sink * H * 0.86);
+    g.rotate(Math.sin(after / 75) * 0.022 * span(after, 0, 160));
+    g.translate(-CX, -FLOOR);
     put(g, jarBack, CX, MOUTH);
 
     for (const s of slips) {
@@ -911,7 +936,9 @@ export async function scene(c) {
         CX +
         lerp(x, s.hx, q) +
         Math.sin(q * Math.PI * 2 + s.ph) * H * 0.012 * (1 - q);
-      s.py = lerp(y, s.hy, q);
+      s.py =
+        lerp(y, s.hy, q) -
+        Math.abs(Math.sin(after / 95 + s.ph)) * H * 0.02 * span(after, 0, 120);
       s.pa = lerp(Math.sin(s.a) * 0.9, s.ha, q);
       s.sz = lerp(0.86 + 0.14 * Math.sin(s.th), 1, q);
       s.sx = Math.max(0.16, Math.abs(flip));
@@ -933,8 +960,9 @@ export async function scene(c) {
         Math.exp(-Math.max(0, p - 0.7) * 22) *
         span(p, 0.6, 0.66) *
         (1 - span(p, 0.8, 0.86));
-    const limb = (part, turn) => putAt(g, part.s, part.x, part.y, { a: turn });
-    const place = () => {
+    const limb = (part, turn, q = g) =>
+      putAt(q, part.s, part.x, part.y, { a: turn });
+    const place = (g) => {
       g.translate(at.x, at.y);
       g.rotate(at.a);
       const z = lerp(1, 1.12, grow);
@@ -943,7 +971,7 @@ export async function scene(c) {
     const wag = (i) => Math.sin(t / 85 + i * 0.9) * 0.05 * stirring;
     const drawArm = () => {
       g.save();
-      place();
+      place(g);
       limb(hand.pinky, -0.12 * gap + wag(3));
       limb(hand.ring, -0.12 * gap + wag(2));
       limb(hand.middle, -0.13 * gap + wag(1));
@@ -952,10 +980,10 @@ export async function scene(c) {
       put(g, sleeve, 0, 0);
       g.restore();
     };
-    const drawThumb = () => {
+    const drawThumb = (g = back.g) => {
       g.save();
-      place();
-      limb(hand.thumb, 0.16 * gap);
+      place(g);
+      limb(hand.thumb, 0.16 * gap, g);
       g.restore();
     };
     const drawHeld = () => {
@@ -971,6 +999,15 @@ export async function scene(c) {
         );
     };
     drawSlips(false);
+    rv.thumb = drawThumb;
+    if (rv.gone) {
+      drawSlips(true);
+      put(g, jarFront, CX, MOUTH);
+      g.restore();
+      drawArm();
+      if (after > THUMB_MS) drawThumb();
+      return;
+    }
     drawArm();
     if (!out) {
       drawHeld();
@@ -982,6 +1019,7 @@ export async function scene(c) {
       drawHeld();
       drawThumb();
     }
+    g.restore();
     num.style.opacity = p >= 0.875 ? 1 : 0;
   });
 }

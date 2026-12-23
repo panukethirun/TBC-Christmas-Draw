@@ -150,7 +150,7 @@ function house(g, x, y, w, h, church) {
   }
 }
 
-const paintInside = (R, k) =>
+export const paintInside = (R, k) =>
   pic(R * 2, R * 2, R, R, k, (g) => {
     disc(g, 0, 0, R * 0.985);
     g.clip();
@@ -225,7 +225,7 @@ const paintInside = (R, k) =>
     g.fillRect(-R, -R, R * 2, R * 2);
   });
 
-const paintGlass = (R, k) =>
+export const paintGlass = (R, k) =>
   pic(R * 2.1, R * 2.1, R * 1.05, R * 1.05, k, (g) => {
     g.fillStyle = rad(g, 0, 0, R * 0.82, 0, 0, R, [
       [0, "rgba(214,238,240,0)"],
@@ -275,7 +275,7 @@ const paintGlass = (R, k) =>
     g.fill();
   });
 
-const paintBase = (R, k) => {
+export const paintBase = (R, k) => {
   const w = R * 0.86,
     h = R * 0.52;
   return pic(w * 2.3, h * 1.5, w * 1.15, h * 0.3, k, (g) => {
@@ -354,6 +354,32 @@ const paintBase = (R, k) => {
   });
 };
 
+/** A soft bank of flying snow in the colour rgb, for a ball of radius R. */
+export const paintBank = (R, rgb) =>
+  pic(R * 2, R * 2, R, R, 0.5, (g) => {
+    for (let i = 0; i < 90; i++) {
+      const a = rnd(0, TAU),
+        r = R * Math.sqrt(rnd(0, 0.8)) * (i % 4 ? 1 : 0.5),
+        s = R * rnd(0.12, 0.3),
+        x = Math.cos(a) * r,
+        y = Math.sin(a) * r;
+      g.fillStyle = rad(g, x, y, 0, x, y, s, [
+        [0, `rgba(${rgb},.26)`],
+        [1, `rgba(${rgb},0)`],
+      ]);
+      g.fillRect(x - s, y - s, s * 2, s * 2);
+    }
+  });
+export const paintFleck = (rgb) =>
+  pic(16, 16, 8, 8, 2, (g) => {
+    g.fillStyle = rad(g, 0, 0, 0, 0, 0, 8, [
+      [0, `rgb(${rgb})`],
+      [0.45, `rgba(${rgb},.9)`],
+      [1, `rgba(${rgb},0)`],
+    ]);
+    g.fillRect(-8, -8, 16, 16);
+  });
+
 export async function scene(c) {
   const { W, H, D } = c;
   const { root, k, live } = layer(c);
@@ -365,29 +391,9 @@ export async function scene(c) {
     glass = paintGlass(R, k),
     base = paintBase(R, k),
     shadow = groundShadow(R * 1.25, R * 0.17, k, 0.6);
-  // A soft bank of flying snow; several of them, turning, make the white-out.
-  const bank = pic(R * 2, R * 2, R, R, 0.5, (g) => {
-    for (let i = 0; i < 90; i++) {
-      const a = rnd(0, TAU),
-        r = R * Math.sqrt(rnd(0, 0.8)) * (i % 4 ? 1 : 0.5),
-        s = R * rnd(0.12, 0.3),
-        x = Math.cos(a) * r,
-        y = Math.sin(a) * r;
-      g.fillStyle = rad(g, x, y, 0, x, y, s, [
-        [0, "rgba(240,248,252,.26)"],
-        [1, "rgba(240,248,252,0)"],
-      ]);
-      g.fillRect(x - s, y - s, s * 2, s * 2);
-    }
-  });
-  const fleck = pic(16, 16, 8, 8, 2, (g) => {
-    g.fillStyle = rad(g, 0, 0, 0, 0, 0, 8, [
-      [0, "#ffffff"],
-      [0.45, "rgba(255,255,255,.9)"],
-      [1, "rgba(255,255,255,0)"],
-    ]);
-    g.fillRect(-8, -8, 16, 16);
-  });
+  // Flying snow: several banks of it, turning, make the white-out.
+  const bank = paintBank(R, "240,248,252"),
+    fleck = paintFleck("255,255,255");
   const back = live();
   const num = number(
     c,
@@ -418,6 +424,8 @@ export async function scene(c) {
       up: rnd(0, 0.14),
     };
   });
+  // The reveal lifts the ball off its base, and says so with `gone`.
+  const rv = (num.rv = { R, inside, glass, bank, fleck, snow, gone: false });
   const SHAKE = D * 0.46,
     pivot = CY + R + foot * 0.42;
   await play(c, (t, dt, sec) => {
@@ -434,6 +442,7 @@ export async function scene(c) {
     const come = easeBack(span(t, 0, D * 0.16)),
       hop = Math.abs(lean) * R * 0.18;
     putAt(g, shadow, CX, pivot + R * 0.03, { sx: 1 - hop / R, o: come * 0.95 });
+    if (rv.gone) return put(front.g, base, CX, CY + R * 0.9);
     const place = (q) => {
       q.translate(CX, pivot - hop);
       q.rotate(lean);

@@ -24,10 +24,13 @@ const DARK = "3,12,9";
 const FONT = (s) => `800 ${s}px Manrope, sans-serif`;
 
 /** The size of a plate whose number is F high. */
-const plateSize = (F, len) => ({ w: F * (0.66 * len + 0.66), h: F * 1.52 });
+export const plateSize = (F, len) => ({
+  w: F * (0.66 * len + 0.66),
+  h: F * 1.52,
+});
 
 /** An enamel plate in a brass rim, about its middle, with its eyelet above. */
-function paintPlate(F, len, k, text) {
+export function paintPlate(F, len, k, text) {
   const { w, h } = plateSize(F, len),
     r = h * 0.2;
   return pic(w * 1.2, h * 1.5, w * 0.6, h * 0.82, k, (g) => {
@@ -280,6 +283,8 @@ export async function scene(c) {
     `padding:0;line-height:1;letter-spacing:0;font-variant-numeric:normal;color:${CREAM};text-shadow:0 .035em 0 #02140ecc;visibility:hidden`,
   );
   c.final(num);
+  // Once the reveal has the plate, the light stays on the place until the scene is gone.
+  const rv = (num.rv = { F, plate, shade: bigShade, gone: false });
   const front = live(),
     sparks = flying(front.g, H),
     LOCK = D * 0.755,
@@ -307,7 +312,7 @@ export async function scene(c) {
       py = lerp(goal.y, AT.y, grow) - lift * H * 0.04;
     const spot = up > 0 ? { x: px, y: py } : lightAt(t),
       fast = dt ? Math.hypot(spot.x - was.x, spot.y - was.y) / dt : 0,
-      out = 1 - smooth(span(t, D, D + 420));
+      out = rv.gone ? 1 : 1 - smooth(span(t, D, D + 420));
     // The lamp strikes, and opens up again for the big plate.
     const on = smooth(span(t, D * 0.05, D * 0.13)),
       strike = 0.12 * Math.exp(-(((t - LOCK) / (D * 0.03)) ** 2)),
@@ -414,7 +419,7 @@ export async function scene(c) {
     g.restore();
 
     // The plate comes forward; the number on it is the real one.
-    if (up > 0) {
+    if (up > 0 && !rv.gone) {
       const tilt = lerp(win.a, 0, smooth(up)) + lift * 0.05;
       putAt(g, bigShade, px + F * 0.06, py + F * (0.1 + 0.16 * lift), {
         a: tilt,
@@ -430,7 +435,7 @@ export async function scene(c) {
     }
     // A gleam runs over the glaze as it stops.
     const s = span(t, BIG - D * 0.03, BIG + D * 0.1);
-    if (s > 0 && s < 1) {
+    if (s > 0 && s < 1 && !rv.gone) {
       f.save();
       f.translate(px, py);
       f.scale(size, size);

@@ -405,7 +405,7 @@ const paintBody = (k) =>
     g.stroke();
   });
 
-const paintKey = (ch, s, k) =>
+export const paintKey = (ch, s, k) =>
   pic(50, 50, 25, 25, k * s, (g) => {
     disc(g, 0, 0, 20.5);
     g.fillStyle = lin(g, -16, -18, 16, 18, BRASS);
@@ -475,7 +475,7 @@ const paintSpool = (k) =>
   });
 
 /** A type bar pointing up from its hinge, `reach` long, its head hw x hh. */
-const paintBar = (reach, hw, hh, k) =>
+export const paintBar = (reach, hw, hh, k) =>
   pic(
     hw + 24,
     reach + hh / 2 + 30,
@@ -585,6 +585,24 @@ export async function scene(c) {
     return e;
   });
   c.final(num);
+  // For the reveal: once it sets `out`, the sheet above the steel fingers is its own to draw.
+  // Here the roller clicks on by pull(), the sheet is torn off, and the machine sinks away.
+  const rv = (num.rv = {
+    u,
+    out: 0,
+    size: SHEET,
+    // From the middle of the number down to the fingers.
+    edge: STRIKE - 7 - 112 - SHEET.digits,
+    TORN: 340,
+    PULL: 70,
+    pull: (since) =>
+      [0, 1, 2].reduce(
+        (sum, i) =>
+          sum +
+          (rv.PULL / 3) * easeOut(span(since, 20 + i * 100, 85 + i * 100)),
+        0,
+      ),
+  });
   const front = live();
 
   const paper = paintSheet(K),
@@ -609,6 +627,7 @@ export async function scene(c) {
     g.fillText(HEADING, 0, 0);
     g.canvas.ink = g.measureText(HEADING).width;
   });
+  Object.assign(rv, { paper, heading });
   const wide = heading.cv.ink,
     ding = pic(170, 90, 85, 55, K, (g) => {
       g.font = '700 46px "Noto Sans Thai", sans-serif';
@@ -668,6 +687,7 @@ export async function scene(c) {
     });
   });
 
+  rv.thin = thin;
   // What happens when: the rattle of the heading, then the figures, then the bell.
   const TYPE = [0.13 * D, 0.31 * D],
     BACK = [0.32 * D, 0.42 * D],
@@ -700,7 +720,7 @@ export async function scene(c) {
     g.restore();
   };
   let turn = 0;
-  await play(c, (t, dt, sec) => {
+  const step = (t, dt, sec) => {
     back.begin(t, dt);
     front.begin(t, dt);
     const g = back.g,
@@ -726,12 +746,19 @@ export async function scene(c) {
       ),
       come = easeOut(span(t, 0, D * 0.13)),
       seen = clamp(t / (D * 0.09), 0, 1);
+    const since = rv.out ? performance.now() - rv.out : 0,
+      // It leans as it tears, so by then the reveal's sheet is the only one.
+      torn = since > rv.TORN - 50;
+    if (rv.out) y -= rv.pull(since);
     turn += sec * (typed > 0 && typed < 1 ? 5 : 0) + jolt * sec * 9;
     for (const q of [g, f]) {
       q.translate(W / 2, top);
       q.scale(u, u);
       q.globalAlpha = seen;
-      q.translate(0, (1 - come) * 70 + jolt * 3);
+      q.translate(
+        0,
+        (1 - come) * 70 + jolt * 3 + 800 * span(since, rv.TORN + 40, 920) ** 2,
+      );
     }
     put(g, shadow, 0, 742);
 
@@ -739,7 +766,8 @@ export async function scene(c) {
     put(g, carriage, x, ROLL.y);
     g.save();
     g.beginPath();
-    g.rect(-900, 0, 1800, ROLL.y + ROLL.r);
+    if (torn) g.rect(-900, STRIKE - 7, 1800, ROLL.y + ROLL.r - STRIKE + 7);
+    else g.rect(-900, 0, 1800, ROLL.y + ROLL.r);
     g.clip();
     put(g, paper, x, y);
     if (typed > 0) {
@@ -755,7 +783,7 @@ export async function scene(c) {
         ? `translate(${x * u}px,${(y - 112 + (1 - come) * 70 + jolt * 3) * u}px)`
         : "none";
     hits.forEach((h, i) => {
-      if (t < h.t) return;
+      if (t < h.t || rv.out) return;
       figures[i].style.opacity = 1;
       put(f, thin[i], x + at(i), y + SHEET.digits);
     });
@@ -840,5 +868,6 @@ export async function scene(c) {
         o: say * 3,
       });
     }
-  });
+  };
+  await play(c, step, 1100);
 }

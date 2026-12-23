@@ -25,7 +25,7 @@ const GLOW = "#8fc7aa";
 const FONT = (s) => `800 ${s}px Manrope, sans-serif`;
 
 /** The signs between the digits, s high about 0, 0: a flake, a star, a fir and a few marks. */
-const SIGNS = {
+export const SIGNS = {
   flake(g, s) {
     g.lineCap = "round";
     snowflake(g, 0, 0, s * 0.42);
@@ -409,6 +409,8 @@ export async function scene(c) {
     return e;
   });
   c.final(nums);
+  // The reveal takes the digits out of the display, and says so with `gone`.
+  const rv = (nums[0].rv = { F, pitch, high: gh, gone: false });
   const front = live(),
     sparks = flying(front.g, H);
   let ring = 0;
@@ -451,6 +453,7 @@ export async function scene(c) {
             : 1,
       ly = lerp(-gh / 2 - F * 0.06, gh / 2 + F * 0.6, sweep);
     slots.forEach((q, i) => {
+      if (rv.gone) return;
       const e = nums[i].style,
         // How far down the digit the line has got on the sweep that settles it.
         cut = t < q.from ? 0 : i < n ? 1 : (ly + F / 2) / F;

@@ -3,21 +3,18 @@ import { candleWave, carryFlames, waxCard } from "./candleWax.js";
 import { cornerOf, floatAway, kindleCard, lanternRelease, lightNumber } from "./lanternLight.js";
 import { carryRing, openRingColor } from "./sparkCard.js";
 import { fireGlow, sparkPortal } from "./sparkPortal.js";
-import { balloonRange } from "./balloonRange.js";
 import { dartSky } from "./dartSky.js";
 import { finale, lookUp, shellCard } from "./fireworkCard.js";
 import { fireworkNight } from "./fireworkNight.js";
 import { giftPile, giftWraps } from "./giftPile.js";
-import { foamPuff, glassWash } from "./glassWash.js";
-import { greensToss, searCard, smokeAway } from "./grillSear.js";
 import { lanternInk, lanternNight } from "./lanternNight.js";
-import { porkGrill, sliceWidth } from "./porkGrill.js";
 import { carryLetter, leaveVillage, planeFlock, unfoldCard } from "./paperMail.js";
 import { LETTER, paperVillage } from "./paperVillage.js";
+import { scene as baubleGroup } from "./scenes/baubleGroup.js";
+import { scene as cuckooGroup } from "./scenes/cuckooGroup.js";
 import { scene as polaroidGroup } from "./scenes/polaroidGroup.js";
-import { REVEALS } from "./scenes/reveals.js";
-import { scene as sleighGroup } from "./scenes/sleighGroup.js";
 import { scene as toyGroup } from "./scenes/toyGroup.js";
+import { REVEALS } from "./scenes/reveals.js";
 import { leaveWood, shedSparks, sparklerCheer, traceCard } from "./sparkTrace.js";
 import { sparkWrite } from "./sparkWrite.js";
 import { stampDesk } from "./stampDesk.js";
@@ -31,7 +28,6 @@ const rand = (a, b) => a + Math.random() * (b - a),
 const pad = (n) => String(n).padStart(3, "0");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 const shuffle = (a) => {
   for (let i = a.length - 1; i > 0; i--) {
     const j = ri(0, i);
@@ -236,14 +232,12 @@ def("lanterns","ปล่อยโคมลอย","คืนสีคราม�
   await c.loop((t,dt)=>{if(t>D)return false;night.step(t,dt)});
 });
 
-/* The painted scenes of scenes/: Santa's sleigh drops a parcel for each number, and the
-   instant camera takes a picture of each. */
-def("sleigh","เลื่อนซานต้า","เลื่อนซานต้าสีงาช้างขอบทองเทียมกวางเรนเดียร์สองตัว ลากธงผ้าลินินที่มีตัวเลขสลับไปมาบินผ่าน โยนกล่องของขวัญลงมาก่อนบางกล่องแบบสุ่ม แล้วบินกลับมาไกลๆ หย่อนกล่องที่เหลือลงมาจนครบ กล่องหมุนลงมาถึงที่แล้วฝาเปิดออก หมายเลขพุ่งขึ้นมาพร้อมละอองหิมะทีละเบอร์","one","own:sleigh","own:sleigh",sleighGroup);
-def("polaroid","กล้องโพลารอยด์","กล้องโพลารอยด์หุ้มหนังเลื่อนไปถ่ายทีละที่ กดชัตเตอร์ ไฟแฟลชวาบที่ตัวกล้อง รูปเลื่อนออกจากช่องแล้วลอยขึ้นมาเรียงกัน สะบัดเบาๆ จนภาพคริสต์มาสและหมายเลขค่อยๆ ชัดขึ้นทีละใบ","one","develop","confetti",polaroidGroup);
+/* The instant camera takes a picture of each number (scenes/polaroidGroup.js). */
+def("polaroid","กล้องโพลารอยด์","กล้องโพลารอยด์หุ้มหนังเลื่อนไปถ่ายทีละที่ กดชัตเตอร์ ไฟแฟลชวาบที่ตัวกล้อง รูปเลื่อนออกจากช่องแล้วลอยขึ้นมาเรียงกัน สะบัดเบาๆ จนภาพคริสต์มาสและหมายเลขค่อยๆ ชัดขึ้นทีละใบ","one","own:polaroid","own:polaroid",polaroidGroup);
 
 /* Darts: balloons floating over the stage's own background; one thrower, seen from behind,
    pops the ones that hold a number (dartSky.js). They float somewhere else each round. */
-def("darts","ปาลูกดอกใส่ลูกโป่ง","ลูกโป่งสีสดลอยโปร่งๆ อยู่บนฟ้าบนพื้นหลังเดิมของเวที คนใส่หมวกไหมพรมปาลูกดอกขึ้นไปทีละดอก ลูกที่โดนปาลอยอยู่คนละที่ทุกรอบ ลูกโป่งแตกโพละ แล้วกระดาษที่ซ่อนอยู่ข้างในกางร่มชูชีพสีเดียวกับลูกโป่งลอยลงมา เผยหมายเลขทีละใบ","one","burst","confetti",async c=>{
+def("darts","ปาลูกดอกใส่ลูกโป่ง","ลูกโป่งสีสดลอยโปร่งๆ อยู่บนฟ้าบนพื้นหลังเดิมของเวที คนใส่หมวกไหมพรมปาลูกดอกขึ้นไปทีละดอก ลูกที่โดนปาลอยอยู่คนละที่ทุกรอบ ลูกโป่งแตกโพละ แล้วกระดาษที่ซ่อนอยู่ข้างในกางร่มชูชีพสีเดียวกับลูกโป่งลอยลงมา เผยหมายเลขทีละใบ","one","own:darts","own:darts",async c=>{
   const {W,H,D,n,texts}=c,root=c.el("div","br-stage"),two=c.rows>1,STEP=W*(c.cols===2?.36:.27),any=v=>(Math.random()*2-1)*v;
   const size=Math.min(c.cfit(STEP*.86),H*(two?.125:.17));
   // Two lines for 4 and 5, the lower one leaving its middle to the thrower; one line goes up
@@ -252,7 +246,7 @@ def("darts","ปาลูกดอกใส่ลูกโป่ง","ลูก�
   const targets=texts.map((_,i)=>{const {k,m}=c.spot(i),line=c.line(i);
     return {x:W/2+(k-(m-1)/2)*(line?W*.5:STEP)+any(Math.min(free,W*.03)),y:H*(two?(line?.6:.17)+any(.015):(i+up)%2?.37:.22)+(two?0:H*any(.03))}});
   const sky=dartSky({root,W,H,D,targets,order:shuffle(texts.map((_,i)=>i)),hits:c.seq(.27,.83),size,more:two?6:7});
-  texts.forEach((t,i)=>{const card=c.card(sky.holds[i],size,t);card.classList.add("ink","dk-slip");c.final(i,card,{bg:"#f6efdc"});sky.hang(i,card)});
+  texts.forEach((t,i)=>{const card=c.card(sky.holds[i],size,t);card.classList.add("ink","dk-slip");c.final(i,card,{reveal:"darts"});sky.hang(i,card)});
   await c.loop((t,dt)=>{if(t>D)return false;sky.step(t,dt)});
 });
 
@@ -262,137 +256,6 @@ def("stamp","ตรายางปั๊มหมายเลข","โต๊ะ�
   const scene=stampDesk({root:c.el("div","sk-stage"),W,H,D,n,cols:c.cols,len:c.len,texts,hits:c.seq(.25,.72),seal:D*.89,
     card:(el,size,i)=>{const card=c.card(el,size,texts[i]);card.classList.add("ink");c.final(i,card);return card}});
   await c.loop((t,dt)=>{if(t>D)return false;scene.step(t,dt)});
-});
-
-// Bright party colours, none of them the wristband orange or yellow.
-const BL_BRIGHT=["#ff3d6e","#2f9bff","#22c55e","#a855f7","#ff6ec7","#06c3d8","#e8304a","#5b6cff","#14b88a","#f472d0","#38bdf8","#c026d3"];
-
-/* Shooting range: printed balloons float over the whole stage; a long wooden rifle
-   picks off the ones that hold a number, in a random order (balloonRange.js). */
-def("gallery","ยิงลูกโป่ง","ลูกโป่งมันวาวพิมพ์ลายคริสต์มาสลอยขึ้นมาเต็มจอ ปืนยาวเล็งแล้วยิงทีละลูก ลูกโป่งที่ถูกยิงแตกโพละ เศษยางและกระดาษหิมะปลิวกระจาย แล้วหมายเลขผู้ได้รับรางวัลเด้งออกมาแทนที่ทีละลูก","one","pop","confetti",async c=>{
-  const {W,H,D,n,texts}=c,root=c.el("div","br-stage"),STEP=Math.min(.23,.82/n)*W,up=Math.random()<.5?0:1;
-  // Spread across the stage, one high, one low, never quite the same twice.
-  const X=texts.map((_,i)=>W/2+(i-(n-1)/2)*STEP+rand(-.012,.012)*W),Y=texts.map((_,i)=>H*((i+up)%2?rand(.55,.6):rand(.36,.41)));
-  const size=Math.min(c.cfit(STEP*(n>3?1.12:.98)),H*.2),order=shuffle(texts.map((_,i)=>i)),hits=c.seq(.3,.86),cards=[];
-  const range=balloonRange({root,W,H,D,targets:texts.map((_,i)=>({x:X[i],y:Y[i],r:H*(n>3?.115:.13),clear:size*(c.len*.31+.1)})),
-    plan:f=>order.map((i,k)=>({balloon:f.targets[i],hit:hits[k],onPop:()=>cards[i].animate([{opacity:0,transform:"scale(.3)"},{opacity:1,transform:"scale(1.12)",offset:.6},{opacity:1,transform:"none"}],{duration:Math.max(260,D*.11),easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"})}))});
-  texts.forEach((t,i)=>{const h=c.el("div","br-hold",root);h.style.left=X[i]+"px";h.style.top=Y[i]+"px";
-    const card=c.card(h,size,t);card.style.opacity=0;c.final(i,card);cards.push(card)});
-  await c.loop((t,dt)=>{if(t>D)return false;range.step(t,dt)});
-});
-
-/* Window cleaning: the numbers are already on a grimy, fogged window pane. A pressure
-   washer strips the dirt, a foam gun covers the glass in foam (both in glassWash.js), then
-   one big cloth wipes the whole glass in long diagonal strokes, back and forth from one corner to the
-   opposite one, so the numbers come out bit by bit wherever it passes. Then a shine runs
-   across the clean pane. */
-const CLOTH=`<svg viewBox="0 0 120 64"><path d="M7 9 Q30 5 58 8 Q90 4 115 8 Q118 9 117 14 Q114 34 118 56 Q118 61 113 61 Q84 58 60 62 Q30 59 8 62 Q3 62 4 57 Q7 34 3 14 Q3 9 7 9Z" fill="#256a9f"/><path d="M6 5 Q32 1 60 4 Q90 0 113 4 Q117 5 116 10 Q113 30 116 51 Q116 55 112 55 Q86 52 60 56 Q32 53 9 56 Q5 56 5 52 Q8 30 3 10 Q3 6 6 5Z" fill="#4a9cd8"/><path d="M116 10 Q113 30 116 51 Q116 55 112 55 Q86 52 60 56 Q46 54.6 34 54.6 Q74 44 92 3 Q104 2.6 113 4 Q117 5 116 10Z" fill="#2f7fbd" opacity=".45"/><path d="M12 45 Q30 34 40 10M50 50 Q62 34 78 9M84 48 Q98 38 106 18" fill="none" stroke="#2a73ac" stroke-width="2.2" stroke-linecap="round" opacity=".5"/><path d="M16 46 Q34 36 45 11M54 51 Q67 36 83 10" fill="none" stroke="#a9d6f3" stroke-width="1.8" stroke-linecap="round" opacity=".6"/><path d="M9 9 Q34 5 60 8 Q88 4 111 8 Q109 30 111 50 Q86 47.5 60 51 Q32 48 10 51 Q12.5 30 9 9Z" fill="none" stroke="#d8eefb" stroke-width="1" stroke-dasharray="3 2.6" opacity=".75"/></svg>`;
-// A heap of foam along an edge: uneven bubbles, all the shaded rims under all the white.
-const SUDS=(()=>{const b=Array.from({length:34},(_,k)=>({x:4+k*3.4+rand(-1.5,1.5),y:rand(6,14),r:rand(2.5,8)}));
-  return `<svg viewBox="0 0 120 20">${b.map(o=>`<circle cx="${o.x}" cy="${o.y+.9}" r="${o.r}" fill="#cfe1e8"/>`).join("")}${b.map(o=>`<circle cx="${o.x}" cy="${o.y}" r="${o.r-.5}" fill="#fbfdfe"/>`).join("")}${b.filter((_,k)=>k%3===0).map(o=>`<circle cx="${o.x}" cy="${o.y}" r="${o.r*.3}" fill="none" stroke="#c3dae3" stroke-width=".5"/>`).join("")}</svg>`})();
-const HOLLY=`<svg viewBox="0 0 60 40"><path d="M30 22 C22 14 10 16 4 24 C10 24 12 28 10 32 C18 32 26 30 30 22Z" fill="#2f7a4f"/><path d="M30 22 C38 14 50 16 56 24 C50 24 48 28 50 32 C42 32 34 30 30 22Z" fill="#256644"/><circle cx="27" cy="20" r="4" fill="#d2333a"/><circle cx="33" cy="19" r="3.6" fill="#e04048"/><circle cx="30" cy="25" r="3.6" fill="#c42a31"/></svg>`;
-def("window","เช็ดกระจก","ทั้งจอเป็นกระจกหน้าต่างที่เลอะฝุ่นและคราบทึบจนแทบมองไม่เห็นหมายเลขที่อยู่บนกระจก เครื่องฉีดน้ำแรงดันสูงลากสายยางเข้ามา ฉีดน้ำเป็นพัดกวาดคราบหลุดเป็นแถบไปกลับทั้งบาน ถังฉีดโฟมสแตนเลสเข้ามาแทน พ่นโฟมขาวหนาจนเต็มบาน แล้วผ้าผืนใหญ่ผืนเดียวปาดทแยงไปมาจนทั่ว หมายเลขค่อยๆ โผล่ตามรอยที่ผ้าปาดผ่าน ประกายวิ้งขึ้นเมื่อเห็นครบทั้งตัว สุดท้ายแสงเงาวับวิ่งผ่านกระจกทั้งบาน","one","polish","glitter",async c=>{
-  const {W,H,D,texts,cols,rows}=c;
-  // The whole stage is the glass. In em: each number has a cell on it, laid out round
-  // the stage's centre line, where the result row also sits.
-  const CW=6.4,CH=3.8,G=.6;
-  const u=Math.min(W*.8/(cols*CW+(cols-1)*G),H*.6/(rows*CH+(rows-1)*G)),PW=W/u,PH=H/u;
-  const wrap=c.el("div","wn full");wrap.style.fontSize=u+"px";
-  const pane=c.el("div","wn-pane",wrap);
-  c.el("div","wn-holly",wrap,HOLLY);
-  const blockH=rows*CH+(rows-1)*G,top=PH*.55-blockH/2;
-  const cell=i=>{const {k,m}=c.spot(i),r=c.line(i),lineW=m*CW+(m-1)*G;return {x:(PW-lineW)/2+k*(CW+G)+CW/2,y:top+r*(CH+G)+CH/2}};
-  const P=texts.map((t,i)=>{const p=cell(i),h=c.el("div","wn-num",pane);h.style.cssText=`left:${p.x}em;top:${p.y}em`;
-    const card=c.card(h,c.cfit(u*CW*.92),t);c.final(i,card);return {...p,card}});
-  // The grime: a thick coat of grey dust over the whole pane, with darker smears,
-  // dried drip streaks, old wipe marks and specks, so the numbers barely show.
-  const pw=W,ph=H,{cv,g}=c.canvasIn(pane,pw,ph);cv.classList.add("wn-fog");
-  const base=g.createLinearGradient(0,0,0,ph);base.addColorStop(0,"rgba(186,190,180,.95)");base.addColorStop(1,"rgba(160,158,144,.97)");
-  g.fillStyle=base;g.fillRect(0,0,pw,ph);
-  for(let k=0;k<60;k++){const x=rand(0,pw),y=rand(0,ph),r=rand(.8,3.2)*u,gr=g.createRadialGradient(x,y,0,x,y,r);
-    gr.addColorStop(0,`rgba(${k%3?"118,108,90":"214,216,206"},${k%3?.32:.35})`);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-  g.lineCap="round";
-  for(let k=0;k<14;k++){const x=rand(0,pw),y=rand(0,ph),r=rand(1.5,4)*u;g.strokeStyle="rgba(206,208,198,.13)";g.lineWidth=rand(.5,1.1)*u;g.beginPath();g.arc(x,y,r,rand(0,3),rand(3.5,6));g.stroke()}
-  g.strokeStyle="rgba(110,100,84,.3)";
-  for(let k=0;k<50;k++){const x=rand(0,pw),y=rand(0,ph*.8);g.lineWidth=rand(.05,.16)*u;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+rand(-.3,.3)*u,y+u,x+rand(-.2,.2)*u,y+rand(1.5,4)*u);g.stroke()}
-  for(let k=0;k<500;k++){g.fillStyle=k%2?"rgba(90,80,64,.35)":"rgba(236,236,228,.4)";g.beginPath();g.arc(rand(0,pw),rand(0,ph),rand(.02,.07)*u,0,7);g.fill()}
-  // The wipe: parallel diagonal strokes, d along a stroke and nv across them, from one top
-  // corner (either one) to the opposite bottom corner. The cloth turns round at the edge of
-  // the glass, half of it still in view; what one stroke leaves there the next one takes.
-  const ANG=rand(50,58)*Math.PI/180,side=Math.random()<.5?-1:1,d={x:side*Math.cos(ANG),y:-Math.sin(ANG)},nv={x:side*Math.sin(ANG),y:Math.cos(ANG)};
-  const across=(x,y)=>x*nv.x+y*nv.y,along=(x,y)=>x*d.x+y*d.y;
-  const corners=[[0,0],[pw,0],[0,ph],[pw,ph]].map(p=>across(...p)),s0=Math.min(...corners),span=Math.max(...corners)-s0;
-  const N=clamp(Math.round(span/(ph*.4)),5,7),pitch=span/N,BAND=pitch*1.4;
-  // Where the line at s across the strokes enters and leaves the glass.
-  const clip=s=>{let a=-1e9,b=1e9;for(const [o,v,m] of [[s*nv.x,d.x,pw],[s*nv.y,d.y,ph]]){const p=-o/v,q=(m-o)/v;a=Math.max(a,Math.min(p,q));b=Math.min(b,Math.max(p,q))}return a<b?[a,b]:null};
-  const S=Array.from({length:N},(_,i)=>{const s=s0+(i+.5)*pitch,r=[];
-    for(const k of [-.1,0,.1]){const e=clip(s+k*BAND);if(e)r.push(...e)}
-    const lo=Math.min(...r)-.05*BAND,hi=Math.max(...r)+.05*BAND;return i%2?{s,a:hi,b:lo}:{s,a:lo,b:hi}});
-  // Longer strokes take longer, though not in full proportion, with a short turn between.
-  const T0=.46*D,T1=.87*D,TURN=.016*D,ws=S.map(o=>Math.pow(Math.abs(o.b-o.a),.65)),wt=ws.reduce((a,b)=>a+b,0);
-  let tt=T0;S.forEach((o,i)=>{o.t0=tt;o.t1=tt+=(T1-T0-TURN*(N-1))*ws[i]/wt;tt+=TURN});
-  const sway=q=>(1-Math.cos(Math.PI*q))/2,at=(o,t)=>o.a+(o.b-o.a)*sway(clamp((t-o.t0)/(o.t1-o.t0),0,1));
-  // Before the wipe: the pressure washer, then the foam. The machines stand on the side the
-  // cloth starts from.
-  const wash=glassWash({pane,dirt:g,W,H,flip:side<0,pace:D/4000,at:{water:[.045*D,.23*D],foam:[.262*D,.415*D],end:T0}}),
-    bits=[0,1,2].map(()=>foamPuff(Math.round(ph*.05*cv.width/pw)));
-  // One stroke's trail: soft uneven edges, a few thin wet streaks, and a ridge of pushed
-  // foam on the side still to be wiped, which the next stroke takes away.
-  S.forEach((o,i)=>{const L=o.s-BAND/2,gr=g.createLinearGradient(L,0,L+BAND,0);
-    gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(rand(.04,.07),"rgba(0,0,0,.55)");gr.addColorStop(.12,"#000");gr.addColorStop(.88,"#000");gr.addColorStop(rand(.93,.96),"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");
-    o.fill=gr;o.streaks=Array.from({length:5},()=>({s:o.s+rand(-.36,.36)*BAND,w:rand(.03,.09)*u,a:rand(.05,.13)}));
-    if(i<N-1){const lo=Math.min(o.a,o.b)-BAND*.4,len=Math.abs(o.b-o.a)+BAND*.8,n=Math.ceil(len/(BAND*.045));
-      o.ridge=Array.from({length:n},(_,k)=>({b:lo+len*(k+rand(-.5,.5))/n,s:L+BAND*rand(.93,1),r:BAND*rand(.012,.06),img:bits[k%3]}))}});
-  // Each frame redraws the running stroke whole over the glass as it was when the stroke
-  // began (kept in was), so no seams show across the trail. The trail reaches a little under
-  // the cloth, and past both ends by the time the stroke is done, to clean the edges.
-  const was=document.createElement("canvas"),wg=was.getContext("2d");was.width=cv.width;was.height=cv.height;
-  let cur=null;
-  const wipe=(o,t)=>{const p=clamp((t-o.t0)/(o.t1-o.t0),0,1),dir=Math.sign(o.b-o.a),
-      from=o.a-dir*BAND*.42*clamp(p*4,0,1),to=at(o,t)+dir*BAND*(.22+.2*clamp(p*6-5,0,1)),y=Math.min(from,to),h=Math.abs(to-from);
-    if(cur!==o){cur=o;wg.globalCompositeOperation="copy";wg.drawImage(cv,0,0)}
-    g.save();g.globalCompositeOperation="copy";g.drawImage(was,0,0,pw,ph);
-    g.transform(nv.x,nv.y,d.x,d.y,0,0);
-    g.globalCompositeOperation="destination-out";g.fillStyle=o.fill;g.fillRect(o.s-BAND/2,y,BAND,h);
-    g.globalCompositeOperation="source-over";
-    for(const k of o.streaks){g.fillStyle=`rgba(226,240,246,${k.a})`;g.fillRect(k.s,y,k.w,h)}
-    if(o.ridge)for(const k of o.ridge)if(k.b>y&&k.b<y+h)g.drawImage(k.img,k.s-k.r,k.b-k.r,k.r*2,k.r*2);
-    g.restore();if(p===1)o.done=true};
-  // A number is clean once the cloth has passed the last corner of its digits.
-  P.forEach(o=>{o.lock=Math.max(...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,j])=>{const x=(o.x+i*CW*.34)*u,y=(o.y+j*CH*.23)*u,
-      k=S.find(k=>across(x,y)<k.s+BAND*.43)||S[N-1],q=clamp((along(x,y)-k.a)/(k.b-k.a),0,1);return k.t0+(k.t1-k.t0)*Math.acos(1-2*q)/Math.PI}))+40;
-    c.at(o.lock,()=>{
-      o.card.animate([{filter:"brightness(1)"},{filter:"brightness(1.6) drop-shadow(0 0 .12em #fff)",offset:.35},{filter:"none"}],{duration:520});
-      for(const [dx,dy,s] of [[.32,-.26,1],[-.3,.22,.6]]){const st=c.el("i","wn-glint",pane);st.style.cssText+=`left:${o.x+dx*CW}em;top:${o.y+dy*CH}em`;
-        st.animate([{transform:"translate(-50%,-50%) scale(0) rotate(0deg)",opacity:1},{transform:`translate(-50%,-50%) scale(${s}) rotate(45deg)`,opacity:1,offset:.4},{transform:"translate(-50%,-50%) scale(0) rotate(90deg)",opacity:0}],{duration:560,fill:"forwards"})}
-    })});
-  // The whole pane is wiped: the last streaks dry off and a shine sweeps across.
-  c.at(T1,()=>{cv.animate([{opacity:1},{opacity:0}],{duration:320,fill:"forwards"});
-    const sh=c.el("i","wn-shine",pane);
-    sh.animate([{transform:"translateX(-60%) skewX(-20deg)",opacity:0},{opacity:1,offset:.25},{transform:"translateX(260%) skewX(-20deg)",opacity:0}],{duration:Math.min(560,D*.13),easing:"ease-in-out",fill:"forwards"})});
-  // The cloth lies across its stroke, as wide as the trail it leaves, and trails its turn a little.
-  const cloth=c.el("div","wn-cloth",pane,CLOTH),CWpx=BAND*1.04,CHpx=CWpx*64/120,suds=["a","b"].map(k=>c.el("div","wn-suds "+k,cloth,SUDS)),tilt=Math.atan2(nv.y,nv.x)*180/Math.PI+(side<0?180:0);
-  cloth.style.width=CWpx+"px";cloth.style.height=CHpx+"px";
-  const where=t=>{
-    let i=S.findIndex(o=>t<o.t1);
-    if(i<0){const o=S[N-1],q=clamp((t-T1)/220,0,1);return {s:o.s+BAND*1.3*q*q,b:o.b}}
-    const o=S[i];if(!i&&t<o.t0){const q=1-easeOutCubic(clamp((t-T0)/(.05*D)+1,0,1));return {s:o.s-BAND*1.5*q,b:o.a}}
-    if(t>=o.t0)return {s:o.s,b:at(o,t)};
-    const p=S[i-1],q=sway((t-p.t1)/TURN);return {s:p.s+(o.s-p.s)*q,b:p.b+(o.a-p.b)*q}};
-  let pb=null,lean=0,baked=false;
-  await c.loop((t,dt)=>{
-    if(t>D)return false;
-    if(!baked){
-      wash.step(t,dt);
-      // The water and foam become part of what the cloth wipes off.
-      if(t>=T0){baked=true;wash.bake()}
-    }
-    for(const o of S)if(t>o.t0&&!o.done)wipe(o,t);
-    const w=where(t),v=pb==null||!dt?0:(w.b-pb)/dt/ph*1000;pb=w.b;lean+=(clamp(v*2.2,-9,9)-lean)*Math.min(1,dt/70);
-    cloth.style.transform=`translate(${w.s*nv.x+w.b*d.x-CWpx/2}px,${w.s*nv.y+w.b*d.y-CHpx/2}px) rotate(${tilt+lean}deg)`;
-    // Foam gathers on the cloth's leading edge.
-    suds[0].style.opacity=clamp(v*2,0,1);suds[1].style.opacity=clamp(-v*2,0,1);
-  });
 });
 
 /* Sparklers: one for every place in a line, all writing at once (sparkWrite.js). On two lines
@@ -420,14 +283,6 @@ def("plane","เครื่องบินกระดาษ","ค่ำคื�
   await c.loop((t,dt)=>{village.step(Math.min(t,D),dt);return t<D});
 });
 
-/* ===== G13. Pork on the grill — each slice is turned over, cooked, with its number on it ===== */
-def("grill","ย่างหมูบนเตา","เตาถ่านดินเผาทรงกลมมองจากด้านบน เห็นเต็มวงบนพื้นหลังเดิมของเวที ชิ้นเนื้อไม่ซ้ำกันทุกชิ้นหล่นลงบนตะแกรง ฉ่าจนขอบเกรียม มันหยดลงถ่านจนไฟลุก ที่คีบลอยมาพลิกเองทีละชิ้น ด้านที่สุกมีรอยตะแกรงและหมายเลข แล้วควันพาหมายเลขลอยออกจากเตา รอยย่างร้อนแดงไหม้ลามจนเป็นการ์ดสี ปิดท้ายด้วยผักกับมะนาวกระเด็นขึ้นมาฉลอง","one","sear","greens",async c=>{
-  const {W,H,D,n,texts}=c,w=sliceWidth(n,H),size=Math.min(c.cfit(w*.9),w*.31);
-  const grill=porkGrill({root:c.el("div","pg-stage"),W,H,D,locks:c.seq(.25,.8),
-    card:(el,i)=>{const card=c.card(el,size,texts[i]);card.classList.add("pg-num");c.final(i,card);return card}});
-  await c.loop((t,dt)=>{if(t>D)return false;grill.step(t,dt)});
-});
-
 /* ===== G14. Rings of sparks — one portal per number, opening one by one in random order ===== */
 def("spellring","วงแหวนประกายไฟ","เวทีมืดลง จุดประกายไฟเล็กๆ ผุดขึ้นทีละจุดแบบสุ่ม แต่ละจุดหมุนวนขยายออกเป็นวงแหวนประกายไฟ สะเก็ดไฟพุ่งรอบวงและกระเด็นร่วง แล้วหมายเลขผู้ได้รับรางวัลปรากฏขึ้นกลางวง","one","portal","glitter",async c=>{
   const {W,H,SH,D,texts,cols,rows,n}=c;
@@ -453,6 +308,12 @@ def("spellring","วงแหวนประกายไฟ","เวทีมื
 
 /* The elves' toy workshop, a toy to a number (scenes/toyGroup.js) */
 def("toys","โรงงานของเล่นเอลฟ์","เครื่องทำของเล่นทรงบ้านหลังคาหิมะพ่นไอน้ำ ปล่อยของเล่นไม้เปล่าๆ ไหลมาตามสายพานหยุดหน้าเอลฟ์คนละชิ้น เอลฟ์ปาดแปรงทาสี แล้วหยิบตัวเลขไม้มาวางตอกด้วยค้อนทีละตัวจนครบเป็นหมายเลขผู้ได้รับรางวัล ของเล่นที่เสร็จแล้วไขลานขยับได้ เอลฟ์ชูแขนดีใจ จากนั้นสายพานพาของเล่นออกไป เหลือหมายเลขกระโดดมาเรียงกัน","one","own:toys","own:toys",toyGroup);
+
+/* Cuckoo clocks, one to a number (scenes/cuckooGroup.js) */
+def("cuckoo","นาฬิกากุ๊กกู","นาฬิกากุ๊กกูทรงบ้านไม้แกะสลักหลังคามีหิมะ ลงมาแขวนเรียงกันคนละสี เข็มหมุนเร็วขึ้นเรื่อยๆ จนถึงเที่ยงตรง แล้วตีบอกเวลาทีละเรือนแบบสุ่มลำดับ ประตูบานเล็กเปิดผาง นกกุ๊กกูโผล่ออกมาร้อง ผืนผ้าใต้ชายคาทิ้งตัวลงมาให้เห็นหมายเลขผู้ได้รับรางวัล จากนั้นนกคาบหมายเลขบินมาเรียงกัน","one","own:cuckoo","own:cuckoo",cuckooGroup);
+
+/* Glass baubles, one to a number, each its own colour (scenes/baubleGroup.js) */
+def("bauble","ลูกบอลคริสต์มาสแตก","ลูกบอลแก้วลายเกล็ดหิมะคนละสีแขวนแกว่งอยู่บนเชือกสั้นยาวไม่เท่ากัน ร้าวทีละจังหวะจนแสงลอดออกมา แล้วแตกกระจายเป็นเศษแก้วทีละลูกแบบสุ่มลำดับ เหลือจุกทองแกว่งอยู่บนเชือก หมายเลขผู้ได้รับรางวัลลอยออกมาจากข้างใน","one","own:bauble","own:bauble",baubleGroup);
 
 /* ================= the result row ================= */
 const HANDOFF_MS = 900;
@@ -583,7 +444,7 @@ export async function handoffGroup(finals, cards, numbers, host) {
       duration: HANDOFF_MS,
       fill: "forwards",
     });
-  } else if (host.querySelector(".pg-stage")) smokeAway(host, HANDOFF_MS);
+  }
   else if (host.querySelector(".sk-stage")) leaveDesk(host, HANDOFF_MS);
   else host.animate(
     rings ? [{ opacity: 1 }, { opacity: 0 }] : [
@@ -673,9 +534,6 @@ async function colorizeOne(card, number, band, ink, kind, i, cards) {
       break;
     case "press":
       await pressCard(card, number, layer(), band);
-      break;
-    case "sear":
-      await searCard(card, number, layer());
       break;
     case "portal":
       await openRingColor(card, number, layer(), band);
@@ -801,61 +659,6 @@ async function colorizeOne(card, number, band, ink, kind, i, cards) {
       await l.animate([{ clipPath: "inset(50% 50% round .2em)" }, { clipPath: "inset(0 0 round .2em)" }], { duration: 360, easing: "cubic-bezier(.2,.9,.3,1.2)", fill: "forwards" }).finished;
       break;
     }
-    case "develop": {
-      // Like a print developing: a flash, then the colour comes up through a dark sepia.
-      const l = layer();
-      card.animate([{ filter: "brightness(1.9)" }, { filter: "none" }], { duration: 260, easing: "ease-out" });
-      await l.animate(
-        [
-          { opacity: 0, filter: "sepia(1) brightness(.35)" },
-          { opacity: 1, filter: "sepia(.7) brightness(.7)", offset: 0.45 },
-          { opacity: 1, filter: "none" },
-        ],
-        { duration: 720, easing: "ease-out", fill: "forwards" },
-      ).finished;
-      break;
-    }
-    case "polish": {
-      // Freshly polished glass: a glint flashes over the card and the colour comes up
-      // in the same flash, then a second, smaller shine runs across it.
-      const l = layer(),
-        sh = cx("cshine");
-      card.animate(
-        [{ filter: "brightness(1)" }, { filter: "brightness(2) drop-shadow(0 0 .25em #fff)", offset: 0.25 }, { filter: "none" }],
-        { duration: 700, easing: "ease-out" },
-      );
-      sh.animate(
-        [
-          { transform: "translateX(-40%) skewX(-20deg)", opacity: 0 },
-          { opacity: 1, offset: 0.2 },
-          { transform: "translateX(560%) skewX(-20deg)", opacity: 0 },
-        ],
-        { duration: 460, easing: "ease-in-out", fill: "forwards" },
-      );
-      for (const [x, y, d] of [[82, 18, 0], [16, 78, 120], [60, 85, 240]]) {
-        const st = cx("cstar", "✦");
-        st.style.cssText += `left:${x}%;top:${y}%`;
-        st.animate(
-          [
-            { transform: "translate(-50%,-50%) scale(0) rotate(0deg)", opacity: 1 },
-            { transform: "translate(-50%,-50%) scale(1.4) rotate(45deg)", opacity: 1, offset: 0.4 },
-            { transform: "translate(-50%,-50%) scale(0) rotate(90deg)", opacity: 0 },
-          ],
-          { duration: 520, delay: d, fill: "both" },
-        );
-      }
-      await l.animate([{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1 }], { duration: 420, easing: "ease-out", fill: "forwards" }).finished;
-      const sh2 = cx("cshine");
-      await sh2.animate(
-        [
-          { transform: "translateX(-40%) skewX(-20deg)", opacity: 0 },
-          { opacity: 0.8, offset: 0.3 },
-          { transform: "translateX(560%) skewX(-20deg)", opacity: 0 },
-        ],
-        { duration: 520, easing: "ease-in-out", fill: "forwards" },
-      ).finished;
-      break;
-    }
     case "lightup": {
       // A warm glow swells behind the number, then the colour fades up through it.
       const l = layer();
@@ -873,17 +676,16 @@ async function colorizeOne(card, number, band, ink, kind, i, cards) {
 // The colour effects a round may use, in turn. Each pass through the list starts one
 // further along, so with the tempo flipping every round each effect comes up both
 // together and one by one.
-// Scenes whose own colour effect always ends them (the grill's hot bars, the cloth's polish,
-// the ring of sparks opening onto the card).
-const SCENE_COLOR = ["sear", "polish", "develop", "portal", "kindle", "wax", "mail", "shell", "press", "trace"];
+// Scenes whose own colour effect always ends them (the ring of sparks opening
+// onto the card, the wax running down it).
+const SCENE_COLOR = ["portal", "kindle", "wax", "mail", "shell", "press", "trace"];
 const COLOR_EFFECTS = ["burst", "shutter", "sparkle", "ripple", "drip", "split", "stamp", "pop", "scan", "lightup"];
 /** The colour step for the n-th round: its effect, and whether the cards form
     all at once or one after another. */
 export const groupColorPlanFor = (round, index) => ({
   kind: SCENE_COLOR.includes(A[index]?.effect) || A[index]?.effect.startsWith("own:") ? A[index].effect : COLOR_EFFECTS[(round + Math.floor(round / COLOR_EFFECTS.length)) % COLOR_EFFECTS.length],
-  // Photos develop in the order they were taken, so that scene always goes one by one.
-  // and the polished window always shines all at once.
-  together: A[index]?.effect === "develop" ? false : ["polish", "kindle", "wax", "mail", "trace"].includes(A[index]?.effect) ? true : round % 2 === 0,
+  // These always go all at once.
+  together: ["kindle", "wax", "mail", "trace"].includes(A[index]?.effect) ? true : round % 2 === 0,
 });
 /** Forms each card in its own band colour: all at the same moment, or one by one
     from the left, each starting as the one before is nearly done. */
@@ -929,7 +731,7 @@ export function celebrateGroup(cf, cards, bands, kind) {
   const gold = "#f1d79a",
     cream = "#fff6dd",
     P = [];
-  const own = { lanterns: lanternRelease, greens: greensToss, candlelight: candleWave, planes: planeFlock, sparklers: sparklerCheer, finale, postmarks }[kind] ?? (kind.startsWith("own:") && REVEALS[kind.slice(4)].cheer);
+  const own = { lanterns: lanternRelease, candlelight: candleWave, planes: planeFlock, sparklers: sparklerCheer, finale, postmarks }[kind] ?? (kind.startsWith("own:") && REVEALS[kind.slice(4)].cheer);
   if (own)
     return own({
       g,

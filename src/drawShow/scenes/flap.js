@@ -26,8 +26,15 @@ const FONT = (s) => `800 ${s}px Manrope, sans-serif`;
 const HEAD = "CHRISTMAS GIFT";
 const NEXT = "*NEXT*";
 
-/** A flap with its sign painted on: enamel on tin, split at the middle by the hinge. */
-function leafPic(w, h, k, paint) {
+const TIN = {
+  up: ["#35493f", "#2a3c34", "#1f2f28"],
+  low: ["#283a32", "#1f2f28", "#17241f"],
+};
+/**
+ * A flap with its sign painted on: enamel on tin, split at the middle by the hinge. tin: the
+ * enamel of both halves, from their top down.
+ */
+export function leafPic(w, h, k, paint, tin = TIN) {
   return pic(w, h, w / 2, h / 2, k, (g) => {
     const r = h * 0.05,
       slit = h * 0.006;
@@ -42,14 +49,14 @@ function leafPic(w, h, k, paint) {
       );
       g.fillStyle = up
         ? lin(g, 0, -h / 2, 0, 0, [
-            [0, "#35493f"],
-            [0.3, "#2a3c34"],
-            [1, "#1f2f28"],
+            [0, tin.up[0]],
+            [0.3, tin.up[1]],
+            [1, tin.up[2]],
           ])
         : lin(g, 0, 0, 0, h / 2, [
-            [0, "#283a32"],
-            [0.5, "#1f2f28"],
-            [1, "#17241f"],
+            [0, tin.low[0]],
+            [0.5, tin.low[1]],
+            [1, tin.low[2]],
           ]);
       g.fill();
       // Light comes from the upper left.
@@ -115,7 +122,7 @@ function leaf(g, s, cx, cy, a, n) {
 }
 
 /** A place on the board with its flaps: from one sign to the next, a from 0 to PI. */
-function drawFlap(g, x, y, from, to, a, n) {
+export function drawFlap(g, x, y, from, to, a, n) {
   const { w, h } = from,
     k = from.cv.width / w,
     half = (s, low) =>
@@ -498,6 +505,8 @@ export async function scene(c) {
       g.stroke();
     }
   });
+  // The reveal unhooks the digits' leaves from the board, and says so with `gone`.
+  const rv = (nums[0].rv = { F, blank, hinge, gone: false });
   const gleam = pic(tw, th * 1.2, tw / 2, th * 0.6, 0.6, (g) => {
     g.transform(1, 0, -0.35, 1, 0, 0);
     g.fillStyle = lin(g, -tw * 0.3, 0, tw * 0.3, 0, [
@@ -545,6 +554,7 @@ export async function scene(c) {
     putAt(g, board, 0, 0);
     for (const q of letters) turn(g, q, t, 1);
     slots.forEach((q, i) => {
+      if (rv.gone) return;
       const done = t >= q.lock;
       if (done) putAt(g, blank, q.x, q.y);
       else turn(g, q, t, 14);
@@ -558,6 +568,7 @@ export async function scene(c) {
     f.translate(CX, -H * 0.4);
     f.rotate(sway);
     f.translate(0, H * 0.4 + y);
+    if (rv.gone) return;
     for (const q of slots) {
       const o = q.turns.at(-1),
         a = t < q.lock ? span(t, o.t, o.t + o.d) : 1;

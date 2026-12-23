@@ -153,3 +153,58 @@ export function behindCards(g, W, H, cards) {
     g.roundRect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h, c.r);
   g.clip("evenodd");
 }
+
+/**
+ * For a number whose digits stand further apart in the scene than in the card: every digit
+ * goes by itself. Call it before the card moves. from and to are their middles in the
+ * card, from the number's middle; place(i, x, y, a, s) puts one there; end() hands over to
+ * the card's own number.
+ */
+export function looseDigits({ card, number, finals, ky }) {
+  const mid = (r) => (r.left + r.right) / 2,
+    inkOf = (node, a, b) => {
+      const q = document.createRange();
+      if (a === undefined) q.selectNodeContents(node);
+      else (q.setStart(node, a), q.setEnd(node, b));
+      return q.getBoundingClientRect();
+    },
+    text = document.createTreeWalker(number, NodeFilter.SHOW_TEXT).nextNode(),
+    was = finals.map((e) => inkOf(e)),
+    own = [...text.data].map((_, i) => inkOf(text, i, i + 1)),
+    b = card.getBoundingClientRect(),
+    ends = (rs) =>
+      (Math.min(...rs.map((r) => r.left)) +
+        Math.max(...rs.map((r) => r.right))) /
+      2,
+    c0 = ends(was),
+    c1 = ends(own),
+    cs = getComputedStyle(number);
+  const to = own.map((r) => mid(r) - c1),
+    from = was.map((r) => (mid(r) - c0) / ky);
+  const hide = number.animate([{ opacity: 0 }, { opacity: 0 }], {
+    duration: 1e4,
+  });
+  const els = own.map((r, i) => {
+    const e = document.createElement("div");
+    e.className = "cx";
+    e.textContent = text.data[i];
+    e.style.cssText = `left:${c1 - b.left - card.clientLeft}px;top:${(r.top + r.bottom) / 2 - b.top - card.clientTop}px;translate:-50% -50%;font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:0;font-variant-numeric:${cs.fontVariantNumeric};line-height:1;color:${cs.color};text-shadow:${cs.textShadow}`;
+    card.append(e);
+    return e;
+  });
+  const place = (i, x, y = 0, a = 0, s = 1) => {
+    els[i].style.transform =
+      `translate(${x}px,${y}px) rotate(${a}rad) scale(${s})`;
+  };
+  els.forEach((_, i) => place(i, from[i]));
+  return {
+    from,
+    to,
+    els,
+    place,
+    end() {
+      hide.cancel();
+      els.forEach((e) => e.remove());
+    },
+  };
+}

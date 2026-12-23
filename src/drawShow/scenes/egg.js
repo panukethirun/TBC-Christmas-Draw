@@ -34,7 +34,8 @@ const BRASS_ROUND = [
 ];
 
 /** Half the width of the egg at y (-1 the top, 1 the bottom), for a half width of 1. */
-const eggHalf = (y) => Math.sqrt(Math.max(0, 1 - y * y)) * (1 + 0.13 * y);
+export const eggHalf = (y) =>
+  Math.sqrt(Math.max(0, 1 - y * y)) * (1 + 0.13 * y);
 
 /** The outline from y0 on one side over the top (or under the bottom) to the other side. */
 const arcPts = (A, B, y0, dir, n = 40) => {
@@ -359,7 +360,7 @@ function paintSpoon(L, H, k) {
 }
 
 /** Draws the first part (q of 1) of a line of points. */
-function trace(g, pts, q) {
+export function trace(g, pts, q) {
   const n = (pts.length - 1) * q;
   if (n <= 0) return;
   g.beginPath();

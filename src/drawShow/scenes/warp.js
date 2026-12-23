@@ -35,39 +35,24 @@ const paintText = (text, s, k, ink) => {
   });
 };
 
-export async function scene(c) {
-  const { W, H, D, text } = c;
-  const { root, k, live } = layer(c);
-  const F = Math.min(c.fit(W * 0.62), H * 0.33),
-    CX = W / 2,
-    CY = H * 0.54,
-    // Where everything comes from: a little above the middle.
-    VY = H * 0.43,
-    eye = W * 0.36,
-    SIZE = H * 0.046,
-    LS = 84;
-  const labels = Array.from({ length: 30 }, () => {
-    let l = c.label();
-    for (let n = 0; n < 8 && l === text; n++) l = c.label();
-    return paintText(l, LS, 1, "#f4ecd6");
+/** A star drawn out along x: its bright end at 0, its tail 100 long. ink: "r,g,b". */
+export const paintStreak = (ink) =>
+  pic(112, 12, 106, 6, 2, (g) => {
+    g.fillStyle = lin(g, -100, 0, 0, 0, [
+      [0, `rgba(${ink},0)`],
+      [0.7, `rgba(${ink},.45)`],
+      [1, `rgba(${ink},1)`],
+    ]);
+    g.beginPath();
+    g.moveTo(-100, 0);
+    g.quadraticCurveTo(-20, -1.2, 0, -2.6);
+    g.arc(0, 0, 2.6, -TAU / 4, TAU / 4);
+    g.quadraticCurveTo(-20, 1.2, -100, 0);
+    g.fill();
   });
-  // A star drawn out along x: its bright end at 0, its tail 100 long.
-  const streaks = ["255,250,230", "202,236,214", "240,220,170"].map((ink) =>
-    pic(112, 12, 106, 6, 2, (g) => {
-      g.fillStyle = lin(g, -100, 0, 0, 0, [
-        [0, `rgba(${ink},0)`],
-        [0.7, `rgba(${ink},.45)`],
-        [1, `rgba(${ink},1)`],
-      ]);
-      g.beginPath();
-      g.moveTo(-100, 0);
-      g.quadraticCurveTo(-20, -1.2, 0, -2.6);
-      g.arc(0, 0, 2.6, -TAU / 4, TAU / 4);
-      g.quadraticCurveTo(-20, 1.2, -100, 0);
-      g.fill();
-    }),
-  );
-  const star = pic(60, 60, 30, 30, 1.5, (g) => {
+/** A star standing still, its longest rays 28. */
+export const paintStarlet = () =>
+  pic(60, 60, 30, 30, 1.5, (g) => {
     g.fillStyle = rad(g, 0, 0, 0, 0, 0, 16, [
       [0, "rgba(255,252,236,1)"],
       [0.22, "rgba(255,250,230,.55)"],
@@ -84,25 +69,49 @@ export async function scene(c) {
     }
     g.fill();
   });
-  const glow = pic(200, 200, 100, 100, 1, (g) => {
-    g.fillStyle = rad(g, 0, 0, 0, 0, 0, 100, [
-      [0, "rgba(246,255,238,.85)"],
-      [0.18, "rgba(214,244,222,.42)"],
-      [0.5, "rgba(158,214,184,.13)"],
-      [1, "rgba(158,214,184,0)"],
-    ]);
-    g.fillRect(-100, -100, 200, 200);
-  });
-  const hoop = pic(240, 240, 120, 120, 1.5, (g) => {
+/** A ring of light, about 104 in radius; mid and rim are its colours as "r,g,b". */
+export const paintHoop = (mid = "220,248,228", rim = "250,255,240") =>
+  pic(240, 240, 120, 120, 1.5, (g) => {
     g.fillStyle = rad(g, 0, 0, 66, 0, 0, 118, [
-      [0, "rgba(220,248,228,0)"],
-      [0.72, "rgba(220,248,228,.2)"],
-      [0.88, "rgba(250,255,240,.75)"],
-      [1, "rgba(220,248,228,0)"],
+      [0, `rgba(${mid},0)`],
+      [0.72, `rgba(${mid},.2)`],
+      [0.88, `rgba(${rim},.75)`],
+      [1, `rgba(${mid},0)`],
     ]);
     disc(g, 0, 0, 119);
     g.fill();
   });
+
+export async function scene(c) {
+  const { W, H, D, text } = c;
+  const { root, k, live } = layer(c);
+  const F = Math.min(c.fit(W * 0.62), H * 0.33),
+    CX = W / 2,
+    CY = H * 0.54,
+    // Where everything comes from: a little above the middle.
+    VY = H * 0.43,
+    eye = W * 0.36,
+    SIZE = H * 0.046,
+    LS = 84;
+  const labels = Array.from({ length: 30 }, () => {
+    let l = c.label();
+    for (let n = 0; n < 8 && l === text; n++) l = c.label();
+    return paintText(l, LS, 1, "#f4ecd6");
+  });
+  const streaks = ["255,250,230", "202,236,214", "240,220,170"].map(
+      paintStreak,
+    ),
+    star = paintStarlet(),
+    glow = pic(200, 200, 100, 100, 1, (g) => {
+      g.fillStyle = rad(g, 0, 0, 0, 0, 0, 100, [
+        [0, "rgba(246,255,238,.85)"],
+        [0.18, "rgba(214,244,222,.42)"],
+        [0.5, "rgba(158,214,184,.13)"],
+        [1, "rgba(158,214,184,0)"],
+      ]);
+      g.fillRect(-100, -100, 200, 200);
+    }),
+    hoop = paintHoop();
   // The number once more in green, for what it trails behind it in the depth.
   const echo = paintText(text, F, k, "#8fc7aa");
 
@@ -139,6 +148,9 @@ export async function scene(c) {
     HERE = D * 0.86;
   let turn = 0,
     burst = false;
+  // For warpReveal.js: once go is set the flight goes on, past the number.
+  const rv = (num.rv = { go: false });
+  let flown = 0;
 
   await play(c, (t, dt) => {
     view.begin(t, dt);
@@ -147,9 +159,10 @@ export async function scene(c) {
       p = t / D;
     // Depth flown through in one draw time: back a little, off, and hard on the brake.
     const rush =
-        smooth(span(p, 0.07, 0.46)) ** 1.8 * (1 - smooth(span(p, 0.6, 0.88))),
-      v = 0.14 - 0.7 * Math.sin(Math.PI * span(p, 0.02, 0.14)) + 13.5 * rush,
-      long = Math.max(0, v) * 0.024;
+      smooth(span(p, 0.07, 0.46)) ** 1.8 * (1 - smooth(span(p, 0.6, 0.88)));
+    let v = 0.14 - 0.7 * Math.sin(Math.PI * span(p, 0.02, 0.14)) + 13.5 * rush;
+    if (rv.go) v += 11 * smooth(span((flown += dt), 0, 420));
+    const long = Math.max(0, v) * 0.024;
     turn += v * 0.03 * (dt / D) * 4;
     const cos = Math.cos(turn),
       sin = Math.sin(turn);
@@ -231,7 +244,7 @@ export async function scene(c) {
           o: gone * 0.34 * (1 - j / 13) * smooth(span(q, 0, 0.2)),
         });
       }
-      num.style.visibility = "visible";
+      if (!rv.go) num.style.visibility = "visible";
       num.style.opacity = gone;
       num.style.transform =
         q > 0

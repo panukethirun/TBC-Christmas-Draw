@@ -30,11 +30,11 @@ import {
   smooth,
   span,
 } from "./kit.js";
-import { fonts, paper, twig } from "./letter.js";
+import { fonts, paper, twig } from "./paperArt.js";
 
 const SCRIPT = '"Dancing Script", cursive';
 const GREET = "Season's Greetings";
-const FOIL = [
+export const FOIL = [
   [0, "#a98545"],
   [0.3, "#efdca8"],
   [0.55, "#bd9a58"],
@@ -43,7 +43,7 @@ const FOIL = [
 ];
 
 /** The current path cut out of card: its own small shadow, the colour, and a pale cut edge. */
-function cut(g, s, fill, edge = "#ffffff8c") {
+export function cut(g, s, fill, edge = "#ffffff8c") {
   g.save();
   g.shadowColor = "rgba(8,24,26,.5)";
   g.shadowBlur = s * 3;
@@ -56,7 +56,7 @@ function cut(g, s, fill, edge = "#ffffff8c") {
   g.lineWidth = s * 0.7;
   g.stroke();
 }
-const foilStar = (g, x, y, r, k = 0.3) => {
+export const foilStar = (g, x, y, r, k = 0.3) => {
   g.beginPath();
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * TAU,
@@ -67,7 +67,7 @@ const foilStar = (g, x, y, r, k = 0.3) => {
 };
 
 /** A fir of four paper tiers with snow on them. */
-function paperFir(g, x, y, h, s, tone = ["#3f7d69", "#1f5343"]) {
+export function paperFir(g, x, y, h, s, tone = ["#3f7d69", "#1f5343"]) {
   g.fillStyle = "#5c3a22";
   g.fillRect(x - h * 0.035, y - h * 0.12, h * 0.07, h * 0.13);
   for (let i = 3; i >= 0; i--) {
@@ -124,7 +124,7 @@ function paperFir(g, x, y, h, s, tone = ["#3f7d69", "#1f5343"]) {
 }
 
 /** A gabled house of paper, or the church with its tower. */
-function paperHouse(g, x, y, w, h, wall, s, church) {
+export function paperHouse(g, x, y, w, h, wall, s, church) {
   const lit = (a, b, c, d, r = 0) => {
     box(g, a, b, c, d, [r, r, 0, 0]);
     g.fillStyle = lin(g, 0, b, 0, b + d, [
@@ -208,7 +208,7 @@ function paperHouse(g, x, y, w, h, wall, s, church) {
 }
 
 /** A reindeer cut from brown card, h high at the shoulder, looking right. */
-function deer(g, x, y, h, dir, s) {
+export function deer(g, x, y, h, dir, s) {
   g.save();
   g.translate(x, y);
   g.scale(dir * h, h);
@@ -275,7 +275,7 @@ function deer(g, x, y, h, dir, s) {
 }
 
 /** A bank of snow across the card, its top edge through pts; w wide. */
-function drift(g, w, pts, s, top = "#fbfbf6", low = "#d2dedf") {
+export function drift(g, w, pts, s, top = "#fbfbf6", low = "#d2dedf") {
   g.beginPath();
   g.moveTo(-w / 2, 0);
   g.lineTo(-w / 2, -pts[0]);
@@ -601,9 +601,10 @@ export async function scene(c) {
     ww = gw / P,
     wh = gh / P,
     rim = 13 * e;
-  const board = (closed) =>
-    stand(AT.sign, my + wh / 2 + rim * 3, (g) => {
-      for (const s of [-1, 1]) {
+  const paintSign =
+    (closed, legs = true, plate = true) =>
+    (g) => {
+      for (const s of legs ? [-1, 1] : []) {
         g.beginPath();
         g.rect(s * ww * 0.36 - 11 * e, -my, 22 * e, my);
         cut(
@@ -616,6 +617,7 @@ export async function scene(c) {
           "#e7cfae88",
         );
       }
+      if (!plate) return;
       g.translate(0, -my);
       box(g, -ww / 2 - rim, -wh / 2 - rim, ww + rim * 2, wh + rim * 2, 10 * e);
       cut(g, e * 1.6, "#2b5f4f", "#a9cbb999");
@@ -686,7 +688,9 @@ export async function scene(c) {
           berry(g, x * e, y * e, 6.4 * e);
         g.restore();
       }
-    });
+    };
+  const board = (...how) =>
+    stand(AT.sign, my + wh / 2 + rim * 3, paintSign(...how));
   const SLATS = 6;
   const blind = pic(ww, wh, 0, 0, k * P, (g) => {
     g.fillStyle = lin(g, 0, 0, ww, wh, [
@@ -747,6 +751,29 @@ export async function scene(c) {
       `color:${INK};text-shadow:none;visibility:hidden`,
     );
   c.final(num);
+  // For the reveal: once it sets `out`, the board of the sign is its own to draw (plate, about
+  // its middle, z times as large), and the village here folds flat and the card shuts.
+  const rv = (num.rv = {
+    out: 0,
+    z: P,
+    w: ww + rim * 2,
+    h: wh + rim * 2,
+    plate: () => {
+      const m = 60 * e;
+      return pic(
+        ww + m * 2,
+        wh + m * 2,
+        ww / 2 + m,
+        wh / 2 + m,
+        k * P * 1.2,
+        (g) => {
+          g.translate(0, my);
+          paintSign(false, false)(g);
+        },
+      );
+    },
+  });
+  let posts = null;
   const fore = live();
 
   // The village in the order it stands up; the sign comes last of all.
@@ -845,12 +872,35 @@ export async function scene(c) {
     a: rnd(0, TAU),
     v: rnd(0.35, 0.7),
   }));
-  await play(c, (t, dt) => {
+  /** The layers lie down from the front one back, the cover shuts and the card drops away. */
+  const foldUp = (g, f, since) => {
+    posts ??= board(false, true, false);
+    const lift = (TAU / 4) * (1 - easeInOut(span(since, 260, 600))),
+      dy = H * 1.05 * span(since, 500, 900) ** 2;
+    putAt(g, pool, CX, top + S * 0.99 + dy, { sx: 1.1, o: 0.8 });
+    put(g, back0, CX, ys(0, 0) + dy);
+    const inside = lid(g, lift, dy);
+    if (inside)
+      RISE.forEach(([o], i) => {
+        const a =
+          1.5 * easeInOut(span(since, (4 - i) * 40, 220 + (4 - i) * 40));
+        if (a < 1.49)
+          raise(
+            o === trees || o === front ? f : g,
+            o === shut ? posts : o,
+            a,
+            lift,
+            dy,
+          );
+      });
+  };
+  const step = (t, dt) => {
     rear.begin(t, dt);
     fore.begin(t, dt);
     const g = rear.g,
       f = fore.g,
       p = t / D;
+    if (rv.out) return foldUp(g, f, performance.now() - rv.out);
     const come = easeBack(span(p, 0, 0.16)),
       fall = span(p, 0.16, 0.44),
       // It tips slowly, falls, and bounces once on its edge.
@@ -910,5 +960,6 @@ export async function scene(c) {
         slat(f, i, CX - gw / 2, ny - gh / 2, P, Math.cos((q * TAU) / 4));
     }
     fore.g.restore();
-  });
+  };
+  await play(c, step, 1100);
 }

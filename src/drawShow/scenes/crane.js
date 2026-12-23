@@ -40,9 +40,9 @@ const CW = 520,
   GW = 452,
   GH = 394,
   FLOOR = 494,
-  R = 31;
+  R = 31; // the radius of a ball
 // Bright toy colours, none of them a wristband's: light, true and shaded.
-const TOYS = [
+export const TOYS = [
   ["#ff9db4", "#f0305e", "#8d0b30"],
   ["#a6d8ff", "#2b8df2", "#0d3f8c"],
   ["#a5f2bf", "#22b458", "#0a5a2c"],
@@ -61,7 +61,7 @@ const CHROME = [
   [1, "#6c7a86"],
 ];
 
-const paintBall = (r, k, [hi, mid, low]) =>
+export const paintBall = (r, k, [hi, mid, low]) =>
   pic(r * 2.1, r * 2.1, r * 1.05, r * 1.05, k, (g) => {
     g.fillStyle = rad(g, -r * 0.34, -r * 0.4, r * 0.05, 0, 0, r, [
       [0, hi],
@@ -96,9 +96,12 @@ const paintBall = (r, k, [hi, mid, low]) =>
     g.stroke();
   });
 
-/** Half of the ball, open: its shell and the pale inside of the bowl. q is -1 for the top. */
-const paintHalf = (r, k, [hi, mid, low], q) =>
-  pic(r * 2.2, r * 1.7, r * 1.1, r * 0.85, k, (g) => {
+/**
+ * Half of the ball, open: its shell and the pale inside of the bowl. q is -1 for the top;
+ * tall: how much of it is shown, in radii.
+ */
+export const paintHalf = (r, k, [hi, mid, low], q, tall = 0.85) =>
+  pic(r * 2.2, r * 2 * tall, r * 1.1, r * tall, k, (g) => {
     g.beginPath();
     g.arc(0, 0, r, q < 0 ? Math.PI : 0, q < 0 ? TAU : Math.PI);
     g.closePath();
@@ -428,7 +431,7 @@ const paintCabinet = (s, k) =>
   });
 
 /** The claw's fixed parts, hanging from the end of the cable. */
-const paintHub = (s, k) =>
+export const paintHub = (s, k) =>
   pic(80 * s, 62 * s, 40 * s, 14 * s, k, (g) => {
     g.scale(s, s);
     g.fillStyle = lin(g, -9, 0, 9, 0, CHROME);
@@ -448,7 +451,7 @@ const paintHub = (s, k) =>
     g.fill();
   });
 /** One prong, in the pose it has round the ball; it turns about its joint at 0, 0. */
-const paintProng = (s, k, back) =>
+export const paintProng = (s, k, back) =>
   pic(70 * s, 112 * s, 22 * s, 14 * s, k, (g) => {
     g.scale(s, s);
     g.lineCap = g.lineJoin = "round";
@@ -644,6 +647,8 @@ export async function scene(c) {
     `color:${CREAM};opacity:0;padding:0;text-shadow:0 .02em 0 #d5c39b,0 .05em .1em #06243fdd,0 0 .3em #0a3357aa`,
   );
   c.final(num);
+  // The ball it came in, for craneReveal.js.
+  num.rv = { colour };
   const front = live(),
     bits = flying(back.g, H);
 

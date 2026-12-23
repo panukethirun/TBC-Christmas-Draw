@@ -30,10 +30,10 @@ import {
 
 const P = (d) => new Path2D(d);
 // All props are drawn in units of a hundredth of a wagon, standing on the rail at y = 0.
-const WINE = ["#a4505a", "#7c2f3b", "#451720"];
-const PINE = ["#5e967e", "#2f6551", "#12382c"];
-const DUSK = ["#8fabbd", "#577a92", "#2b4557"];
-const IVORY = ["#fffaf0", "#e8dabb", "#a8946c"];
+export const WINE = ["#a4505a", "#7c2f3b", "#451720"];
+export const PINE = ["#5e967e", "#2f6551", "#12382c"];
+export const DUSK = ["#8fabbd", "#577a92", "#2b4557"];
+export const IVORY = ["#fffaf0", "#e8dabb", "#a8946c"];
 
 /** Lacquer over wood: lit along the top, turning dark below. */
 const lacquer = (g, y0, y1, c) =>
@@ -50,7 +50,7 @@ const brassLine = (g, path, w, x0, x1) => {
   g.lineWidth = w;
   g.stroke(path);
 };
-const ball = (g, x, y, r) => {
+export const ball = (g, x, y, r) => {
   g.fillStyle = rad(g, x - r * 0.4, y - r * 0.4, 0, x, y, r, [
     [0, "#fff3cf"],
     [0.5, "#c0994f"],
@@ -60,7 +60,7 @@ const ball = (g, x, y, r) => {
   g.fill();
 };
 
-const paintWheel = (r, u, k, n, c) =>
+export const paintWheel = (r, u, k, n, c) =>
   pic(r * 2.2 * u, r * 2.2 * u, r * 1.1 * u, r * 1.1 * u, k, (g) => {
     g.scale(u, u);
     g.fillStyle = "#1a100a";
@@ -94,7 +94,7 @@ const paintWheel = (r, u, k, n, c) =>
     ball(g, 0, 0, r * 0.24);
   });
 
-function bow(g, x, y, s, c) {
+export function bow(g, x, y, s, c) {
   g.save();
   g.translate(x, y);
   for (const q of [-1, 1]) {
@@ -133,7 +133,7 @@ function bow(g, x, y, s, c) {
   g.restore();
 }
 
-const paintWagon = (u, k, c) =>
+export const paintWagon = (u, k, c) =>
   pic(120 * u, 56 * u, 60 * u, 50 * u, k, (g) => {
     g.scale(u, u);
     // The frame under it.
@@ -178,7 +178,7 @@ const paintWagon = (u, k, c) =>
     g.fill();
   });
 
-const paintCrate = (u, k, c) =>
+export const paintCrate = (u, k, c) =>
   pic(110 * u, 130 * u, 52 * u, 124 * u, k, (g) => {
     g.scale(u, u);
     // Side and top, seen a little from the right and above.
@@ -230,7 +230,7 @@ const paintCrate = (u, k, c) =>
     bow(g, 3, -97, 16, c);
   });
 
-function paintEngine(u, k) {
+export function paintEngine(u, k) {
   return pic(200 * u, 150 * u, 96 * u, 142 * u, k, (g) => {
     g.scale(u, u);
     g.lineCap = "round";
@@ -390,7 +390,7 @@ function paintEngine(u, k) {
 }
 
 /** A puff of steam: lobes lit from the upper left. */
-const paintPuff = (r, k) =>
+export const paintPuff = (r, k) =>
   pic(r * 2.6, r * 2.6, r * 1.3, r * 1.3, k, (g) => {
     for (let i = 0; i < 9; i++) {
       const a = rnd(0, TAU),
@@ -526,6 +526,14 @@ export async function scene(c) {
     return e;
   });
   c.final(digits);
+  // For the reveal: once it sets `out`, the crates are its own to draw, from the wagons they
+  // stand in; the engine steams off and the wagons, let go, roll out after it.
+  const rv = (digits[0].rv = {
+    u,
+    out: 0,
+    crates: digits.map((_, i) => crates[(n - 1 - i) % 3]),
+    roll: (since) => W * 1.12 * Math.max(0, since / 900) ** 2.2,
+  });
   const air = live();
 
   // The engine's run: fast in, then the brakes. Wagons follow on sprung couplings.
@@ -565,245 +573,253 @@ export async function scene(c) {
     return Math.exp(-f * 5) * Math.sin(f * 16) * clamp(speed / (W * 0.9), 0, 1);
   };
 
-  await play(c, (t, dt, sec) => {
-    mid.begin(t, dt);
-    air.begin(t, dt);
-    const g = mid.g,
-      f = air.g;
-    const ex = run(t),
-      speed = Math.abs(ex - lastX) / Math.max(sec, 0.001);
-    // The couplings, in even steps of time.
-    for (; clock < t; clock += 2) {
-      let ahead = run(clock),
-        av = (run(clock + 2) - ahead) / 0.002;
-      for (let i = n - 1; i >= 0; i--) {
-        const q = cars[i];
-        q.v += ((ahead - q.x) * 1500 + (av - q.v) * 24) * 0.002;
-        q.x += q.v * 0.002;
-        ahead = q.x;
-        av = q.v;
-      }
-    }
-    const still = 1 - smooth(span(t, D * 0.72, D * 0.84));
-    const place = cars.map(
-      (q) => ex + clamp(q.x - ex, -40 * u, 14 * u) * still,
-    );
-
-    // Wagons, the crates standing in them.
-    for (let i = 0; i < n; i++) {
-      const x = at[i] + place[i],
-        j = joint(x, speed),
-        tilt = j * 0.022,
-        front =
-          i === n - 1 ? EX + ex - 88 * u : at[i + 1] + place[i + 1] - 54 * u;
-      // The coupling: hook, link, hook.
-      g.lineCap = "round";
-      for (const [col, w] of [
-        ["#4b3512", 5],
-        ["#cdae6c", 2.4],
-      ]) {
-        g.strokeStyle = col;
-        g.lineWidth = w * u;
-        g.beginPath();
-        g.moveTo(x + 44 * u, Y - 18 * u);
-        g.quadraticCurveTo(
-          (x + 54 * u + front) / 2,
-          Y - (13 + clamp((front - x) / u - 66, 0, 30) * 0.4) * u,
-          front + 6 * u,
-          Y - 18 * u,
-        );
-        g.stroke();
-      }
-      put(g, shade, x, Y + 3 * u);
-
-      // The hop of the crate as its digit settles: down, up, and home.
-      const h = span(t, locks[i] - D * 0.035, locks[i] + D * 0.07),
-        up =
-          h <= 0.22
-            ? -3 * Math.sin((h / 0.22) * Math.PI * 0.5)
-            : h < 1
-              ? -3 +
-                3 * span(h, 0.22, 0.34) +
-                24 * Math.sin(Math.PI * span(h, 0.24, 1))
-              : 0,
-        lean =
-          h > 0.24 && h < 1
-            ? Math.sin(TAU * span(h, 0.24, 1)) * 0.05 * (i % 2 ? 1 : -1)
-            : 0,
-        cy = -49 * u - Math.max(0, up) * u + j * 2 * u,
-        squash =
-          h > 0 && h <= 0.22 ? 1 - 0.05 * Math.sin((h / 0.22) * Math.PI) : 1;
-      g.save();
-      g.translate(x, Y);
-      g.rotate(tilt);
-      putAt(g, crates[(n - 1 - i) % 3], 0, cy + 5 * u, {
-        a: lean,
-        sx: 2 - squash,
-        sy: squash,
-      });
-      put(g, tubs[(n - 1 - i) % 3], 0, j * u);
-      g.restore();
-      for (const wx of [-31, 31])
-        putAt(g, truck, x + wx * u, Y - 15 * u, { a: x / (15 * u) + wx });
-
-      const e = digits[i];
-      if (t >= locks[i] && !done[i]) {
-        done[i] = true;
-        e.textContent = c.digits[i];
-        for (let s = 0; s < 7; s++) {
-          const a = -Math.PI * rnd(0.05, 0.95);
-          glints.push({
-            x: at[i] + Math.cos(a) * 50 * u,
-            y: Y - 95 * u + Math.sin(a) * 52 * u,
-            a,
-            s: rnd(3, 7) * u,
-            age: -rnd(0, 90),
-          });
+  await play(
+    c,
+    (t, dt, sec) => {
+      mid.begin(t, dt);
+      air.begin(t, dt);
+      const g = mid.g,
+        f = air.g;
+      const since = rv.out ? performance.now() - rv.out : 0,
+        ex = run(t) + W * 1.2 * (since / 760) ** 2,
+        speed = Math.abs(ex - lastX) / Math.max(sec, 0.001);
+      // The couplings, in even steps of time.
+      for (; clock < t; clock += 2) {
+        let ahead = run(clock),
+          av = (run(clock + 2) - ahead) / 0.002;
+        for (let i = n - 1; i >= 0; i--) {
+          const q = cars[i];
+          q.v += ((ahead - q.x) * 1500 + (av - q.v) * 24) * 0.002;
+          q.x += q.v * 0.002;
+          ahead = q.x;
+          av = q.v;
         }
-        // The engine answers with a toot.
-        for (let s = 0; s < 5; s++)
-          puff(
-            EX - 15 * u,
-            Y - 107 * u,
-            rnd(-8, 26) * u,
-            -rnd(90, 170) * u,
-            rnd(0.22, 0.4),
-            rnd(320, 520),
+      }
+      const still = 1 - smooth(span(t, D * 0.72, D * 0.84));
+      const place = cars.map((q) =>
+        rv.out ? rv.roll(since) : ex + clamp(q.x - ex, -40 * u, 14 * u) * still,
+      );
+
+      // Wagons, the crates standing in them.
+      for (let i = 0; i < n; i++) {
+        const x = at[i] + place[i],
+          j = joint(x, speed),
+          tilt = j * 0.022,
+          front =
+            i === n - 1 ? EX + ex - 88 * u : at[i + 1] + place[i + 1] - 54 * u;
+        // The coupling: hook, link, hook.
+        g.lineCap = "round";
+        for (const [col, w] of rv.out && i === n - 1
+          ? []
+          : [
+              ["#4b3512", 5],
+              ["#cdae6c", 2.4],
+            ]) {
+          g.strokeStyle = col;
+          g.lineWidth = w * u;
+          g.beginPath();
+          g.moveTo(x + 44 * u, Y - 18 * u);
+          g.quadraticCurveTo(
+            (x + 54 * u + front) / 2,
+            Y - (13 + clamp((front - x) / u - 66, 0, 30) * 0.4) * u,
+            front + 6 * u,
+            Y - 18 * u,
           );
-      }
-      // Until then the digits run on, paler.
-      const moved = h > 0 && h < 1,
-        dx = place[i],
-        dy = cy + 49 * u;
-      e.style.opacity = done[i] ? 1 : 0.5;
-      e.style.transform =
-        dx || dy || moved || tilt
-          ? `translate(${dx - tilt * FACE * u * 0.9}px,${dy}px) rotate(${tilt + lean}rad)`
-          : "none";
-    }
-    if (t - rolled > 70) {
-      rolled = t;
-      const roll = c.label();
-      digits.forEach((e, i) => done[i] || (e.textContent = roll[i]));
-    }
+          g.stroke();
+        }
+        put(g, shade, x, Y + 3 * u);
 
-    // The engine: it noses down under the brakes and sits back.
-    const X = EX + ex,
-      j = joint(X, speed),
-      dive =
-        0.017 * Math.sin(Math.PI * span(t, STOP * 0.62, STOP * 1.12)) -
-        0.008 * Math.sin(Math.PI * span(t, STOP * 1.12, STOP * 1.4));
-    put(g, shade, X - 40 * u, Y + 3 * u);
-    put(g, shade, X + 30 * u, Y + 3 * u);
-    putAt(f, beam, X + 77 * u, Y - 69 * u, { a: dive, o: 0.85 });
-    putAt(g, engine, X, Y + j * u, { a: dive + j * 0.008 });
-    const turn = X / (20 * u),
-      px = Math.cos(turn) * 10 * u,
-      py = Math.sin(turn) * 10 * u,
-      wy = Y - 20 * u;
-    putAt(g, small, X + 58 * u, Y - 12.5 * u, { a: X / (12.5 * u) });
-    for (const wx of [-60, -8]) putAt(g, wheel, X + wx * u, wy, { a: turn });
-    // The rods: one joins the wheels, the other comes from the cylinder.
-    const rod = (x0, y0, x1, y1, w) => {
-      for (const [col, q, o] of [
-        ["#20160c", 1.7, 0.4],
-        ["#8d8574", 1, 0],
-        ["#f3efe2", 0.36, -0.28],
-      ]) {
-        g.strokeStyle = col;
-        g.lineWidth = w * q * u;
-        g.beginPath();
-        g.moveTo(x0, y0 + o * w * u);
-        g.lineTo(x1, y1 + o * w * u);
-        g.stroke();
-      }
-    };
-    rod(X - 60 * u + px, wy + py, X - 8 * u + px, wy + py, 3.6);
-    rod(X - 8 * u + px, wy + py, X + 26 * u + px, Y - 24 * u, 3);
-    rod(X + 26 * u + px, Y - 24 * u, X + 34 * u, Y - 24 * u, 2.4);
-    for (const wx of [-60, -8]) ball(g, X + wx * u + px, wy + py, 2.8 * u);
-    ball(g, X + 26 * u + px, Y - 24 * u, 2.2 * u);
+        // The hop of the crate as its digit settles: down, up, and home.
+        const h = span(t, locks[i] - D * 0.035, locks[i] + D * 0.07),
+          up =
+            h <= 0.22
+              ? -3 * Math.sin((h / 0.22) * Math.PI * 0.5)
+              : h < 1
+                ? -3 +
+                  3 * span(h, 0.22, 0.34) +
+                  24 * Math.sin(Math.PI * span(h, 0.24, 1))
+                : 0,
+          lean =
+            h > 0.24 && h < 1
+              ? Math.sin(TAU * span(h, 0.24, 1)) * 0.05 * (i % 2 ? 1 : -1)
+              : 0,
+          cy = -49 * u - Math.max(0, up) * u + j * 2 * u,
+          squash =
+            h > 0 && h <= 0.22 ? 1 - 0.05 * Math.sin((h / 0.22) * Math.PI) : 1;
+        g.save();
+        g.translate(x, Y);
+        g.rotate(tilt);
+        if (!rv.out)
+          putAt(g, crates[(n - 1 - i) % 3], 0, cy + 5 * u, {
+            a: lean,
+            sx: 2 - squash,
+            sy: squash,
+          });
+        put(g, tubs[(n - 1 - i) % 3], 0, j * u);
+        g.restore();
+        for (const wx of [-31, 31])
+          putAt(g, truck, x + wx * u, Y - 15 * u, { a: x / (15 * u) + wx });
 
-    // Steam: a chuff for every quarter turn, a sigh from the cylinder at the stop.
-    for (chuff += Math.abs(ex - lastX); chuff > 34 * u; chuff -= 34 * u) {
-      puff(
-        X + 53 * u,
-        Y - 136 * u,
-        rnd(-40, 60) * u,
-        -rnd(70, 150) * u,
-        rnd(0.8, 1.35),
-        rnd(680, 1150),
-        0.8,
-      );
-      puff(
-        X + 53 * u,
-        Y - 134 * u,
-        rnd(-10, 60) * u,
-        -rnd(50, 90) * u,
-        rnd(0.45, 0.75),
-        rnd(450, 800),
-        0.8,
-      );
-    }
-    if (t > STOP * 0.8 && t < STOP * 1.25)
-      puff(
-        X + 44 * u,
-        Y - 12 * u,
-        rnd(-160, 140) * u,
-        -rnd(5, 40) * u,
-        rnd(0.3, 0.6),
-        rnd(350, 650),
-        0.6,
-      );
-    else if (t > STOP && Math.random() < sec * 14)
-      puff(
-        EX + 53 * u,
-        Y - 136 * u,
-        rnd(-14, 8) * u,
-        -rnd(40, 70) * u,
-        rnd(0.5, 0.8),
-        rnd(700, 1000),
-        0.8,
-      );
-    lastX = ex;
-    for (let i = steam.length - 1; i >= 0; i--) {
-      const q = steam[i];
-      if ((q.age += dt) > q.life) {
-        steam.splice(i, 1);
-        continue;
+        const e = digits[i];
+        if (t >= locks[i] && !done[i]) {
+          done[i] = true;
+          e.textContent = c.digits[i];
+          for (let s = 0; s < 7; s++) {
+            const a = -Math.PI * rnd(0.05, 0.95);
+            glints.push({
+              x: at[i] + Math.cos(a) * 50 * u,
+              y: Y - 95 * u + Math.sin(a) * 52 * u,
+              a,
+              s: rnd(3, 7) * u,
+              age: -rnd(0, 90),
+            });
+          }
+          // The engine answers with a toot.
+          for (let s = 0; s < 5; s++)
+            puff(
+              EX - 15 * u,
+              Y - 107 * u,
+              rnd(-8, 26) * u,
+              -rnd(90, 170) * u,
+              rnd(0.22, 0.4),
+              rnd(320, 520),
+            );
+        }
+        // Until then the digits run on, paler.
+        const moved = h > 0 && h < 1,
+          dx = place[i],
+          dy = cy + 49 * u;
+        e.style.opacity = done[i] ? 1 : 0.5;
+        e.style.transform =
+          dx || dy || moved || tilt
+            ? `translate(${dx - tilt * FACE * u * 0.9}px,${dy}px) rotate(${tilt + lean}rad)`
+            : "none";
       }
-      const v = q.age / q.life,
-        drag = Math.exp(-2.4 * sec);
-      q.vx = (q.vx + 22 * u * sec) * drag;
-      q.vy = q.vy * drag - 14 * u * sec;
-      q.x += q.vx * sec;
-      q.y += q.vy * sec;
-      putAt(f, puffs[q.i], q.x, q.y, {
-        a: q.a + v * 0.8,
-        sx: q.s * (0.35 + 1.15 * easeOut(v)),
-        o: q.o * Math.min(1, v * 9) * (1 - v) ** 1.2,
-      });
-    }
-    f.fillStyle = "#fff8e2";
-    for (const q of glints) {
-      q.age += dt;
-      const v = span(q.age, 0, 420);
-      if (v <= 0 || v >= 1) continue;
-      const r = q.s * Math.sin(Math.PI * v);
-      f.save();
-      f.translate(
-        q.x + Math.cos(q.a) * 14 * u * easeOut(v),
-        q.y + Math.sin(q.a) * 14 * u * easeOut(v),
-      );
-      f.beginPath();
-      for (let i = 0; i < 4; i++) {
-        f.rotate(TAU / 4);
-        f.moveTo(0, -r);
-        f.quadraticCurveTo(r * 0.1, -r * 0.1, r, 0);
-        f.quadraticCurveTo(r * 0.1, r * 0.1, 0, 0);
+      if (t - rolled > 70) {
+        rolled = t;
+        const roll = c.label();
+        digits.forEach((e, i) => done[i] || (e.textContent = roll[i]));
       }
-      f.fill();
-      f.restore();
-    }
-  });
+
+      // The engine: it noses down under the brakes and sits back.
+      const X = EX + ex,
+        j = joint(X, speed),
+        dive =
+          0.017 * Math.sin(Math.PI * span(t, STOP * 0.62, STOP * 1.12)) -
+          0.008 * Math.sin(Math.PI * span(t, STOP * 1.12, STOP * 1.4));
+      put(g, shade, X - 40 * u, Y + 3 * u);
+      put(g, shade, X + 30 * u, Y + 3 * u);
+      putAt(f, beam, X + 77 * u, Y - 69 * u, { a: dive, o: 0.85 });
+      putAt(g, engine, X, Y + j * u, { a: dive + j * 0.008 });
+      const turn = X / (20 * u),
+        px = Math.cos(turn) * 10 * u,
+        py = Math.sin(turn) * 10 * u,
+        wy = Y - 20 * u;
+      putAt(g, small, X + 58 * u, Y - 12.5 * u, { a: X / (12.5 * u) });
+      for (const wx of [-60, -8]) putAt(g, wheel, X + wx * u, wy, { a: turn });
+      // The rods: one joins the wheels, the other comes from the cylinder.
+      const rod = (x0, y0, x1, y1, w) => {
+        for (const [col, q, o] of [
+          ["#20160c", 1.7, 0.4],
+          ["#8d8574", 1, 0],
+          ["#f3efe2", 0.36, -0.28],
+        ]) {
+          g.strokeStyle = col;
+          g.lineWidth = w * q * u;
+          g.beginPath();
+          g.moveTo(x0, y0 + o * w * u);
+          g.lineTo(x1, y1 + o * w * u);
+          g.stroke();
+        }
+      };
+      rod(X - 60 * u + px, wy + py, X - 8 * u + px, wy + py, 3.6);
+      rod(X - 8 * u + px, wy + py, X + 26 * u + px, Y - 24 * u, 3);
+      rod(X + 26 * u + px, Y - 24 * u, X + 34 * u, Y - 24 * u, 2.4);
+      for (const wx of [-60, -8]) ball(g, X + wx * u + px, wy + py, 2.8 * u);
+      ball(g, X + 26 * u + px, Y - 24 * u, 2.2 * u);
+
+      // Steam: a chuff for every quarter turn, a sigh from the cylinder at the stop.
+      for (chuff += Math.abs(ex - lastX); chuff > 34 * u; chuff -= 34 * u) {
+        puff(
+          X + 53 * u,
+          Y - 136 * u,
+          rnd(-40, 60) * u,
+          -rnd(70, 150) * u,
+          rnd(0.8, 1.35),
+          rnd(680, 1150),
+          0.8,
+        );
+        puff(
+          X + 53 * u,
+          Y - 134 * u,
+          rnd(-10, 60) * u,
+          -rnd(50, 90) * u,
+          rnd(0.45, 0.75),
+          rnd(450, 800),
+          0.8,
+        );
+      }
+      if (t > STOP * 0.8 && t < STOP * 1.25)
+        puff(
+          X + 44 * u,
+          Y - 12 * u,
+          rnd(-160, 140) * u,
+          -rnd(5, 40) * u,
+          rnd(0.3, 0.6),
+          rnd(350, 650),
+          0.6,
+        );
+      else if (t > STOP && Math.random() < sec * 14)
+        puff(
+          EX + 53 * u,
+          Y - 136 * u,
+          rnd(-14, 8) * u,
+          -rnd(40, 70) * u,
+          rnd(0.5, 0.8),
+          rnd(700, 1000),
+          0.8,
+        );
+      lastX = ex;
+      for (let i = steam.length - 1; i >= 0; i--) {
+        const q = steam[i];
+        if ((q.age += dt) > q.life) {
+          steam.splice(i, 1);
+          continue;
+        }
+        const v = q.age / q.life,
+          drag = Math.exp(-2.4 * sec);
+        q.vx = (q.vx + 22 * u * sec) * drag;
+        q.vy = q.vy * drag - 14 * u * sec;
+        q.x += q.vx * sec;
+        q.y += q.vy * sec;
+        putAt(f, puffs[q.i], q.x, q.y, {
+          a: q.a + v * 0.8,
+          sx: q.s * (0.35 + 1.15 * easeOut(v)),
+          o: q.o * Math.min(1, v * 9) * (1 - v) ** 1.2,
+        });
+      }
+      f.fillStyle = "#fff8e2";
+      for (const q of glints) {
+        q.age += dt;
+        const v = span(q.age, 0, 420);
+        if (v <= 0 || v >= 1) continue;
+        const r = q.s * Math.sin(Math.PI * v);
+        f.save();
+        f.translate(
+          q.x + Math.cos(q.a) * 14 * u * easeOut(v),
+          q.y + Math.sin(q.a) * 14 * u * easeOut(v),
+        );
+        f.beginPath();
+        for (let i = 0; i < 4; i++) {
+          f.rotate(TAU / 4);
+          f.moveTo(0, -r);
+          f.quadraticCurveTo(r * 0.1, -r * 0.1, r, 0);
+          f.quadraticCurveTo(r * 0.1, r * 0.1, 0, 0);
+        }
+        f.fill();
+        f.restore();
+      }
+    },
+    1100,
+  );
 }

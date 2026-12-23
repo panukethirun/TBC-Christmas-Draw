@@ -30,7 +30,7 @@ import {
   smooth,
   span,
 } from "./kit.js";
-import { fonts, paper, twig } from "./letter.js";
+import { fonts, paper, twig } from "./paperArt.js";
 
 const THAI = '"Noto Sans Thai", sans-serif';
 const SCRIPT = '"Dancing Script", cursive';
@@ -337,6 +337,7 @@ export async function scene(c) {
         put(g, page, -from.x, -from.y);
       },
     );
+    rv.slip = slip;
     const g = page.g;
     g.save();
     g.translate(from.x, from.y);
@@ -367,6 +368,11 @@ export async function scene(c) {
       `color:${INK};text-shadow:none`,
     );
   c.final(num);
+  // What examReveal.js goes on with: the slip, drawn about its middle at Z times its size.
+  // Once it has that (gone) the two sheets swing off their clip and fall.
+  const rv = { Z, fs: size * Z, u, rx, ry, slipShade, gone: false };
+  num.rv = rv;
+  let left = 0;
   const front = live();
 
   // What the pencil does: [start, end, where its point is at q].
@@ -465,6 +471,31 @@ export async function scene(c) {
       late = easeOut(span(p, 0.02, 0.2)),
       lean = (1 - come) * 0.13,
       dy = (1 - come) * H * 0.55;
+    if (rv.gone) {
+      const since = t - (left ||= t);
+      // They hang from the upper left corner a moment, then drop.
+      [under, page].forEach((s, i) => {
+        const q = span(since, i ? 0 : 90, i ? 690 : 800),
+          hang = Math.sin(Math.min(1, q * 2.2) * 1.5) * 0.16,
+          drop = Math.max(0, q - 0.12) ** 2 * 1.3;
+        g.save();
+        g.translate(
+          X0 + PW * 0.18 + drop * H * (i ? -0.5 : 0.35),
+          Y0 + drop * H * 1.75,
+        );
+        g.rotate(
+          hang * (i ? 1 : 0.55) + drop * (i ? 0.55 : -0.3) + (i ? 0 : 0.02),
+        );
+        put(g, s, -PW * 0.18, 0);
+        if (i) {
+          g.fillStyle = `rgba(52,42,20,${0.16 * (1 - q)})`;
+          box(g, -PW * 0.18, 0, PW, PH, u * 0.6);
+          g.fill();
+        }
+        g.restore();
+      });
+      return;
+    }
     const lay = (s, x, y, a) => {
       g.save();
       g.translate(CX + x, CY + y);

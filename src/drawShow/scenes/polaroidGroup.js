@@ -77,14 +77,11 @@ export async function scene(c) {
         `color:${CREAM};opacity:0;padding:0;text-shadow:0 .02em .02em #0a1418cc,0 .04em .16em #0a1418cc`,
       );
     num.textContent = text;
-    c.final(i, num);
-    return {
-      x,
-      y,
-      num,
-      rest: rnd(-0.028, 0.028),
-      photo: paintPhoto(film[i], K),
-    };
+    c.final(i, num, { reveal: "polaroid" });
+    const rest = rnd(-0.028, 0.028),
+      photo = paintPhoto(film[i], K);
+    num.rv = { photo, print, z: Z / size, lean: rest };
+    return { x, y, num, rest, photo };
   });
   // The order they are taken in: along the first line and back along the second.
   const second = prints.filter((_, i) => c.line(i));
@@ -224,7 +221,7 @@ export async function scene(c) {
     for (const p of order) {
       const s = t - p.at,
         feed = span(s, ...FEED);
-      if (feed <= 0) continue;
+      if (feed <= 0 || p.num.rv.taken) continue;
       const push =
           (smooth((feed * 3) % 1 || (feed === 1 ? 1 : 0)) +
             Math.floor(Math.min(2.999, feed * 3))) /

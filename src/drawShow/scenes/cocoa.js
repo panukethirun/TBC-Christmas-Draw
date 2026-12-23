@@ -32,7 +32,7 @@ import {
 } from "./kit.js";
 
 const COCOA = "#4a2a18";
-const GLAZE = ["#b9c9c8", "#84999b", "#5a7076", "#33464c"];
+export const GLAZE = ["#b9c9c8", "#84999b", "#5a7076", "#33464c"];
 
 const fillAll = (g, r, style) => {
   g.fillStyle = style;
@@ -235,6 +235,55 @@ function paintSwirl(F, from, to, arms, k) {
     put(g, sharp, 0, 0);
   });
 }
+
+/** The bare cocoa, once its foam is off: dark, with a thin line of foam left at the wall. */
+const paintDrink = (F, k) =>
+  pic(F * 2.1, F * 2.1, F * 1.05, F * 1.05, k, (g) => {
+    disc(g, 0, 0, F);
+    g.save();
+    g.clip();
+    fillAll(
+      g,
+      F,
+      rad(g, -F * 0.25, -F * 0.3, 0, 0, 0, F, [
+        [0, "#8d5a3a"],
+        [0.5, "#6b3f27"],
+        [0.88, "#4a2817"],
+        [1, "#2e170c"],
+      ]),
+    );
+    band(g, F * 0.8, F * 0.1, LIT, "255,226,190", 0.35);
+    for (let i = 0; i < 90; i++) {
+      const a = rnd(0, TAU),
+        r = F * (i % 3 ? rnd(0.94, 0.99) : rnd(0.2, 0.9)),
+        s = F * rnd(0.008, 0.024);
+      g.fillStyle = `rgba(236,211,174,${rnd(0.35, 0.8)})`;
+      disc(g, Math.cos(a) * r, Math.sin(a) * r, s * 1.6, s, a + TAU / 4);
+      g.fill();
+    }
+    g.restore();
+  });
+/** A curl of steam. */
+export const paintWisp = (H, k = 0.6) =>
+  pic(H * 0.2, H * 0.4, H * 0.1, H * 0.2, k, (g) => {
+    g.filter = `blur(${H * 0.009}px)`;
+    g.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      g.strokeStyle = `rgba(255,252,244,${0.34 - i * 0.08})`;
+      g.lineWidth = H * (0.012 + i * 0.013);
+      g.beginPath();
+      g.moveTo(0, H * 0.16);
+      g.bezierCurveTo(
+        H * 0.07,
+        H * 0.07,
+        -H * 0.075,
+        -H * 0.02,
+        H * 0.01,
+        -H * 0.15,
+      );
+      g.stroke();
+    }
+  });
 
 /** Bubbles, crowded at the edge of the cup and in a few rafts on the foam. */
 const paintBubbles = (F, k) =>
@@ -592,25 +641,7 @@ export async function scene(c) {
     ]);
     g.fill();
   });
-  const wisp = pic(H * 0.2, H * 0.4, H * 0.1, H * 0.2, 0.6, (g) => {
-    g.filter = `blur(${H * 0.009}px)`;
-    g.lineCap = "round";
-    for (let i = 0; i < 3; i++) {
-      g.strokeStyle = `rgba(255,252,244,${0.34 - i * 0.08})`;
-      g.lineWidth = H * (0.012 + i * 0.013);
-      g.beginPath();
-      g.moveTo(0, H * 0.16);
-      g.bezierCurveTo(
-        H * 0.07,
-        H * 0.07,
-        -H * 0.075,
-        -H * 0.02,
-        H * 0.01,
-        -H * 0.15,
-      );
-      g.stroke();
-    }
-  });
+  const wisp = paintWisp(H);
   const back = live();
   const num = number(
     c,
@@ -657,6 +688,25 @@ export async function scene(c) {
       put(g, dots, 0, 0);
     });
   const front = live();
+  // For the reveal: the foam as it lies in the cup, with the powder on it. Once it is taken
+  // the cup shows the cocoa underneath.
+  let drink = null;
+  num.rv = {
+    F,
+    powder,
+    take() {
+      drink = paintDrink(F, k);
+      return pic(F * 2, F * 2, F, F, k, (g) => {
+        disc(g, 0, 0, F);
+        g.clip();
+        put(g, cup, 0, 0);
+        putAt(g, outer, 0, 0, { a: turn, o: 0.75 });
+        putAt(g, inner, 0, 0, { a: turnIn });
+        put(g, calm, 0, 0);
+        putAt(g, bubbles, 0, 0, { a: turn * 0.35 });
+      });
+    },
+  };
 
   // The powder that has come down on the stencil.
   const bed = pic(R * 2.1, R * 2.1, R * 1.05, R * 1.05, k, (g) => {
@@ -708,10 +758,13 @@ export async function scene(c) {
     putAt(g, saucer, 0, 0);
     putAt(g, spice, -H * 0.31, H * 0.215, { a: 0.95 });
     putAt(g, cup, 0, 0);
-    putAt(g, outer, 0, 0, { a: turn, o: 1 - 0.25 * span(p, 0.3, 0.6) });
-    putAt(g, inner, 0, 0, { a: turnIn });
-    putAt(g, calm, 0, 0, { o: smooth(span(p, 0.29, 0.5)) });
-    putAt(g, bubbles, 0, 0, { a: turn * 0.35 });
+    if (drink) put(g, drink, 0, 0);
+    else {
+      putAt(g, outer, 0, 0, { a: turn, o: 1 - 0.25 * span(p, 0.3, 0.6) });
+      putAt(g, inner, 0, 0, { a: turnIn });
+      putAt(g, calm, 0, 0, { o: smooth(span(p, 0.29, 0.5)) });
+      putAt(g, bubbles, 0, 0, { a: turn * 0.35 });
+    }
     g.restore();
 
     // The stencil is laid on with a small settle, and later picked up by its tab.
@@ -721,7 +774,7 @@ export async function scene(c) {
     num.style.opacity = p > 0.6 ? 1 : 0;
     f.save();
     on(f);
-    if (p > 0.6) put(f, powder, 0, 0);
+    if (p > 0.6 && !drink) put(f, powder, 0, 0);
     if (down > 0 && off < 1) {
       const far = 1 - easeOut(down),
         settle = Math.sin(clamp((p - 0.25) / 0.07, 0, 1) * Math.PI) * 0.012,

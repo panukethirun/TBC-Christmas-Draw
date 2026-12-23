@@ -32,11 +32,11 @@ import {
 const INK = "#143a2f",
   SEPIA = "#6f5836",
   PAGE = { w: 1090, h: 540, y: 420 },
-  // The staff: the space between its lines, and its middle line on the page.
-  GAP = 27,
+  // The staff: its middle line on the page and its ends; GAP is the space between its lines.
   MID = -26,
   LEFT = -500,
   RIGHT = 500;
+export const GAP = 27;
 
 // The melody: its step above the bottom line, its length in beats, its syllable; | ends a bar.
 const TUNE =
@@ -101,11 +101,11 @@ function penStroke(g, pts, s) {
   g.closePath();
   g.fill("nonzero");
 }
-/** The treble clef, curled round the line at y. */
-function clef(g, x, y) {
+/** The treble clef, curled round the line at y, for lines GAP apart. */
+export function clef(g, x, y, ink = INK) {
   g.save();
   g.translate(x, y);
-  g.fillStyle = INK;
+  g.fillStyle = ink;
   penStroke(
     g,
     [
@@ -348,6 +348,9 @@ const paintHead = (open, k) =>
     g.fill();
   });
 
+/** How long the page takes to roll up after the draw. */
+export const ROLL_MS = 560;
+
 export async function scene(c) {
   const { W, H, D } = c;
   const { root, k, live } = layer(c);
@@ -375,6 +378,11 @@ export async function scene(c) {
     e.style.opacity = 0;
     return e;
   });
+  // What carolReveal.js goes on with. Once it has the number (gone) the page rolls up again;
+  // edge is how far it still reaches, in the pixels of the stage.
+  const rv = { u, fs: size, ends: [LEFT, RIGHT], gone: false, edge: W };
+  num.rv = rv;
+  let left = 0;
   c.final(num);
 
   const { notes, bars } = engrave(),
@@ -508,13 +516,18 @@ export async function scene(c) {
     g.translate(W / 2, top + PAGE.y * u);
     g.scale(u, u);
     // The page rolls open to the right, off a roll that grows thin.
-    const out = easeInOut(span(t, 0, D * 0.17)),
+    const since = rv.gone ? t - (left ||= t) : 0,
+      out =
+        easeInOut(span(t, 0, D * 0.17)) - easeInOut(span(since, 30, ROLL_MS)),
       edge = lerp(-PAGE.w / 2 + 50, PAGE.w / 2, out),
-      thick = 1 - 0.75 * out;
+      thick = 1 - 0.75 * out,
+      drop = span(since, ROLL_MS - 60, ROLL_MS + 230),
+      off = drop ** 2;
+    rv.edge = W / 2 + (edge + 46 * thick - drop * 2400) * u;
     g.save();
     if (out < 1) {
       g.beginPath();
-      g.rect(-900, -500, 900 + edge, 1000);
+      g.rect(-900, -500, off ? 0 : 900 + edge, 1000);
       g.clip();
     }
     put(g, page, 0, 0);
@@ -605,7 +618,23 @@ export async function scene(c) {
       put(g, s.wet, s.x, MID);
     });
     g.restore();
-    if (out < 1)
-      putAt(g, roll, edge, 0, { sx: thick, sy: 1, o: 1 - span(out, 0.9, 1) });
+    if (out < 1) {
+      g.save();
+      // Rolled up at the end, it tips over and drops. Its shade falls on the page alone.
+      g.translate(edge - off * 160, off * 620);
+      g.rotate(-off * 0.7);
+      if (rv.gone) {
+        g.beginPath();
+        g.rect(
+          Math.min(-47 * thick, off ? 0 : -PAGE.w / 2 - edge),
+          -400,
+          2000,
+          800,
+        );
+        g.clip();
+      }
+      putAt(g, roll, 0, 0, { sx: thick, sy: 1, o: 1 - span(out, 0.9, 1) });
+      g.restore();
+    }
   });
 }

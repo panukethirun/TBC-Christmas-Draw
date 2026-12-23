@@ -27,17 +27,17 @@ import {
 } from "./kit.js";
 
 const SAND = [197, 163, 103],
-  GOLD = "#c4a46b",
-  GRAINS = ["#d9bf8c", "#c3a56f", "#a5884f", "#efe0b9"];
+  GOLD = "#c4a46b";
+export const GRAINS = ["#d9bf8c", "#c3a56f", "#a5884f", "#efe0b9"];
 
 /** A tile of grains: most near the sand's own colour, some dark, a few that sparkle. */
-function grainTile() {
+export function grainTile(color = SAND) {
   const n = 256,
     img = new ImageData(n, n);
   for (let i = 0; i < n * n; i++) {
     const r = Math.random(),
       f = r > 0.985 ? 1.34 : r < 0.09 ? rnd(0.56, 0.76) : rnd(0.84, 1.1);
-    for (let j = 0; j < 3; j++) img.data[i * 4 + j] = SAND[j] * f;
+    for (let j = 0; j < 3; j++) img.data[i * 4 + j] = color[j] * f;
     img.data[i * 4 + 3] = 255;
   }
   return pic(n, n, 0, 0, 1, (g) => g.putImageData(img, 0, 0)).cv;
@@ -253,6 +253,7 @@ export async function scene(c) {
     );
   c.final(num);
   const under = still(),
+    figures = still(),
     cover = still(),
     front = live();
   const tile = grainTile();
@@ -344,7 +345,7 @@ export async function scene(c) {
           put(g, hole, 0, 0);
         }
       });
-    const g = under.g;
+    const g = figures.g;
     put(g, heaped, X0, Y0);
     // Grains that lie loose: many along the edges of the figures, a few in the brush's tracks.
     const q = 0.5,
@@ -382,8 +383,17 @@ export async function scene(c) {
       }
     }
     g.globalAlpha = 1;
-    under.cv.style.visibility = "hidden";
+    under.cv.style.visibility = figures.cv.style.visibility = "hidden";
   }
+  // For the reveal: the sand of the number, seen from the middle of the sheet, off the sheet.
+  num.rv = {
+    taken: false,
+    take() {
+      this.taken = true;
+      figures.cv.style.visibility = "hidden";
+      return { cv: figures.cv, w: W, h: H, ox: CX, oy: CY };
+    },
+  };
 
   // ---- the sand that covers the sheet ----
   const cell = 3,
@@ -596,7 +606,10 @@ export async function scene(c) {
       }
       if (q === 1) {
         full = true;
-        under.cv.style.visibility = num.style.visibility = "visible";
+        under.cv.style.visibility = "visible";
+        // Not when the number has already been carried off, on a very slow machine.
+        if (!num.rv.taken)
+          figures.cv.style.visibility = num.style.visibility = "visible";
       }
     }
     for (const [i, h] of handfuls.entries()) {

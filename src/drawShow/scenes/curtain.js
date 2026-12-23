@@ -34,23 +34,37 @@ import {
 
 const FOLDS = 7;
 
+/** What velvet is dyed with, as r,g,b: its deepest shade, shade, sheen, light, body, dusk. */
+const WINE = {
+  base: "#74181d",
+  tones: [
+    "24,3,6",
+    "60,8,13",
+    "190,58,58",
+    "226,104,94",
+    "150,36,40",
+    "48,6,10",
+  ],
+  nap: "255,170,150",
+};
 /** Velvet hanging in folds; deep: how far they are pushed together. */
-const paintVelvet = (w, h, k, deep) =>
+export const paintVelvet = (w, h, k, deep, dye = WINE) =>
   pic(w, h, 0, 0, k, (g) => {
-    g.fillStyle = "#74181d";
+    const [deepest, shade, sheen, light, body, dusk] = dye.tones;
+    g.fillStyle = dye.base;
     g.fillRect(0, 0, w, h);
     const f = w / FOLDS;
     for (let i = 0; i < FOLDS; i++) {
       const x = i * f,
         lit = 0.5 + 0.5 * deep;
       g.fillStyle = lin(g, x, 0, x + f, 0, [
-        [0, `rgba(24,3,6,${0.55 + 0.4 * deep})`],
-        [0.2, `rgba(60,8,13,${0.35 + 0.3 * deep})`],
-        [0.4, `rgba(190,58,58,${0.5 * lit})`],
-        [0.52, `rgba(226,104,94,${0.5 * lit})`],
-        [0.64, `rgba(150,36,40,${0.4 * lit})`],
-        [0.86, `rgba(48,6,10,${0.4 + 0.35 * deep})`],
-        [1, `rgba(24,3,6,${0.55 + 0.4 * deep})`],
+        [0, `rgba(${deepest},${0.55 + 0.4 * deep})`],
+        [0.2, `rgba(${shade},${0.35 + 0.3 * deep})`],
+        [0.4, `rgba(${sheen},${0.5 * lit})`],
+        [0.52, `rgba(${light},${0.5 * lit})`],
+        [0.64, `rgba(${body},${0.4 * lit})`],
+        [0.86, `rgba(${dusk},${0.4 + 0.35 * deep})`],
+        [1, `rgba(${deepest},${0.55 + 0.4 * deep})`],
       ]);
       g.fillRect(x, 0, f + 0.5, h);
       // A pleat stitched at the top opens out on its way down.
@@ -67,7 +81,7 @@ const paintVelvet = (w, h, k, deep) =>
     }
     // The pile of the velvet.
     for (let i = 0; i < 1500; i++) {
-      g.fillStyle = i % 2 ? "rgba(255,170,150,.06)" : "rgba(10,0,2,.1)";
+      g.fillStyle = i % 2 ? `rgba(${dye.nap},.06)` : "rgba(10,0,2,.1)";
       g.fillRect(rnd(0, w), rnd(0, h), 0.8, rnd(2, h * 0.035));
     }
     // A gold braid and fringe along the hem.
@@ -93,7 +107,7 @@ const paintVelvet = (w, h, k, deep) =>
   });
 
 /** The stage behind the curtains: boards running away from us, a dark back cloth. */
-const paintSet = (w, h, k) =>
+export const paintSet = (w, h, k) =>
   pic(w, h, 0, 0, k, (g) => {
     const floor = h * 0.77;
     g.fillStyle = rad(g, w / 2, h * 0.42, 0, w / 2, h * 0.42, w * 0.6, [
@@ -140,7 +154,7 @@ const paintSet = (w, h, k) =>
   });
 
 /** Swags of velvet across the top, each with its fringe. */
-const paintValance = (w, h, k) =>
+export const paintValance = (w, h, k) =>
   pic(w, h * 1.3, 0, 0, k, (g) => {
     const n = 5,
       s = w / n;
@@ -224,7 +238,7 @@ const paintValance = (w, h, k) =>
   });
 
 /** The gilded arch round the stage, with a fir garland over it. */
-const paintFrame = (w, h, b, k) =>
+export const paintFrame = (w, h, b, k) =>
   pic(w + b * 4, h + b * 5, b * 2, b * 2.6, k, (g) => {
     const hole = () => g.rect(0, 0, w, h);
     g.beginPath();
@@ -313,7 +327,7 @@ const paintFrame = (w, h, b, k) =>
     }
   });
 
-const paintStar = (r, k) =>
+export const paintStar = (r, k) =>
   pic(r * 2.2, r * 2.2, r * 1.1, r * 1.1, k, (g) => {
     for (let i = 0; i < 16; i++) {
       const a0 = (i * TAU) / 16,
@@ -327,6 +341,34 @@ const paintStar = (r, k) =>
       g.fillStyle = i % 2 ? "#8b6a34" : "#e9d49c";
       g.fill();
     }
+  });
+
+/** A footlight: a brass shell, b its half width, and its light thrown up behind it. */
+export const paintShell = (b, k) =>
+  pic(b * 2, b * 1.2, b, b, k, (g) => {
+    g.beginPath();
+    g.moveTo(-b * 0.62, 0);
+    g.bezierCurveTo(-b * 0.7, -b * 1.0, b * 0.7, -b * 1.0, b * 0.62, 0);
+    g.closePath();
+    g.fillStyle = lin(g, -b * 0.6, 0, b * 0.6, 0, BRASS);
+    g.fill();
+    g.strokeStyle = "rgba(60,40,12,.7)";
+    g.lineWidth = Math.max(0.8, b * 0.05);
+    for (let i = -2; i <= 2; i++) {
+      g.beginPath();
+      g.moveTo(i * b * 0.1, 0);
+      g.lineTo(i * b * 0.23, -b * (0.72 - Math.abs(i) * 0.09));
+      g.stroke();
+    }
+  });
+export const paintShine = (b, k) =>
+  pic(b * 6, b * 6, b * 3, b * 4.4, k, (g) => {
+    g.fillStyle = rad(g, 0, -b * 0.4, 0, 0, -b * 0.9, b * 2.9, [
+      [0, "rgba(255,238,200,.95)"],
+      [0.3, "rgba(255,224,170,.62)"],
+      [1, "rgba(255,206,140,0)"],
+    ]);
+    g.fillRect(-b * 3, -b * 4.4, b * 6, b * 6);
   });
 
 export async function scene(c) {
@@ -371,31 +413,8 @@ export async function scene(c) {
     ]);
     g.fillRect(-w * 0.42, -w * 0.42, w * 0.84, w * 0.84);
   });
-  // A footlight: a brass shell with its light thrown up behind it.
-  const shell = pic(b * 2, b * 1.2, b, b, k, (g) => {
-    g.beginPath();
-    g.moveTo(-b * 0.62, 0);
-    g.bezierCurveTo(-b * 0.7, -b * 1.0, b * 0.7, -b * 1.0, b * 0.62, 0);
-    g.closePath();
-    g.fillStyle = lin(g, -b * 0.6, 0, b * 0.6, 0, BRASS);
-    g.fill();
-    g.strokeStyle = "rgba(60,40,12,.7)";
-    g.lineWidth = Math.max(0.8, b * 0.05);
-    for (let i = -2; i <= 2; i++) {
-      g.beginPath();
-      g.moveTo(i * b * 0.1, 0);
-      g.lineTo(i * b * 0.23, -b * (0.72 - Math.abs(i) * 0.09));
-      g.stroke();
-    }
-  });
-  const shine = pic(b * 6, b * 6, b * 3, b * 4.4, k, (g) => {
-    g.fillStyle = rad(g, 0, -b * 0.4, 0, 0, -b * 0.9, b * 2.9, [
-      [0, "rgba(255,238,200,.95)"],
-      [0.3, "rgba(255,224,170,.62)"],
-      [1, "rgba(255,206,140,0)"],
-    ]);
-    g.fillRect(-b * 3, -b * 4.4, b * 6, b * 6);
-  });
+  const shell = paintShell(b, k),
+    shine = paintShine(b, k);
   // The cord that catches a curtain back, with its tassel.
   const cord = pic(cw * 0.6, b * 5, cw * 0.05, b, k, (g) => {
     const rope = (lw, col) => {
@@ -435,6 +454,8 @@ export async function scene(c) {
     c.fit(w * 0.6),
     `text-shadow:0 .015em 0 #cdb68a,0 .05em .16em #120605;visibility:hidden`,
   );
+  // Set by carry() on the way out: the number here is then left hidden.
+  num.rv = { gone: false };
   c.final(num);
   const front = live();
   const stars = [
@@ -521,7 +542,8 @@ export async function scene(c) {
 
     // The number stands on the dark stage and is lit with the lamp.
     const rise = easeOut(span(t, LAMP - D * 0.02, D * 0.84));
-    num.style.visibility = t > OPEN * 0.9 ? "visible" : "hidden";
+    if (!num.rv.gone)
+      num.style.visibility = t > OPEN * 0.9 ? "visible" : "hidden";
     num.style.color =
       lamp >= 1
         ? CREAM

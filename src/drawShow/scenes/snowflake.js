@@ -53,7 +53,7 @@ const PETAL = [
   polar(0.8, 30),
 ];
 // What each snip takes away; `edge` is the part of its outline that the scissors follow.
-const CUTS = [
+export const CUTS = [
   {
     edge: [rim(0.62), ...LARGE.slice(2), ...PETAL],
     rest: [SHEET[2]],
@@ -90,14 +90,14 @@ const CUTS = [
   },
 ].map((q) => ({ ...q, off: [...q.edge, ...q.rest] }));
 
-/** One wedge of the paper with the first n cuts made in it. */
-const paintWedge = (R, k, n) =>
+/** One wedge of the paper with these cuts made in it. */
+export const paintWedge = (R, k, cuts, tone = "#f8f4ea") =>
   pic(R * 1.04, R * 0.54, R * 0.02, R * 0.02, k, (g) => {
     poly(
       g,
       SHEET.map(([x, y]) => [x * R, y * R]),
     );
-    g.fillStyle = "#f8f4ea";
+    g.fillStyle = tone;
     g.fill();
     g.globalCompositeOperation = "source-atop";
     // Fibres, and the fold on either side pressed flat.
@@ -145,7 +145,7 @@ const paintWedge = (R, k, n) =>
       g.restore();
     }
     g.globalCompositeOperation = "source-over";
-    for (let i = 0; i < n; i++) snip(g, R, CUTS[i]);
+    for (const cut of cuts) snip(g, R, cut);
   });
 /** Takes one offcut out of a painted wedge, and leaves a clean cut edge. */
 function snip(g, R, cut) {
@@ -278,7 +278,7 @@ export async function scene(c) {
     R = Math.min(H * 0.436, W * 0.42),
     BIG = 1.36, // how much larger the wedge is held while it is cut
     REST = -TAU / 6; // the first arm points up and to the right in the end
-  const work = paintWedge(R, k * BIG, 0),
+  const work = paintWedge(R, k * BIG, []),
     offcuts = CUTS.map(({ off }) => {
       const mx = (off.reduce((s, p) => s + p[0], 0) / off.length) * R,
         my = (off.reduce((s, p) => s + p[1], 0) / off.length) * R,
@@ -308,7 +308,7 @@ export async function scene(c) {
   // The paper at each stage of unfolding, about the middle of the flake.
   const size = R * 1.04,
     whole = (paint, q = k) => pic(size * 2, size * 2, size, size, q, paint);
-  const w30 = paintWedge(R, k, CUTS.length);
+  const w30 = paintWedge(R, k, CUTS);
   const w60 = whole((g) => {
       for (const m of [1, -1]) putAt(g, w30, 0, 0, { sx: 1, sy: m });
     }),
@@ -405,6 +405,18 @@ export async function scene(c) {
           spots.fs * 0.015;
       c.digits.forEach((d, i) => g.fillText(d, spots.xs[i], y));
     });
+  // What snowflakeReveal.js goes on with. Once it has the flake (gone) it is not drawn here.
+  const rv = {
+    R,
+    REST,
+    fs: spots.fs,
+    flake: w360,
+    relief,
+    shade: shade.w360,
+    scraps: offcuts.map((q) => q.s),
+    gone: false,
+  };
+  num.rv = rv;
   const front = live();
 
   const times = [
@@ -525,7 +537,8 @@ export async function scene(c) {
     const cutting = p < 0.66;
 
     g.save();
-    if (p < 0.52) {
+    if (rv.gone) g.globalAlpha = 0;
+    else if (p < 0.52) {
       // One blade goes under the paper.
       half(g, -1, blade);
       g.translate(h.x, h.y + (1 - came) * H * 0.12);

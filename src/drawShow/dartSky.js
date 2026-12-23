@@ -4,7 +4,7 @@
 // inside comes down on a little parachute of the balloon's colours, with the number on it.
 // The balloons, the parachutes and the thrower are painted once; a frame only moves them.
 
-import { burstBits, paintBalloon, PAINTS, PRINTS } from "./balloonRange.js";
+import { burstBits, paintBalloon, PAINTS, PRINTS } from "./balloonArt.js";
 import {
   clamp,
   easeInOut,
@@ -350,7 +350,7 @@ function paintThumb(r, k) {
  * A dart in space. (x, y): its point on the stage. d: the way it flies, as a unit vector
  * (right, down, away from us); L: its length here; roll: the turn of its flights.
  */
-function drawDart(g, x, y, d, L, roll) {
+export function drawDart(g, x, y, d, L, roll) {
   const [dx, dy, dz] = d,
     P = (u) => [x - dx * L * u, y - dy * L * u];
   // Two directions square to the dart, for the flights.
@@ -404,7 +404,7 @@ function drawDart(g, x, y, d, L, roll) {
   }
 }
 
-const unit = (v) => {
+export const unit = (v) => {
   const l = Math.hypot(...v) || 1;
   return v.map((a) => a / l);
 };
@@ -418,7 +418,7 @@ const PANELS = 6,
   hem = (u) => 0.1 - 0.16 * u * u;
 
 /** A dome of half-width w in the two tones of a balloon and white. Origin: its hem. */
-function paintChute(w, [lite, body, deep], k) {
+export function paintChute(w, [lite, body, deep], k) {
   const s = sheet(w * 2.2, w * 1.4, k),
     { g } = s;
   s.ox = w * 1.1;
@@ -467,7 +467,7 @@ function paintChute(w, [lite, body, deep], k) {
         : [
             [0, tone[0]],
             [0.45, tone[1]],
-            [1, i % 2 ? tone[2] : rgba(deep, 1)],
+            [1, tone[2]],
           ],
     );
     g.fill();
@@ -486,6 +486,21 @@ function paintChute(w, [lite, body, deep], k) {
   g.fillRect(-w * 1.1, -w * 1.2, w * 2.2, w * 1.5);
   g.globalCompositeOperation = "source-over";
   return s;
+}
+
+/**
+ * The cords of a parachute of half-width w: from its scallops to the two corners of what
+ * hangs on it, half to either side and drop under the hem.
+ */
+export function drawCords(g, w, half, drop) {
+  g.beginPath();
+  for (let i = 0; i <= PANELS; i++) {
+    const s = seam(i);
+    g.moveTo(s * w, hem(s) * w);
+    const m = i < PANELS / 2 ? -1 : i > PANELS / 2 ? 1 : 0;
+    g.lineTo(m * half, drop);
+  }
+  g.stroke();
 }
 
 /**
@@ -581,7 +596,9 @@ export function dartSky({
   scatter(5, 0.026, 0.036, 0.3, 0.1, 0.6);
   const drawn = [...balloons].sort((a, b) => a.z - b.z || a.r - b.r);
 
-  let now = 0;
+  let now = 0,
+    // Once the numbers leave: { t, ms }, when and for how long the rest has.
+    left = null;
   // They come up into place and go on rising a little, each swaying in its own time.
   const pos = (o) => {
     const e = easeOut(clamp((now - o.wait) / (IN * 0.55), 0, 1));
@@ -590,6 +607,9 @@ export function dartSky({
       o.y +
         o.dy +
         (1 - e) * H * 0.22 * (0.4 + 0.6 * o.z) -
+        (left ? clamp((now - left.t) / left.ms, 0, 1) ** 2 : 0) *
+          H *
+          (0.75 + 0.45 * o.z) -
         H * 0.02 * o.z * (now / D) +
         Math.sin(now / 620 + o.ph * 1.7) * o.r * 0.09,
     ];
@@ -746,7 +766,8 @@ export function dartSky({
   // swing to rest together before the scene ends.
   function sail(n, t) {
     const { el, popped, at } = targets[n];
-    if (popped < 0 || !el) return;
+    // Taken: the slip has left the scene with its parachute.
+    if (popped < 0 || !el || el.rv.taken) return;
     const a = t - popped,
       open = clamp(a / 250, 0, 1),
       u = 1 - (1 - open) ** 3 * (1 - 2.2 * open),
@@ -770,14 +791,7 @@ export function dartSky({
     // Cords from the scallops to two corners of the slip.
     bg.strokeStyle = "rgba(246,240,222,.85)";
     bg.lineWidth = Math.max(0.8, H * 0.0024);
-    bg.beginPath();
-    for (let i = 0; i <= PANELS; i++) {
-      const s = seam(i);
-      bg.moveTo(s * CW * u, hem(s) * CW * u);
-      const m = i < PANELS / 2 ? -1 : i > PANELS / 2 ? 1 : 0;
-      bg.lineTo(m * half * (0.5 + 0.5 * v), drop + size * 0.05);
-    }
-    bg.stroke();
+    drawCords(bg, CW * u, half * (0.5 + 0.5 * v), drop + size * 0.05);
     bg.scale(0.2 + 0.8 * u, Math.max(0.1, u));
     put(bg, chutes[n], 0, 0);
     bg.restore();
@@ -1001,6 +1015,19 @@ export function dartSky({
     hang(i, el) {
       targets[i].el = el;
       el.style.visibility = "hidden";
+      // What follows the draw (scenes/dartsReveal.js) takes the slip and its parachute over
+      // and lets the other balloons go, within ms.
+      el.rv = {
+        chute: chutes[i],
+        w: CW,
+        cord: CORD,
+        line: Math.max(0.8, H * 0.0024),
+        D,
+        step,
+        leave(ms) {
+          left = { t: now, ms };
+        },
+      };
     },
     step,
   };
