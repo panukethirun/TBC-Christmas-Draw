@@ -1,0 +1,356 @@
+/* The award history page (AwardHistory in App.tsx). */
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.history-head h2 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--admin-ink);
+}
+.history-page .button {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+/* Totals: everyone first, then each group with its wristband colour. */
+.history-summary {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  margin: 0 0 20px;
+  padding: 20px 0;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--admin-surface);
+}
+.history-summary > div {
+  min-width: 0;
+  padding: 0 24px;
+}
+.history-summary > div + div {
+  border-left: 1px solid var(--border);
+}
+.history-summary dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--admin-ink);
+}
+.history-summary dd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--admin-muted);
+}
+.history-summary dt + dd {
+  margin: 4px 0 2px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-ink);
+}
+.history-summary .history-total dt + dd {
+  color: var(--admin-gold);
+}
+.history-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--band-color);
+}
+
+.history-card {
+  overflow: hidden;
+}
+.history-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+}
+.search-input {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 1 300px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--admin-inset);
+  color: var(--admin-muted);
+}
+.search-input:focus-within {
+  border-color: var(--admin-gold);
+}
+.search-input svg {
+  flex: none;
+}
+.search-input input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 13px;
+  color: var(--admin-ink);
+}
+.search-input input::placeholder {
+  color: var(--admin-muted);
+}
+.history-tabs {
+  display: flex;
+  gap: 2px;
+  height: 40px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--admin-inset);
+}
+.history-tabs button {
+  padding: 0 14px;
+  border-radius: 5px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--admin-muted);
+}
+.history-tabs button:hover {
+  color: var(--admin-ink);
+}
+.history-tabs button[aria-pressed="true"] {
+  background: var(--admin-selected);
+  color: var(--admin-ink);
+}
+.history-shown {
+  margin-left: auto;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--admin-muted);
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.history-table thead th {
+  padding: 10px 12px;
+  background: var(--admin-inset);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--admin-muted);
+}
+/* Only a round cell or its heading: in a round of several, later rows start with a td. */
+.history-table th:first-child {
+  padding-left: 24px;
+}
+.history-table :is(th, td):last-child {
+  padding-right: 24px;
+}
+/* One tbody per round: a line between rounds only, so a group reads as one entry. */
+.history-table tbody {
+  border-top: 1px solid var(--border);
+}
+.history-table td {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--admin-muted);
+}
+.history-table tbody tr:first-child td {
+  padding-top: 12px;
+}
+.history-table tbody tr:last-child td {
+  padding-bottom: 12px;
+}
+.history-round {
+  width: 24%;
+  padding: 14px 12px;
+  vertical-align: top;
+  font-weight: 400;
+}
+.history-round > * {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--admin-muted);
+}
+.history-round strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--admin-ink);
+}
+.history-number {
+  display: inline-block;
+  min-width: 62px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 18px;
+  line-height: 1.3;
+  text-align: center;
+}
+.history-group-name :is(strong, small) {
+  display: block;
+  line-height: 1.5;
+}
+.history-group-name strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--admin-ink);
+}
+.history-group-name small {
+  font-size: 12px;
+}
+.history-prize {
+  overflow-wrap: anywhere;
+}
+.history-table .history-action {
+  text-align: right;
+  white-space: nowrap;
+}
+.history-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-right: -10px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--admin-muted);
+}
+.history-cancel:hover:not(:disabled) {
+  background: #3b2623;
+  color: var(--admin-danger);
+}
+.history-voided {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--admin-danger);
+}
+.history-voided time {
+  display: block;
+  color: var(--admin-muted);
+}
+/* A voided number keeps its band colour as an outline only. */
+.voided-row .history-number {
+  border-color: color-mix(in srgb, var(--band-color) 60%, var(--border));
+  background: none;
+  text-decoration: line-through;
+  text-shadow: none;
+  color: var(--admin-muted);
+}
+.voided-row .history-group-name strong {
+  font-weight: 500;
+  color: var(--admin-muted);
+}
+
+.empty-history {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px 56px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--admin-gold);
+}
+.empty-history strong {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--admin-ink);
+}
+.empty-history p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--admin-muted);
+}
+.empty-history .button {
+  margin-top: 16px;
+}
+.history-footnote {
+  margin: 14px 0 30px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--admin-muted);
+}
+
+@media (max-width: 1080px) {
+  .history-filters {
+    flex-wrap: wrap;
+  }
+  .search-input {
+    flex: 1 1 100%;
+  }
+}
+@media (max-width: 600px) {
+  .history-head h2 {
+    font-size: 18px;
+  }
+  .history-summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 0;
+  }
+  .history-summary > div {
+    padding: 0 16px;
+  }
+  .history-summary > div:nth-child(odd) {
+    border-left: 0;
+  }
+  .history-filters {
+    padding: 14px;
+  }
+  .history-tabs {
+    flex: 1 1 100%;
+  }
+  .history-tabs button {
+    flex: 1;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .history-shown {
+    margin-left: 0;
+  }
+  /* Each winner is a line under its round's heading. */
+  .history-table thead {
+    display: none;
+  }
+  .history-table,
+  .history-table tbody {
+    display: block;
+  }
+  .history-table tbody {
+    padding: 12px 14px;
+  }
+  .history-table tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .history-table tbody tr:nth-child(n) > :is(th, td) {
+    padding: 5px 0;
+  }
+  .history-table .history-round {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    grid-column: 1 / -1;
+    width: auto;
+  }
+  .history-table tbody tr:nth-child(n) > .history-prize {
+    order: 1;
+    grid-column: 2 / -1;
+    padding: 0 0 5px;
+    font-size: 12px;
+  }
+}

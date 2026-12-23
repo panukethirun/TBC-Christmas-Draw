@@ -19,7 +19,6 @@ import {
   Gift,
   History,
   LayoutDashboard,
-  ListFilter,
   Maximize2,
   Minimize2,
   Monitor,
@@ -55,6 +54,7 @@ import {
 import {
   activeAwards,
   awardBand,
+  awardRounds,
   bandPalette,
   beginDraw,
   cancelAward,
@@ -1187,6 +1187,12 @@ function Participants({
     </section>
   );
 }
+const historyFilters = [
+  ["all", "ทั้งหมด"],
+  ["red", "Members"],
+  ["blue", "Guests"],
+  ["voided", "ยกเลิกแล้ว"],
+] as const;
 function AwardHistory({
   state,
   onCancel,
@@ -1197,149 +1203,195 @@ function AwardHistory({
   onExport: () => void;
 }) {
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
-  const rows = [...state.awards]
+  const [filter, setFilter] =
+    useState<(typeof historyFilters)[number][0]>("all");
+  const left = remaining(state);
+  const winners = activeAwards(state);
+  const query = search.trim().toLowerCase();
+  const matches = (a: Award) =>
+    (filter === "all" ||
+      filter === a.color ||
+      (filter === "voided" && !!a.voidedAt)) &&
+    `${a.number} ${numberLabel(a.number)} ${groups[a.color].name} ${groups[a.color].en} ${a.prize}`
+      .toLowerCase()
+      .includes(query);
+  // Newest round first; a group's winners stay together, in the order they were drawn.
+  const rounds = awardRounds(state)
     .reverse()
-    .filter(
-      (a) =>
-        (filter === "all" ||
-          filter === a.color ||
-          (filter === "voided" && a.voidedAt)) &&
-        `${a.number} ${numberLabel(a.number)} ${groups[a.color].name} ${a.prize}`
-          .toLowerCase()
-          .includes(search.toLowerCase()),
-    );
+    .map((r) => ({ ...r, size: r.awards.length, awards: r.awards.filter(matches) }))
+    .filter((r) => r.awards.length);
+  const shown = rounds.reduce((sum, r) => sum + r.awards.length, 0);
   return (
-    <section className="card history-card">
-      <div className="section-heading">
-        <div>
-          <span className="eyebrow">MOMENTS OF JOY</span>
-          <h2>
-            ประวัติผู้ได้รับรางวัล{" "}
-            <span className="count-tag">{activeAwards(state).length}</span>
-          </h2>
-        </div>
+    <div className="history-page">
+      <header className="history-head">
+        <h2>ประวัติผู้ได้รับรางวัล</h2>
         <button
-          className="button button-quiet button-sm"
+          className="button button-quiet"
           disabled={!state.awards.length}
           onClick={onExport}
         >
-          <ArrowDownToLine size={15} />
+          <ArrowDownToLine size={16} />
           Export CSV
         </button>
-      </div>
-      <div className="history-filters">
-        <label className="search-input">
-          <Search size={17} />
-          <input
-            aria-label="ค้นหาประวัติ"
-            placeholder="ค้นหาหมายเลขหรือรางวัล..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </label>
-        <label className="filter-select">
-          <ListFilter size={16} />
-          <select
-            aria-label="กรองประวัติ"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="all">ทุกกลุ่ม</option>
-            <option value="red">Members</option>
-            <option value="blue">Guests</option>
-            <option value="voided">ผลที่ยกเลิก</option>
-          </select>
-        </label>
-      </div>
-      {rows.length ? (
-        <div className="table-scroll">
-          <table>
+      </header>
+      <dl className="history-summary">
+        <div className="history-total">
+          <dt>ผู้ได้รับรางวัล</dt>
+          <dd>{winners.length.toLocaleString()}</dd>
+          <dd>
+            {roundCount(state).toLocaleString()} รอบ · เหลือ{" "}
+            {(left.red + left.blue).toLocaleString()} สิทธิ์
+          </dd>
+        </div>
+        {(["red", "blue"] as const).map((color) => (
+          <div key={color}>
+            <dt>
+              <span
+                className="history-swatch"
+                style={bandStyle(state.bandColors[color])}
+              />
+              {groups[color].en}
+            </dt>
+            <dd>
+              {winners.filter((a) => a.color === color).length.toLocaleString()}
+            </dd>
+            <dd>เหลือ {left[color].toLocaleString()} สิทธิ์</dd>
+          </div>
+        ))}
+        <div>
+          <dt>ผลที่ยกเลิก</dt>
+          <dd>{(state.awards.length - winners.length).toLocaleString()}</dd>
+          <dd>คืนสิทธิ์ให้แล้ว</dd>
+        </div>
+      </dl>
+      <section className="card history-card" aria-label="รายการรางวัล">
+        <div className="history-filters">
+          <label className="search-input">
+            <Search size={17} />
+            <input
+              type="search"
+              aria-label="ค้นหาประวัติ"
+              placeholder="ค้นหาหมายเลขหรือรางวัล"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </label>
+          <div className="history-tabs" role="group" aria-label="กรองประวัติ">
+            {historyFilters.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={filter === id}
+                onClick={() => setFilter(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className="history-shown" role="status">
+            {state.awards.length > 0 && `${shown.toLocaleString()} รายการ`}
+          </span>
+        </div>
+        {rounds.length ? (
+          <table className="history-table">
             <thead>
               <tr>
-                <th>ผู้ได้รับรางวัล</th>
+                <th>รอบ</th>
+                <th>หมายเลข</th>
+                <th>กลุ่ม</th>
                 <th>ของรางวัล</th>
-                <th>เวลาประกาศ</th>
-                <th>สถานะ</th>
                 <th>
                   <span className="sr-only">จัดการ</span>
                 </th>
               </tr>
             </thead>
-            <tbody>
-              {rows.map((a) => (
-                <tr key={a.id} className={a.voidedAt ? "voided-row" : ""}>
-                  <td>
-                    <div className="table-person">
+            {rounds.map((r) => (
+              <tbody key={r.id}>
+                {r.awards.map((a, i) => (
+                  <tr key={a.id} className={a.voidedAt ? "voided-row" : ""}>
+                    {i === 0 && (
+                      <th
+                        scope="rowgroup"
+                        rowSpan={r.awards.length}
+                        className="history-round"
+                      >
+                        <strong>
+                          {r.round === null ? "ไม่นับรอบ" : `รอบที่ ${r.round}`}
+                        </strong>
+                        <time dateTime={a.drawnAt}>{dateTime(a.drawnAt)}</time>
+                        {r.size > 1 && <span>จับพร้อมกัน {r.size} รางวัล</span>}
+                      </th>
+                    )}
+                    <td>
                       <span
-                        className="number-chip"
+                        className="history-number award-number"
                         style={bandStyle(awardBand(a))}
                       >
                         {numberLabel(a.number)}
                       </span>
-                      <div>
-                        <strong>{groups[a.color].en}</strong>
-                        <small>
-                          Wristband {bandPalette[awardBand(a)].label}
-                        </small>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span className="table-prize">
-                      <Gift size={15} />
-                      {a.prize}
-                    </span>
-                  </td>
-                  <td className="time-cell">{dateTime(a.drawnAt)}</td>
-                  <td>
-                    <span
-                      className={`award-status ${a.voidedAt ? "voided" : ""}`}
-                    >
+                    </td>
+                    <td className="history-group-name">
+                      <strong>{groups[a.color].en}</strong>
+                      <small>{bandPalette[awardBand(a)].label}</small>
+                    </td>
+                    <td className="history-prize">{a.prize}</td>
+                    <td className="history-action">
                       {a.voidedAt ? (
-                        <RotateCcw size={12} />
+                        <span className="history-voided">
+                          ยกเลิกแล้ว
+                          <time dateTime={a.voidedAt}>
+                            {dateTime(a.voidedAt)}
+                          </time>
+                        </span>
                       ) : (
-                        <CheckCircle2 size={12} />
+                        <button
+                          type="button"
+                          className="history-cancel"
+                          disabled={!!state.pending}
+                          onClick={() => onCancel(a)}
+                          aria-label={`ยกเลิกผล ${groups[a.color].en} ${numberLabel(a.number)}`}
+                        >
+                          <RotateCcw size={14} />
+                          ยกเลิกผล
+                        </button>
                       )}
-                      {a.voidedAt ? "ยกเลิกผล" : "ได้รับรางวัล"}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      className="icon-button"
-                      disabled={!!a.voidedAt || !!state.pending}
-                      onClick={() => onCancel(a)}
-                      aria-label={`ยกเลิกผล ${groups[a.color].en} ${numberLabel(a.number)}`}
-                      title="ยกเลิกผลรางวัล"
-                    >
-                      <RotateCcw size={15} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
           </table>
-        </div>
-      ) : (
-        <div className="empty-history">
-          <div>
-            <Gift size={23} strokeWidth={1.3} />
+        ) : (
+          <div className="empty-history">
+            <Gift size={28} strokeWidth={1.3} />
+            <strong>
+              {state.awards.length ? "ไม่พบประวัติที่ค้นหา" : "ยังไม่มีผู้ได้รับรางวัล"}
+            </strong>
+            <p>
+              {state.awards.length
+                ? "ลองเปลี่ยนคำค้นหาหรือเลือกกลุ่มอื่น"
+                : "เมื่อจับรางวัล หมายเลขจะปรากฏที่นี่โดยอัตโนมัติ"}
+            </p>
+            {state.awards.length > 0 && (
+              <button
+                type="button"
+                className="button button-quiet"
+                onClick={() => {
+                  setSearch("");
+                  setFilter("all");
+                }}
+              >
+                ล้างตัวกรอง
+              </button>
+            )}
           </div>
-          <strong>
-            {state.awards.length ? "ไม่พบประวัติที่ค้นหา" : "เรื่องราวดี ๆ กำลังจะเริ่มขึ้น"}
-          </strong>
-          <p>
-            {state.awards.length
-              ? "ลองเปลี่ยนคำค้นหาหรือกลุ่มผู้เข้าร่วม"
-              : "เมื่อจับรางวัล ผู้ได้รับรางวัลจะปรากฏที่นี่โดยอัตโนมัติ"}
-          </p>
-        </div>
-      )}
-      <div className="history-footnote">
-        <ShieldCheck size={13} />
-        บันทึกทุกผลอัตโนมัติ · ผู้ชนะไม่ซ้ำในทุกโหมด
-      </div>
-    </section>
+        )}
+      </section>
+      <p className="history-footnote">
+        บันทึกทุกผลอัตโนมัติ · ไฟล์ CSV มีหมายเลข สี Wristband ของรางวัล เวลา
+        และผลที่ยกเลิก เปิดได้ใน Excel และ Google Sheets
+      </p>
+    </div>
   );
 }
 function ConfirmDialog({
@@ -2967,48 +3019,17 @@ export default function App() {
               </>
             )}
             {page === "history" && (
-              <>
-                <div className="history-summary">
-                  <div>
-                    <Gift size={24} />
-                    <strong>{activeAwards(state).length}</strong>
-                    <span>ผู้ได้รับรางวัล</span>
-                  </div>
-                  <div>
-                    <RotateCcw size={22} />
-                    <strong>
-                      {state.awards.filter((a) => a.voidedAt).length}
-                    </strong>
-                    <span>ผลที่ยกเลิก</span>
-                  </div>
-                  <div>
-                    <Users size={23} />
-                    <strong>{totalLeft.toLocaleString()}</strong>
-                    <span>สิทธิ์ที่ยังเหลือ</span>
-                  </div>
-                </div>
-                <AwardHistory
-                  state={state}
-                  onCancel={(award) =>
-                    setConfirmation({
-                      type: "cancel",
-                      award,
-                      redraw: false,
-                    })
-                  }
-                  onExport={onExport}
-                />
-                <div className="info-card">
-                  <ArrowDownToLine size={22} />
-                  <div>
-                    <h3>เก็บทุกช่วงเวลาดี ๆ ไว้ในไฟล์เดียว</h3>
-                    <p>
-                      Export CSV รองรับภาษาไทย พร้อมหมายเลข สี Wristband ของรางวัล
-                      เวลา และประวัติการยกเลิก เปิดใน Excel หรือ Google Sheets ได้
-                    </p>
-                  </div>
-                </div>
-              </>
+              <AwardHistory
+                state={state}
+                onCancel={(award) =>
+                  setConfirmation({
+                    type: "cancel",
+                    award,
+                    redraw: false,
+                  })
+                }
+                onExport={onExport}
+              />
             )}
           </div>
           <footer className="app-footer">

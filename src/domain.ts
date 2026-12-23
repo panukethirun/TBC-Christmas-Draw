@@ -268,6 +268,27 @@ export function latestRound(s: DrawState): Award[] {
 export function roundCount(s: DrawState): number {
   return new Set(activeAwards(s).map((a) => a.groupId ?? a.id)).size;
 }
+export interface AwardRound {
+  id: string;
+  /** Null once every winner of the round has been voided: it no longer counts. */
+  round: number | null;
+  awards: Award[];
+}
+/** Every round in the order drawn, voided results included. Rounds are numbered as in
+    roundCount, so the history and the draw page agree. */
+export function awardRounds(s: DrawState): AwardRound[] {
+  const rounds = new Map<string, AwardRound>();
+  for (const award of s.awards) {
+    const id = award.groupId ?? award.id;
+    const entry = rounds.get(id) ?? { id, round: null, awards: [] };
+    entry.awards.push(award);
+    rounds.set(id, entry);
+  }
+  let count = 0;
+  for (const entry of rounds.values())
+    if (entry.awards.some((a) => !a.voidedAt)) entry.round = ++count;
+  return [...rounds.values()];
+}
 /** The Presentation ribbon: earlier awards, newest first. The latest round is left out
     while it stands on the stage, which is until the next draw begins. `more` says
     that further awards follow the `limit` shown. */

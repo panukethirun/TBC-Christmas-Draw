@@ -31,6 +31,7 @@ src/
   domain.ts                กติกาทั้งหมด: DrawState, การสุ่ม, สิทธิ์, สี wristband, parseState, CSV (ฟังก์ชันล้วน ไม่มี UI)
   store.ts                 LocalStorage + ซิงก์ระหว่างแท็บ + Web Locks (transact / useDrawState)
   styles.css               ธีมและ layout หลัก
+  history.css              หน้าประวัติผู้ได้รับรางวัล (AwardHistory ใน App.tsx)
   AnimationTrial.tsx       ปุ่ม "ทดลอง": เล่นแอนิเมชันโดยไม่บันทึกผล
   DrawScene.tsx            พื้นหลังหน้าจับรางวัล (กลางคืน, หิมะบนการ์ด)      + draw-scene.css
   BrightnessControl.tsx    ปรับความสว่างจอ Presentation                   + brightness.css

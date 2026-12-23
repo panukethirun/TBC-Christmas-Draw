@@ -17,6 +17,7 @@ import {
   randomIndex,
   remaining,
   ribbonAwards,
+  awardRounds,
   roundCount,
   setBandColors,
   setDrawDuration,
@@ -30,7 +31,7 @@ import {
   standbyTime,
   STANDBY_STYLES,
 } from "./domain";
-import type { DrawState, Mode } from "./domain";
+import type { Award, DrawState, Mode } from "./domain";
 
 const populated = (red = 4, blue = 3): DrawState =>
   setCounts(initialState(), { red, blue });
@@ -688,5 +689,39 @@ describe("draw screen theme", () => {
     expect(parseState(JSON.stringify(off)).drawTheme).toBe(false);
     const { drawTheme: _, ...old } = populated();
     expect(parseState(JSON.stringify(old)).drawTheme).toBe(true);
+  });
+});
+
+describe("awardRounds", () => {
+  const award = (id: string, groupId?: string, voided = false): Award => ({
+    id,
+    color: "red",
+    number: Number(id),
+    prize: "Gift",
+    mode: "all",
+    drawnAt: "2026-12-23T11:00:00.000Z",
+    ...(groupId ? { groupId } : {}),
+    ...(voided ? { voidedAt: "2026-12-23T11:01:00.000Z" } : {}),
+  });
+  it("keeps voided results and numbers only the rounds that still count", () => {
+    const s: DrawState = {
+      ...initialState(),
+      awards: [
+        award("1"),
+        award("2", undefined, true),
+        award("3", "g"),
+        award("4", "g", true),
+        award("5"),
+      ],
+    };
+    expect(
+      awardRounds(s).map((r) => [r.round, r.awards.map((a) => a.id)]),
+    ).toEqual([
+      [1, ["1"]],
+      [null, ["2"]],
+      [2, ["3", "4"]],
+      [3, ["5"]],
+    ]);
+    expect(roundCount(s)).toBe(3);
   });
 });
