@@ -133,7 +133,7 @@
   top: 0;
   left: 0;
   z-index: 1; /* in front of the notes */
-  width: min(38cqw, 68cqh);
+  width: min(33cqw, 59cqh);
   animation: perf-fly 19s linear infinite;
   filter: drop-shadow(0 0 1.2cqh #f3d69055);
 }

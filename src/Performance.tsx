@@ -373,7 +373,7 @@ function Reindeer() {
   );
 }
 
-/* Santa with his sack, and two reindeer: plain silhouettes, nothing drawn inside. */
+/* A sleigh of presents and two reindeer: plain silhouettes, nothing drawn inside. */
 function SleighShapes() {
   return (
     <>
@@ -383,7 +383,7 @@ function SleighShapes() {
       <g transform="translate(262 24) scale(0.84)">
         <Reindeer />
       </g>
-      {/* The sack and two presents, clear of Santa's back. */}
+      {/* The sack and two presents. */}
       <path d="M54 100C44 84 44 60 58 48H76C90 58 92 82 84 100Z" />
       <rect
         x="45"
@@ -401,22 +401,8 @@ function SleighShapes() {
         rx="2"
         transform="rotate(10 76 40)"
       />
-      {/* Santa: coat, arm, beard, face and cap. */}
-      <path d="M105 122C100 94 106 70 126 66C146 70 150 92 148 122Z" />
-      <Line w={13} d="M126 86 164 82" />
-      <circle cx="170" cy="81" r="7" />
-      <path d="M116 46H145C147 49 147 51 147 52C154 53 154 60 148 61C155 64 157 73 153 81C138 86 116 70 116 46Z" />
-      <path d="M116 45C112 38 107 40 103 48L95 45C99 28 114 19 129 25C140 30 144 37 144 45Z" />
-      <circle cx="98" cy="50" r="6.8" />
-      <rect
-        x="112"
-        y="40"
-        width="37"
-        height="9.6"
-        rx="4.8"
-        transform="rotate(4 130 45)"
-      />
-      <Line w={1.8} d="M170 82C232 98 300 112 366 88C420 104 470 92 518 76" />
+      {/* The reins, from the front of the sleigh through both reindeer. */}
+      <Line w={1.8} d="M214 76C256 98 310 108 366 88C420 104 470 92 518 76" />
       {/* The runners and the body. */}
       <Line w={4.4} d="M66 138 56 167M104 140V168M152 140 162 167" />
       <Line
