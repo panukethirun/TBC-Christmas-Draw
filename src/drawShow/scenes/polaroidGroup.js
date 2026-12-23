@@ -1,11 +1,12 @@
 // The instant camera of polaroid.js for 2 to 5 numbers: it goes from place to place, takes a
 // picture at each, and the prints it leaves come up side by side. On two lines it comes back
-// along the lower one, so it never crosses a print.
+// along the lower one, so it never crosses a print. The prints hang from a line with pegs.
 import {
   clamp,
   easeInOut,
   easeOut,
   mixUp,
+  paintGlow,
   put,
   rnd,
   TAU,
@@ -91,6 +92,88 @@ export async function scene(c) {
   order.forEach((p, i) => (p.at = shots[i]));
   const front = live();
 
+  // A line of twine to each row, with little lights on it that come on picture by picture.
+  const twine = c.lines.map((l) => {
+    const own = l.map((i) => prints[i]),
+      y = own[0].y - PRINT.top * Z - 7 * Z,
+      sag = 20 * Z,
+      at = (x) => y + sag * (1 - ((x - W / 2) / (W / 2)) ** 2) - sag * 0.8,
+      gap = 128 * Z,
+      count = Math.floor(W / gap);
+    return {
+      own,
+      at,
+      bulbs: Array.from({ length: count + 1 }, (_, i) => {
+        const x = W / 2 + (i - count / 2) * gap,
+          near = own.reduce((a, b) =>
+            Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a,
+          );
+        return { x, near, ph: rnd(0, TAU) };
+      }),
+    };
+  });
+  const glow = paintGlow(46 * Z, "255,240,205", k);
+  const drawTwine = (g, t) => {
+    const come = easeOut(span(t, 0, 420));
+    for (const { at, bulbs } of twine) {
+      g.save();
+      g.translate(0, (come - 1) * H * 0.3);
+      g.globalAlpha *= come;
+      g.strokeStyle = "#a08a5c";
+      g.lineWidth = 3.4 * Z;
+      g.beginPath();
+      for (let i = 0; i <= 24; i++) g.lineTo((i / 24) * W, at((i / 24) * W));
+      g.stroke();
+      for (const { x, near, ph } of bulbs) {
+        const y = at(x) + 13 * Z,
+          on =
+            span(t, near.at, near.at + 160) *
+            (0.8 + 0.2 * Math.sin(t / 260 + ph));
+        g.fillStyle = "#3a4a3c";
+        g.fillRect(x - 3.5 * Z, y - 13 * Z, 7 * Z, 8 * Z);
+        g.fillStyle = on ? "#fff3d6" : "#8d9a88";
+        g.beginPath();
+        g.ellipse(x, y, 5.5 * Z, 8 * Z, 0, 0, TAU);
+        g.fill();
+        if (on) {
+          g.save();
+          g.globalAlpha *= on * 0.75;
+          put(g, glow, x, y);
+          g.restore();
+        }
+      }
+      g.restore();
+    }
+  };
+  /** The peg that holds a print, w wide; it snaps on as the print comes to rest. */
+  const drawPeg = (g, p, s) => {
+    const q = span(s, 560, 700);
+    if (!q) return;
+    g.save();
+    g.translate(p.x, p.y - PRINT.top * Z);
+    g.rotate(p.rest - 0.06);
+    g.translate(0, (q - 1) * 30 * Z);
+    g.scale(Z * (1.25 - 0.25 * q), Z * (1.25 - 0.25 * q));
+    g.globalAlpha = q;
+    g.fillStyle = "rgba(10,8,4,.35)";
+    g.beginPath();
+    g.roundRect(-8, -22, 21, 52, 4);
+    g.fill();
+    g.fillStyle = lin(g, -10, 0, 10, 0, [
+      [0, "#e6cb9b"],
+      [0.48, "#c9a672"],
+      [0.5, "#7d5c36"],
+      [0.54, "#d9ba87"],
+      [1, "#a17e4f"],
+    ]);
+    g.beginPath();
+    g.roundRect(-10, -26, 20, 52, 4);
+    g.fill();
+    g.fillStyle = "#7f8a8c";
+    g.fillRect(-11.5, -5, 23, 6);
+    g.restore();
+  };
+
   // It comes in from the left and leaves on the side its last picture is nearest to.
   const out = PRINT.w * 0.9 * Z,
     final = order.at(-1),
@@ -123,6 +206,7 @@ export async function scene(c) {
     const g = back.g,
       f = front.g;
     const cam = cameraAt(t);
+    drawTwine(g, t);
     if (!cam.gone) {
       const shot = order.findLast((p) => t > p.at - 200) ?? order[0],
         since = t - shot.at,
@@ -204,6 +288,7 @@ export async function scene(c) {
           shake * 900,
       );
       f.restore();
+      drawPeg(f, p, s);
     }
   });
 }

@@ -521,7 +521,15 @@ const BACK = -1.85, // the arm drawn back
  * its plane is thrown; near: when it has come in close; open: when it lies open;
  * card(el): puts the number in el }. climb: how far the village sinks as the camera follows.
  */
-export function paperVillage({ root, W, H, D, letters, climb = 0.5 }) {
+export function paperVillage({
+  root,
+  W,
+  H,
+  D,
+  letters,
+  climb = 0.5,
+  passing = 0,
+}) {
   const { still, live } = stage(root, W, H),
     far = still(),
     near = still(),
@@ -633,6 +641,49 @@ export function paperVillage({ root, W, H, D, letters, climb = 0.5 }) {
     fleck = paintGlow(H * 0.01, "240,248,244", 2),
     shade = softShade(H * 0.4);
 
+  // Others far off, on their way to somebody else.
+  const others = Array.from({ length: passing }, (_, i) => ({
+    m: i % 2 ? 1 : -1,
+    y: H * (0.1 + 0.8 * ((i * 0.618) % 1)),
+    s: H * rnd(0.045, 0.075),
+    from: T0 + (D - T0) * (0.12 + (0.62 * i) / Math.max(1, passing)),
+    ms: rnd(1900, 2500),
+    ph: rnd(0, TAU),
+  }));
+  const drawOthers = (g, t, down) => {
+    for (const o of others) {
+      const q = (t - o.from) / o.ms;
+      if (q <= 0 || q >= 1.1) continue;
+      const at = (v) => [
+        o.m > 0 ? lerp(-0.06, 1.06, v) * W : lerp(1.06, -0.06, v) * W,
+        o.y + Math.sin(v * 5 + o.ph) * H * 0.05 - v * H * 0.06 + down * 0.05,
+      ];
+      const [x, y] = at(q),
+        [x2, y2] = at(q + 0.01);
+      g.save();
+      g.globalAlpha = 0.6;
+      g.strokeStyle = "rgba(255,246,221,.45)";
+      g.lineWidth = H * 0.003;
+      g.setLineDash([H * 0.012, H * 0.012]);
+      g.beginPath();
+      for (let i = 0; i <= 10; i++) g.lineTo(...at(q - 0.02 - i * 0.014));
+      g.stroke();
+      g.setLineDash([]);
+      drawPlane(g, g, paper, {
+        x,
+        y,
+        s: o.s,
+        pose: facing({
+          heading: Math.atan2(y2 - y, x2 - x),
+          m: o.m,
+          tilt: 0.62 + 0.12 * Math.sin(q * 9 + o.ph),
+        }),
+        open: 0,
+      });
+      g.restore();
+    }
+  };
+
   const armOf = (o, t) => {
     const back = o.go - Math.min(D * 0.12, 260);
     if (t < back) return -1.1 + 0.12 * Math.sin(t / 90 + o.sway);
@@ -677,6 +728,7 @@ export function paperVillage({ root, W, H, D, letters, climb = 0.5 }) {
       );
     }
     g.globalAlpha = 1;
+    drawOthers(g, t, down);
 
     for (const o of planes) {
       const arm = armOf(o, t);

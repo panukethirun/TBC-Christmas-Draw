@@ -17,6 +17,7 @@ import { LETTER, paperVillage } from "./paperVillage.js";
 import { scene as polaroidGroup } from "./scenes/polaroidGroup.js";
 import { REVEALS } from "./scenes/reveals.js";
 import { scene as sleighGroup } from "./scenes/sleighGroup.js";
+import { scene as toyGroup } from "./scenes/toyGroup.js";
 import { leaveWood, shedSparks, sparklerCheer, traceCard } from "./sparkTrace.js";
 import { sparkWrite } from "./sparkWrite.js";
 import { stampDesk } from "./stampDesk.js";
@@ -31,8 +32,6 @@ const pad = (n) => String(n).padStart(3, "0");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-const easeInOut = (t) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const shuffle = (a) => {
   for (let i = a.length - 1; i > 0; i--) {
     const j = ri(0, i);
@@ -191,7 +190,7 @@ def("candles","เทียนแห่งความหวัง","โบส�
 /* ===== G9. Fireworks — a shell per number, sent up in turn over a snowy village; the sparks
    of each come back together as its figures (fireworkNight.js) ===== */
 def("fireworks","พลุฉลอง","คืนหิมะเหนือหมู่บ้านและโบสถ์ พลุยิงขึ้นจากหลังหลังคาทีละลูก ระเบิดคนละทรงคนละสี ทั้งดอกเบญจมาศ หลิวทอง ปาล์ม วงแหวน เกล็ดหิมะ และดาว แสงพลุส่องหิมะบนหลังคาเป็นสี แล้วประกายไฟของแต่ละลูกย้อนกลับมารวมกันเป็นหมายเลขผู้ได้รับรางวัล","one","shell","finale",async c=>{
-  const {W,H,D,texts,cols,rows,len}=c,pace=D/4000,em=len*.62+.72;
+  const {W,H,D,texts,cols,rows,len}=c,pace=Math.min(1,D/5000),em=len*.62+.72;
   const F=Math.min(W*.84/(cols*em+(cols-1)*.45),H*(rows>1?.17:.24)),XS=F*(em+.45),YS=rows>1?[H*.29,H*.6]:[H*.43];
   const locks=c.seq(.2,.7),order=shuffle(texts.map((_,i)=>i));
   const show=fireworkNight({root:c.el("div","fw-stage"),W,H,pace,
@@ -199,7 +198,7 @@ def("fireworks","พลุฉลอง","คืนหิมะเหนือห
       return {x:W/2+(k-(m-1)/2)*XS,y:YS[c.line(i)],size:F,at:locks[order[i]],r:Math.min(XS*.62,H*(rows>1?.27:.36)),
         card:el=>{const card=c.card(el,F,t);c.final(i,card);return card}}}),
     // Small ones between, out at the sides and higher up.
-    more:[-.03,.06,.15,.3,.46,.62,.8].map((q,i)=>({x:W*(i%2?rand(.86,.95):rand(.05,.14)),y:H*rand(.14,.5),r:H*rand(.13,.19),at:D*q,dim:.65}))});
+    more:[-.03,.05,.12,.23,.35,.46,.57,.68,.78,.85,.9].map((q,i)=>({x:W*(i%2?rand(.86,.95):rand(.05,.14)),y:H*rand(.14,.5),r:H*rand(.13,.19),at:D*q,dim:.65}))});
   await c.loop((t,dt)=>{if(t>D)return false;show.step(t,dt)});
 });
 
@@ -415,7 +414,7 @@ def("sparkler","ไฟเย็นเขียนตัวเลข","คืน�
    come in from different sides, loop, and open into letters (paperVillage.js). */
 def("plane","เครื่องบินกระดาษ","ค่ำคืนในหมู่บ้านหิมะ เด็กๆ ใส่หมวกไหมพรมยืนอยู่ที่หน้าต่างใต้หลังคาบ้านละคน ปาเครื่องบินกระดาษออกมาทีละลำ กล้องลอยตามขึ้นไป แต่ละลำตีลังกากลางอากาศแล้วร่อนเข้ามาจากคนละทิศ คลี่ออกตามรอยพับทีละพับเป็นจดหมายขอบลายแอร์เมลที่เขียนหมายเลขผู้ได้รับรางวัลไว้","one","mail","planes",async c=>{
   const {W,H,D,n,texts,rows,cols}=c,s=Math.min(H*(rows>1?.33:.42),W*.9/(cols*1.07)/LETTER),go=c.seq(.07,.36);
-  const village=paperVillage({root:c.el("div","pv-stage"),W,H,D,climb:rows>1?.95:.5,letters:texts.map((t,i)=>{const {k,m}=c.spot(i);
+  const village=paperVillage({root:c.el("div","pv-stage"),W,H,D,climb:rows>1?.95:.5,passing:7,letters:texts.map((t,i)=>{const {k,m}=c.spot(i);
     return {x:W/2+(k-(m-1)/2)*s*LETTER*1.07,y:H*(rows>1?[.33,.7][c.line(i)]:.54),s,go:go[i],near:go[i]+.38*D,open:go[i]+.57*D,
       card:el=>{const card=c.card(el,c.cfit(s*LETTER*.84),t);card.classList.add("ink");c.final(i,card,{letter:true})}}})});
   await c.loop((t,dt)=>{village.step(Math.min(t,D),dt);return t<D});
@@ -452,123 +451,8 @@ def("spellring","วงแหวนประกายไฟ","เวทีมื
     glow.apply(g,R);g.globalCompositeOperation="source-over"});
 });
 
-/* Label line: goods ride a tray conveyor through Santa's workshop, stopping one by one under
-   the label printer, which prints a number and presses the label onto each. */
-let cvId=0;
-// Goods on a 100 x 134 box, standing on its bottom edge, sides straight behind the label
-// (y 60-108). None of them wristband orange or yellow.
-const CV_CAN="M16 14 H84 L93 28 V122 L86 133 H14 L7 122 V28Z";
-const CV_FLAKE=(x,y,r,o=.9)=>`<path transform="translate(${x} ${y}) scale(${r/6})" d="M0 -6V6M-5.2 -3L5.2 3M-5.2 3L5.2 -3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="${o}"/>`;
-const CV_GOODS={
-  // body: the silhouette that is shaded round; art: drawn inside it; top: drawn over it.
-  water:{body:"M38 18 H62 V24 C62 37 93 36 93 56 V122 Q93 133 82 133 H18 Q7 133 7 122 V56 C7 36 38 37 38 24Z",fill:"#bfe6fa",
-    art:`<path d="M0 41 Q25 37 50 41 T100 41 V134 H0Z" fill="#5db7ea"/><path d="M0 41 Q25 37 50 41 T100 41" stroke="#eefaff" stroke-width="1.8" fill="none"/><g fill="#fff" opacity=".7"><circle cx="30" cy="52" r="1.8"/><circle cx="68" cy="49" r="1.3"/><circle cx="58" cy="55" r="2"/></g><path d="M7 115 H93M7 122 H93" stroke="#2b86c0" stroke-width="1.6" opacity=".55"/>`,
-    top:`<rect x="34" y="3" width="32" height="14" rx="3" fill="#1f6fb2"/><path d="M39 4V16M44 4V16M49 4V16M54 4V16M59 4V16" stroke="#fff" stroke-width="1" opacity=".35"/><rect x="36" y="17" width="28" height="3" rx="1.5" fill="#dff3fc"/>`},
-  milk:{body:"M35 14 H65 V26 C65 42 93 42 93 60 V123 Q93 133 83 133 H17 Q7 133 7 123 V60 C7 42 35 42 35 26Z",fill:"#dfeaea",
-    art:`<path d="M0 32 H100 V134 H0Z" fill="#fffdf6"/><path d="M7 116 H93" stroke="#cfd8d2" stroke-width="1.6"/>`,
-    top:`<rect x="32" y="11" width="36" height="6" rx="3" fill="#eef6f5"/><path d="M34 12 Q34 3 50 3 T66 12Z" fill="#2f7a5c"/><path d="M40 10V6M46 10V5M54 10V5M60 10V6" stroke="#fff" stroke-width="1" opacity=".45"/>`},
-  jam:{body:"M20 32 H80 Q93 36 93 50 V120 Q93 133 80 133 H20 Q7 133 7 120 V50 Q7 36 20 32Z",fill:"#8c1c40",
-    art:`<g fill="#b8315c"><circle cx="22" cy="50" r="7"/><circle cx="40" cy="46" r="6"/><circle cx="62" cy="51" r="7"/><circle cx="80" cy="47" r="6"/><circle cx="28" cy="119" r="7"/><circle cx="52" cy="122" r="7"/><circle cx="76" cy="118" r="7"/></g><g fill="#f3b4c6" opacity=".6"><circle cx="20" cy="48" r="1.6"/><circle cx="60" cy="49" r="1.6"/><circle cx="50" cy="120" r="1.6"/></g>`,
-    top:`<path d="M16 30 Q14 8 26 8 H74 Q86 8 84 30 L92 39 L82 36 L74 41 L64 36 L54 41 L44 36 L34 41 L25 36 L8 39Z" fill="#f7f1e2"/><path d="M27 8L22 37M40 8L38 38M53 8L54 41M66 8L69 39M78 9L83 36M15 17H85M14 25H86" stroke="#2f7a5c" stroke-width="3.4" opacity=".75"/><path d="M15 31 Q50 36 85 31" stroke="#c9a24f" stroke-width="2.6" fill="none"/>`},
-  cocoa:{body:"M7 26 H93 V126 Q93 133 86 133 H14 Q7 133 7 126Z",fill:"#1f5a44",
-    art:`<path d="M0 54 H100M0 115 H100" stroke="#d8bc83" stroke-width="2"/><g transform="translate(50 41)"><path d="M-9 -5 H8 V3 Q8 9 2 9 H-3 Q-9 9 -9 3Z" fill="#fffaf0"/><path d="M8 -3 Q14 -3 13 1 T7 5" stroke="#fffaf0" stroke-width="2" fill="none"/><path d="M-4 -8q-2-2 0-4M2 -8q-2-2 0-4" stroke="#fffaf0" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>${CV_FLAKE(22,41,6)}${CV_FLAKE(78,41,6)}${CV_FLAKE(50,124,4,.7)}${CV_FLAKE(26,124,4,.7)}${CV_FLAKE(74,124,4,.7)}`,
-    top:`<rect x="4" y="13" width="92" height="14" rx="3.5" fill="#d8bc83"/><path d="M4 23 H96" stroke="#8e6a2b" stroke-width="1.4" opacity=".7"/><path d="M9 16.5 H70" stroke="#fff6dd" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>`},
-  carton:{body:"M7 42 L22 16 H78 L93 42 V133 H7Z",fill:"#2f5f9e",
-    art:`<path d="M0 0H100V42H0Z" fill="#f4f7fb"/><path d="M7 42 H93" stroke="#1d3f6e" stroke-width="1.6"/><path d="M28 42 L50 20 L72 42" stroke="#c3cfdf" stroke-width="1.6" fill="none"/><path d="M0 124 Q22 112 48 122 T100 116 V134 H0Z" fill="#eef4fa"/>${CV_FLAKE(20,51,4)}${CV_FLAKE(42,52,3)}${CV_FLAKE(62,50,4)}${CV_FLAKE(82,52,3)}`,
-    top:`<rect x="21" y="5" width="58" height="12" rx="1.5" fill="#dfe7f1"/><path d="M21 11 H79" stroke="#b4c1d2" stroke-width="1.2"/>`},
-  soda:{body:CV_CAN,fill:"#7b2f86",
-    art:`<path d="M0 0H100V20H0ZM0 127H100V134H0Z" fill="#d5dbe0"/><path d="M0 52 Q25 40 50 50 T100 44 V56 Q75 62 50 58 T0 62Z" fill="#fff" opacity=".85"/>${CV_FLAKE(24,33,6)}${CV_FLAKE(50,37,4)}${CV_FLAKE(76,31,6)}${CV_FLAKE(34,118,4)}${CV_FLAKE(66,118,4)}`,
-    top:`<rect x="14" y="9" width="72" height="6" rx="3" fill="#eef1f3"/><path d="M42 9 q8 -6 16 0Z" fill="#aab4bb"/>`},
-};
-const cvGood=kind=>{const id="cv"+ ++cvId,{body,fill,art,top}=CV_GOODS[kind];
-  return `<svg viewBox="0 0 100 134"><defs><clipPath id="${id}c"><path d="${body}"/></clipPath><linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#0a1c18" stop-opacity=".42"/><stop offset=".2" stop-color="#0a1c18" stop-opacity="0"/><stop offset=".72" stop-color="#0a1c18" stop-opacity="0"/><stop offset="1" stop-color="#0a1c18" stop-opacity=".46"/></linearGradient></defs><g clip-path="url(#${id}c)"><path d="${body}" fill="${fill}"/>${art}<rect width="100" height="134" fill="url(#${id}s)"/><rect x="17" y="${kind==="water"||kind==="milk"?52:30}" width="5" height="78" rx="2.5" fill="#fff" opacity=".4"/></g>${top}</svg>`};
-// The printer: a cream enamel box with a brass trim, a snowy top and a slot underneath.
-const CV_BOX=`<svg viewBox="0 0 136 56"><defs><linearGradient id="cvb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf5e6"/><stop offset="1" stop-color="#d9ccb0"/></linearGradient></defs>
-<rect x="2" y="6" width="132" height="43" rx="8" fill="url(#cvb)" stroke="#b79a63" stroke-width="1.6"/>
-<rect x="10" y="17" width="84" height="21" rx="4" fill="#173f33" stroke="#c9a24f" stroke-width="1.4"/><text x="52" y="31.6" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="10.5" letter-spacing="1.6" fill="#f4e7c5">NOËL LABEL</text>
-<circle cx="117" cy="27.500" r="9" fill="#fffaf0" stroke="#b79a63" stroke-width="1.6"/><path d="M110.500 30.500 A7 7 0 0 1 123.500 30.500" stroke="#2f7a5c" stroke-width="2" fill="none"/>
-<path d="M12 48 H124 L118 55 H18Z" fill="#4b5458"/><rect x="21" y="51.500" width="94" height="3.500" rx="1.700" fill="#14191b"/>
-<path d="M3 13 Q1 3 13 4 Q20 -1 31 3 Q44 -2 57 3 Q72 -2 85 3 Q100 -1 109 3 Q124 -1 130 5 Q137 8 133 14 Q128 18 123 12 Q117 9 111 13 Q104 17 98 11 Q82 8 74 12 Q68 17 60 11 Q44 8 36 13 Q30 18 24 12 Q18 9 13 14 Q6 19 3 13Z" fill="#fff"/><path d="M8 13 Q20 9 30 14M66 13 Q80 9 96 12" stroke="#cfe0e6" stroke-width="1.200" fill="none"/></svg>`;
-def("conveyor","สายพานติดฉลาก","สายพานถาดในโรงงานของซานต้า ขวดน้ำ ขวดนม โหลแยม และสินค้าอื่นๆ สุ่มไม่ซ้ำกัน ไหลมาบนถาดทีละชิ้น หยุดใต้เครื่องพิมพ์ ฉลากหมายเลขเลื่อนออกจากช่องพิมพ์ แล้วแท่นกดแปะลงบนสินค้าดังปึ้ก ก่อนสายพานพาไปเรียงกันจนครบ","one","stamp","confetti",async c=>{
-  const {W,H,D,n,texts,len}=c;
-  // One belt for any round size: the stage is wide and low, so a second line would halve
-  // the labels. Sizes in em: goods 10 x 13.4, printer 13.6 x 5.6, a gap of .8 between.
-  const PH=13.4,MH=5.6,GAP=.8,ROLL=1.9,FOOT=3.3,LW=9,LH=4.9,LY=5.9,GMIN=10.7;
-  const u=Math.min(H*.85/(ROLL+MH+GAP+PH+FOOT),W*.95/((n-1)*GMIN+13.6));
-  const GX=Math.min(15.5,n>1?(W*.95/u-13.6)/(n-1):15.5)*u;
-  // The printer stands over the last place, so the row is centred when the belt stops.
-  const P=W/2+(n-1)/2*GX,BY=H*.975-FOOT*u,SLOT=BY-(PH+GAP)*u;
-  const S=c.el("div","cv");S.style.fontSize=u+"px";
-  const put=(e,x,y)=>{e.style.left=x+"px";e.style.top=y+"px";return e};
-  // Behind the goods: the printer's two posts.
-  for(const s of [-1,1])put(c.el("i","cv-post",S),P+s*6*u,SLOT-2*u).style.height=(PH+GAP+2.6)*u+"px";
-  const belt=put(c.el("div","cv-belt",S),0,BY);
-  const slats=c.el("i","cv-slats",belt),bed=c.el("div","cv-bed",belt);
-  const rollers=Array.from({length:Math.ceil(W/(2.6*u))+1},(_,i)=>{const e=c.el("i","cv-roller",bed);e.style.left=i*2.6+"em";return e});
-  c.el("div","cv-beam",belt);
-  for(const x of [.12,.5,.88])c.el("i","cv-leg",belt).style.left=x*100+"%";
-  // Trays all along the belt, one every GX; the first n carry the goods. A bottle of water
-  // is always among them.
-  const S0=-(W-P+6*u),END=(n-1)*GX;
-  const kinds=shuffle(["water",...shuffle(Object.keys(CV_GOODS).filter(k=>k!=="water")).slice(0,n-1)]);
-  const slots=[];
-  for(let j=Math.floor((S0-P)/GX)-1;j<=Math.ceil((END+W-P)/GX)+1;j++){
-    const e=put(c.el("div","cv-slot",S),0,BY),o={e,x:P+j*GX,j};
-    if(j>=0&&j<n){
-      o.good=c.el("div","cv-good",e,cvGood(kinds[j]));
-      o.label=c.el("div","cv-label",o.good);
-      o.card=c.card(o.label,u*Math.min(LH*.76,(LW-.7)/(len*.62+.12)),texts[j]);o.card.classList.add("cv-num");
-      o.label.style.opacity=0;c.final(j,o.card,{bg:"#fffaf0"})}
-    c.el("i","cv-tray",e);slots.push(o)}
-  const G=slots.filter(o=>o.good);
-  // In front: the label on its way down, held by the press, clipped at the printer's slot.
-  const feed=put(c.el("div","cv-feed",S),P,SLOT),fl=c.el("div","cv-label",feed);
-  const fnum=c.card(fl,parseFloat(G[0].card.style.fontSize),"");fnum.classList.add("cv-num");
-  const press=c.el("div","cv-press",feed,"<i></i><i></i><b></b>");
-  const roll=put(c.el("i","cv-roll",S),P+2.4*u,SLOT-(MH+.1)*u);
-  const box=put(c.el("div","cv-box",S,CV_BOX),P,SLOT-MH*u);
-  const needle=c.el("i","cv-needle",box),lamp=c.el("i","cv-lamp",box);
-  // The clock: label k is pressed on at L[k]. The belt moves between presses, and the next
-  // label is already printing as its bottle rolls in.
-  const L=n>2?c.seq(.25,.84):c.seq(.36,.76),C=n>1?L[1]-L[0]:L[0];
-  const F=Math.min(700,C*.68),MV=Math.min(620,C*.52),HOLD=C*.1,DROP=GAP+LY;
-  const at=k=>k*GX;
-  const M=L.map((l,k)=>k?{a:L[k-1]+HOLD,b:Math.min(L[k-1]+HOLD+MV,l-F*.3),from:at(k-1),to:at(k)}:{a:0,b:l-F*.42,from:S0,to:0});
-  const beltAt=t=>{let s=S0;for(const m of M){if(t<m.a)break;const q=clamp((t-m.a)/(m.b-m.a),0,1);s=m.from+(m.to-m.from)*(m.from===S0?easeOutCubic(q):easeInOut(q))}return s};
-  const stick=k=>{const o=G[k];o.hit=performance.now();o.label.style.opacity=1;
-    o.label.animate([{transform:"scale(1.1,.9)"},{transform:"scale(.98,1.03)",offset:.5},{transform:"none"}],{duration:240,easing:"ease-out"});
-    lamp.animate([{opacity:1},{opacity:1,offset:.6},{opacity:.25}],{duration:420});
-    box.animate([{transform:"translate(-50%,0)"},{transform:"translate(-50%,-.18em)"},{transform:"translate(-50%,0)"}],{duration:170});
-    // Two little puffs of air from under the press.
-    for(const s of [-1,1]){const p=put(c.el("i","cv-puff",S),P+s*4.3*u,SLOT+(DROP+LH/2)*u);
-      p.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:.85},{transform:`translate(calc(-50% + ${s*2.1}em),-80%) scale(1.25)`,opacity:0}],{duration:380,easing:"ease-out",fill:"forwards"})}};
-  let shown=-1;const done=L.map(()=>false);
-  await c.loop(t=>{if(t>D)return false;
-    const s=beltAt(t),v=(s-beltAt(t-16))/u;
-    slats.style.transform=`translateX(${-(((s%(1.3*u))+1.3*u)%(1.3*u))}px)`;
-    rollers.forEach(r=>{r.style.transform=`rotate(${-s/(.62*u)}rad)`});
-    L.forEach((l,k)=>{if(t>=l&&!done[k]){done[k]=true;stick(k)}});
-    slots.forEach(o=>{const x=o.x-s;o.e.style.transform=`translateX(${x}px)`;
-      if(!o.good)return;
-      // Goods lean back as the belt pulls, and squash a little as the label lands.
-      const h=o.hit?(performance.now()-o.hit)/200:9,sq=h<1?Math.sin(h*Math.PI)*.045:0;
-      o.good.style.transform=`rotate(${clamp(v*2.2,-3.2,3.2)}deg) scale(${1+sq},${1-sq})`});
-    // The label being printed: out of the slot in steady steps, then the press drives it down.
-    const k=L.findIndex(l=>t<l);let y=-LH-.6,py=y;
-    if(k>=0&&t>L[k]-F){const q=(t-L[k]+F)/F;
-      if(shown!==k){shown=k;fnum.textContent=texts[k]}
-      if(q<.76){const z=q/.76,st=Math.floor(z*14)/14;y=py=-LH+(LH+.25)*(st+(z-st)*.35)}
-      else y=py=.25+(DROP-.25)*((q-.76)/.24)**2;
-      fl.style.opacity=1}
-    else{fl.style.opacity=0;const last=k<0?n-1:k-1;
-      // The press goes back up into the printer.
-      if(last>=0)py=DROP+(-LH-1-DROP)*easeOutCubic(clamp((t-L[last]-35)/Math.min(200,C*.3),0,1))}
-    fl.style.transform=`translate(-50%,${y}em)`;press.style.transform=`translate(-50%,${py}em)`;
-    const busy=k>=0&&t>L[k]-F;
-    roll.style.transform=`translate(-50%,-50%) rotate(${-(Math.max(0,shown)*2+(busy?clamp((t-L[k]+F)/(F*.76),0,1)*2:2))}rad)`;
-    needle.style.transform=`rotate(${busy?35+Math.sin(t/28)*14:-45}deg)`;
-  });
-});
+/* The elves' toy workshop, a toy to a number (scenes/toyGroup.js) */
+def("toys","โรงงานของเล่นเอลฟ์","เครื่องทำของเล่นทรงบ้านหลังคาหิมะพ่นไอน้ำ ปล่อยของเล่นไม้เปล่าๆ ไหลมาตามสายพานหยุดหน้าเอลฟ์คนละชิ้น เอลฟ์ปาดแปรงทาสี แล้วหยิบตัวเลขไม้มาวางตอกด้วยค้อนทีละตัวจนครบเป็นหมายเลขผู้ได้รับรางวัล ของเล่นที่เสร็จแล้วไขลานขยับได้ เอลฟ์ชูแขนดีใจ จากนั้นสายพานพาของเล่นออกไป เหลือหมายเลขกระโดดมาเรียงกัน","one","own:toys","own:toys",toyGroup);
 
 /* ================= the result row ================= */
 const HANDOFF_MS = 900;
