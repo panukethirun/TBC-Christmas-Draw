@@ -6,8 +6,8 @@ import "./brightness.css";
 
 const presets = [100, 80, 60, 40];
 
-/* The Live Draw header's brightness button: dims the whole Presentation screen
-   for a dark room. The Presentation follows each change as it is made. */
+/* The Live Draw header's brightness button: dims the Presentation and this
+   Admin page together for a dark room. Both follow each change as it is made. */
 export function BrightnessControl({
   value,
   onChange,
@@ -91,7 +91,7 @@ export function BrightnessControl({
             ))}
           </div>
           <p className="brightness-hint">
-            หรี่ทั้งจอ รวมถึงการจับรางวัลและการแสดง · หน้านี้ไม่หรี่ตาม
+            หรี่ทั้งจอ รวมถึงการจับรางวัลและการแสดง · หน้านี้หรี่ตามด้วย
           </p>
         </div>
       )}

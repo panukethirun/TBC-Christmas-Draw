@@ -74,3 +74,18 @@ it("tries out an animation on the preview without saving anything", async () => 
   expect(screen.queryByTestId("winning-number")).toBeNull();
   expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
 });
+
+it("dims the Admin along with the Presentation", async () => {
+  await transact(() => ({ ...initialState(), counts: { red: 5, blue: 5 } }));
+  const { container } = render(<App />);
+  expect(container.querySelector(".screen-dim")).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", { name: "ความสว่าง Presentation 100%" }),
+  );
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "60%" }));
+  });
+  expect(container.querySelector(".app-shell > .screen-dim")).toHaveStyle({
+    opacity: "0.4",
+  });
+});

@@ -1,12 +1,18 @@
-/* Dimming the Presentation for a dark room: a black veil over the whole screen,
-   which is cheaper than a filter on slower Windows machines. Toasts stay above. */
-.presentation-dim {
+/* Dimming Presentation and Admin for a dark room: a black veil over the whole
+   screen, which is cheaper than a filter on slower Windows machines. Toasts stay
+   above it on the Presentation. */
+.screen-dim {
   position: fixed;
   inset: 0;
   z-index: 9000;
   background: #000;
   pointer-events: none;
   transition: opacity 0.3s ease;
+}
+
+/* The Admin sits next to its operator, so its toasts dim with the page. */
+.app-shell > .screen-dim {
+  z-index: 10001;
 }
 
 /* The Live Draw header's button and its panel. */

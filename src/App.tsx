@@ -1346,11 +1346,13 @@ function ConfirmDialog({
   close,
   confirm,
   busy,
+  brightness,
 }: {
   confirmation: Confirmation;
   close: () => void;
   confirm: () => void;
   busy: boolean;
+  brightness: number;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -1361,6 +1363,10 @@ function ConfirmDialog({
     <dialog
       ref={ref}
       className="confirm-dialog"
+      // A modal opens above the dimming veil, so it dims itself.
+      style={
+        brightness < 100 ? { filter: `brightness(${brightness}%)` } : undefined
+      }
       onCancel={(e) => {
         e.preventDefault();
         if (!busy) close();
@@ -1823,6 +1829,14 @@ export default function App() {
   };
   const changeBrightness = (brightness: number) =>
     void run(() => transact((s) => setBrightness(s, brightness)));
+  // Presentation and Admin dim together, to the same level.
+  const dimElement = state.brightness < 100 && (
+    <div
+      className="screen-dim"
+      style={{ opacity: 1 - state.brightness / 100 }}
+      aria-hidden="true"
+    />
+  );
   const pickStandby = (style: StandbyStyle) =>
     void run(() => transact((s) => setStandbyStyle(s, style)));
   const toggleDrawTheme = () =>
@@ -2174,13 +2188,7 @@ export default function App() {
             {isFullscreen ? <Minimize2 size={21} /> : <Maximize2 size={21} />}
           </button>
         </footer>
-        {state.brightness < 100 && (
-          <div
-            className="presentation-dim"
-            style={{ opacity: 1 - state.brightness / 100 }}
-            aria-hidden="true"
-          />
-        )}
+        {dimElement}
         {toastElement}
       </div>
     );
@@ -2276,13 +2284,7 @@ export default function App() {
             {isFullscreen ? <Minimize2 size={21} /> : <Maximize2 size={21} />}
           </button>
         </footer>
-        {state.brightness < 100 && (
-          <div
-            className="presentation-dim"
-            style={{ opacity: 1 - state.brightness / 100 }}
-            aria-hidden="true"
-          />
-        )}
+        {dimElement}
         {toastElement}
       </div>
     );
@@ -3030,9 +3032,11 @@ export default function App() {
             void confirm();
           }}
           busy={busy}
+          brightness={state.brightness}
         />
       )}
       {toastElement}
+      {dimElement}
     </div>
   );
 }
