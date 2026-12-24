@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<title>Mock: การ์ดเหลือง 10 แบบ ชุดที่ 2</title>
+<!-- A playground only; the app does not use it. Open it through the dev server. -->
+<script type="module">
+import "@fontsource/dancing-script/latin-600.css";
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
+import "@fontsource/manrope/700.css";
+import "@fontsource/manrope/800.css";
+import "@fontsource/noto-sans-thai/400.css";
+import "@fontsource/noto-sans-thai/500.css";
+import "@fontsource/noto-sans-thai/600.css";
+</script>
+<style>
+body { margin: 0; background: #143a30; color: #f5e6c7; font-family: "Noto Sans Thai", "Manrope", sans-serif; }
+main { width: 1500px; margin: auto; padding: 24px 0 40px; }
+section { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+.pair { background: radial-gradient(ellipse 70% 60% at 50% 42%, #24544599, transparent 70%), linear-gradient(180deg, #1a4538, #10332a); border: 1px solid #d8bc8344; border-radius: 16px; padding: 14px 20px 38px; }
+.pair h2 { margin: 0 0 40px; font-size: 21px; font-weight: 600; }
+.pair h2 b { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 10px; border-radius: 50%; background: #f1d79a; color: #143a30; font: 800 19px Manrope; }
+.row { display: flex; justify-content: space-around; font-size: 118px; }
+.result-card { position: relative; line-height: 1.1; }
+.winning-number { font-family: Manrope, sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .015em; color: #fff4dc; padding: .1em .36em .13em; border: 1px solid #ffffff28; border-radius: 15px; }
+/* The coloured card: the band colour with a faint fall of snow, a fine gold double frame
+   and a full sprig of red-berried holly on two corners. The colour layers (.cl) get the same look, so the
+   colour step ends without a jump. Sizes are in em, so it scales with the number. */
+.winning-number[data-band] {
+  --g: var(--band-color);
+  position: relative;
+  isolation: isolate;
+}
+.result-card .cl {
+  --g: var(--band);
+  isolation: isolate;
+}
+.result-card :is(.winning-number[data-band], .cl) {
+  /* A soft dark edge keeps the warm white digits clear on the lighter colours. */
+  text-shadow:
+    0 0.025em 0.05em #0000004d,
+    0 0 0.12em #0000001f;
+  box-shadow:
+    0 12px 28px #061f1a4d,
+    inset 0 0 0 0.05em var(--g),
+    inset 0 0 0 0.07em #f1d79acc;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 57'><g fill='white' opacity='0.16'><circle cx='14' cy='18' r='2.2'/><circle cx='37' cy='46.5' r='3.4'/></g></svg>")
+      0 0 / 0.195em 0.242em,
+    var(--g);
+}
+.result-card :is(.winning-number[data-band], .cl)::before,
+.result-card :is(.winning-number[data-band], .cl)::after {
+  content: "";
+  position: absolute;
+  width: 0.636em;
+  height: 0.61em;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0.03em 0.04em #0007);
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-54 -50 150 144'><g transform='translate(20 22) rotate(180) scale(1.12)'><path d='M0 0C6 -9 12 -13 16 -19C20 -13 26 -13 32 -18C35 -12 41 -10 47 -13C48 -7 53 -3 62 0C53 3 48 7 47 13C41 10 35 12 32 18C26 13 20 13 16 19C12 13 6 9 0 0Z' fill='%232f7a5c' stroke='%231c5a44' stroke-width='2.4' stroke-linejoin='round'/><path d='M4 0H54M16 0L22 -9M16 0L22 9M31 0L37 -7M31 0L37 7' stroke='%23a9d4b8' stroke-width='1.7' fill='none' opacity='0.8' stroke-linecap='round'/></g><g transform='translate(22 20) rotate(-96) scale(1.02)'><path d='M0 0C6 -9 12 -13 16 -19C20 -13 26 -13 32 -18C35 -12 41 -10 47 -13C48 -7 53 -3 62 0C53 3 48 7 47 13C41 10 35 12 32 18C26 13 20 13 16 19C12 13 6 9 0 0Z' fill='%23367f60' stroke='%231c5a44' stroke-width='2.4' stroke-linejoin='round'/><path d='M4 0H54M16 0L22 -9M16 0L22 9M31 0L37 -7M31 0L37 7' stroke='%23a9d4b8' stroke-width='1.7' fill='none' opacity='0.8' stroke-linecap='round'/></g><g transform='translate(24 22) rotate(-20) scale(1.18)'><path d='M0 0C6 -9 12 -13 16 -19C20 -13 26 -13 32 -18C35 -12 41 -10 47 -13C48 -7 53 -3 62 0C53 3 48 7 47 13C41 10 35 12 32 18C26 13 20 13 16 19C12 13 6 9 0 0Z' fill='%232f7a5c' stroke='%231c5a44' stroke-width='2.4' stroke-linejoin='round'/><path d='M4 0H54M16 0L22 -9M16 0L22 9M31 0L37 -7M31 0L37 7' stroke='%23a9d4b8' stroke-width='1.7' fill='none' opacity='0.8' stroke-linecap='round'/></g><g transform='translate(18 26) rotate(84) scale(1)'><path d='M0 0C6 -9 12 -13 16 -19C20 -13 26 -13 32 -18C35 -12 41 -10 47 -13C48 -7 53 -3 62 0C53 3 48 7 47 13C41 10 35 12 32 18C26 13 20 13 16 19C12 13 6 9 0 0Z' fill='%23367f60' stroke='%231c5a44' stroke-width='2.4' stroke-linejoin='round'/><path d='M4 0H54M16 0L22 -9M16 0L22 9M31 0L37 -7M31 0L37 7' stroke='%23a9d4b8' stroke-width='1.7' fill='none' opacity='0.8' stroke-linecap='round'/></g><circle cx='12' cy='14' r='12' fill='%23a5324a' stroke='%23571523' stroke-width='2.2'/><circle cx='8.2' cy='9.7' r='3.1' fill='white' opacity='0.85'/><circle cx='34' cy='12' r='11' fill='%23a5324a' stroke='%23571523' stroke-width='2.2'/><circle cx='30.5' cy='8.0' r='2.9' fill='white' opacity='0.85'/><circle cx='24' cy='32' r='12.5' fill='%23a5324a' stroke='%23571523' stroke-width='2.2'/><circle cx='20.0' cy='27.5' r='3.2' fill='white' opacity='0.85'/></svg>")
+    center / contain no-repeat;
+}
+.result-card :is(.winning-number[data-band], .cl)::before {
+  left: -0.229em;
+  top: -0.212em;
+}
+.result-card :is(.winning-number[data-band], .cl)::after {
+  right: -0.229em;
+  bottom: -0.212em;
+  rotate: 180deg;
+}
+.mock { position: relative; width: 310px; height: 157px; line-height: 1.1; }
+.mock svg { position: absolute; left: -36px; top: -36px; width: 382px; height: 229px; overflow: visible; }
+.mock span { position: absolute; inset: 0; text-align: center; font-family: Manrope, sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .015em; padding-top: .1em; color: #fff4dc; text-shadow: 0 .025em .05em #0000004d, 0 0 .12em #0000001f; }
+</style>
+</head>
+<body><main></main>
+<script>
+// Each card is drawn 620 x 314 round a 72 margin (764 x 458 in all), twice its size here.
+const W = 620, H = 314, YB = "#d6a20a", CR = "#fff4dc", GO = "#ffe39a";
+const wine = "#8f2a3d", wineL = "#a5324a", wineD = "#571523", green = "#2f7a5c", greenD = "#174a38", deep = "#1b5341";
+const f1 = (v) => +v.toFixed(1);
+const g = (x, y, r, s, c, more = "") => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r)}) scale(${s})" ${more}>${c}</g>`;
+const rr = (d, extra, r = 30) => `<rect x="${d}" y="${d}" width="${W - 2 * d}" height="${H - 2 * d}" rx="${Math.max(4, r - d)}" ${extra}/>`;
+const line = (d, w = 4, c = CR, more = "") => rr(d, `fill="none" stroke="${c}" stroke-width="${w}" ${more}`);
+const half = (c) => c + `<g transform="rotate(180 ${W / 2} ${H / 2})">${c}</g>`;
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const berry = (x, y, r, f = wineL, e = wineD) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${f}" stroke="${e}" stroke-width="2"/><circle cx="${f1(x - r * .32)}" cy="${f1(y - r * .36)}" r="${f1(r * .26)}" fill="#fff" opacity=".8"/>`;
+const bez = (p, t) => { const u = 1 - t, q = (k) => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k], d = (k) => 3 * u * u * (p[1][k] - p[0][k]) + 6 * u * t * (p[2][k] - p[1][k]) + 3 * t * t * (p[3][k] - p[2][k]); return [q(0), q(1), Math.atan2(d(1), d(0)) * 180 / Math.PI]; };
+const curve = (p) => `M${p[0]}C${p[1]} ${p[2]} ${p[3]}`;
+// An ivy leaf, its stalk at 0,0 and its tip 58 along +x.
+const ivy = (x, y, r, s, f) => g(x, y, r, f1(s * 100) / 100, `<path d="M6 0C0 -10 0 -22 7 -30C14 -27 19 -23 24 -17C29 -25 35 -28 43 -29C42 -20 42 -14 40 -9C47 -7 54 -4 60 0C54 4 47 7 40 9C42 14 42 20 43 29C35 28 29 25 24 17C19 23 14 27 7 30C0 22 0 10 6 0Z" fill="${f}" stroke="${greenD}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-6 0H52M7 0L10 -22M7 0L10 22M9 0L36 -22M9 0L36 22" stroke="#c4dfc4" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>`);
+const cone = (x, y, r, s) => { let c = `<path d="M0 -30C20 -30 26 -8 21 12C16 28 8 36 0 40C-8 36 -16 28 -21 12C-26 -8 -20 -30 0 -30Z" fill="#432714"/>`; for (let j = 0; j < 7; j++) { const yy = 32 - j * 10, w = [4, 11, 16, 19, 20, 18, 12][j], n = j % 2 ? 4 : 3; for (let i = 0; i < n; i++) { const xx = f1(-w + (2 * w * i) / (n - 1)); c += `<path d="M${xx - 8} ${yy - 7}Q${xx - 7} ${yy + 6} ${xx} ${yy + 7}Q${xx + 7} ${yy + 6} ${xx + 8} ${yy - 7}Z" fill="#8a5a34" stroke="#3b2211" stroke-width="1.5"/>`; } } return g(x, y, r, s, c); };
+
+const ivyCard = () => {
+  const arm = (p, n, big, small) => { let c = `<path d="${curve(p)}" stroke="#5d4a2a" stroke-width="4.5" stroke-linecap="round"/>`; for (let i = n; i >= 0; i--) { const t = .02 + .96 * i / n, [x, y, a] = bez(p, t), s = big + (small - big) * t, m = i % 2 ? 1 : -1; c += ivy(x, y, i === n ? a : a + m * (52 + rnd() * 16), s, ["#2f7a5c", "#24664d", "#3b8a68"][i % 3]); } return c; };
+  const top = arm([[596, 10], [520, -22], [440, 26], [330, 4]], 7, 1, .54), side = arm([[602, 14], [636, 66], [594, 110], [612, 206]], 4, .92, .56);
+  return { in: line(14, 4), out: half(top + side + berry(560, 14, 8, CR, "#a08a55") + berry(576, 28, 7, CR, "#a08a55") + berry(590, 14, 8.5, CR, "#a08a55")) };
+};
+const garland = () => {
+  const lay = [["#123f30", 7, 34], ["#1d5742", 5.5, 32], ["#2f7a5c", 4, 29], ["#5aa27f", 2.4, 25]], Y = (t) => { const u = (t * 3) % 1; return -4 + 20 * 4 * u * (1 - u); };
+  let o = `<path d="M-4 0H624" stroke="#123f30" stroke-width="30" stroke-linecap="round"/>`;
+  for (const [c, w, L] of lay) { let d = ""; for (let i = 0; i < 230; i++) { const t = rnd(), x = -8 + 636 * t, m = i % 2 ? 1 : -1, a = (28 + rnd() * 46) * Math.PI / 180, dir = t < .5 ? -1 : 1, l = L * (.72 + rnd() * .4); d += `M${f1(x)} ${f1(Y(t) - 2 + rnd() * 6)}l${f1(dir * Math.cos(a) * l)} ${f1(m * Math.sin(a) * l)}`; } o += `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; }
+  for (const x of [103, 517]) o += berry(x - 13, 8, 11) + berry(x + 13, 7, 10.5) + berry(x, 25, 11.5);
+  o += cone(290, 8, 52, .86) + cone(330, 8, -52, .86) + berry(298, 18, 10) + berry(322, 18, 10) + berry(310, 2, 11);
+  for (const [x, y] of [[20, 6], [56, 14], [160, 12], [206, 4], [248, 14], [372, 14], [414, 4], [460, 12], [564, 14], [600, 6]]) o += berry(x, y, 7, CR, "#a08a55");
+  return { in: line(13, 4), out: o };
+};
+const tag = () => { const P = (d) => { const c = 74 - d * .42, r = 28 - d; return `M${c} ${d}H${W - d - r}Q${W - d} ${d} ${W - d} ${d + r}V${H - d - r}Q${W - d} ${H - d} ${W - d - r} ${H - d}H${c}Q${c - 8} ${H - d} ${c - 14} ${H - d - 7}L${d + 5} ${H / 2 + 64}Q${d} ${H / 2 + 56} ${d} ${H / 2 + 48}V${H / 2 - 48}Q${d} ${H / 2 - 56} ${d + 5} ${H / 2 - 64}L${c - 14} ${d + 7}Q${c - 8} ${d} ${c} ${d}Z`; };
+  const tw = (d) => `<path d="${d}" stroke="#6d4a22" stroke-width="8" stroke-linecap="round"/><path d="${d}" stroke="#e2c48c" stroke-width="5" stroke-linecap="round"/><path d="${d}" stroke="#a37a40" stroke-width="5" stroke-dasharray="2 5"/>`;
+  return { shape: P(0), in: `<path d="${P(0)}" stroke="${wine}" stroke-width="22"/><path d="${P(0)}" stroke="${CR}" stroke-width="30" mask="url(#ln)"/><circle cx="50" cy="157" r="21" fill="${wine}" stroke="${CR}" stroke-width="3"/><circle cx="50" cy="157" r="10" fill="#12382d"/>`, defs: `<mask id="ln" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314"><rect width="620" height="314" fill="#fff"/><path d="${P(0)}" stroke="#000" stroke-width="22" fill="none"/></mask>`,
+    out: tw("M52 157C20 150 -30 128 -40 84C-46 48 -14 34 -2 62C8 92 -30 122 -58 140") + tw("M52 157C16 166 -20 176 -50 214") }; };
+const stamp = () => { const nx = 20, ny = 10, px = W / nx, py = H / ny, r = 8.5; let d = "M0 0"; const run = (n, p, ux, uy) => { for (let i = 0; i < n; i++) { const a = (p - 2 * r) / 2; d += `l${ux * a} ${uy * a}a${r} ${r} 0 0 0 ${ux * 2 * r} ${uy * 2 * r}l${ux * a} ${uy * a}`; } }; run(nx, px, 1, 0); run(ny, py, 0, 1); run(nx, px, -1, 0); run(ny, py, 0, -1);
+  const wv = [0, 1, 2, 3].map((i) => { let s = `M322 ${38 + i * 7}`; for (let k = 0; k < 6; k++) s += `q8.5 ${k % 2 ? 7 : -7} 34 0`; return s; }).join("");
+  return { shape: d + "Z", fill: "#f6e8c8", edge: false, in: `<rect x="25" y="25" width="${W - 50}" height="${H - 50}" fill="${YB}"/><rect x="34" y="34" width="${W - 68}" height="${H - 68}" stroke="${CR}" stroke-width="3"/><g stroke="${wine}" stroke-width="3" opacity=".7"><path d="${wv}"/><circle cx="556" cy="60" r="36"/><circle cx="556" cy="60" r="26"/><path id="pm" d="M556 37.5l5 17.5 17.5 5 -17.5 5 -5 17.5 -5 -17.5 -17.5 -5 17.5 -5Z" fill="${wine}" stroke="none"/></g>`, out: "" }; };
+const knit = () => { const c = 6.2, tile = ["o.o.o.o.o.o.o.o.o.o.", "....................", ".....o..............", "....ooo......r.r....", "...ooooo....rrrrr...", "..ooooooo....rrr....", ".....o........r.....", "....................", "oooooooooooooooooooo"];
+  const band = (y0, flip) => { let o = "", r = "", b = ""; for (let y = 0; y < 9; y++) for (let x = 0; x < 100; x++) { const k = (flip ? [tile[8], tile[1], ...tile.slice(2, 8), tile[0]] : tile)[y][x % 20], X = x * c, Y = y0 + y * c, s = `M${f1(X + .8)} ${f1(Y + .6)}l2.300 4.800M${f1(X + 5.4)} ${f1(Y + .6)}l-2.300 4.800`; if (k === "o") o += s; else if (k === "r") r += s; else b += s; }
+    return `<rect x="0" y="${y0}" width="${W}" height="56" fill="#164636"/><path d="${b}" stroke="#23604a" stroke-width="2.500" stroke-linecap="round"/><path d="${o}" stroke="${CR}" stroke-width="2.900" stroke-linecap="round"/><path d="${r}" stroke="#d0566a" stroke-width="2.900" stroke-linecap="round"/>`; };
+  let v = ""; for (let y = 58; y < 254; y += 9) for (let x = 0; x < W; x += 9) v += `M${x + 1} ${y}l3.500 7M${x + 8} ${y}l-3.500 7`;
+  return { in: `<path d="${v}" stroke="#a87c00" stroke-width="1.500" opacity=".34"/>` + band(0, false) + band(258, true), out: "" }; };
+const folk = () => {
+  const leaf = (x, y, a, L, f) => g(x, y, a, 1, `<path d="M0 0C${L * .2} ${-L * .42} ${L * .75} ${-L * .36} ${L} 0C${L * .7} ${L * .2} ${L * .3} ${L * .22} 0 0Z" fill="${f}"/><path d="M${L * .2} ${-L * .03}Q${L * .5} ${-L * .16} ${L * .8} ${-L * .04}" stroke="${CR}" stroke-width="2" stroke-linecap="round"/>`), two = (y, a, L, f) => leaf(48, y, -a, L, f) + `<g transform="translate(96 0) scale(-1 1)">${leaf(48, y, -a, L, f)}</g>`;
+  const heart = `<path d="M48 186C14 162 14 128 34 124C42 122 47 128 48 134C49 128 54 122 62 124C82 128 82 162 48 186Z" fill="${wineL}"/><path d="M48 172C28 156 28 138 36 135C43 133 47 140 48 147C49 140 53 133 60 135C68 138 68 156 48 172Z" stroke="${CR}" stroke-width="2.600"/><circle cx="48" cy="154" r="3.600" fill="${CR}"/>`;
+  const tulip = `<path d="M48 78C22 72 18 46 24 26C32 30 37 36 39 42C40 32 43 24 48 16C53 24 56 32 57 42C59 36 64 30 72 26C78 46 74 72 48 78Z" fill="${wineL}"/><path d="M48 68C40 58 40 42 48 30C56 42 56 58 48 68Z" fill="${CR}"/><path d="M48 60C45 54 45 48 48 42C51 48 51 54 48 60Z" fill="${wineL}"/>`;
+  const c = `<path d="M48 76V300" stroke="${deep}" stroke-width="5" stroke-linecap="round"/>` + two(118, 38, 36, deep) + two(222, 44, 42, deep) + two(264, 32, 40, "#2f7a5c") + two(300, 26, 38, deep) + tulip + heart + [[20, 98], [76, 98], [22, 196], [74, 196], [48, 206], [48, 246]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.500" fill="${CR}"/>`).join("");
+  const k = `<g transform="translate(2 4) scale(.96)">${c}</g>`; return { in: k + `<g transform="translate(${W} 0) scale(-1 1)">${k}</g>`, out: "" };
+};
+const starB = (x, y, s, f = CR) => g(x, y, 0, s, `<path d="M0 -60L6 -9L22 -22L9 -6L44 0L9 6L22 22L6 9L0 110L-6 9L-22 22L-9 6L-44 0L-9 -6L-22 -22L-6 -9Z" fill="${f}"/>`);
+const beth = () => { const dome = (x, w, h, d) => `M${x} ${H}V${H - h}H${x + w * .18}A${w * .32} ${w * .34} 0 0 1 ${x + w * .82} ${H - h}H${x + w}V${H}Z`, box = (x, w, h) => `M${x} ${H}V${H - h}h5v-5h8v5h${w - 26}v-5h8v5h5V${H}Z`;
+  const palm = (x, h, s) => { let o = `<path d="M${x} ${H}Q${x + 7} ${H - h / 2} ${x + 2} ${H - h}" stroke="#5e3d00" stroke-width="${6 * s}"/>`; for (const a of [-168, -140, -112, -68, -40, -12]) { const q = a * Math.PI / 180, L = 44 * s, X = x + 2, Y = H - h; o += `<path d="M${X} ${Y}Q${f1(X + Math.cos(q) * L * .6)} ${f1(Y + Math.sin(q) * L * .6 - 8)} ${f1(X + Math.cos(q) * L)} ${f1(Y + Math.sin(q) * L * .5 + 14)}Q${f1(X + Math.cos(q) * L * .5)} ${f1(Y + Math.sin(q) * L * .4 + 2)} ${X} ${Y}Z" fill="#5e3d00"/>`; } return o; };
+  const win = [[52, 40], [70, 40], [128, 28], [170, 44], [232, 26], [262, 26], [318, 34], [372, 26], [412, 42], [470, 30], [524, 52], [544, 52], [590, 30]].map(([x, y]) => `<path d="M${x} ${H - y + 14}v-11a5 5 0 0 1 10 0v11z" fill="${GO}"/>`).join("");
+  return { defs: `<radialGradient id="glow" cx="58" cy="46" r="190" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0b8" stop-opacity=".6"/><stop offset="1" stop-color="#fff0b8" stop-opacity="0"/></radialGradient>`,
+    in: `<rect width="${W}" height="${H}" fill="url(#glow)"/><path d="M0 ${H}V262Q120 214 250 248T470 232T620 246V${H}Z" fill="#b98800"/><path d="${box(20, 80, 62)}${dome(96, 62, 44)}${box(150, 64, 60)}${box(208, 96, 42)}${dome(296, 58, 48)}${box(350, 60, 44)}${dome(396, 54, 58)}${box(444, 70, 46)}${box(506, 72, 72)}${box(570, 60, 46)}" fill="#7d5400"/>${win}` + palm(16, 96, 1) + palm(604, 104, 1.1) + starB(56, 48, .66), out: "" }; };
+const forest = () => { const tree = (x, y, h, f) => { const w = h * .3; let d = ""; for (const [a, b, k] of [[0, .42, .55], [.24, .7, .8], [.5, 1, 1]]) d += `M${x} ${f1(y - h + h * a)}Q${f1(x + w * k * .3)} ${f1(y - h + h * (a + (b - a) * .7))} ${f1(x + w * k)} ${f1(y - h + h * b)}Q${x} ${f1(y - h + h * b + 7)} ${f1(x - w * k)} ${f1(y - h + h * b)}Q${f1(x - w * k * .3)} ${f1(y - h + h * (a + (b - a) * .7))} ${x} ${f1(y - h + h * a)}Z`; return `<path d="${d}" fill="${f}"/>`; };
+  let back = "", front = ""; for (let i = 0; i <= 20; i++) { const x = i * 31, e = Math.abs(x - 310) / 310; back += tree(x + rnd() * 8, 300, 62 + 84 * e ** 2.4 + rnd() * 16, "#5f8a4a"); } for (let i = 0; i <= 15; i++) { const x = i * 41 + 4, e = Math.abs(x - 310) / 310; front += tree(x + rnd() * 10, 306, 44 + 104 * e ** 3 + rnd() * 14, i % 2 ? deep : "#24664d"); }
+  let sn = ""; for (let i = 0; i < 46; i++) sn += `<circle cx="${f1(rnd() * W)}" cy="${f1(rnd() * 210)}" r="${f1(1.8 + rnd() * 2.6)}"/>`;
+  return { in: `<g fill="#fff" opacity=".5">${sn}</g>${back}${front}<path d="M0 ${H}V276Q90 262 190 284T400 286T620 272V${H}Z" fill="${CR}"/><path d="M0 ${H}V296Q150 284 300 300T620 292V${H}Z" fill="#e8dcc0"/>`, out: "" }; };
+const glass = () => { const B = 44, col = [wineL, "#2c7258", "#e9bf4a", "#7c2438", "#4d8f63", "#f0dca6"]; let k = 0;
+  const cell = (x, y, w, h) => { const a = col[k % 6], b = k % 2 ? "#1c5040" : "#9a6d14"; k++; return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${b}"/><path d="M${f1(x + w * .14)} ${f1(y + h)}V${f1(y + h * .56)}Q${f1(x + w * .16)} ${f1(y + h * .24)} ${f1(x + w / 2)} ${f1(y + h * .06)}Q${f1(x + w * .84)} ${f1(y + h * .24)} ${f1(x + w * .86)} ${f1(y + h * .56)}V${f1(y + h)}Z" fill="${a}"/><path d="M${f1(x + w / 2)} ${f1(y + h * .06)}V${f1(y + h)}M${f1(x + w * .14)} ${f1(y + h * .56)}H${f1(x + w * .86)}" stroke-width="2"/>`; };
+  let c = ""; const n = 9, m = 3, p = (W - 2 * B) / n, q = (H - 2 * B) / m; for (let i = 0; i < n; i++) c += cell(B + i * p, 0, p, B); k = 0; for (let i = n - 1; i >= 0; i--) c += cell(B + i * p, H - B, p, B); k = 1; for (let i = 0; i < m; i++) c += cell(0, B + i * q, B, q); k = 1; for (let i = m - 1; i >= 0; i--) c += cell(W - B, B + i * q, B, q);
+  const cor = [[0, 0], [W - B, 0], [0, H - B], [W - B, H - B]].map(([x, y]) => `<rect x="${x}" y="${y}" width="${B}" height="${B}" fill="#1c5040"/><circle cx="${x + 22}" cy="${y + 22}" r="15" fill="${wineL}"/><path d="M${x + 22} ${y + 7}V${y + 37}M${x + 7} ${y + 22}H${x + 37}"/><circle cx="${x + 22}" cy="${y + 22}" r="6" fill="${GO}"/>`).join("");
+  let lat = ""; for (let i = -4; i < 14; i++) lat += `M${B + i * p} ${B}l${H - 2 * B} ${H - 2 * B}M${B + i * p} ${H - B}l${H - 2 * B} ${2 * B - H}`;
+  return { defs: `<radialGradient id="gl" cx=".5" cy=".5" r=".62"><stop stop-color="#e2b01c"/><stop offset="1" stop-color="#c99400"/></radialGradient><clipPath id="in"><rect x="${B}" y="${B}" width="${W - 2 * B}" height="${H - 2 * B}"/></clipPath><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>`,
+    in: `<rect x="${B}" y="${B}" width="${W - 2 * B}" height="${H - 2 * B}" fill="url(#gl)"/><path d="${lat}" stroke="#7d5800" stroke-width="2" opacity=".3" clip-path="url(#in)"/><g stroke="#2a2418" stroke-width="3.400" stroke-linejoin="round">${c}${cor}<rect x="${B}" y="${B}" width="${W - 2 * B}" height="${H - 2 * B}" stroke-width="5"/></g><rect width="${W}" height="${H}" fill="url(#sh)"/>`, out: "" }; };
+const topper = () => { let r = ""; for (let i = 0; i < 18; i++) { const a = (i + .5) * Math.PI / 18, b = .045; r += `M310 4L${f1(310 + Math.cos(a - b) * 700)} ${f1(4 + Math.sin(a - b) * 700)}L${f1(310 + Math.cos(a + b) * 700)} ${f1(4 + Math.sin(a + b) * 700)}Z`; }
+  const pt = (n, R, q) => { let L = "", D = ""; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n, h = Math.PI / n, RR = typeof R === "function" ? R(i) : R, T = `${f1(Math.cos(a) * RR)} ${f1(Math.sin(a) * RR)}`; L += `M0 0L${T}L${f1(Math.cos(a - h) * q)} ${f1(Math.sin(a - h) * q)}Z`; D += `M0 0L${T}L${f1(Math.cos(a + h) * q)} ${f1(Math.sin(a + h) * q)}Z`; } return [L, D]; };
+  const [L, D] = pt(8, (i) => i % 2 ? 36 : 64, 17);
+  return { defs: `<radialGradient id="r" cx="310" cy="4" r="430" gradientUnits="userSpaceOnUse"><stop stop-color="#ffeaa0" stop-opacity=".6"/><stop offset="1" stop-color="#ffeaa0" stop-opacity=".06"/></radialGradient>`, in: `<path d="${r}" fill="url(#r)"/>` + line(13, 4), out: g(310, -4, 0, .92, `<path d="${L}" fill="#fff6dc"/><path d="${D}" fill="#e3b85a"/><path d="${L}${D}" stroke="#8a5c10" stroke-width="1.600" stroke-linejoin="round" opacity=".7"/>`) }; };
+const designs = [["เถาไอวี่เลื้อยตามขอบ", ivyCard], ["พวงสนพาดขอบบน", garland], ["ป้ายของขวัญผูกเชือก", tag], ["แสตมป์คริสต์มาส", stamp], ["ลายไหมพรมนอร์ดิก", knit], ["ลายพื้นเมืองสแกนดิเนเวีย", folk], ["เมืองเบธเลเฮมใต้แสงดาว", beth], ["ป่าสนหิมะ", forest], ["กระจกสีโบสถ์", glass], ["ดาวใหญ่กลางขอบบน", topper]];
+const nums = [["457", "312"], ["128", "590"], ["077", "310"], ["023", "501"], ["245", "386"], ["364", "045"], ["088", "219"], ["136", "472"], ["209", "533"], ["418", "067"]];
+const mock = (d, n, i) => { const o = d(), sh = (x) => o.shape ? `<path d="${o.shape}" ${x}/>` : rr(0, x), fix = (s) => s.replace(/url\(#/g, `url(#m${i}`);
+  return `<div class="mock"><svg viewBox="-72 -72 764 458" fill="none"><defs>${(o.defs ?? "").replace(/id="/g, `id="m${i}`)}<clipPath id="c${i}">${sh("")}</clipPath><filter id="s${i}" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#061f1a" flood-opacity=".42"/></filter><filter id="o${i}" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".42"/></filter></defs>
+<g filter="url(#s${i})">${sh(`fill="${o.fill ?? YB}"`)}</g><g clip-path="url(#c${i})">${fix(o.in)}</g>${o.edge === false ? "" : sh('stroke="#fff" stroke-width="2" opacity=".16"')}<g filter="url(#o${i})">${fix(o.out)}</g></svg><span>${n}</span></div>`; };
+const from = +new URLSearchParams(location.search).get("from") || 1, to = +new URLSearchParams(location.search).get("to") || 10;
+document.querySelector("main").innerHTML = "<section>" + designs.map(([name, d], i) => i + 1 < from || i + 1 > to ? "" : `<div class="pair"><h2><b>${i + 1}</b>${name}</h2><div class="row">${mock(d, nums[i][0], i)}<div class="result-card" data-group="red"><div class="winning-number" data-band="orange" style="--band-color:#cc5f17">${nums[i][1]}</div></div></div></div>`).join("") + "</section>";
+</script>
+</body>
+</html>

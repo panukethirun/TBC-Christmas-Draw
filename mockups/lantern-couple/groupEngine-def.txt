@@ -1,0 +1,7 @@
+def("lanterns","ปล่อยโคมลอย","คืนสีม่วงครามกลางทะเลสาบ มีปราสาทกับเมืองเล็กๆ อยู่ริมฝั่ง คู่หนึ่งนั่งอยู่ในเรือไม้ ช่วยกันประคองโคมกระดาษยกขึ้นเหนือศีรษะแล้วปล่อย กล้องเงยตามโคมขึ้นไปหาโคมดวงอื่นบนฟ้า ตำแหน่งโคมสุ่มใหม่ทุกรอบ จากนั้นแสงไล่ขึ้นในกระดาษทุกดวงพร้อมกันจนเห็นหมายเลข แล้วโคมลอยจากไป เหลือหมายเลขเรืองแสงบินมาเรียงกัน","all","kindle","lanterns",async c=>{
+  const {W,H,D,n,texts}=c,places=lanternPlaces(c),own=places.findIndex(p=>p.own);
+  // They lift it together, let it go, and once it is up there every number comes out at once.
+  const night=lanternNight({root:c.el("div","ln-stage"),W,H,D,lift:[D*.05,D*.3],go:D*.32,look:[D*.35,D*.79],arrive:D*.82,show:[D*.79,D*.93],lanterns:texts.map((t,i)=>{const {x,y,w}=places[i];
+    return {x,y,w,own:i===own,card:el=>{const card=c.card(el,lanternInk(w,c.len),t);c.final(i,card,{lit:true});return card}}})});
+  await c.loop((t,dt)=>{if(t>D)return false;night.step(t,dt)});
+});
