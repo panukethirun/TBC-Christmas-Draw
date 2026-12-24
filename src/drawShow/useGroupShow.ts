@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
   awardBand,
@@ -41,16 +41,20 @@ export interface GroupShow {
   awards: Award[];
   index: number;
   phase: GroupShowPhase;
+  /** Cut short: the result stands on fresh cards, clear of the effects left halfway. */
+  skipped?: boolean;
 }
 
-/** Picks the group animation for a draw: a shuffled cycle of its own. */
-export const groupAnimationFor = (id: string) =>
+/** Picks the group animation for a draw: a shuffled cycle of its own.
+    off: the ids that are not to play. */
+export const groupAnimationFor = (id: string, off: readonly string[] = []) =>
   animationForAward(
     id,
     GROUP_ANIMATIONS.length,
     undefined,
     undefined,
     GROUP_ANIMATION_BAG_KEY,
+    (i) => !off.includes(GROUP_ANIMATIONS[i].id),
   );
 
 const reducedMotion = () =>
@@ -69,6 +73,11 @@ const LOOK_VARS = [
   "--look-bg-image",
   "--look-box-shadow",
 ];
+/** Drops what the show set on a card, but not its picture, which belongs to the card. */
+export function clearShowStyles(card: HTMLElement) {
+  for (const name of [...card.style])
+    if (name !== "--card-scene") card.style.removeProperty(name);
+}
 const bandOf = (a: Award) => bandPalette[awardBand(a)];
 
 /** Plays the group draw show for each new pending group, on the Admin preview and the
@@ -105,7 +114,7 @@ export function useGroupShow(state: DrawState) {
       pending.animation !== undefined &&
       pending.animation < GROUP_ANIMATIONS.length
         ? pending.animation
-        : groupAnimationFor(id);
+        : groupAnimationFor(id, state.scenesOff.group);
     // The colour step changes every round and flips between all at once and one by
     // one; both screens count the same rounds, so they play the same one.
     const colorPlan = groupColorPlanFor(roundCount(state), index);
@@ -175,7 +184,7 @@ export function useGroupShow(state: DrawState) {
       // The cards now wear their band colours: drop the show's layers and styles.
       cards.forEach((c) => {
         c.querySelectorAll(".cl, .cx").forEach((e) => e.remove());
-        c.removeAttribute("style");
+        clearShowStyles(c);
       });
       numbers.forEach((n) =>
         LOOK_VARS.forEach((v) => n.style.removeProperty(v)),
@@ -190,6 +199,27 @@ export function useGroupShow(state: DrawState) {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending?.award.id]);
+
+  // The draw button pressed again before the colours are out: straight to the result.
+  useLayoutEffect(() => {
+    if (
+      !show ||
+      show.phase === "done" ||
+      show.awards[0].id !== state.skippedShow
+    )
+      return;
+    active.current?.cancel();
+    setShow({ ...show, phase: "done", skipped: true });
+  }, [state.skippedShow, show]);
+  useLayoutEffect(() => {
+    if (!show?.skipped || !canvasRef.current) return;
+    celebrateGroup(
+      canvasRef.current,
+      [...(rowRef.current?.querySelectorAll<HTMLElement>(".group-card") ?? [])],
+      show.awards.map((a) => bandOf(a).hex),
+      groupCelebrationFor(show.index),
+    );
+  }, [show]);
 
   useEffect(
     () => () => {

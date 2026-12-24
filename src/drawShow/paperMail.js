@@ -1,5 +1,5 @@
-// What follows the paper-plane scenes (paperVillage.js), single and group alike. The open
-// letter glides to its place as the village sinks away. For the colour step another plane,
+// What follows the paper-plane scenes (paperFlight.js), single and group alike. The open
+// letter glides to its place as the snowy air round it clears. For the colour step another plane,
 // folded from paper in the band colour, circles the number, comes down on it and opens along
 // its creases into the card. The celebration sends up a whole flock.
 import {
@@ -36,8 +36,8 @@ const mixHex = (a, b, q) => {
 
 /* ---------- the letter comes to its place ---------- */
 
-/** The village inside host sinks out of the picture. */
-export function leaveVillage(host, ms) {
+/** What is left of the scene inside host fades. */
+export function leaveFlight(host, ms) {
   host.querySelector(".pv-stage")?.paperRig?.leave(ms * 0.8);
 }
 

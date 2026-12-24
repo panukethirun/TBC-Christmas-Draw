@@ -1,0 +1,42 @@
+<!-- Members, pair 1 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="314">
+<stop stop-color="rgb(87,87,87)"/>
+<stop offset="1" stop-color="rgb(31,31,31)"/>
+</linearGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<circle cx="40" cy="60" r="3" fill="rgb(128,128,128)"/>
+<circle cx="132" cy="34" r="2.4" fill="rgb(128,128,128)"/>
+<circle cx="300" cy="22" r="3.4" fill="rgb(128,128,128)"/>
+<circle cx="420" cy="42" r="2.2" fill="rgb(128,128,128)"/>
+<circle cx="512" cy="26" r="3" fill="rgb(128,128,128)"/>
+<circle cx="586" cy="96" r="2.6" fill="rgb(128,128,128)"/>
+<g transform="translate(620 0) scale(-1 1)">
+<path d="M0 314V246Q150 232 320 268T620 280V314Z" fill="url(#hl)"/>
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+<g opacity="0.66" transform="translate(2 296) scale(0.84) translate(-2 -296)">
+<path d="M61 196C52 184 72 176 62 162C54 150 72 142 66 128" stroke="rgb(115,115,115)" stroke-width="5" stroke-linecap="round"/>
+<rect x="58.6" y="214" width="9" height="22" fill="rgb(71,71,71)"/>
+<rect x="57.1" y="210" width="12" height="5" rx="2.50" fill="rgb(230,230,230)"/>
+<rect x="18" y="248" width="58" height="52" fill="rgb(128,128,128)"/>
+<path d="M18 249L47 218L76 249Z" fill="rgb(128,128,128)"/>
+<path d="M10 253L47 205L84 253q-5 4 -10 -3L47 221L22 250q-5 7 -12 3Z" fill="rgb(230,230,230)"/>
+<rect x="29.6" y="263.64" width="8" height="10" rx="1" fill="rgb(255,255,255)"/>
+<path d="M33.6 263.64v10M29.6 268.64h8" stroke="rgb(102,102,102)" stroke-width="1.20"/>
+<rect x="56.40" y="263.64" width="8" height="10" rx="1" fill="rgb(255,255,255)"/>
+<path d="M60.40 263.64v10M56.40 268.64h8" stroke="rgb(102,102,102)" stroke-width="1.20"/>
+<circle cx="47" cy="237.2" r="4.50" fill="rgb(255,255,255)"/>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

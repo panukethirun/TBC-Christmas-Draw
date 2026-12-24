@@ -1,0 +1,55 @@
+/* The Live Draw header's theme picker: three buttons in one frame. */
+.theme-control {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin-inline: 6px auto;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--admin-inset);
+}
+.theme-control button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 30px;
+  min-height: 27px;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--admin-muted);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.theme-control button:hover {
+  background: var(--admin-hover);
+}
+.theme-control button[aria-pressed="true"] {
+  background: var(--admin-selected);
+  color: var(--admin-gold);
+  font-weight: 600;
+}
+.theme-control button:focus-visible {
+  outline: 2px solid var(--admin-gold);
+  outline-offset: 1px;
+}
+/* On a phone the picker takes a row of its own under the header's buttons. */
+@media (max-width: 600px) {
+  .draw-card-header:has(.theme-control) {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .theme-control {
+    order: 1;
+    flex: 1 0 100%;
+    margin-inline: 0;
+  }
+  .theme-control button {
+    flex: 1;
+  }
+}

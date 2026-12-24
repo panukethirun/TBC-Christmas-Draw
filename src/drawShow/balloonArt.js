@@ -15,7 +15,7 @@ export const PAINTS = [
   ["#ff9ccb", "#cf1a74", "#62083a"],
   ["#d8ffee", "#55d6ac", "#146c53"],
 ];
-export const PRINTS = ["plain", "snow", "candy", "dots", "plain", "snow"];
+export const PRINTS = ["snow", "candy", "dots", "nordic", "candy", "snow"];
 
 function outline(g, r) {
   g.beginPath();
@@ -28,13 +28,20 @@ function outline(g, r) {
   g.closePath();
 }
 
-// The print follows the round body: narrower and closer together toward the edges.
-function print(g, r, kind, light, ink = light ? "#d5304a" : "#ffffff") {
+// The prints go round with the balloon: every mark has a longitude, lon, that spin moves on.
+const PITCH = 0.62; // between two marks of a row
+function around(spin, half, fn) {
+  const from = Math.ceil((-1.45 - spin) / PITCH - half),
+    to = Math.floor((1.45 - spin) / PITCH - half);
+  for (let c = from; c <= to; c++) fn(c, (c + half) * PITCH + spin);
+}
+function print(g, r, kind, ink, spin, flake) {
   g.strokeStyle = g.fillStyle = ink;
-  g.lineCap = "round";
-  g.globalAlpha = light ? 0.85 : 0.82;
+  g.lineCap = g.lineJoin = "round";
+  g.globalAlpha *= 0.84;
   if (kind === "candy") {
-    const pole = (k, up) => {
+    // Upright stripes from the crown to the knot, narrower toward the edges.
+    const pole = (k, up) =>
       g.bezierCurveTo(
         k * r * 1.32,
         (up ? 0.55 : -0.8) * r,
@@ -43,77 +50,111 @@ function print(g, r, kind, light, ink = light ? "#d5304a" : "#ffffff") {
         0,
         (up ? -1.2 : 1.27) * r,
       );
-    };
-    for (const [a, b] of [
-      [-1, -0.78],
-      [-0.52, -0.2],
-      [0.14, 0.46],
-      [0.73, 0.96],
-    ]) {
-      g.beginPath();
+    const edge = (lon) => Math.sin(Math.max(-1.571, Math.min(1.571, lon)));
+    g.beginPath();
+    for (let c = -4; c <= 4; c++) {
+      const lon = c * 0.7 + (spin % 0.7);
+      if (lon + 0.34 < -1.57 || lon > 1.57) continue;
       g.moveTo(0, -1.2 * r);
-      pole(a, false);
-      pole(b, true);
-      g.fill();
+      pole(edge(lon), false);
+      pole(edge(lon + 0.34), true);
     }
+    g.fill();
+  } else if (kind === "nordic") {
+    // Two zigzags round the middle, like the border of a jumper, and dots between them.
+    const at = (lon, lat) => [
+      Math.sin(lon) * Math.cos(lat) * r * 0.99,
+      (Math.sin(lat) * 1.08 - 0.12 + 0.07 * Math.cos(lon)) * r,
+    ];
+    g.lineWidth = r * 0.055;
+    g.beginPath();
+    for (const m of [-1, 1]) {
+      let pen = false;
+      for (let i = -12; i <= 12; i++) {
+        const lon = i * (PITCH / 2) + (spin % PITCH);
+        if (Math.abs(lon) > 1.5) continue;
+        const [x, y] = at(lon, m * (i & 1 ? 0.42 : 0.26));
+        g[pen ? "lineTo" : "moveTo"](x, y);
+        pen = true;
+      }
+    }
+    g.stroke();
+    g.beginPath();
+    for (const [lat, size, half] of [
+      [0, 0.085, 0],
+      [-0.62, 0.05, 0.5],
+      [0.62, 0.05, 0.5],
+    ])
+      around(spin, half, (_, lon) => {
+        const [x, y] = at(lon, lat);
+        g.moveTo(x, y);
+        g.ellipse(
+          x,
+          y,
+          r * size * Math.max(0.15, Math.cos(lon)),
+          r * size,
+          0,
+          0,
+          TAU,
+        );
+      });
+    g.fill();
   } else if (kind === "snow" || kind === "dots") {
     for (let row = -1; row <= 2; row++)
-      for (let c = -2; c <= 2; c++) {
-        const lon = (c + (row & 1 ? 0.5 : 0)) * 0.62,
-          lat = row * 0.5 - 0.22;
-        if (Math.abs(lon) > 1.4) continue;
-        const sx = Math.cos(lon),
-          sy = Math.cos(lat);
-        g.save();
-        g.translate(Math.sin(lon) * sy * r * 0.97, Math.sin(lat) * r * 1.08);
-        g.scale(Math.max(0.18, sx), Math.max(0.3, sy));
+      around(spin, row & 1 ? 0.5 : 0, (c, lon) => {
+        const lat = row * 0.5 - 0.22,
+          sy = Math.cos(lat),
+          x = Math.sin(lon) * sy * r * 0.97,
+          y = Math.sin(lat) * r * 1.08,
+          w = Math.max(0.12, Math.cos(lon)),
+          h = Math.max(0.3, sy);
         if (kind === "dots") {
           g.beginPath();
-          g.arc(0, 0, r * 0.1, 0, TAU);
+          g.ellipse(x, y, r * 0.1 * w, r * 0.1 * h, 0, 0, TAU);
           g.fill();
-        } else snowflake(g, 0, 0, r * ((row + c) & 1 ? 0.12 : 0.21));
-        g.restore();
-      }
+        } else {
+          const q = r * ((row + c) & 1 ? 0.15 : 0.25);
+          g.drawImage(flake.cv, x - q * w, y - q * h, q * 2 * w, q * 2 * h);
+        }
+      });
   }
-  g.globalAlpha = 1;
 }
 
-/** One balloon of half-width r, its middle at the centre of the picture. */
-export function paintBalloon(
-  r,
-  [lite, body, deep, ink],
-  kind,
-  dim,
-  k,
-  blur = 0,
-) {
-  const pad = blur * 3 + 2,
-    s = sheet(r * 2 + pad * 2, r * 2.9 + pad * 2, k),
-    { g } = s;
-  s.ox = r + pad;
-  s.oy = r * 1.2 + pad;
-  if (blur) g.filter = `blur(${blur * k}px)`;
-  const t = blur ? sheet(s.w, s.h, k) : s,
-    p = t.g;
-  p.translate(s.ox, s.oy);
-  // The knot and its lip.
-  p.fillStyle = deep;
-  p.beginPath();
-  p.moveTo(-0.07 * r, 1.2 * r);
-  p.lineTo(-0.17 * r, 1.44 * r);
-  p.quadraticCurveTo(0, 1.37 * r, 0.17 * r, 1.44 * r);
-  p.lineTo(0.07 * r, 1.2 * r);
-  p.fill();
-  p.fillStyle = body;
-  p.beginPath();
-  p.ellipse(0, 1.43 * r, 0.17 * r, 0.05 * r, 0, 0, TAU);
-  p.fill();
+/**
+ * One balloon of half-width r. The rubber and its gloss are painted once; the print between
+ * them is drawn every frame, so that it can turn. draw(g, o): x, y: its middle; tilt; spin:
+ * how far it has turned about its string; e: how it is stretched, [xx, yy, xy], 0 at rest.
+ */
+export function makeBalloon(r, [lite, body, deep, own], kind, dim, k) {
+  const pad = 2,
+    layer = () => {
+      const s = sheet(r * 2 + pad * 2, r * 2.7 + pad * 2, k);
+      s.ox = r + pad;
+      s.oy = r * 1.17 + pad;
+      s.g.translate(s.ox, s.oy);
+      return s;
+    },
+    under = layer(),
+    over = layer(),
+    ink = own ?? (body === "#dfe7f5" ? "#d5304a" : "#ffffff"),
+    full = (g) => g.fillRect(-r * 1.1, -r * 1.3, r * 2.2, r * 2.7);
 
-  p.save();
-  outline(p, r);
-  p.clip();
-  const full = () => p.fillRect(-r * 1.1, -r * 1.3, r * 2.2, r * 2.7);
-  let q = p.createRadialGradient(
+  // The knot and its lip, and the rubber.
+  let g = under.g;
+  g.fillStyle = deep;
+  g.beginPath();
+  g.moveTo(-0.07 * r, 1.2 * r);
+  g.lineTo(-0.17 * r, 1.44 * r);
+  g.quadraticCurveTo(0, 1.37 * r, 0.17 * r, 1.44 * r);
+  g.lineTo(0.07 * r, 1.2 * r);
+  g.fill();
+  g.fillStyle = body;
+  g.beginPath();
+  g.ellipse(0, 1.43 * r, 0.17 * r, 0.05 * r, 0, 0, TAU);
+  g.fill();
+  outline(g, r);
+  g.clip();
+  let q = g.createRadialGradient(
     -0.36 * r,
     -0.5 * r,
     0.04 * r,
@@ -125,11 +166,15 @@ export function paintBalloon(
   q.addColorStop(0.42, body);
   q.addColorStop(0.72, body);
   q.addColorStop(1, deep);
-  p.fillStyle = q;
-  full();
-  if (kind !== "plain") print(p, r, kind, body === "#dfe7f5", ink);
-  // Shade gathering round the edge.
-  q = p.createRadialGradient(
+  g.fillStyle = q;
+  full(g);
+
+  // Over the print: shade gathering round the edge.
+  g = over.g;
+  g.save();
+  outline(g, r);
+  g.clip();
+  q = g.createRadialGradient(
     -0.16 * r,
     -0.2 * r,
     0.55 * r,
@@ -140,11 +185,10 @@ export function paintBalloon(
   q.addColorStop(0, rgba(deep, 0));
   q.addColorStop(0.6, rgba(deep, 0.28));
   q.addColorStop(1, rgba(deep, 0.92));
-  p.fillStyle = q;
-  full();
+  g.fillStyle = q;
+  full(g);
   // Light passing through the rubber, low on the far side.
-  p.globalCompositeOperation = "screen";
-  q = p.createRadialGradient(
+  q = g.createRadialGradient(
     0.34 * r,
     0.62 * r,
     0,
@@ -152,46 +196,70 @@ export function paintBalloon(
     0.62 * r,
     0.8 * r,
   );
-  q.addColorStop(0, rgba(lite, 0.55));
+  q.addColorStop(0, rgba(lite, 0.42));
   q.addColorStop(1, rgba(lite, 0));
-  p.fillStyle = q;
-  full();
+  g.fillStyle = q;
+  full(g);
   // A cool rim down the right.
-  q = p.createLinearGradient(0.35 * r, 0, r, 0);
+  q = g.createLinearGradient(0.35 * r, 0, r, 0);
   q.addColorStop(0, "rgba(205,235,255,0)");
-  q.addColorStop(1, "rgba(205,235,255,.62)");
-  p.strokeStyle = q;
-  p.lineWidth = 0.1 * r;
-  outline(p, r * 0.985);
-  p.stroke();
-  p.globalCompositeOperation = "source-over";
+  q.addColorStop(1, "rgba(205,235,255,.5)");
+  g.strokeStyle = q;
+  g.lineWidth = 0.1 * r;
+  outline(g, r * 0.985);
+  g.stroke();
   // The window's reflection, soft around a hard core, and a small glint under it.
   const spot = (x, y, rx, ry, rot, a, hard) => {
-    p.save();
-    p.translate(x * r, y * r);
-    p.rotate(rot);
-    p.scale(rx * r, ry * r);
-    const w = p.createRadialGradient(0, 0, hard, 0, 0, 1);
+    g.save();
+    g.translate(x * r, y * r);
+    g.rotate(rot);
+    g.scale(rx * r, ry * r);
+    const w = g.createRadialGradient(0, 0, hard, 0, 0, 1);
     w.addColorStop(0, `rgba(255,255,255,${a})`);
     w.addColorStop(1, "rgba(255,255,255,0)");
-    p.fillStyle = w;
-    p.beginPath();
-    p.arc(0, 0, 1, 0, TAU);
-    p.fill();
-    p.restore();
+    g.fillStyle = w;
+    g.beginPath();
+    g.arc(0, 0, 1, 0, TAU);
+    g.fill();
+    g.restore();
   };
   spot(-0.4, -0.56, 0.34, 0.5, 0.62, 0.5, 0);
   spot(-0.43, -0.6, 0.14, 0.29, 0.66, 0.96, 0.55);
   spot(-0.68, -0.12, 0.05, 0.1, 0.2, 0.8, 0.4);
-  p.restore();
+  // Far off, it sinks into the green of the stage.
   if (dim) {
-    p.globalCompositeOperation = "source-atop";
-    p.fillStyle = `rgba(13,54,42,${dim})`;
-    p.fillRect(-s.ox, -s.oy, s.w, s.h);
-    p.globalCompositeOperation = "source-over";
+    g.fillStyle = `rgba(13,54,42,${dim})`;
+    full(g);
   }
-  if (blur) g.drawImage(t.cv, 0, 0, s.w, s.h);
-  return s;
+  g.restore();
+
+  // One snowflake of the print, squeezed into place wherever it goes.
+  let flake = null;
+  if (kind === "snow") {
+    flake = sheet(r * 0.5, r * 0.5, k);
+    flake.g.strokeStyle = ink;
+    flake.g.lineCap = "round";
+    snowflake(flake.g, r * 0.25, r * 0.25, r * 0.22);
+  }
+  const lay = (to, s) => to.drawImage(s.cv, -s.ox, -s.oy, s.w, s.h);
+  return {
+    draw(to, { x, y, tilt = 0, spin = 0, e }) {
+      to.save();
+      to.translate(x, y);
+      if (e) to.transform(1 + e[0], e[2], e[2], 1 + e[1], 0, 0);
+      to.rotate(tilt);
+      lay(to, under);
+      if (kind !== "plain") {
+        to.save();
+        outline(to, r);
+        to.clip();
+        print(to, r, kind, ink, spin, flake);
+        to.restore();
+      }
+      lay(to, over);
+      to.restore();
+    },
+  };
 }
 
 /** What a balloon of half-width r and paint p throws out when it goes, into a flying().

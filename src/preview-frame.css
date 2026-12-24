@@ -1,0 +1,46 @@
+/* The Admin's preview (PreviewFrame.tsx): the Presentation in a frame, scaled down.
+   The box has a fixed size, so nothing on the page moves while a draw plays or when a
+   Presentation of another shape opens. It spans the card up to a height that keeps the
+   draw button on screen. */
+.admin-preview {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 22px);
+  aspect-ratio: 16 / 9;
+  max-height: max(
+    clamp(200px, 100vh - 400px, 440px),
+    min(100vh - 460px, 640px)
+  );
+  margin-inline: 11px;
+  container-type: size;
+}
+.preview-screen {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--screen-ratio));
+  aspect-ratio: var(--screen-ratio);
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--presentation-bg);
+}
+/* The hairline lies over the frame, so the picture keeps the whole width. */
+.preview-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #8d9f7033;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.preview-screen > iframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  /* Shown once its page is up, with no fade: a fading frame is drawn soft. */
+  visibility: hidden;
+}
+.preview-screen > iframe.is-ready {
+  visibility: visible;
+}

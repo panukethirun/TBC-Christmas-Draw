@@ -1,0 +1,43 @@
+<!-- Members, pair 9 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="314">
+<stop stop-color="rgb(87,87,87)"/>
+<stop offset="1" stop-color="rgb(31,31,31)"/>
+</linearGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<circle cx="40" cy="60" r="3" fill="rgb(128,128,128)"/>
+<circle cx="132" cy="34" r="2.4" fill="rgb(128,128,128)"/>
+<circle cx="300" cy="22" r="3.4" fill="rgb(128,128,128)"/>
+<circle cx="420" cy="42" r="2.2" fill="rgb(128,128,128)"/>
+<circle cx="512" cy="26" r="3" fill="rgb(128,128,128)"/>
+<circle cx="586" cy="96" r="2.6" fill="rgb(128,128,128)"/>
+<g transform="translate(620 0) scale(-1 1)">
+<path d="M0 314V246Q150 232 320 268T620 280V314Z" fill="url(#hl)"/>
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+<g opacity="0.66" transform="translate(618 296) scale(0.86) translate(-618 -296)">
+<g transform="translate(574 295) scale(-0.84 0.84)">
+<path d="M-8 -2C-36 6 -60 -8 -52 -38C-42 -30 -30 -24 -12 -22Z" fill="rgb(189,189,189)"/>
+<path d="M-52 -38C-60 -18 -54 -6 -42 -1C-36 -10 -38 -24 -52 -38Z" fill="rgb(230,230,230)"/>
+<path d="M-10 0C-28 -8 -24 -38 -6 -52C0 -56 14 -56 18 -50C24 -32 24 -14 21 0Z" fill="rgb(189,189,189)"/>
+<path d="M10 -50C22 -44 21 -22 17 -8C8 -16 3 -36 10 -50Z" fill="rgb(230,230,230)"/>
+<path d="M8 0v-14h7v14ZM16 0v-14h7v14Z" fill="rgb(77,77,77)"/>
+<path d="M-10 -62L-10 -88L4 -76H15L27 -88L28 -64C35 -60 40 -56 43 -52C33 -44 18 -42 7 -46C-3 -48 -10 -54 -10 -62Z" fill="rgb(204,204,204)"/>
+<path d="M43 -52C33 -44 18 -42 7 -46C16 -57 30 -59 43 -52Z" fill="rgb(230,230,230)"/>
+<path d="M-7 -80L-7 -70L1 -75ZM25 -80L25 -70L18 -75Z" fill="rgb(77,77,77)"/>
+<circle cx="43" cy="-52" r="3.20" fill="rgb(31,31,31)"/>
+<circle cx="18" cy="-61" r="2.80" fill="rgb(31,31,31)"/>
+</g>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

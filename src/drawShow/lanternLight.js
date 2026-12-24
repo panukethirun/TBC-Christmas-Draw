@@ -3,6 +3,7 @@
 // colour step a flame is lit under the number and a paper lantern in the band colour fills
 // with its light, until it is the card. The celebration lets go a flock of small lanterns.
 import { paintFar, paintFlame, PAPERS } from "./lanternNight.js";
+import { writeNumber } from "./lanternNumber.js";
 import {
   clamp,
   easeInOut,
@@ -36,22 +37,40 @@ export function floatAway(host, ms) {
   });
 }
 
-/** The result card's number goes from ink on the paper to a light of its own. */
-export function lightNumber(number, ink, shadow, ms) {
+/**
+ * The number goes from ink on the paper to a light of its own: the handwriting burns away and
+ * leaves the figures of the result card, glowing. number is in card, with its middle at x, y;
+ * the caller moves the card.
+ */
+export function lightNumber(card, number, x, y, ms, delay) {
   number.style.setProperty("--look-color", LIT);
   number.style.setProperty("--look-text-shadow", LIT_SHADOW);
-  const from = { color: ink, textShadow: shadow };
+  const from = { color: "#a5321a00", textShadow: "none" };
+  const em = parseFloat(getComputedStyle(number).fontSize),
+    hand = writeNumber(card, number.textContent, em, Math.min(devicePixelRatio || 1, 2), x, y);
+  hand.animate(
+    [
+      { opacity: 1, filter: "none" },
+      { opacity: 1, filter: "none", offset: 0.2 },
+      { opacity: 0, filter: `blur(${em * 0.05}px) brightness(2.6)`, offset: 0.34 },
+      { opacity: 0 },
+    ],
+    { duration: ms, delay, fill: "both" },
+  ).finished.then(
+    () => hand.remove(),
+    () => hand.remove(),
+  );
   number.animate(
     [
       from,
-      { ...from, offset: 0.22 },
+      { ...from, offset: 0.27 },
       // It heats up like an ember as the flame goes by.
-      { color: "#a5321a", textShadow: LIT_SHADOW, offset: 0.31 },
-      { color: "#ffc27a", textShadow: LIT_SHADOW, offset: 0.38 },
-      { color: LIT, textShadow: LIT_SHADOW, offset: 0.46 },
+      { color: "#c8502a", textShadow: LIT_SHADOW, offset: 0.36 },
+      { color: "#ffc27a", textShadow: LIT_SHADOW, offset: 0.42 },
+      { color: LIT, textShadow: LIT_SHADOW, offset: 0.5 },
       { color: LIT, textShadow: LIT_SHADOW },
     ],
-    { duration: ms },
+    { duration: ms, delay, fill: "backwards" },
   );
 }
 
@@ -100,17 +119,19 @@ export function kindleCard(card, number, layer, band) {
   for (let i = 0; i < 14; i++)
     add({ a: rnd(-Math.PI, 0.3), r: em * rnd(0.6, 1.2), life: KINDLE + 40 });
 
-  // The outline of the light: an upright drum over the flame that swells until it holds the
-  // whole card.
+  // The outline of the light: a paper lantern over the flame, narrow at the foot, that swells
+  // until it holds the whole card.
   const outline = (p) => {
     const a = lerp(em * 0.1, hw * 1.42, easeInOut(p) * 0.8 + p * p * 0.2),
       b = lerp(em * 0.12, h * 1.42, easeOut(p) * 0.6 + easeInOut(p) * 0.4);
     return Array.from({ length: 61 }, (_, i) => {
       const t = Math.PI * (1 - i / 60),
-        c = Math.cos(t);
+        c = Math.cos(t),
+        v = Math.sin(t) ** 0.62,
+        slim = lerp(0.58 + 0.42 * easeOut(Math.min(1, v / 0.7)), 1, p * p);
       return [
-        a * Math.sign(c) * Math.abs(c) ** 0.55,
-        hh - b * Math.sin(t) ** 0.55,
+        a * slim * Math.sign(c) * Math.abs(c) ** 0.62,
+        hh - b * v,
       ];
     });
   };

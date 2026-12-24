@@ -1,0 +1,46 @@
+<!-- Members, pair 8 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="314">
+<stop stop-color="rgb(87,87,87)"/>
+<stop offset="1" stop-color="rgb(31,31,31)"/>
+</linearGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<circle cx="40" cy="60" r="3" fill="rgb(128,128,128)"/>
+<circle cx="132" cy="34" r="2.4" fill="rgb(128,128,128)"/>
+<circle cx="300" cy="22" r="3.4" fill="rgb(128,128,128)"/>
+<circle cx="420" cy="42" r="2.2" fill="rgb(128,128,128)"/>
+<circle cx="512" cy="26" r="3" fill="rgb(128,128,128)"/>
+<circle cx="586" cy="96" r="2.6" fill="rgb(128,128,128)"/>
+<g transform="translate(620 0) scale(-1 1)">
+<path d="M0 314V246Q150 232 320 268T620 280V314Z" fill="url(#hl)"/>
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+<g opacity="0.66" transform="translate(618 296) scale(0.8) translate(-618 -296)">
+<path d="M578 294L578 242" stroke="rgb(217,217,217)" stroke-width="9" stroke-linecap="round"/>
+<path d="M578 242L565.9 202.7M578 242L596.5 207.3" stroke="rgb(217,217,217)" stroke-width="6" stroke-linecap="round"/>
+<path d="M565.9 202.7L547.5 180.3M565.9 202.7L568.7 174.2M596.5 207.3L597.6 178.2M596.5 207.3L620.4 192.6" stroke="rgb(217,217,217)" stroke-width="4" stroke-linecap="round"/>
+<path d="M547.5 180.3L527.3 172.6M547.5 180.3L541 160.3M556.7 191.5L558.3 177.1M568.7 174.2L562.7 154M568.7 174.2L578.8 156.7M567.3 188.4L558 177.5M597.6 178.2L587.1 157.6M597.6 178.2L605.7 157.1M597 192.8L587 182.3M620.4 192.6L633.5 177.6M620.4 192.6L642.1 188.7" stroke="rgb(217,217,217)" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M527.3 172.6L510.7 173.2M527.3 172.6L516.2 160.5M541 160.3L529.2 149.5M541 160.3L543.9 145.1M558.3 177.1L553.4 167.2M558.3 177.1L564.6 167.6M557.5 184.3L552.9 178.7M562.7 154L552.3 141.1M562.7 154L566.5 138M565.7 164.1L570.8 154.9M578.8 156.7L578.2 142.9M578.8 156.7L591.1 147.5M558 177.5L548.8 172.6M558 177.5L554.9 167.3M562.7 183L563.4 175.8M587.1 157.6L573.4 146.5M587.1 157.6L587.2 141M592.3 167.9L596.1 157M605.7 157.1L606.5 140.6M605.7 157.1L617.3 143.1M587 182.3L577.4 179M587 182.3L584.7 171M633.5 177.6L638.6 165.1M633.5 177.6L647 170.5M642.1 188.7L655.7 180.3M642.1 188.7L658.2 191.2" stroke="rgb(217,217,217)" stroke-width="1.8" stroke-linecap="round"/>
+<g fill="rgb(230,230,230)">
+<circle cx="529.2" cy="149.5" r="3.60"/>
+<circle cx="566.5" cy="138" r="3.60"/>
+<circle cx="578.2" cy="142.9" r="3.60"/>
+<circle cx="573.4" cy="146.5" r="3.60"/>
+<circle cx="587.2" cy="141" r="3.60"/>
+<circle cx="606.5" cy="140.6" r="3.60"/>
+<circle cx="617.3" cy="143.1" r="3.60"/>
+<circle cx="658.2" cy="191.2" r="3.60"/>
+</g>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

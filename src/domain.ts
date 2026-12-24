@@ -2,17 +2,17 @@ export type Color = "red" | "blue";
 export type Mode = "all" | "members" | "guests";
 export type Counts = Record<Color, number>;
 /* ink: the digits on a card. Every colour uses the same soft warm white, so the numbers
-   look alike on all cards; each colour is deep enough for that white to read clearly
-   (orange and yellow included). inkFor in the draw show returns the same value. */
+   look alike on all cards. Orange and yellow are sampled from photos of the real
+   wristbands. inkFor in the draw show returns the same value. */
 const CARD_INK = "#fff4dc";
 export const bandPalette = {
   red: { label: "สีแดง", hex: "#a83a50", ink: CARD_INK },
   blue: { label: "สีน้ำเงิน", hex: "#305f9c", ink: CARD_INK },
   green: { label: "สีเขียว", hex: "#327452", ink: CARD_INK },
   purple: { label: "สีม่วง", hex: "#754f93", ink: CARD_INK },
-  orange: { label: "สีส้ม", hex: "#cc5f17", ink: CARD_INK },
+  orange: { label: "สีส้ม", hex: "#f17d13", ink: CARD_INK },
   pink: { label: "สีชมพู", hex: "#a04471", ink: CARD_INK },
-  yellow: { label: "สีเหลือง", hex: "#d6a20a", ink: CARD_INK },
+  yellow: { label: "สีเหลือง", hex: "#d8bf0a", ink: CARD_INK },
   teal: { label: "สีฟ้าอมเขียว", hex: "#206f77", ink: CARD_INK },
 } as const;
 export type BandColor = keyof typeof bandPalette;
@@ -33,10 +33,17 @@ export interface Award {
   voidedAt?: string;
   // Winners drawn together in one round share its groupId; a single draw has none.
   groupId?: string;
+  // Drawn as the special prize: a redraw is one too.
+  special?: true;
+  // Which pair of card pictures the round shows (see src/cardScenes.ts).
+  scene?: number;
 }
 export type AllSplit = "ratio" | "standard";
 export const isAllSplit = (value: unknown): value is AllSplit =>
   value === "ratio" || value === "standard";
+/** Single draws and group draws have scenes of their own. */
+export type SceneSet = "single" | "group";
+export type ScenesOff = Record<SceneSet, string[]>;
 export interface DrawState {
   version: 1;
   counts: Counts;
@@ -55,6 +62,12 @@ export interface DrawState {
   awards: Award[];
   // How many winners one press of the draw button picks: 1, or a group of 2–5.
   groupSize: number;
+  // Rounds are the special prize: one winner, with a scene of its own that no other draw
+  // plays (SPECIAL in src/drawShow/engine.js).
+  special: boolean;
+  // The draw scenes ticked off in the Admin, by id: real draws leave them out. Kept as the
+  // ones left out, so a new scene starts ticked.
+  scenesOff: ScenesOff;
   // animation: the draw show both screens play for this award (see src/drawShow).
   // group: every winner of a group draw, in order (award is the first of them); a
   // group plays its own set of animations (see src/drawShow/groupEngine.js).
@@ -64,16 +77,18 @@ export interface DrawState {
     animation?: number;
     group?: Award[];
   } | null;
+  // The award (a group's first) whose show was cut short: every screen goes straight to
+  // its final card. Kept until another one is.
+  skippedShow: string | null;
   // A stage performance: the Presentation shows only its backdrop while the Admin
   // window plays the song. Null while the screens show the draw.
   performance: StagePerformance | null;
-  // Which picture the standby screen shows; kept for the next time it comes on.
-  standby: StandbyStyle;
-  // Whether the draw screen takes the standby's time of day (night, snow) or
-  // keeps its own green.
-  drawTheme: boolean;
+  // One theme for the whole show: the standby and the draw screen, on every screen.
+  theme: SceneTheme;
   // How bright the Presentation screen is, in percent: lowered for a dark room.
   brightness: number;
+  // Whether the Presentation shows the ribbon of announced winners under the stage.
+  showAwards: boolean;
 }
 // 1–4 are songs; 5 is the standby screen shown between parts of the evening.
 export const PERFORMANCE_IDS = [1, 2, 3, 4, 5] as const;
@@ -93,33 +108,22 @@ function isStagePerformance(value: unknown): value is StagePerformance {
     Number.isFinite(p.startedAt)
   );
 }
-// The standby screen's pictures, picked from Collections on the Admin preview.
-// Three scenes, each by day, after dark and under snow.
-export const STANDBY_STYLES = [
-  "stable",
-  "stableStarry",
-  "stableSnow",
-  "manger",
-  "mangerStarry",
-  "mangerSnow",
-  "redrawn",
-  "redrawnStarry",
-  "redrawnSnow",
-] as const;
-export type StandbyStyle = (typeof STANDBY_STYLES)[number];
-const STANDBY_SCENES = ["stable", "manger", "redrawn"] as const;
-export type StandbyScene = (typeof STANDBY_SCENES)[number];
-export const standbyScene = (style: StandbyStyle): StandbyScene =>
-  STANDBY_SCENES.find((scene) => style.startsWith(scene))!;
-export const standbyTime = (style: StandbyStyle): "day" | "night" | "snow" =>
-  style.endsWith("Snow") ? "snow" : style.endsWith("Starry") ? "night" : "day";
-export const isStandbyStyle = (value: unknown): value is StandbyStyle =>
-  STANDBY_STYLES.includes(value as StandbyStyle);
-export function setStandbyStyle(s: DrawState, style: StandbyStyle): DrawState {
-  return s.standby === style ? s : { ...s, standby: style };
-}
-export function setDrawTheme(s: DrawState, on: boolean): DrawState {
-  return s.drawTheme === on ? s : { ...s, drawTheme: on };
+// The show's theme: by day, after dark, or under snow.
+export const SCENE_THEMES = ["day", "night", "snow"] as const;
+export type SceneTheme = (typeof SCENE_THEMES)[number];
+const isSceneTheme = (value: unknown): value is SceneTheme =>
+  SCENE_THEMES.includes(value as SceneTheme);
+// Before there was one theme, the time of day was the ending of the standby
+// picture's name; data saved then keeps it.
+const savedTheme = (theme: unknown, standby: unknown): SceneTheme => {
+  if (isSceneTheme(theme)) return theme;
+  const time = /^(?:stable|manger|redrawn)(Starry|Snow)$/.exec(
+    String(standby),
+  )?.[1];
+  return time === "Starry" ? "night" : time === "Snow" ? "snow" : "day";
+};
+export function setTheme(s: DrawState, theme: SceneTheme): DrawState {
+  return s.theme === theme ? s : { ...s, theme };
 }
 // The Presentation can be dimmed down to MIN_BRIGHTNESS, in BRIGHTNESS_STEP steps.
 export const MIN_BRIGHTNESS = 30;
@@ -138,6 +142,10 @@ export function setBrightness(s: DrawState, brightness: number): DrawState {
     ),
   );
   return s.brightness === value ? s : { ...s, brightness: value };
+}
+/** Show or hide the ribbon of announced winners on the Presentation. */
+export function setShowAwards(s: DrawState, showAwards: boolean): DrawState {
+  return s.showAwards === showAwards ? s : { ...s, showAwards };
 }
 /** Switch both screens to a performance backdrop, or back to the draw with null. */
 export function setPerformance(
@@ -186,7 +194,27 @@ export const isGroupSize = (value: unknown): value is number =>
 export function setGroupSize(s: DrawState, groupSize: number): DrawState {
   if (!isGroupSize(groupSize))
     throw new Error(`จำนวนรางวัลต่อรอบต้องเป็น 1–${MAX_GROUP_SIZE}`);
-  return s.groupSize === groupSize ? s : { ...s, groupSize };
+  return s.groupSize === groupSize && !s.special
+    ? s
+    : { ...s, groupSize, special: false };
+}
+/** Ticks scenes on or off for real draws. all: every scene of the set, one of which stays on. */
+export function setScenesOn(
+  s: DrawState,
+  set: SceneSet,
+  ids: readonly string[],
+  on: boolean,
+  all: readonly string[],
+): DrawState {
+  const off = new Set(s.scenesOff[set]);
+  ids.forEach((id) => (on ? off.delete(id) : off.add(id)));
+  if (all.every((id) => off.has(id)))
+    throw new Error("ต้องเลือกแอนิเมชันไว้อย่างน้อย 1 แบบ");
+  return { ...s, scenesOff: { ...s.scenesOff, [set]: [...off] } };
+}
+/** The special prize instead of 1–5 winners a round, until a number is picked again. */
+export function setSpecial(s: DrawState): DrawState {
+  return s.special ? s : { ...s, groupSize: 1, special: true };
 }
 export const groups = {
   red: { name: "สมาชิกคริสตจักร", en: "Members" },
@@ -213,11 +241,14 @@ export const initialState = (): DrawState => ({
   allSplit: "ratio",
   awards: [],
   groupSize: 1,
+  special: false,
+  scenesOff: { single: [], group: [] },
   pending: null,
+  skippedShow: null,
   performance: null,
-  standby: "stable",
-  drawTheme: true,
+  theme: "day",
   brightness: 100,
+  showAwards: false,
 });
 export const identity = (p: Pick<Award, "color" | "number">) =>
   `${p.color}:${p.number}`;
@@ -392,6 +423,7 @@ export function beginDraw(
     mode: s.mode,
     drawnAt: new Date(now).toISOString(),
     ...(groupId ? { groupId } : {}),
+    ...(s.special && size === 1 ? { special: true as const } : {}),
   }));
   return {
     ...s,
@@ -405,6 +437,11 @@ export function beginDraw(
 export function finishDraw(s: DrawState, now = Date.now()): DrawState {
   if (!s.pending || now < s.pending.revealAt) return s;
   return { ...s, pending: null, awards: [...s.awards, ...pendingAwards(s)] };
+}
+/** Ends the show of a drawn award on every screen: the result, in its colour, at once.
+    A draw still pending is left to finish. */
+export function skipShow(s: DrawState, id: string): DrawState {
+  return s.pending || s.skippedShow === id ? s : { ...s, skippedShow: id };
 }
 export function cancelAward(
   s: DrawState,
@@ -521,11 +558,17 @@ export function parseState(raw: string): DrawState {
       ? s.allGuestWeight
       : DEFAULT_ALL_GUEST_WEIGHT,
     allSplit: isAllSplit(s.allSplit) ? s.allSplit : "ratio",
+    skippedShow: typeof s.skippedShow === "string" ? s.skippedShow : null,
     performance: isStagePerformance(s.performance) ? s.performance : null,
-    standby: isStandbyStyle(s.standby) ? s.standby : "stable",
-    drawTheme: typeof s.drawTheme === "boolean" ? s.drawTheme : true,
+    theme: savedTheme(s.theme, (s as { standby?: unknown }).standby),
     brightness: isBrightness(s.brightness) ? s.brightness : 100,
+    showAwards: s.showAwards === true,
     groupSize: isGroupSize(s.groupSize) ? s.groupSize : 1,
+    special: s.special === true && s.groupSize === 1,
+    scenesOff: {
+      single: idList(s.scenesOff?.single),
+      group: idList(s.scenesOff?.group),
+    },
     // A bad animation choice is dropped, not fatal: the screens pick one themselves.
     pending:
       s.pending && !isAnimationIndex(s.pending.animation)
@@ -537,6 +580,10 @@ export function parseState(raw: string): DrawState {
         : s.pending,
   };
 }
+const idList = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? [...new Set(value.filter((id) => typeof id === "string"))]
+    : [];
 function isAnimationIndex(value: unknown): value is number | undefined {
   return (
     value === undefined ||

@@ -1,5 +1,6 @@
 // The reveal of every painted scene: see revealKit.js for what one is.
 import { reveal as bauble } from "./baubleReveal.js";
+import { reveal as blocks } from "./blocksReveal.js";
 import { reveal as book } from "./bookReveal.js";
 import { reveal as carol } from "./carolReveal.js";
 import { reveal as cocoa } from "./cocoaReveal.js";
@@ -14,6 +15,8 @@ import { reveal as globe } from "./globeReveal.js";
 import { reveal as ink } from "./inkReveal.js";
 import { reveal as jackbox } from "./jackboxReveal.js";
 import { reveal as jar } from "./jarReveal.js";
+import { reveal as lumi } from "./lumiReveal.js";
+import { reveal as lumiGrand } from "./lumiGrandReveal.js";
 import { reveal as polaroid } from "./polaroidReveal.js";
 import { reveal as popup } from "./popupReveal.js";
 import { reveal as puzzle } from "./puzzleReveal.js";
@@ -24,6 +27,8 @@ import { reveal as snowball } from "./snowballReveal.js";
 import { reveal as snowflake } from "./snowflakeReveal.js";
 import { reveal as spotlight } from "./spotlightReveal.js";
 import { reveal as star } from "./starReveal.js";
+import { reveal as tonkla } from "./tonklaReveal.js";
+import { reveal as tonklaTeam } from "./tonklaTeamReveal.js";
 import { reveal as train } from "./trainReveal.js";
 import { reveal as tree } from "./treeReveal.js";
 import { reveal as typewriter } from "./typewriterReveal.js";
@@ -32,6 +37,7 @@ import { reveal as whack } from "./whackReveal.js";
 
 export const REVEALS = {
   bauble,
+  blocks,
   book,
   carol,
   cocoa,
@@ -46,6 +52,8 @@ export const REVEALS = {
   ink,
   jackbox,
   jar,
+  lumi,
+  lumiGrand,
   polaroid,
   popup,
   puzzle,
@@ -56,6 +64,8 @@ export const REVEALS = {
   snowflake,
   spotlight,
   star,
+  tonkla,
+  tonklaTeam,
   train,
   tree,
   typewriter,

@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+
+/** The Admin's preview: the Presentation page itself, in a frame. */
+const preview = (page: import("@playwright/test").Page) =>
+  page.frameLocator(".admin-preview iframe");
+
 test("the Admin auto-starts and loops the bundled track offline with a clean Presentation", async ({
   page,
   context,
@@ -113,6 +118,28 @@ test("a new event starts on standby and the draw asks for setup in a dialog", as
   await expect(members).toHaveValue("0");
 });
 
+test("one theme changes the standby and the draw together", async ({
+  page,
+  context,
+}) => {
+  const themes = page.getByRole("group", { name: "ธีมหน้าจอ" });
+  const screen = await context.newPage();
+  await screen.goto("/presentation");
+  await expect(screen.locator(".standby")).not.toHaveClass(/standby-starry/);
+  await themes.getByRole("button", { name: "ธีมหิมะ" }).click();
+  await expect(screen.locator(".standby")).toHaveClass(/standby-snowy/);
+  await participants(page, 2, 1);
+  await expect(screen.locator(".presentation-shell")).toHaveClass(/scene-snow/);
+  await themes.getByRole("button", { name: "ธีมกลางวัน" }).click();
+  await expect(screen.locator(".presentation-shell")).not.toHaveClass(
+    /scene-night/,
+  );
+  await page.reload();
+  await expect(
+    themes.getByRole("button", { name: "ธีมกลางวัน" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
 test("Admin always uses dark theme, including with a saved light preference", async ({
   page,
   context,
@@ -175,7 +202,7 @@ test("Live Draw has a music toggle and fills the Admin workspace", async ({
     actions.getByRole("link", { name: "เปิด Presentation จาก Live Draw" }),
   ).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".admin-music, iframe")).toHaveCount(0);
+  await expect(page.locator(".admin-music")).toHaveCount(0);
   // Remaining counts sit on the group buttons, not in a section of their own.
   await expect(page.getByText("สิทธิ์คงเหลือ")).toHaveCount(0);
   // Setup sits in the column beside the draw, not above it.
@@ -255,7 +282,7 @@ async function draw(page: import("@playwright/test").Page) {
     page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
   ).toBeVisible();
   await expect(
-    page.locator(
+    preview(page).locator(
       ".draw-display:not(.is-spinning) [data-testid='winning-number']",
     ),
   ).toBeVisible({
@@ -270,17 +297,17 @@ test("all modes, equal numbers across colors, no duplicates, cancellation, CSV a
   await participants(page, 2, 1);
   await page.getByRole("button", { name: /^Members\s*\(/ }).click();
   await draw(page);
-  await expect(page.getByTestId("winning-number")).toHaveAttribute(
+  await expect(preview(page).getByTestId("winning-number")).toHaveAttribute(
     "data-band",
     "orange",
   );
   await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
   await draw(page);
-  await expect(page.getByTestId("winning-number")).toHaveAttribute(
+  await expect(preview(page).getByTestId("winning-number")).toHaveAttribute(
     "data-band",
     "yellow",
   );
-  await expect(page.getByTestId("winning-number")).toHaveText("001");
+  await expect(preview(page).getByTestId("winning-number")).toHaveText("001");
   await page.getByRole("button", { name: /^All\s*\(/ }).click();
   await draw(page);
   const stored = await page.evaluate(() =>
@@ -327,6 +354,8 @@ test("all modes, equal numbers across colors, no duplicates, cancellation, CSV a
     page.getByRole("dialog", { name: "เริ่มต้นงานใหม่?" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "กลับไป", exact: true }).click();
+  // The winners list starts folded.
+  await page.getByRole("button", { name: "รางวัลที่ประกาศแล้ว" }).click();
   await expect(recentAwards).toHaveCount(3);
   await page
     .locator("#participant-settings")
@@ -361,7 +390,7 @@ test("presentation sync, reload during draw, add participants and concurrent adm
     ),
   ]);
   await expect(
-    presentation.getByText("ใครจะเป็นผู้ได้รับรางวัลคนต่อไป?"),
+    presentation.getByText("Drawing…"),
   ).toBeVisible();
   await page.reload();
   await expect(
@@ -373,14 +402,14 @@ test("presentation sync, reload during draw, add participants and concurrent adm
   });
   await expect(page.locator(".live-draw-layout li")).toHaveCount(1);
   await expect(secondAdmin.locator(".live-draw-layout li")).toHaveCount(1);
-  await expect(page.getByTestId("winning-number")).toHaveText(
+  await expect(preview(page).getByTestId("winning-number")).toHaveText(
     await presentation.getByTestId("winning-number").innerText(),
   );
   await participants(page, 3, 2);
   await expect(secondAdmin.getByLabel("จำนวนสมาชิกคริสตจักร")).toHaveValue("3");
   await draw(page);
   await expect(presentation.getByTestId("winning-number")).toHaveText(
-    await page.getByTestId("winning-number").innerText(),
+    await preview(page).getByTestId("winning-number").innerText(),
   );
   await expect(secondAdmin.locator(".live-draw-layout li")).toHaveCount(2);
 });
@@ -397,13 +426,13 @@ test("cancel and redraw restores eligibility and retains audit", async ({
     page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
   ).toBeVisible();
   await expect(
-    page.locator(
+    preview(page).locator(
       ".draw-display:not(.is-spinning) [data-testid='winning-number']",
     ),
   ).toBeVisible({
     timeout: 10000,
   });
-  await expect(page.getByTestId("winning-number")).toHaveText("001");
+  await expect(preview(page).getByTestId("winning-number")).toHaveText("001");
   await expect(page.locator(".live-draw-layout li")).toHaveCount(1);
   await page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" }).click();
   await expect(page.locator("tbody tr")).toHaveCount(2);
@@ -534,13 +563,13 @@ test("mode can change during animation while the original result stays intact", 
   ).toBeVisible();
   await page.getByRole("button", { name: /^Guests\s*\(/ }).click();
   await expect(
-    page.locator(
+    preview(page).locator(
       ".draw-display:not(.is-spinning) [data-testid='winning-number']",
     ),
   ).toBeVisible({
     timeout: 10000,
   });
-  await expect(page.getByTestId("winning-number")).toHaveAttribute(
+  await expect(preview(page).getByTestId("winning-number")).toHaveAttribute(
     "data-band",
     "orange",
   );
@@ -548,11 +577,56 @@ test("mode can change during animation while the original result stays intact", 
     page.getByRole("button", { name: /^Guests\s*\(/ }),
   ).toHaveAttribute("aria-pressed", "true");
   await draw(page);
-  await expect(page.getByTestId("winning-number")).toHaveAttribute(
+  await expect(preview(page).getByTestId("winning-number")).toHaveAttribute(
     "data-band",
     "yellow",
   );
 });
+for (const size of [1, 3]) {
+  test(`pressing the draw button before the colour shows the result of ${size} at once`, async ({
+    page,
+    context,
+  }) => {
+    await participants(page, 20, 20);
+    if (size > 1) {
+      await page.getByRole("button", { name: /^จำนวนรางวัลต่อรอบ/ }).click();
+      await page.getByRole("button", { name: `${size} เบอร์` }).click();
+    }
+    const screen = await context.newPage();
+    await screen.goto("/presentation");
+    const awards = () =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem("noel-church-lucky-draw-v1")!).awards
+            .length,
+      );
+    const button = page.locator(".draw-button");
+    await button.click();
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveText("แสดงผลทันที", { timeout: 10000 });
+    await expect(
+      preview(page).locator(".winning-number[data-band]"),
+    ).toHaveCount(0);
+    // Pressed again and again: the result comes out, and no new draw starts.
+    await button.click({ clickCount: 3 });
+    for (const p of [preview(page), screen])
+      await expect(p.locator(".winning-number[data-band]")).toHaveCount(size, {
+        timeout: 700,
+      });
+    expect(await awards()).toBe(size);
+    // Still hammering well after it came out: no new draw until the presses stop.
+    const at = (await button.boundingBox())!;
+    for (let i = 0; i < 8; i++) {
+      await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+      await page.waitForTimeout(150);
+    }
+    expect(await awards()).toBe(size);
+    // The next press, once the button is back, draws the next round.
+    await expect(button).toBeEnabled();
+    await button.click();
+    await expect.poll(awards, { timeout: 10000 }).toBe(size * 2);
+  });
+}
 test("fullscreen and large wristband numbers fit a mobile presentation", async ({
   page,
 }) => {
@@ -634,7 +708,7 @@ test("storage failure does not start an unpersisted draw", async ({ page }) => {
         JSON.parse(localStorage.getItem("noel-church-lucky-draw-v1")!).pending,
     ),
   ).toBeNull();
-  await expect(page.getByTestId("winning-number")).toHaveCount(0);
+  await expect(preview(page).getByTestId("winning-number")).toHaveCount(0);
 });
 
 test("snowflakes animate in Admin and Presentation and respect reduced motion", async ({
@@ -643,7 +717,9 @@ test("snowflakes animate in Admin and Presentation and respect reduced motion", 
   await participants(page, 1, 0);
   for (const route of ["/", "/presentation"]) {
     await page.goto(route);
-    const flake = page.locator(".draw-display .snow-crystal").first();
+    const flake = (route === "/" ? preview(page) : page)
+      .locator(".draw-display .snow-crystal")
+      .first();
     await expect(flake).toBeAttached();
     await expect(flake).toHaveCSS("width", "24px");
     expect(
@@ -703,7 +779,24 @@ test("participant form is first and Presentation uses configured colors and live
   const previewHistory = page.getByRole("complementary", {
     name: "รางวัลที่ประกาศแล้ว",
   });
+  // The ribbon starts hidden; the Admin switches it on.
+  const ribbonSwitch = page.getByRole("switch", {
+    name: "แสดงบน Presentation",
+  });
+  await expect(ribbonSwitch).toHaveAttribute("aria-checked", "false");
+  await expect(screen.locator(".draw-display")).toBeVisible();
+  await expect(history).toHaveCount(0);
+  await ribbonSwitch.click();
+  await expect(ribbonSwitch).toHaveAttribute("aria-checked", "true");
   await expect(history.getByText("ยังไม่มีรางวัลที่ประกาศ")).toBeVisible();
+  // The Admin list starts folded; its heading opens it.
+  const winnersToggle = previewHistory.getByRole("button", {
+    name: "รางวัลที่ประกาศแล้ว",
+  });
+  await expect(winnersToggle).toHaveAttribute("aria-expanded", "false");
+  await expect(previewHistory.getByText("ยังไม่มีรางวัลที่ประกาศ")).toBeHidden();
+  await winnersToggle.click();
+  await expect(winnersToggle).toHaveAttribute("aria-expanded", "true");
   await expect(previewHistory.getByText("ยังไม่มีรางวัลที่ประกาศ")).toBeVisible();
   await expect(page.locator(".history-card")).toHaveCount(0);
   await expect(page.locator(".draw-card .presentation-history")).toHaveCount(0);
@@ -757,6 +850,9 @@ test("participant form is first and Presentation uses configured colors and live
   await expect(page.getByText("บันทึกระยะเวลา 2.125 วินาทีแล้ว")).toBeVisible();
   await page.reload();
   await expect(timingToggle).toHaveText("2.125 วิ");
+  // A reload folds the winners list again.
+  await expect(winnersToggle).toHaveAttribute("aria-expanded", "false");
+  await winnersToggle.click();
   await timingToggle.click();
   await expect(duration).toHaveValue("2.125");
   await expect(membersColor).toHaveValue("purple");
@@ -786,7 +882,7 @@ test("participant form is first and Presentation uses configured colors and live
   await expect(winnerNumber).toHaveCSS("color", "rgb(255, 244, 220)");
   const purple = "rgb(117, 79, 147)";
   await expect(winnerNumber).toHaveCSS("background-color", purple);
-  const adminNumber = page.getByTestId("winning-number");
+  const adminNumber = preview(page).getByTestId("winning-number");
   await expect(adminNumber).toHaveCSS("background-color", purple);
   await expect(adminNumber).toHaveCSS("color", "rgb(255, 244, 220)");
   await expect(adminNumber).toHaveText(await winnerNumber.innerText());
@@ -832,4 +928,58 @@ test("participant form is first and Presentation uses configured colors and live
   await expect(winnerNumber).toHaveAttribute("data-band", "purple");
   await page.getByRole("link", { name: "จับรางวัล", exact: true }).click();
   await expect(previewHistory.getByRole("listitem")).toHaveCount(1);
+});
+
+test("the Admin preview is the Presentation at its window's size", async ({
+  page,
+  context,
+}) => {
+  await participants(page, 20, 20);
+  const frame = preview(page);
+  await expect(
+    frame.getByRole("heading", { name: "Happy Christmas" }),
+  ).toBeVisible();
+  // No controls of its own, and it takes no focus or clicks from the Admin.
+  await expect(frame.getByRole("button")).toHaveCount(0);
+  await page.getByRole("switch", { name: "แสดงบน Presentation" }).click();
+  await draw(page);
+  const screen = await context.newPage();
+  await screen.setViewportSize({ width: 1280, height: 800 });
+  await screen.goto("/presentation");
+  const parts = [
+    ".presentation-heading h1",
+    ".draw-display",
+    ".result-card",
+    ".round-corner",
+    ".winners-strip",
+  ].join();
+  const layout = (p: Pick<typeof frame, "locator">) =>
+    p.locator(parts).evaluateAll((all) =>
+      all.map((e) => {
+        const r = e.getBoundingClientRect();
+        return [r.x, r.y, r.width, r.height].map(Math.round);
+      }),
+    );
+  await expect(screen.locator(".result-card")).toBeVisible();
+  await expect
+    .poll(async () => JSON.stringify(await layout(frame)))
+    .toBe(JSON.stringify(await layout(screen)));
+  expect(await layout(screen)).toHaveLength(5);
+  const box = (await page.locator(".preview-screen").boundingBox())!;
+  expect(box.width / box.height).toBeCloseTo(1280 / 800, 1);
+  // Closed again, the preview goes back to the shape of a full HD projector.
+  await screen.goto("about:blank");
+  await expect
+    .poll(async () => {
+      const at = (await page.locator(".preview-screen").boundingBox())!;
+      return at.width / at.height;
+    })
+    .toBeCloseTo(16 / 9, 1);
+
+  // A trial plays in the preview only.
+  await page.getByRole("button", { name: "กำหนดแอนิเมชัน" }).click();
+  await page.locator(".trial-list button").first().click();
+  await expect(frame.getByText(/^ทดลอง · /)).toBeVisible();
+  await page.getByRole("button", { name: "ปิดหน้ากำหนดแอนิเมชัน" }).click();
+  await expect(frame.getByText(/^ทดลอง · /)).toHaveCount(0);
 });

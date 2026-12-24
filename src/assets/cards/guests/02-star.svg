@@ -1,0 +1,33 @@
+<!-- Guests, pair 2 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="314">
+<stop stop-color="rgb(87,87,87)"/>
+<stop offset="1" stop-color="rgb(31,31,31)"/>
+</linearGradient>
+<radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="562" cy="58" r="170">
+<stop stop-color="rgb(66,66,66)"/>
+<stop offset="1" stop-color="rgb(0,0,0)"/>
+</radialGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<rect width="620" height="314" fill="url(#gl)"/>
+<g opacity="0.66" transform="translate(618 4) scale(0.78) translate(-618 -4)">
+<g transform="translate(562 62) rotate(0) scale(0.92)">
+<path d="M0 -60L6 -9L22 -22L9 -6L44 0L9 6L22 22L6 9L0 110L-6 9L-22 22L-9 6L-44 0L-9 -6L-22 -22L-6 -9Z" fill="rgb(230,230,230)"/>
+</g>
+</g>
+<g>
+<path d="M0 314V246Q150 232 320 268T620 280V314Z" fill="url(#hl)"/>
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

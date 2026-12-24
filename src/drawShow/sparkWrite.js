@@ -1,8 +1,8 @@
-// The sparkler scenes ("sparkler", single and group): a snowy fir wood at night, and a lit
-// sparkler that writes the number in the air on its own. The light stays where it
-// passed, as in a photograph with the shutter left open: a white-hot line with fine sparks
-// standing off it, which cools into the number. The wood lights up wherever the sparkler is.
-// What follows the scene is in sparkTrace.js.
+// The sparkler scenes ("sparkler", single and group): a snowy fir wood at night, and a number
+// that catches fire in the air. Each figure takes at one point, the fire runs along it both
+// ways, and all of it burns like a sparkler: a white-hot line with fine sparks standing off it,
+// which cools into the number. The wood lights up round it. What follows the scene is in
+// sparkTrace.js.
 import {
   clamp,
   easeInOut,
@@ -41,11 +41,9 @@ const PEN = {
 const STEM = 0.15; // the thickness of a figure, in its em
 const PER = 90; // points along a figure
 
-const plans = {};
-/** Points along a figure's stroke, evenly spaced, and the box they fill. */
-function planOf(d) {
-  if (plans[d]) return plans[d];
-  const parts = (PEN[d] ?? PEN[0]).split(/(?=M)/).map((path) => {
+/** Points along a path of one or more strokes, evenly spaced. */
+function sample(d) {
+  const parts = d.split(/(?=M)/).map((path) => {
     const e = document.createElementNS("http://www.w3.org/2000/svg", "path");
     e.setAttribute("d", path);
     return e;
@@ -57,11 +55,18 @@ function planOf(d) {
       n = Math.max(8, Math.round((PER * len) / all));
     for (let i = 0; i <= n; i++) {
       const p = e.getPointAtLength((i / n) * len);
-      // lift: the light is off between the parts of a figure.
+      // lift: there is no line between the strokes of a figure.
       pts.push([p.x, p.y, j > 0 && i === 0]);
     }
   });
-  const xs = pts.map((p) => p[0]),
+  return pts;
+}
+const plans = {};
+/** Points along a figure's stroke and the box they fill. */
+function planOf(d) {
+  if (plans[d]) return plans[d];
+  const pts = sample(PEN[d] ?? PEN[0]),
+    xs = pts.map((p) => p[0]),
     ys = pts.map((p) => p[1]);
   return (plans[d] = {
     pts,
@@ -71,6 +76,18 @@ function planOf(d) {
     y1: Math.max(...ys),
   });
 }
+// A line through pts that knows how far along each of them is.
+function measured(pts) {
+  let len = 0;
+  const at = pts.map(([x, y], j) => {
+    if (j) len += Math.hypot(x - pts[j - 1][0], y - pts[j - 1][1]);
+    return len;
+  });
+  return { pts, at, len };
+}
+/** A path as such a line, each point put in place by to(x, y). */
+export const lineOf = (d, to) =>
+  measured(sample(d).map(([x, y, lift]) => [...to(x, y), lift]));
 
 /** The strokes of a number, laid over the figures of the card that shows it. */
 export function strokesOf(card, text, F, box) {
@@ -106,12 +123,7 @@ export function strokesOf(card, text, F, box) {
         lerp(Y0, Y1, (y - p.y0) / (p.y1 - p.y0 || 1)),
         lift,
       ]);
-    let len = 0;
-    const at = pts.map(([x, y], j) => {
-      if (j) len += Math.hypot(x - pts[j - 1][0], y - pts[j - 1][1]);
-      return len;
-    });
-    return { pts, at, len };
+    return measured(pts);
   });
 }
 export function along(s, f) {
@@ -247,7 +259,7 @@ const COLD = {
   near: ["#051510", "#030e0b", "#2c55497a"],
   snow: ["#3b6d5e", "#1b4336", "#0b231c"],
 };
-// The same wood with the sparkler's light on it.
+// The same wood with the fire's light on it.
 const WARM = {
   sky: ["#1a1206", "#33230d", "#5b401b"],
   far: ["#59431f", "#463417", "#d9a86680"],
@@ -272,7 +284,7 @@ function paintWood(g, W, H, wood, C, k) {
     }
     g.globalAlpha = 1;
   }
-  // Out of focus, as the camera is on the sparkler.
+  // Out of focus, as the camera is on the number.
   const soft = (r, draw) => {
     const s = sheet(W, H, k * 0.5);
     draw(s.g);
@@ -319,67 +331,6 @@ function paintWood(g, W, H, wood, C, k) {
     drift(q, H * 0.87, H * 0.018, 3.6, C.snow[0], C.snow[2]);
   });
   soft(H * 0.006, (q) => wood.near.forEach((t) => snowFir(q, t, ...C.near)));
-}
-
-/* ---------- the sparkler ---------- */
-
-/**
- * A sparkler burning at x, y. a: how far it leans over from upright; long: from the fire to
- * the wire's lower end; burnt: how much of it is already burnt out beyond the fire.
- */
-export function drawSparkler(g, x, y, { a, long, burnt, u }) {
-  const w = Math.max(1.6, u * 0.024),
-    grey = long * 0.62;
-  g.save();
-  g.translate(x, y);
-  g.rotate(a);
-  g.lineCap = "round";
-  // The bare wire it is held by, lit less the further it is from the fire.
-  g.strokeStyle = lin(g, 0, grey, 0, long, [
-    [0, "#d8cbb0"],
-    [1, "#77796f"],
-  ]);
-  g.lineWidth = w * 0.62;
-  g.beginPath();
-  g.moveTo(0, grey * 0.9);
-  g.lineTo(0, long);
-  g.stroke();
-  // The grey coating still to burn, with a lit edge.
-  g.strokeStyle = lin(g, 0, 0, 0, grey, [
-    [0, "#ffe0a4"],
-    [0.14, "#cf9f68"],
-    [0.45, "#938a7c"],
-    [1, "#66645c"],
-  ]);
-  g.lineWidth = w * 1.7;
-  g.beginPath();
-  g.moveTo(0, 0);
-  g.lineTo(0, grey);
-  g.stroke();
-  g.strokeStyle = lin(g, 0, 0, 0, grey, [
-    [0, "#fff2cf"],
-    [0.5, "#e9d3a866"],
-    [1, "#e9d3a81a"],
-  ]);
-  g.lineWidth = w * 0.4;
-  g.beginPath();
-  g.moveTo(-w * 0.45, 0);
-  g.lineTo(-w * 0.45, grey);
-  g.stroke();
-  if (burnt > 0) {
-    g.strokeStyle = lin(g, 0, 0, 0, -burnt, [
-      [0, "#fff0c0"],
-      [Math.min(0.3, (u * 0.05) / burnt), "#ff8a2c"],
-      [Math.min(0.75, (u * 0.13) / burnt), "#7a2c10"],
-      [1, "#2b231d"],
-    ]);
-    g.lineWidth = w * 1.15;
-    g.beginPath();
-    g.moveTo(0, 0);
-    g.quadraticCurveTo(0, -burnt * 0.6, burnt * 0.07, -burnt);
-    g.stroke();
-  }
-  g.restore();
 }
 
 /* ---------- the sparks ---------- */
@@ -576,14 +527,144 @@ export function sparkShower(u, cols = GOLD) {
   };
 }
 
+/* ---------- a burning line ---------- */
+
+const FIRE = ["#ff6a14", "#ff7a1e", "#ff9434", "#ffa850", "#ffd08a", "#fff6e2"];
+
+/** The piece of a figure from e0 to e1 (0–1 along it), as the canvas's path. */
+function trace(g, f, e0, e1) {
+  const a = along(f, e0),
+    b = along(f, e1);
+  g.beginPath();
+  g.moveTo(a.x, a.y);
+  for (let i = a.j; i < b.j; i++) {
+    const [X, Y, lift] = f.pts[i];
+    if (lift) g.moveTo(X, Y);
+    else g.lineTo(X, Y);
+  }
+  if (!b.dark) g.lineTo(b.x, b.y);
+}
+
+/** Draws that piece white-hot in its glow. fat: 0 a burning line, 1 the figure's own weight. */
+export function glowLine(g, f, e0, e1, { size, alpha = 1, fat = 0, cols = FIRE }) {
+  g.globalCompositeOperation = "lighter";
+  g.lineCap = g.lineJoin = "round";
+  trace(g, f, e0, e1);
+  [
+    [0.36, 0.42, 0.045],
+    [0.26, 0.33, 0.06],
+    [0.18, 0.25, 0.1],
+    [0.115, 0.19, 0.2],
+    [0.07, 0.15, 0.5],
+    [0.044, 0.12, 1],
+  ].forEach(([w0, w1, a], i) => {
+    g.strokeStyle = cols[i];
+    g.globalAlpha = a * alpha;
+    g.lineWidth = size * lerp(w0, w1, fat);
+    g.stroke();
+  });
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = "source-over";
+}
+
+/** Fine sparks standing off that piece. share: how many of the full growth of them. */
+export function bristle(h, f, e0, e1, size, share = 1, cols = GOLD) {
+  const n = (((e1 - e0) * f.len) / (size * 0.0062)) * share;
+  h.globalCompositeOperation = "lighter";
+  h.lineCap = "round";
+  for (const [c, a, w, part, reach] of [
+    [cols[2], 0.42, 0.006, 1, 0.42],
+    [cols[1], 0.6, 0.005, 0.9, 0.22],
+    [cols[0], 0.8, 0.0046, 0.8, 0.12],
+  ]) {
+    h.strokeStyle = c;
+    h.globalAlpha = a;
+    h.lineWidth = Math.max(0.6, size * w);
+    h.beginPath();
+    for (let i = Math.random(); i < n * part; i++) {
+      const p = along(f, rnd(e0, e1));
+      if (p.dark) continue;
+      const a0 = rnd(0, TAU),
+        l = size * reach * (0.25 + 0.75 * Math.random() ** 2),
+        x = p.x + Math.cos(a0) * l,
+        y = p.y + Math.sin(a0) * l;
+      h.moveTo(p.x, p.y);
+      h.quadraticCurveTo(
+        lerp(p.x, x, 0.6),
+        lerp(p.y, y, 0.6) - l * 0.05,
+        x,
+        y + l * 0.12,
+      );
+      // Now and then one ends in a little star.
+      if (Math.random() < 0.11)
+        for (let j = 0; j < 4; j++) {
+          const b = rnd(0, TAU),
+            m = l * 0.22;
+          h.moveTo(x, y + l * 0.12);
+          h.lineTo(x + Math.cos(b) * m, y + l * 0.12 + Math.sin(b) * m);
+        }
+    }
+    h.stroke();
+  }
+  h.globalAlpha = 1;
+}
+const GROWTH = 240; // how long a bristle stays: they are drawn anew as the old ones fade
+
+/** Lets everything drawn on h fade by dt, so the bristles keep moving. */
+export function fadeBristles(h, W, H, dt) {
+  h.globalCompositeOperation = "destination-out";
+  h.globalAlpha = 1 - Math.exp(-dt / GROWTH);
+  h.fillStyle = "#000";
+  h.fillRect(0, 0, W, H);
+  h.globalAlpha = 1;
+}
+
+/**
+ * One frame of a figure on fire at t. It catches at one point (f.seed) at f.a, and the fire has
+ * run both ways to its ends by f.b; then the whole of it burns. hair: where the bristles are
+ * kept; heat: 1 burning, down to 0 as it goes out. Returns the piece alight, or null before it.
+ */
+export function burnFigure(f, t, dt, { g, hair, shower, size, heat = 1, cols }) {
+  if (t < f.a) return null;
+  if (!f.lit) {
+    f.lit = [f.seed, f.seed];
+    const p = along(f, f.seed);
+    shower.pop(p.x, p.y, 26);
+  }
+  const e = easeInOut(clamp((t - f.a) / (f.b - f.a), 0, 1)),
+    [was0, was1] = f.lit,
+    e0 = f.seed * (1 - e),
+    e1 = lerp(f.seed, 1, e);
+  if (e0 < was0) bristle(hair, f, e0, was0, size, 1, cols);
+  if (e1 > was1) bristle(hair, f, was1, e1, size, 1, cols);
+  f.lit = [e0, e1];
+  if (heat > 0) {
+    bristle(hair, f, e0, e1, size, (dt / GROWTH) * heat, cols);
+    // Sparks fly from all along it.
+    for (let i = 0; i < 3; i++) {
+      const p = along(f, rnd(e0, e1));
+      if (!p.dark) shower.burn(p.x, p.y, p.x, p.y, dt, 0.13 * heat * (e1 - e0));
+    }
+  }
+  // The two ends of the fire while it is still running.
+  if (e < 1)
+    for (const q of [e0, e1]) {
+      const p = along(f, q);
+      if (p.dark) continue;
+      shower.burn(p.x, p.y, p.x, p.y, dt, 0.4);
+      shower.fire(g, p.x, p.y, 0.5 * (1 - e * 0.6));
+    }
+  return f.lit;
+}
+
 /* ---------- the scene ---------- */
 
 /**
- * numbers: { x, y, size, text, from, to, rod, card(el) }: the middle of each number, its type
- * size, when it is written, which sparkler writes it (one may write several, in turn) and what
- * makes its element. The scene starts dark, and by D every number has cooled into its type.
+ * numbers: { x, y, size, text, from, to, card(el) }: the middle of each number, its type size,
+ * when its first figure catches fire and when its last is all alight, and what makes its
+ * element. All burn until `cool`; by D every number has cooled into its type.
  */
-export function sparkWrite({ root, W, H, D, numbers }) {
+export function sparkWrite({ root, W, H, D, cool, numbers }) {
   const { k, still, live } = stage(root, W, H),
     u = numbers[0].size,
     wood = plantWood(W, H);
@@ -604,140 +685,26 @@ export function sparkWrite({ root, W, H, D, numbers }) {
   const top = live(),
     { g } = top;
 
-  const box = root.getBoundingClientRect();
+  const box = root.getBoundingClientRect(),
+    NEXT = 0.55; // how far along a figure's fire is when the next one catches
   const N = numbers.map((n) => {
     const hold = document.createElement("div");
     hold.className = "sw-hold";
     hold.style.cssText = `left:${n.x}px;top:${n.y}px`;
     cards.append(hold);
     const card = n.card(hold),
-      figures = strokesOf(card, n.text, n.size, box);
+      figures = strokesOf(card, n.text, n.size, box),
+      run = (n.to - n.from) / (1 + NEXT * (figures.length - 1));
     card.style.opacity = 0;
-    // The time goes by the length of the lines, and a little to get from one to the next.
-    const hop = n.size * 0.42,
-      whole =
-        figures.reduce((s, f) => s + f.len, 0) + hop * (figures.length - 1);
-    let t = n.from;
-    figures.forEach((f) => {
-      f.a = t;
-      t += ((n.to - n.from) * f.len) / whole;
-      f.b = t;
-      t += ((n.to - n.from) * hop) / whole;
+    figures.forEach((f, i) => {
+      f.a = n.from + i * NEXT * run;
+      f.b = f.a + run;
+      f.seed = rnd(0.25, 0.75);
+      const xs = f.pts.map((p) => p[0]);
+      f.x = (Math.min(...xs) + Math.max(...xs)) / 2;
     });
-    return { ...n, card, figures };
+    return { ...n, card, figures, shower: sparkShower(n.size), light: 0 };
   });
-
-  // The sparklers: each one's figures in turn, coming up from below and leaving again.
-  const inkOf = (n) => {
-    // Every figure as its own gradient of light would be costly: one opacity for the number.
-    n.card.style.opacity = n.ink;
-  };
-  const rods = [...new Set(N.map((n) => n.rod ?? 0))].map((id) => {
-    const mine = N.filter((n) => (n.rod ?? 0) === id).sort(
-        (a, b) => a.from - b.from,
-      ),
-      figures = mine.flatMap((n) => n.figures),
-      first = along(figures[0], 0),
-      last = along(figures[figures.length - 1], 1),
-      size = mine[0].size;
-    return {
-      figures,
-      size,
-      long: size * 1.12,
-      in: [first.x + size * 0.5, H + size * 0.35],
-      out: [last.x + size * 0.75, H + size * 0.7],
-      start: figures[0].a,
-      end: figures[figures.length - 1].b,
-      shower: sparkShower(size),
-      a: -0.5,
-      lit: false,
-      x: null,
-    };
-  });
-
-  /** Where a sparkler's fire is at t, and whether it is writing. */
-  const where = (o, t) => {
-    const F = o.figures;
-    if (t < o.start) {
-      const f = easeOut(clamp(t / o.start, 0, 1)),
-        p = along(F[0], 0);
-      return {
-        x: lerp(o.in[0], p.x, f) + Math.sin(f * Math.PI) * o.size * 0.18,
-        y: lerp(o.in[1], p.y, f),
-        heat: 0.5,
-      };
-    }
-    if (t >= o.end) {
-      const f = clamp((t - o.end) / (D * 0.17), 0, 1),
-        p = along(F[F.length - 1], 1);
-      return {
-        x: lerp(p.x, o.out[0], easeInOut(f)),
-        y: lerp(p.y, o.out[1], f * f),
-        heat: 1 - 0.45 * f,
-        gone: f >= 1,
-      };
-    }
-    const i = F.findIndex((f) => t < f.b);
-    if (t >= F[i].a) {
-      const f = (t - F[i].a) / (F[i].b - F[i].a),
-        // Quicker in the middle of a figure than at its ends.
-        e = lerp(f, f * f * (3 - 2 * f), 0.55),
-        p = along(F[i], e);
-      return { x: p.x, y: p.y, heat: 1, i, e };
-    }
-    const a = along(F[i - 1], 1),
-      b = along(F[i], 0),
-      f = (t - F[i - 1].b) / (F[i].a - F[i - 1].b),
-      e = easeInOut(f);
-    return {
-      x: lerp(a.x, b.x, e),
-      y: lerp(a.y, b.y, e) - Math.sin(Math.PI * f) * o.size * 0.12,
-      heat: 0.75,
-    };
-  };
-
-  // Fine sparks that stay in the picture along a freshly written piece.
-  const bristle = (o, f, e0, e1) => {
-    const h = hair.g,
-      n = Math.max(1, Math.round(((e1 - e0) * f.len) / (o.size * 0.0062)));
-    h.globalCompositeOperation = "lighter";
-    h.lineCap = "round";
-    for (const [c, a, w, share, reach] of [
-      ["#ff9a3c", 0.42, 0.006, 1, 0.42],
-      ["#ffd08a", 0.6, 0.005, 0.9, 0.22],
-      ["#fff0cf", 0.8, 0.0046, 0.8, 0.12],
-    ]) {
-      h.strokeStyle = c;
-      h.globalAlpha = a;
-      h.lineWidth = Math.max(0.6, o.size * w);
-      h.beginPath();
-      for (let i = 0; i < n * share; i++) {
-        const p = along(f, rnd(e0, e1));
-        if (p.dark) continue;
-        const a0 = rnd(0, TAU),
-          l = o.size * reach * (0.25 + 0.75 * Math.random() ** 2),
-          x = p.x + Math.cos(a0) * l,
-          y = p.y + Math.sin(a0) * l;
-        h.moveTo(p.x, p.y);
-        h.quadraticCurveTo(
-          lerp(p.x, x, 0.6),
-          lerp(p.y, y, 0.6) - l * 0.05,
-          x,
-          y + l * 0.12,
-        );
-        // Now and then one ends in a little star.
-        if (i % 9 === 0)
-          for (let j = 0; j < 4; j++) {
-            const b = rnd(0, TAU),
-              m = l * 0.22;
-            h.moveTo(x, y + l * 0.12);
-            h.lineTo(x + Math.cos(b) * m, y + l * 0.12 + Math.sin(b) * m);
-          }
-      }
-      h.stroke();
-    }
-    h.globalAlpha = 1;
-  };
 
   const flakes = Array.from({ length: Math.round((W / H) * 34) }, () => ({
     x: rnd(0, W),
@@ -751,71 +718,47 @@ export function sparkWrite({ root, W, H, D, numbers }) {
     nextPuff = 0;
   const SETTLE = Math.min(420, D * 0.15);
 
-  const trace = (f, e) => {
-    const { j, x, y } = along(f, e);
-    f.pts.forEach(([X, Y, lift], i) => {
-      if (i >= j) return;
-      if (!i || lift) g.moveTo(X, Y);
-      else g.lineTo(X, Y);
-    });
-    if (e < 1 && !f.pts[j][2]) g.lineTo(x, y);
-  };
-
-  let dimmed = 0;
   const step = (t, dt) => {
     top.begin(t, dt);
-    const fires = [];
-    for (const o of rods) {
-      const p = where(o, t);
-      o.p = p;
-      if (o.x === null) [o.x, o.y] = [p.x, p.y];
-      // It catches as it reaches the first figure.
-      if (!o.lit && t >= o.start) {
-        o.lit = true;
-        o.shower.pop(p.x, p.y, 46);
+    const out = t - cool,
+      heat = 1 - easeInOut(clamp(out / (SETTLE * 0.7), 0, 1)),
+      fires = [];
+    for (const n of N) {
+      n.light = 0;
+      for (const f of n.figures) {
+        const lit = easeOut(clamp((t - f.a) / (f.b - f.a), 0, 1)) * heat;
+        n.light += lit / n.figures.length;
+        if (lit > 0) fires.push({ x: f.x, y: n.y, lit, f });
       }
-      const since = t - o.start;
-      o.heat = p.gone
-        ? 0
-        : p.heat + (since > 0 ? 0.55 * Math.exp(-since / 130) : 0);
-      if (!p.gone) {
-        o.shower.burn(p.x, p.y, o.x, o.y, dt, o.heat);
-        fires.push(p);
-      }
-      // The wire swings a little behind the fire's moves.
-      const v = dt ? (p.x - o.x) / dt / o.size : 0;
-      o.a += (clamp(-0.5 + v * 55, -0.78, -0.2) - o.a) * Math.min(1, dt / 90);
     }
 
-    /* the wood lights up round the fires */
+    /* the wood lights up round the burning numbers */
     const G = glow.g;
     G.globalCompositeOperation = "copy";
     G.fillStyle = "#0000";
     G.fillRect(0, 0, W, H);
     G.globalCompositeOperation = "source-over";
-    for (const o of rods) {
-      if (!o.heat) continue;
-      const r = H * 0.62 * rnd(0.95, 1.03),
-        a =
-          Math.min(1, 0.55 + 0.25 * o.heat) *
-          rnd(0.88, 1) *
-          Math.min(1, t / (D * 0.08)),
-        { x, y } = o.p,
-        m = G.createRadialGradient(x, y, 0, x, y, r);
+    for (const n of N) {
+      if (n.light <= 0) continue;
+      const r = (H * 0.62 + n.size * 0.4) * rnd(0.96, 1.03),
+        a = 0.85 * n.light * rnd(0.88, 1),
+        m = G.createRadialGradient(n.x, n.y, 0, n.x, n.y, r);
       m.addColorStop(0, `rgba(0,0,0,${a})`);
       m.addColorStop(0.3, `rgba(0,0,0,${a * 0.5})`);
       m.addColorStop(0.65, `rgba(0,0,0,${a * 0.14})`);
       m.addColorStop(1, "rgba(0,0,0,0)");
       G.fillStyle = m;
-      G.fillRect(x - r, y - r, r * 2, r * 2);
+      G.fillRect(n.x - r, n.y - r, r * 2, r * 2);
     }
     G.globalCompositeOperation = "source-in";
     G.drawImage(warm.cv, 0, 0, W, H);
 
     /* smoke, lit from below */
-    if (t > nextPuff) {
+    if (t > nextPuff && fires.length) {
       nextPuff = t + 46;
-      for (const p of fires)
+      const { f, lit } = fires[Math.floor(rnd(0, fires.length))],
+        p = along(f, rnd(...(f.lit ?? [f.seed, f.seed])));
+      if (lit > 0.3)
         smoke.push({
           x: p.x,
           y: p.y,
@@ -846,8 +789,11 @@ export function sparkWrite({ root, W, H, D, numbers }) {
       const x = f.x + Math.sin(t / 900 + f.ph) * H * 0.012;
       let near = 0;
       for (const p of fires)
-        near = Math.max(near, 1 - Math.hypot(p.x - x, p.y - f.y) / (H * 0.55));
-      g.globalAlpha = 0.16 + 0.75 * Math.max(0, near) ** 1.3;
+        near = Math.max(
+          near,
+          p.lit * (1 - Math.hypot(p.x - x, p.y - f.y) / (H * 0.55)),
+        );
+      g.globalAlpha = 0.16 + 0.75 * near ** 1.3;
       g.fillStyle = near > 0.12 ? "#ffe9c4" : "#dbe9e0";
       g.beginPath();
       g.arc(x, f.y, f.r, 0, TAU);
@@ -855,78 +801,29 @@ export function sparkWrite({ root, W, H, D, numbers }) {
     }
     g.globalAlpha = 1;
 
-    /* the sparklers, behind the light so that none is ever in front of a figure */
-    for (const o of rods)
-      if (!o.p.gone)
-        drawSparkler(g, o.p.x, o.p.y, {
-          a: o.a,
-          long: o.long,
-          burnt: o.size * 0.34 * clamp(t / D, 0, 1),
-          u: o.size,
-        });
-
-    /* the light left in the air, cooling into the number */
-    g.lineCap = g.lineJoin = "round";
-    let left = 0;
+    /* the numbers on fire, cooling into their type */
+    const fade = easeInOut(clamp((out - SETTLE * 0.35) / SETTLE, 0, 1));
+    fadeBristles(hair.g, W, H, dt);
+    if (out > 0) hair.cv.style.opacity = 1 - fade;
     for (const n of N) {
-      n.ink = 0;
-      const o = rods.find((c) => c.figures.includes(n.figures[0]));
       n.figures.forEach((f, i) => {
-        if (t < f.a) return;
-        const e = t >= f.b ? 1 : o.p.i === o.figures.indexOf(f) ? o.p.e : 0,
-          was = f.done ?? 0;
-        if (e > was) {
-          bristle(o, f, was, e);
-          f.done = e;
-        }
-        if (e <= 0) return;
-        const end = n.figures[n.figures.length - 1].b,
-          cool = clamp((t - end - i * SETTLE * 0.12) / SETTLE, 0, 1),
-          fade = easeInOut(clamp((t - end - SETTLE * 0.35) / SETTLE, 0, 1));
-        if (i === n.figures.length - 1)
-          n.ink = easeInOut(clamp((t - end) / (SETTLE * 0.9), 0, 1));
-        left = Math.max(left, 1 - fade);
-        if (fade >= 1) return;
+        const lit = burnFigure(f, t, dt, {
+          g,
+          hair: hair.g,
+          shower: n.shower,
+          size: n.size,
+          heat,
+        });
+        if (!lit || fade >= 1) return;
         // The line thickens to the figure's own weight as it cools.
-        const S = n.size,
-          fat = easeOut(cool);
-        g.globalCompositeOperation = "lighter";
-        for (const [w0, w1, c, a] of [
-          [0.36, 0.42, "#ff6a14", 0.045],
-          [0.26, 0.33, "#ff7a1e", 0.06],
-          [0.18, 0.25, "#ff9434", 0.1],
-          [0.115, 0.19, "#ffa850", 0.2],
-          [0.07, 0.15, "#ffd08a", 0.5],
-          [0.044, 0.12, "#fff6e2", 1],
-        ]) {
-          g.beginPath();
-          trace(f, e);
-          g.strokeStyle = c;
-          g.globalAlpha = a * (1 - fade);
-          g.lineWidth = S * lerp(w0, w1, fat);
-          g.stroke();
-        }
-        g.globalAlpha = 1;
-        g.globalCompositeOperation = "source-over";
+        glowLine(g, f, ...lit, {
+          size: n.size,
+          alpha: (1 - fade) * (1 - 0.14 * Math.random() * heat),
+          fat: easeOut(clamp((out - i * SETTLE * 0.1) / SETTLE, 0, 1)),
+        });
       });
-      inkOf(n);
-      // It goes on shedding sparks where it has been written.
-      for (const f of n.figures)
-        if (f.done === 1 && Math.random() < dt * 0.006) {
-          const p = along(f, Math.random());
-          o.shower.drop(p.x, p.y, 0.6);
-        }
-    }
-    // The bristles burn down once all is written.
-    const want = 1 - 0.72 * (1 - left);
-    if (Math.abs(want - dimmed) > 0.004) hair.cv.style.opacity = dimmed = want;
-
-    /* the fires */
-    for (const o of rods) {
-      const { x, y, gone } = o.p;
-      o.shower.step(g, dt);
-      if (!gone) o.shower.fire(g, x, y, o.heat);
-      [o.x, o.y] = [x, y];
+      n.card.style.opacity = easeInOut(clamp(out / (SETTLE * 0.9), 0, 1));
+      n.shower.step(g, dt);
     }
   };
 

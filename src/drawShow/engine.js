@@ -1,8 +1,8 @@
 // @ts-nocheck -- ported verbatim from mockups/draw-animations.html; typed through engine.d.ts.
 import { openRingColor } from "./sparkCard.js";
+import { lastLight } from "./lastLight.js";
 import { fireGlow, sparkPortal } from "./sparkPortal.js";
 import { gelCard } from "./spotCard.js";
-import { dartSky } from "./dartSky.js";
 import { finale, shellCard } from "./fireworkCard.js";
 import { fireworkNight } from "./fireworkNight.js";
 import { followSpot } from "./followSpot.js";
@@ -14,7 +14,7 @@ import { candleHope } from "./candleHope.js";
 import { candleWave, waxCard } from "./candleWax.js";
 import { cornerOf } from "./lanternLight.js";
 import { planeFlock, unfoldCard } from "./paperMail.js";
-import { LETTER, paperVillage } from "./paperVillage.js";
+import { LETTER, paperFlight } from "./paperFlight.js";
 import { sparklerCheer, traceCard } from "./sparkTrace.js";
 import { sparkWrite } from "./sparkWrite.js";
 import { snowflake } from "./paintKit.js";
@@ -45,6 +45,10 @@ import { scene as treeScene } from "./scenes/tree.js";
 import { scene as typewriterScene } from "./scenes/typewriter.js";
 import { scene as warpScene } from "./scenes/warp.js";
 import { scene as whackScene } from "./scenes/whack.js";
+import { scene as blocksScene } from "./scenes/blocks.js";
+import { scene as tonklaScene } from "./scenes/tonkla.js";
+import { LUMI_MS, scene as lumiScene } from "./scenes/lumi.js";
+import { GRAND_MS, scene as lumiGrandScene } from "./scenes/lumiGrand.js";
 import { REVEALS } from "./scenes/reveals.js";
 /* Presentation draw animations: the draw animations, the zoom of the bare number, the card forming in the band colour and
    the celebration. Rules: no casino imagery, number first then colour, each phase <= 2 s. */
@@ -166,8 +170,9 @@ function makeCtx(text, band, D) {
 }
 const A = [];
 // ms: the length of a scene that needs longer than the draw setting.
-const def = (id, name, desc, run, ms = 0) =>
-  A.push({ id, name, desc, run, ms });
+// special: the scene of the special prize, which no other draw plays.
+const def = (id, name, desc, run, ms = 0, special = false) =>
+  A.push({ id, name, desc, run, ms, special });
 
 /* ===== 4. Gift box ===== */
 def(
@@ -535,46 +540,6 @@ def(
   cocoaScene,
 );
 
-/* ===== N25. Dart into a balloon ===== */
-let dartLast = -1;
-def(
-  "darts",
-  "ปาลูกดอกใส่ลูกโป่ง",
-  "ลูกโป่งสีสดลอยโปร่งๆ อยู่บนฟ้าบนพื้นหลังเดิมของเวที คนใส่หมวกไหมพรมง้างแล้วปาลูกดอกขึ้นไป กล้องพุ่งตาม ลูกโป่งแตกโพละ แล้วกระดาษที่ซ่อนอยู่ข้างในกางร่มชูชีพสีเดียวกับลูกโป่งลอยลงมา เผยหมายเลขผู้ได้รับรางวัล",
-  async (c) => {
-    const { W, H, D } = c,
-      root = c.el("div", "br-stage"),
-      size = Math.min(c.fit(W * 0.36), H * 0.22);
-    // Left, middle or right of the sky, never the same as last time.
-    dartLast = shuffle([0, 1, 2].filter((i) => i !== dartLast))[0];
-    const sky = dartSky({
-      root,
-      W,
-      H,
-      D,
-      targets: [
-        {
-          x: W * (0.5 + (dartLast - 1) * 0.17 + (Math.random() - 0.5) * 0.06),
-          y: H * (0.33 + Math.random() * 0.04),
-        },
-      ],
-      order: [0],
-      hits: [D * 0.56],
-      size,
-      more: 8,
-      dolly: 0.13,
-    });
-    const card = c.card(sky.holds[0], size);
-    card.classList.add("dk-slip");
-    c.final(card);
-    sky.hang(0, card);
-    await c.loop((t, dt) => {
-      if (t > D) return false;
-      sky.step(t, dt);
-    });
-  },
-);
-
 /* ===== N26. Whack-a-mole ===== */
 def(
   "whack",
@@ -632,11 +597,11 @@ def(
 );
 
 /* ===== N30. Sparkler writing ===== */
-// The wood, the sparkler and the light it leaves are in sparkWrite.js.
+// The wood and the burning number are in sparkWrite.js.
 def(
   "sparkler",
-  "ไฟเย็นเขียนตัวเลข",
-  "คืนหิมะตกในป่าสน ไฟเย็นหนึ่งก้านลอยขึ้นมา พอติดไฟก็เขียนหมายเลขกลางอากาศทีละหลัก เส้นแสงค้างอยู่เหมือนภาพถ่ายเปิดหน้ากล้อง มีประกายฟูตลอดแนว ป่าสนสว่างตามแสงที่ผ่านไป แล้วเส้นแสงเย็นลงเป็นหมายเลขผู้ได้รับรางวัล",
+  "ตัวเลขไฟเย็น",
+  "คืนหิมะตกในป่าสน ตัวเลขติดไฟขึ้นมากลางอากาศทีละหลัก ไฟลามไปทั้งตัวแล้วลุกเป็นประกายไฟเย็นฟูตลอดแนว ป่าสนสว่างขึ้นรอบๆ แล้วไฟเย็นลงเป็นหมายเลขผู้ได้รับรางวัล",
   async (c) => {
     const { W, H, D } = c,
       size = Math.min(c.fit(W * 0.8) * 1.25, H * 0.44);
@@ -650,14 +615,15 @@ def(
       W,
       H,
       D,
+      cool: D * 0.75,
       numbers: [
         {
           x: W / 2,
           y: H * 0.52,
           size,
           text: c.text,
-          from: D * 0.13,
-          to: D * 0.75,
+          from: D * 0.07,
+          to: D * 0.42,
           card: (el) => {
             const card = c.card(el, size);
             card.classList.add("spk-card");
@@ -672,7 +638,7 @@ def(
       scene.step(t, dt);
     });
   },
-  // The whole of a phase's two seconds: three figures are a lot to write.
+  // The whole of a phase's two seconds: time to catch, to burn and to cool.
   2000,
 );
 
@@ -685,15 +651,15 @@ def(
 );
 
 /* ===== N32. Paper plane ===== */
-// The village, the flight and the folding are in paperVillage.js and paperPlane.js.
+// The flight and the folding are in paperFlight.js and paperPlane.js.
 def(
   "plane",
   "เครื่องบินกระดาษ",
-  "ค่ำคืนในหมู่บ้านหิมะ เด็กใส่หมวกไหมพรมยืนอยู่ที่หน้าต่างใต้หลังคา ปาเครื่องบินกระดาษออกมา กล้องลอยตามขึ้นไปเหนือหลังคา เครื่องบินตีลังกาหนึ่งรอบ ร่อนเข้ามาใกล้ แล้วคลี่ออกตามรอยพับทีละพับ กลายเป็นจดหมายขอบลายแอร์เมลที่เขียนหมายเลขผู้ได้รับรางวัลไว้",
+  "เครื่องบินกระดาษลำใหญ่พุ่งเข้ามาจากนอกจอ โฉบผ่านใกล้ๆ จนเกล็ดหิมะร่วงจากปีก แล้วบินห่างออกไปบนฟ้า ตีลังกาหนึ่งรอบ ร่อนกลับเข้ามาใกล้ แล้วคลี่ออกตามรอยพับทีละพับ กลายเป็นจดหมายขอบลายแอร์เมลที่เขียนหมายเลขผู้ได้รับรางวัลไว้",
   async (c) => {
     const { W, H, D } = c,
       s = Math.min(H * 0.5, (W * 0.86) / LETTER);
-    const village = paperVillage({
+    const flight = paperFlight({
       root: c.el("div", "pv-stage"),
       W,
       H,
@@ -704,7 +670,7 @@ def(
           x: W / 2,
           y: H * 0.565,
           s,
-          go: D * 0.11,
+          go: D * 0.02,
           near: D * 0.55,
           open: D * 0.87,
           card: (el) => {
@@ -716,11 +682,11 @@ def(
       ],
     });
     await c.loop((t, dt) => {
-      village.step(Math.min(t, D), dt);
+      flight.step(Math.min(t, D), dt);
       return t < D;
     });
   },
-  // The throw, the loop and three folds need the whole two seconds.
+  // The flight, the loop and three folds need the whole two seconds.
   2000,
 );
 
@@ -757,25 +723,23 @@ def(
 );
 
 /* ===== N50. Ring of sparks =====
-   A portal of fire opens in the dark: a small circle of sparks grows to full size,
+   The light goes out of the stage until all hope seems gone (lastLight.js). Then a portal
+   of fire opens in the dark: a small circle of sparks grows to full size,
    streaks racing round it and flying off, then the number shows in its dark middle. */
 def(
   "spellring",
   "วงแหวนประกายไฟ",
-  "จุดประกายไฟเล็กๆ กลางความมืดหมุนวนขยายออกเป็นวงแหวนประกายไฟ สะเก็ดไฟพุ่งหมุนรอบวงและกระเด็นร่วงลงมา แล้วหมายเลขผู้ได้รับรางวัลปรากฏขึ้นกลางวง",
+  "แสงและสีของเวทีค่อยๆ มอดลงจากขอบจอเข้ามาจนมืดสนิทเหมือนหมดหวัง แล้วจุดประกายไฟเล็กๆ กลางความมืดหมุนวนขยายออกเป็นวงแหวนประกายไฟ สะเก็ดไฟพุ่งหมุนรอบวงและกระเด็นร่วงลงมา แล้วหมายเลขผู้ได้รับรางวัลปรากฏขึ้นกลางวง",
   async (c) => {
     const D = c.D,
       R = Math.min(c.W * 0.3, c.SH * 0.42),
       cx = c.W / 2,
       cy = c.H * 0.55,
-      OPEN = D * 0.06,
-      GROW = D * 0.46,
+      DARK = D * 0.42, // the light is gone; a moment of nothing, then the spark
+      OPEN = D * 0.47,
+      GROW = D * 0.26,
       REVEAL = OPEN + GROW * 0.88;
-    const dim = c.el("i", "mr-dim");
-    dim.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: D * 0.12,
-      fill: "forwards",
-    });
+    const dusk = lastLight({ root: c.root, W: c.W, H: c.H, x: cx, y: cy });
     // The dark inside of the portal, grown with the ring, under the number.
     const hole = c.el("i", "mr-hole");
     hole.style.cssText += `left:${cx}px;top:${cy}px;width:${2 * R}px;height:${2 * R}px`;
@@ -806,7 +770,7 @@ def(
           { opacity: 1, transform: "none", filter: "none" },
         ],
         {
-          duration: Math.min(700, D * 0.28),
+          duration: Math.min(700, D * 0.16),
           easing: "cubic-bezier(.2,.9,.3,1)",
           fill: "forwards",
         },
@@ -814,6 +778,7 @@ def(
     );
     await c.loop((t, dt) => {
       if (t > D) return false;
+      dusk.step(t / DARK);
       hole.style.transform = `translate(-50%,-50%) scale(${ring.radius(t) / R})`;
       hole.style.opacity = ring.dark(t);
       g.clearRect(0, 0, c.W, c.H);
@@ -823,6 +788,48 @@ def(
       g.globalCompositeOperation = "source-over";
     });
   },
+  3600,
+);
+
+/* ===== Course of blocks =====
+   After the block-building game the children play (Roblox), in our own drawings. */
+def(
+  "blocks",
+  "ด่านบล็อกกระโดด",
+  "ตัวละครบล็อกหมวกเอลฟ์กระโดดข้ามแท่นลอยทีละแท่นแล้วเหยียบปุ่มใหญ่ บล็อกพุ่งขึ้นมาต่อกันทีละก้อนจนเป็นหมายเลขผู้ได้รับรางวัล (แรงบันดาลใจจาก ROBLOX)",
+  blocksScene,
+  2400,
+);
+
+/* ===== Tonkla draws the number =====
+   The user's own character, from the drawings in mockups/tonkla. */
+def(
+  "tonkla",
+  "ต้นกล้าวาดเลข",
+  "ต้นกล้าเดินถือสีเทียนแท่งใหญ่เข้ามาเขียนหมายเลขทีละหลัก กระโดดเมื่อเอื้อมไม่ถึง มีภาพวาดเล่นค่อยๆ ขึ้นสองข้าง แล้วโยนสีเทียนหมุนตัวฉลองหมายเลขผู้ได้รับรางวัล",
+  tonklaScene,
+  3400,
+);
+
+/* ===== Lumi builds the castle =====
+   The ice princess of the sheet in mockups/lumi. */
+def(
+  "lumi",
+  "เจ้าหญิง Lumi สร้างปราสาทน้ำแข็ง",
+  "เจ้าหญิงน้ำแข็งรวบแสงไว้ในมือแล้วปล่อยลำแสงออกไป ภาพตัดไปที่ลานน้ำแข็งว่างเปล่า ลำแสงตกลงพื้นแล้ววนขึ้นเป็นปราสาทน้ำแข็งสูงใหญ่ หมายเลขผู้ได้รับรางวัลก่อตัวบนกำแพงทีละหลัก",
+  lumiScene,
+  LUMI_MS,
+);
+
+/* ===== Lumi's grand castle =====
+   The long one, for the special prize alone. */
+def(
+  "lumiGrand",
+  "เจ้าหญิง Lumi กับพระราชวังน้ำแข็ง (รางวัลพิเศษ)",
+  "ผลรอบก่อนค่อยๆ กลายเป็นเกล็ดหิมะหมุนลงกลางลานน้ำแข็ง Lumi หมุนตัวออกมาจากเกลียวแสง ดอกไม้น้ำแข็งบานสองข้าง กล้องเข้าใกล้ขณะวงเวทเกล็ดหิมะหมุนขึ้นด้านหลัง เธอปล่อยลำแสงพุ่งข้ามทุ่งน้ำแข็ง แล้วตกจากฟ้าลงกลางลาน พื้นแตกเป็นเส้นแสง พระราชวังน้ำแข็งงอกขึ้นเต็มจอ ดาวบนยอดสว่าง แสงเหนือและพลุเกล็ดหิมะเต็มฟ้า แล้วกล้องเข้าหากำแพงที่หมายเลขผู้ได้รับรางวัลก่อตัวทีละหลัก",
+  lumiGrandScene,
+  GRAND_MS,
+  true,
 );
 
 /* ================= colour change: the card forms around the bare number in the Members / Guests colour ================= */
@@ -982,14 +989,11 @@ async function colorize(card, text, band, kind) {
 }
 
 /* ================= celebration after the colour change (each ≤ 2 s) ================= */
-let celebId = 0;
-// The canvas the latest celebration draws on, so stopping it can wipe its last frame.
-let celebCanvas = null;
 const CELEB_NAMES = {
   finale: "พลุชุดใหญ่ปิดท้ายงาน",
   planes: "ฝูงเครื่องบินกระดาษบินวนขึ้นรอบการ์ด",
   candlelight: "ส่งต่อแสงเทียนทั่วทั้งโบสถ์",
-  sparklers: "ไฟเย็นหลายก้านลอยขึ้นมาโบกพร้อมกัน",
+  sparklers: "รูปดาว ต้นสน และหัวใจติดไฟเย็นขึ้นรอบการ์ด",
   confetti: "กระดาษสีโปรย",
   postmarks: "ตราไปรษณีย์ปั๊มรอบการ์ด",
   glitter: "กากเพชรระยิบระยับ",
@@ -1012,10 +1016,11 @@ function shade(hex, f) {
     m = (v) => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f));
   return `rgb(${m(r)},${m(g)},${m(b)})`;
 }
-function celebrate(cf, card, kind, band) {
+function celebrate(cf, card, kind, band, settled = false) {
   const cg = cf.getContext("2d");
-  celebCanvas = cf;
-  const my = ++celebId,
+  dropLeaving(cf);
+  // The canvas itself knows whose turn it is, so one can always be stopped from there.
+  const my = (cf.celebration = { stays: staysOn(kind) }),
     R = cf.getBoundingClientRect(),
     dpr = devicePixelRatio || 1,
     W = R.width,
@@ -1053,8 +1058,9 @@ function celebrate(cf, card, kind, band) {
       H,
       cards: [{ x: cx, y: cy, w: cw, h: ch, r: cornerOf(card) }],
       bands: [band],
-      alive: () => my === celebId,
+      alive: () => cf.celebration === my,
       ms: CELEB_MS,
+      settled,
     });
   const bandL = shade(band, 0.45),
     gold = "#f1d79a",
@@ -1135,7 +1141,7 @@ function celebrate(cf, card, kind, band) {
   const t0 = performance.now();
   let last = t0;
   const step = (now) => {
-    if (my !== celebId) return;
+    if (cf.celebration !== my) return;
     const t = now - t0,
       k = Math.min(3, (now - last) / 16.7);
     last = now;
@@ -1204,6 +1210,10 @@ const ENDING = {
 // "own": the scene has a reveal of its own for all three steps (scenes/reveals.js).
 export const endingFor = (id) => (REVEALS[id] ? "own" : (ENDING[id] ?? "lift"));
 export const ANIMATIONS = A.map(({ id, name }) => ({ id, name }));
+/** The animations single draws take turns through, as indexes into ANIMATIONS. */
+export const DRAWN = A.flatMap((a, i) => (a.special ? [] : [i]));
+/** The one the special prize plays. */
+export const SPECIAL = A.findIndex((a) => a.special);
 /** How long a scene runs whatever the draw setting; 0 when it follows the setting. */
 export const ownDrawMs = (index) => A[index]?.ms ?? 0;
 export const colorEffectFor = (id) =>
@@ -1354,10 +1364,35 @@ export function stopColor() {
   colorId++;
 }
 export { colorize, celebrate };
-export function stopCelebration() {
-  celebId++;
-  // A stopped celebration leaves its last frame behind: clear it before the next draw.
-  celebCanvas
-    ?.getContext("2d")
-    .clearRect(0, 0, celebCanvas.width, celebCanvas.height);
+const FADE_MS = 500;
+function dropLeaving(cv) {
+  clearTimeout(cv.celebrationLeaving?.timer);
+  cv.celebrationLeaving?.fade.cancel();
+  cv.celebrationLeaving = null;
 }
+/** Ends the celebration on that canvas. soft: one that stays fades away instead of going
+    at once. */
+export function stopCelebration(cv, soft = false) {
+  if (!cv) return;
+  const fades = soft && cv.celebration?.stays;
+  cv.celebration = null;
+  dropLeaving(cv);
+  // A stopped celebration leaves its last frame behind: clear it before the next draw.
+  const clear = () => cv.getContext("2d")?.clearRect(0, 0, cv.width, cv.height);
+  if (!fades) return clear();
+  // On a timer: a hidden window pauses its animations, and would keep the old scene.
+  cv.celebrationLeaving = {
+    fade: cv.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: FADE_MS,
+      easing: "ease-in-out",
+      fill: "forwards",
+    }),
+    timer: setTimeout(() => {
+      clear();
+      dropLeaving(cv);
+    }, FADE_MS),
+  };
+}
+/** Whether the scene stays on the stage from its draw to the next: see revealKit.js. */
+export const staysOn = (kind) =>
+  kind.startsWith("own:") && !!REVEALS[kind.slice(4)]?.stays;

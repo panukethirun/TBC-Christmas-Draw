@@ -491,25 +491,6 @@ function cheer(o) {
       [1, "rgba(5,20,26,.8)"],
     ]);
     p.fillRect(0, 0, W, H);
-    // It leaves the holly on the corners of the cards alone.
-    p.globalCompositeOperation = "destination-out";
-    for (const c of cards)
-      for (const m of [-1, 1]) {
-        const e = c.h / 1.33;
-        p.save();
-        p.translate(
-          c.x + m * (c.w / 2 - e * 0.12),
-          c.y + m * (c.h / 2 - e * 0.02),
-        );
-        p.rotate(-0.4);
-        p.scale(1, 0.72);
-        p.fillStyle = rad(p, 0, 0, e * 0.24, 0, 0, e * 0.36, [
-          [0, "rgba(0,0,0,1)"],
-          [1, "rgba(0,0,0,0)"],
-        ]);
-        p.fillRect(-e, -e, e * 2, e * 2);
-        p.restore();
-      }
   });
   // A faint band of far stars across the sky, turning with it.
   const milky = pic(reach * 2, reach * 0.8, reach, reach * 0.4, 0.6, (p) => {

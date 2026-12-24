@@ -29,12 +29,18 @@ npm run dist:win:zip   # แพ็กเกจ Windows → release/
 src/
   main.tsx, App.tsx        จุดเริ่ม และทุกหน้าของ Admin + Presentation + dialogs (ไฟล์ใหญ่ ค้นด้วยชื่อ function)
   domain.ts                กติกาทั้งหมด: DrawState, การสุ่ม, สิทธิ์, สี wristband, parseState, CSV (ฟังก์ชันล้วน ไม่มี UI)
+  cardScenes.ts            ภาพบนการ์ดผล: 20 คู่ สุ่มรอบละคู่
   store.ts                 LocalStorage + ซิงก์ระหว่างแท็บ + Web Locks (transact / useDrawState)
   styles.css               ธีมและ layout หลัก
   history.css              หน้าประวัติผู้ได้รับรางวัล (AwardHistory ใน App.tsx)
-  AnimationTrial.tsx       ปุ่ม "ทดลอง": เล่นแอนิเมชันโดยไม่บันทึกผล
-  DrawScene.tsx            พื้นหลังหน้าจับรางวัล (กลางคืน, หิมะบนการ์ด)      + draw-scene.css
+  PreviewFrame.tsx         Preview หน้าจับรางวัลของ Admin: หน้า Presentation จริงใน iframe ที่ย่อลง + preview-frame.css
+  AnimationTrial.tsx       ปุ่ม "แอนิเมชัน": ติ๊กเลือกฉากที่ใช้จับจริง และกดชื่อเพื่อทดลองเล่นโดยไม่บันทึกผล
+  StageBackdrop.tsx        ฉากหลังเวทีจับรางวัล: คืนดาว ดาวนำทาง เนินเขากับป่าสน กิ่งสนมุมขวา + stage-backdrop.css
+  StarSky.tsx              ดาวและทางช้างเผือกของฉากหลังเวที วาดบน canvas ครั้งเดียวต่อขนาดจอ
+  RoundLabel.tsx           ป้ายรอบ (Round 1 / Drawing…) มุมซ้ายล่างของเวที อยู่เหนือทุกชั้น  + round-label.css
+  DrawScene.tsx            คลาสธีมของหน้าจับรางวัล ดาวรอบเวที หิมะบนการ์ด      + draw-scene.css
   BrightnessControl.tsx    ปรับความสว่างจอ Presentation                   + brightness.css
+  ThemeControl.tsx         ปุ่มเลือกธีมรวม กลางวัน / ยามค่ำ / หิมะ           + theme-control.css
   Music.tsx                เพลงพื้นหลัง Jingle Bell Rock
   Snowfall.tsx             หิมะตกในพื้นหลัง
 
@@ -43,12 +49,11 @@ src/
   Lyrics.tsx, lyrics/      เนื้อเพลง "I am a C" ตามเวลา                     + lyrics.css
   IAmACDecor.tsx, fallingNotes.ts   เปียโนและโน้ตที่ตกลงมาช่วง intro           + i-am-a-c.css
 
-  Standby.tsx              หน้าพัก: เลือกฉาก และภาพชุดแรก (stable*)          + standby.css
-  StandbyManger.tsx        ภาพชุด manger*                                + standby-manger.css
-  StandbyRedrawn.tsx       ภาพชุด redrawn*                               + standby-redrawn.css
-  StandbyPieces.tsx        ชิ้นส่วนที่ใช้ร่วมกัน (ระฆัง ดาว โคม หิมะเกาะ)
-  StandbyVariants.tsx      ชื่อและคำอธิบายของแต่ละแบบ
-  StandbyCollections.tsx   แถบเลือกภาพใน Admin                           + standby-collections.css
+  Standby.tsx              หน้าพัก: จัดวางฉาก ท้องฟ้า และหิมะตก            + standby.css
+  StandbyStable.tsx        คอกพระกุมาร พร้อมสัตว์ในคอก ไก่บนกำแพง และก้อนฟางข้างขวา + standby-stable.css
+  StandbyArt.tsx           ของประดับที่ห้อย ต้นคริสต์มาส และกล่องของขวัญ
+  StandbyPieces.tsx        ชิ้นส่วนที่ใช้ร่วมกัน (ห่วงแขวน หิมะเกาะ แสงแต่ละช่วงเวลา)
+  StandbyHeading.tsx       ชื่อโบสถ์ คำอวยพร และวันที่
 
   drawShow/                แอนิเมชันจับรางวัล (ดูหัวข้อถัดไป)
   assets/                  เพลงและภาพ
@@ -62,9 +67,16 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 ## การทำงานของข้อมูล
 
 - `/` คือ Admin (หน้าย่อย `#draw`, `#participants`, `#history`) และ `/presentation` คือจอโปรเจกเตอร์ ใช้ `App.tsx` เดียวกัน แยกด้วย pathname
+- Preview ในหน้าจับรางวัลของ Admin คือ `/presentation?preview` ใน iframe จัดหน้าตามขนาดหน้าต่าง Presentation ที่เปิดอยู่ (LocalStorage `noel-presentation-size` ค่าเริ่มต้น 1920×1080) แล้วย่อลง แก้ที่ Presentation ที่เดียว Preview ตามเอง ไม่ต้องเขียน CSS แยก ส่วนที่ต่างกันแยกด้วย `inPreviewFrame` (ไม่มีปุ่มเต็มจอ ข้อความแจ้ง ม่านหรี่แสง และไม่บันทึกผล) การทดลองส่งเข้า iframe และสถานะการแสดงส่งกลับด้วย `postMessage`
+- ห้ามลดความละเอียดของ iframe (เช่น แก้ `devicePixelRatio`) เพื่อประหยัดแรงเครื่อง เคยทำแล้วแอนิเมชันใน Preview ไม่คม ผู้ใช้ไม่ยอมรับ
 - สถานะทั้งหมดคือ `DrawState` ก้อนเดียวใน LocalStorage แก้ผ่าน `transact((s) => ...)` เท่านั้น อีกแท็บรับผ่าน storage event
 - ผลสุ่มถูกบันทึกใน `pending` พร้อมหมายเลขแอนิเมชันก่อนเริ่มเล่น ทุกจอจึงเล่นแบบเดียวกัน แล้ว `finishDraw` ย้ายเข้า `awards` เมื่อถึง `revealAt`
+- กดปุ่มจับรางวัลซ้ำก่อนสีออก (หลัง `pending` ว่าง แต่ phase ยังไม่ถึง `done`) จะเรียก `skipShow` บันทึก `skippedShow` แล้วทุกจอข้ามไป `done` บนการ์ดใหม่ ไม่เริ่มสุ่มรอบใหม่
+- รางวัลพิเศษ: `DrawState.special` เลือกจากปุ่มจำนวนรางวัลต่อรอบ จับ 1 เบอร์ บันทึก `Award.special` และใช้ฉาก `SPECIAL` ใน `engine.js` เสมอ (`def(..., ms, true)`) ฉากนี้ไม่อยู่ในชุดสุ่มปกติ (`DRAWN`)
+- ฉากที่ติ๊กออกเก็บเป็น id ใน `DrawState.scenesOff` แยก `single` / `group` ฉากใหม่จึงเริ่มแบบติ๊กไว้ ต้องเหลืออย่างน้อย 1 ฉากต่อชุด และ **เริ่มใหม่ทั้งหมด** ไม่ล้างค่านี้
+- การฉลองผูกกับ canvas (`canvas.celebration` ใน `engine.js`) ไม่ใช่ตัวแปรในโมดูล เพื่อให้หยุดฉากค้างได้แม้ Vite โหลดโมดูลใหม่ระหว่างที่ฉากยังเล่นอยู่
 - `color: "red" | "blue"` เป็นรหัสกลุ่ม (red = Members, blue = Guests) ไม่ใช่สีที่แสดง สีจริงมาจาก `bandColors` / `awardBand()`
+- แถบรางวัลที่ประกาศแล้วบน Presentation แสดงเมื่อ `showAwards` เป็น true (ค่าเริ่มต้น false) เปิดจากสวิตช์ใน `RecentAwards` ของ Admin
 - เพิ่ม field ใน `DrawState`: แก้ interface, `initialState` และใส่ค่าสำรองใน `parseState` เพื่อให้ข้อมูลเก่ายังเปิดได้
 - เสียงเพลงการแสดงเล่นที่ Admin เท่านั้น และส่งระดับเสียงกับเวลาไป Presentation ผ่าน BroadcastChannel
 
@@ -85,16 +97,24 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 
 | id เดี่ยว / กลุ่ม | ฉาก | ตอนจบ สี และฉลอง |
 | --- | --- | --- |
-| `spellring` | `sparkPortal.js` | `sparkCard.js` |
+| `spellring` | `lastLight.js` (ช่วงเปิด: สีของเวทีหายไป แล้วมืดจากขอบจอเข้ามาจนดำสนิทก่อนประกายไฟติด ใช้ทั้งเดี่ยวและกลุ่ม การ์ดผลรอบก่อนค้างอยู่แล้วดับไปด้วยกัน ฉากที่เปิดแบบนี้อยู่ใน `ON_LAST_ROUND` ของ `useDrawShow.ts`, `LastRound` ใน `App.tsx`), `sparkPortal.js` | `sparkCard.js` |
 | `followspot` (เดี่ยวเท่านั้น) | `followSpot.js` | `spotCard.js` |
 | `fireworks` | `fireworkNight.js` (หมู่บ้าน พลุ และจังหวะ), `fireworkDigits.js` (ตัวเลขที่ทำจากพลุ ไม่ใช้ฟอนต์: เส้นเลขใน `LINES` และ 7 แบบใน `KINDS` ชื่อตรงกับทรงพลุใน `SHELLS`) เลขลุกต่อบนการ์ดด้วย `carryFire` จนพลุสีของกลุ่มระเบิด | `fireworkCard.js` |
 | `candles` | `candleHope.js` | `candleWax.js` |
 | `stamp` | `stampDesk.js`, `stampTool.js` | `stampPress.js` |
 | `sparkler` | `sparkWrite.js` | `sparkTrace.js` |
-| `plane` | `paperVillage.js` | `paperMail.js` |
-| `lanterns` (กลุ่มเท่านั้น) | `lanternNight.js` | `lanternLight.js` |
+| `plane` | `paperFlight.js` (เครื่องบินโฉบเข้ามาจากนอกจอเอง ไม่มีคนหรือบ้านปล่อย ผู้ใช้สั่งเอาออก), `paperPlane.js` (การพับและคลี่) | `paperMail.js` |
+| `lanterns` (กลุ่มเท่านั้น) | `lanternNight.js` (กล้อง โคม และจังหวะ), `lanternGirl.js` (หญิงสาวในเรือ แขนกับศีรษะเป็นข้อต่อ ขยับด้วย `lift` / `free`), `lanternShore.js` (ฟ้า เมือง ศาลา น้ำ ดอกไม้), `lanternNumber.js` (เลขลายมือบนโคม ฟอนต์ Dancing Script โค้งตามกระดาษ), `lanternKit.js` (เครื่องมือวาด) วาดด้วยเส้นเวกเตอร์ในโค้ดทั้งหมด ฉากรุ่นก่อนเก็บที่ `mockups/lantern-couple/` และ `mockups/princess/` | `lanternLight.js` |
 
-- ฉากที่มี reveal แต่ไฟล์ฉากอยู่ที่ราก: `gift` / `gifts` = `giftPile.js`, `bauble` = `baubleBurst.js`, `darts` = `dartSky.js` + `balloonArt.js`
+- ฉากที่มี reveal แต่ไฟล์ฉากอยู่ที่ราก: `gift` / `gifts` = `giftPile.js`, `bauble` = `baubleBurst.js`, `darts` (กลุ่มเท่านั้น) = `dartSky.js` + `balloonArt.js` (ไม่มีคนปา ลูกดอกเล็งและพุ่งเอง ลูกโป่งเป็นสปริงใน `move()`: ยืด เอนตามลม ชนกัน หมุนลายรอบตัว)
+- `tonkla` (เดี่ยวเท่านั้น): ตัวละครต้นกล้าของผู้ใช้ ภาพอยู่ใน `tonklaArt.js` (สร้างจากเวกเตอร์ใน `mockups/tonkla/` ไม่แก้ด้วยมือ) ข้อต่อ ท่าทาง สีเทียน และภาพวาดเล่นอยู่ใน `scenes/tonklaPuppet.js`
+- ท่าเดินของต้นกล้าอยู่ใน `scenes/tonklaWalk.js` (`side`, `carry` เดินถือสีเทียน, `front`, `rear`) ท่าผูกกับระยะทางที่เดิน (`gone`) ไม่ใช่เวลา เท้าจึงไม่ไถล
+- ท่าเขียน กระโดด หมุนตัว และเต้นอยู่ใน `scenes/tonklaMoves.js` เป็นภาพทั้งตัวเล่นต่อกัน มีแค่แขนที่กำสีเทียนตัดแยกไว้หมุนตามปลายสีเทียน จุดตัดอยู่ในตาราง `BODIES` และ `ARMS`
+- ภาพท่าทางสร้างด้วยสคริปต์ ไม่แก้ด้วยมือ: `tonklaWalkArt.js` จาก `mockups/tonkla/walk/` และ `tonklaMovesArt.js` จาก `mockups/tonkla/moves/`
+- `tonklaTeam` (กลุ่มเท่านั้น): ต้นกล้าแปรอักษร อยู่ใน `scenes/tonklaTeam.js` + `tonklaTeamReveal.js` อัฒจันทร์ไม้และที่ยืนสองปีกอยู่ใน `tonklaStand.js` (ผู้ใช้กำหนดให้เห็นชัดว่าทุกคนยืนบนอัฒจันทร์ ยกป้ายค้างเฉพาะบล็อกหมายเลข) ใช้ตัวต้นกล้าจากไฟล์เดียวกับ `tonkla`
+- `lumi` (เดี่ยวเท่านั้น): เจ้าหญิงน้ำแข็งตามภาพของผู้ใช้ใน `mockups/lumi/` วาดด้วยเวกเตอร์ในโค้ดทั้งหมด มีสองช็อต: ใกล้ตัว Lumi ตอนปล่อยลำแสง แล้วตัดไปลานน้ำแข็งว่างที่ลำแสงตกลงมาและปราสาทงอกขึ้น (ช็อตนี้ไม่มี Lumi ส่วนช่วงฉลองเธอตัวเล็กกว่าปราสาทมาก) จังหวะเวลาอยู่ต้นไฟล์ `scenes/lumi.js` ท่าทางเป็นจุดใน `lumiArt.js` ขยับและแปลงท่าใน `lumiPuppet.js` ปราสาทอยู่ใน `lumiCastle.js` ลำแสง ผลึก และเลขน้ำแข็งใน `lumiIce.js` ฉากหลังใน `lumiPlain.js`
+- `lumiGrand` (รางวัลพิเศษเท่านั้น): Lumi ฉบับ 9 วินาที แยกจาก `lumi` ซึ่งผู้ใช้อนุมัติแล้วและไม่ให้แก้ เปิดด้วยผลรอบก่อนที่ค่อยๆ กลายเป็นหิมะ เปิดตัว Lumi แล้วปล่อยลำแสงและพระราชวังงอกขึ้น จังหวะอยู่ต้นไฟล์ `scenes/lumiGrand.js` พระราชวังอยู่ใน `lumiPalace.js` ส่วน `lumiGrandReveal.js` ใช้ `stays: true` ฉากจึงค้างอยู่รอบการ์ดจนกว่าจะจับรอบใหม่หรือออกจากหน้า
+- `blocks` ได้แรงบันดาลใจจาก Roblox (เดี่ยวเท่านั้น) ภาพวาดเองทั้งหมด ไม่ใช้โลโก้หรือตัวละครจากเกม
 - กลุ่มที่มีไฟล์ฉากของตัวเอง: `scenes/polaroidGroup.js`, `baubleGroup.js` (ใช้ `baubleBurst.js` ร่วมกับฉากเดี่ยว) และ `starGroup.js` (ดาว 5 แบบไม่ซ้ำกันอยู่ใน `starKinds.js`: รูปทรง หาง และท่าบิน ทุกดวงและทุกเลขเป็นสีขาวเหมือนกันตามที่ผู้ใช้กำหนด เลขเป็นกลุ่มดาวใน `starDigits.js` วาดทับตำแหน่งตัวอักษรจริง และตามไปบนการ์ดจนจบขั้นสี ใช้ `drawStar` ของ `star.js` และ reveal เดียวกับฉากเดี่ยว)
 - เครื่องมือร่วม: `paintKit.js` (วาดพื้นฐาน), `scenes/kit.js` (ไม้ ทองเหลือง เงา `play` `layer` `number`), `scenes/paperArt.js` (กระดาษ), `sharedArt.js` (ภาพโพลารอยด์)
 - ไฟล์ `.js` ไม่ถูกตรวจ type ถ้าเปลี่ยน export ที่ไฟล์ `.ts` ใช้ ต้องแก้ `.d.ts` คู่กัน
@@ -106,7 +126,7 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 3. import และ `def("<id>", ชื่อ, คำอธิบาย, scene, ms?)` ใน `engine.js` (ใส่ `ms` เมื่อฉากต้องการเวลาของตัวเอง)
 4. ถ้ามีคู่แบบกลุ่ม แก้ `groupEngine.js` ให้หน้าตาตรงกันในรอบเดียวกัน กลุ่มใช้ reveal เดียวกันได้ด้วย `own:<id>`
 5. อัปเดต `animation-list.html` และภาพใน `animation-previews/` (`draw-<id>.jpg`, `cheer-<id>.jpg`)
-6. ลองด้วยปุ่ม **ทดลอง** ในหน้า Admin
+6. ลองด้วยปุ่ม **แอนิเมชัน** ในหน้า Admin (กดชื่อฉาก)
 
 ฉากต้องเรียก `c.final(...)` กับตัวที่แสดงเลขจริง เพื่อให้เลขต่อเนื่องไปยังการ์ดผล และต้องจบภายในเวลา `c.D`
 
@@ -116,13 +136,15 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 - แสดงเลขก่อน แล้วจึงแสดงสีกลุ่ม ก่อนถึงขั้นสีห้ามมีอะไรใบ้กลุ่ม รวมถึงของประกอบฉากสีส้มหรือเหลืองสด (สีเริ่มต้นของ wristband)
 - เลขในฉากและตอน reveal เป็นเลขเปล่า ไม่มีการ์ดหรือกรอบ
 - แต่ละ phase ไม่เกินราว 2 วินาที ยกเว้นฉากที่กำหนดเวลาเอง และแบบกลุ่มที่ใช้เวลาตาม `drawDurationFor()` (แยกตามจำนวนรางวัล ค่าเริ่มต้น 2–5 รางวัล = 3.2–5 วินาที)
+- ฉากหลังเวที (`StageBackdrop.tsx`) ต้องเงียบกว่าตัวฉาก: กลางจอโล่ง ไม่มีพื้นหิมะขอบล่าง และจางลงเองตอนกำลังจับกับตอนมีการ์ดผล
 - ใช้โทนที่เข้ากับเวทีสีเขียว: เขียวเข้ม ครีม ไม้เก่า ทองหม่น แดงไวน์
-- ฉากที่ผู้ใช้สั่งเอาออกแล้ว ห้ามนำกลับมา: เลื่อนซานต้า เช็ดกระจก ย่างหมู ยิงลูกโป่ง จดหมายจากขั้วโลกเหนือ หน้าต่างน้ำแข็ง ถุงเท้าคริสต์มาส แต่งหน้าคุกกี้ไอซิ่ง สายพานติดฉลาก โรงงานของเล่นเอลฟ์ ป้ายสนามบิน โคมลอยแบบเดี่ยว (แบบกลุ่มยังอยู่) นาฬิกากุ๊กกู (แบบกลุ่ม)
+- ฉากที่ผู้ใช้สั่งเอาออกแล้ว ห้ามนำกลับมา: เลื่อนซานต้า เช็ดกระจก ย่างหมู ยิงลูกโป่ง จดหมายจากขั้วโลกเหนือ หน้าต่างน้ำแข็ง ถุงเท้าคริสต์มาส แต่งหน้าคุกกี้ไอซิ่ง สายพานติดฉลาก โรงงานของเล่นเอลฟ์ ป้ายสนามบิน โคมลอยแบบเดี่ยว (แบบกลุ่มยังอยู่) ปาลูกดอกแบบเดี่ยว (แบบกลุ่มยังอยู่) กำแพงน้ำแข็ง (Free Fire) กล่องเสบียงร่มชูชีพ (PUBG) คริสตัลกับหอคอย (AOV) ขนมของทุกคน (ต้นกล้ารับถุงขนมจากคุณครู แบบกลุ่ม) นาฬิกากุ๊กกู (แบบกลุ่ม)
 
 ## จุดที่ต้องแก้พร้อมกัน
 
-- **เพิ่มภาพหน้าพัก:** `STANDBY_STYLES` / `STANDBY_SCENES` ใน `domain.ts`, `StandbyVariants.tsx` และ `Standby.tsx` แต่ละฉากมี 3 ช่วงเวลา คือชื่อเปล่า (กลางวัน), `Starry` และ `Snow`
+- **ธีมรวม:** `DrawState.theme` (`day`, `night`, `snow`) ค่าเดียวใช้ทั้งหน้าพักและหน้าจับรางวัล เลือกที่หัวการ์ดใน Admin (`ThemeControl.tsx`) ถ้าเพิ่มธีมให้แก้ `SCENE_THEMES` ใน `domain.ts`, `ThemeControl.tsx`, `Standby.tsx` + `standby.css`, `sceneClass` ใน `DrawScene.tsx` และ `tones` ใน `StageBackdrop.tsx` ข้อมูลเก่าที่บันทึกเป็น `standby: "stableSnow"` ฯลฯ ถูกแปลงใน `savedTheme`
 - **เพิ่มเพลงการแสดง:** `PERFORMANCE_IDS` ใน `domain.ts` และ `performances` ใน `Performance.tsx`
+- **ภาพบนการ์ดผล:** มี 20 คู่ใน `assets/cards/members/NN-*.svg` และ `assets/cards/guests/NN-*.svg` จับคู่กันด้วยหมายเลขหน้าชื่อไฟล์ สุ่มรอบละคู่แบบไม่ซ้ำจนครบ (`cardScenes.ts`) และบันทึกไว้ใน `Award.scene` ทุกจอจึงเห็นคู่เดียวกัน เพิ่มหรือลบต้องทำทั้งสองโฟลเดอร์ และแก้จำนวนใน `cardScenes.test.ts` ภาพผูกกับกลุ่ม ไม่ใช่สี เป็นสีขาวล้วนไล่ความโปร่งใสให้เห็นสี wristband วางชิดริมการ์ด เล็กและจาง (ของแต่ละชิ้นทึบไม่เกินราว 60%) ไม่ให้แตะหรือแย่งความเด่นจากเลข (เลขอยู่ราว x 96–520, y 70–246 ของ 620×314) ชั้นสี `.cl` ใช้ `--card-scene` ตัวเดียวกับการ์ดจริง ภาพจึงไม่กระโดดตอนจบขั้นสี แบบร่างอยู่ที่ `mockups/scene-cards.html?simple`
 - **เปลี่ยนสี wristband:** `bandPalette` ใน `domain.ts` สีตัวเลขบนการ์ด (`CARD_INK`) ต้องตรงกับ `inkFor` ใน `engine.js`
 
 ## ข้อควรระวัง

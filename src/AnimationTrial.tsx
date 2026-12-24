@@ -1,31 +1,42 @@
 import { useEffect, useRef, useState } from "react";
-import { FlaskConical, Play, RotateCcw, X } from "lucide-react";
+import { ListChecks, Play, RotateCcw, Star, X } from "lucide-react";
 import {
   beginDraw,
   drawDurationFor,
   finishDraw,
+  latestRound,
   GROUP_DRAW_MS,
   MAX_GROUP_SIZE,
   setDrawDuration,
 } from "./domain";
-import type { DrawState } from "./domain";
-import { ANIMATIONS } from "./drawShow/engine";
+import type { DrawState, SceneSet, ScenesOff } from "./domain";
+import { ANIMATIONS, DRAWN, SPECIAL } from "./drawShow/engine";
 import { GROUP_ANIMATIONS } from "./drawShow/groupEngine";
 import { MAX_DRAW_MS, withOwnLength } from "./drawShow/useDrawShow";
 
-/* Trying out a draw animation: the Admin preview plays the one picked from the list
+/* Choosing the draw animations: a tick at the right of each row says whether real draws
+   may play it. Pressing the row itself tries it out: the Admin preview plays the one picked from the list
    with made-up winners. The trial lives in this window only. It is never saved, so the
    Presentation, the awards and the animation cycle do not see it. */
+/** How many winners the round has, or the special prize with its own scene. */
+export type TrialSize = number | "special";
 export interface Trial {
   index: number;
-  size: number;
+  size: TrialSize;
   name: string;
   /** What the stage shows instead of the real draw state. */
   state: DrawState;
 }
 
-const animationsFor = (size: number) =>
-  size > 1 ? GROUP_ANIMATIONS : ANIMATIONS;
+const isGroup = (size: TrialSize) => size !== "special" && size > 1;
+/** What a round of that size can play, each with its index in its own register. */
+const animationsFor = (size: TrialSize) =>
+  isGroup(size)
+    ? GROUP_ANIMATIONS.map(({ id, name }, index) => ({ id, name, index }))
+    : (size === "special" ? [SPECIAL] : DRAWN).map((index) => ({
+        ...ANIMATIONS[index],
+        index,
+      }));
 
 export function useAnimationTrial(state: DrawState) {
   const [open, setOpen] = useState(false);
@@ -34,8 +45,10 @@ export function useAnimationTrial(state: DrawState) {
   // instead of playing the rest of the trial without its label.
   const [stageKey, setStageKey] = useState(0);
 
-  const start = (index: number, size: number) => {
+  const start = (index: number, picked: TrialSize) => {
     if (state.pending) return;
+    const special = picked === "special",
+      size = special ? 1 : picked;
     // Enough people for the round, whoever is registered or has already won.
     const counts =
       state.counts.red + state.counts.blue >= size
@@ -53,17 +66,19 @@ export function useAnimationTrial(state: DrawState) {
       mode: "all",
       allSplit: "standard",
       groupSize: size,
+      special,
       performance: null,
       awards: [],
     });
     setTrial((last) => ({
       index,
-      size,
-      name: animationsFor(size)[index].name,
+      size: picked,
+      name: (size > 1 ? GROUP_ANIMATIONS : ANIMATIONS)[index].name,
       state: withOwnLength({
         ...drawn,
-        // Earlier trials count as rounds, so the group colour effects take turns.
-        awards: last?.state.awards ?? [],
+        // Earlier trials count as rounds, so the group colour effects take turns. The
+        // first follows the real round on the stage: some scenes open on its result.
+        awards: last?.state.awards ?? latestRound(state),
         pending: { ...drawn.pending!, animation: index },
       }),
     }));
@@ -111,21 +126,31 @@ export function useAnimationTrial(state: DrawState) {
 export function AnimationTrialPanel({
   trial,
   defaultSize,
+  scenesOff,
   onStart,
+  onTick,
   onClose,
 }: {
   trial: Trial | null;
-  defaultSize: number;
-  onStart: (index: number, size: number) => void;
+  defaultSize: TrialSize;
+  scenesOff: ScenesOff;
+  onStart: (index: number, size: TrialSize) => void;
+  /** Ticks scenes on or off for real draws. all: every scene of that set. */
+  onTick: (set: SceneSet, ids: string[], on: boolean, all: string[]) => void;
   onClose: () => void;
 }) {
-  const [size, setSize] = useState(trial?.size ?? defaultSize);
+  const [size, setSize] = useState<TrialSize>(trial?.size ?? defaultSize);
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => closeButton.current?.focus({ preventScroll: true }), []);
   const list = animationsFor(size);
+  // The special prize has the one scene, so there is nothing to choose.
+  const set =
+    size === "special" ? null : isGroup(size) ? "group" : ("single" as const);
+  const all = list.map((a) => a.id);
+  const ticked = set ? all.filter((id) => !scenesOff[set].includes(id)) : all;
   // Trying a group scene with another number of winners keeps the scene marked.
   const current =
-    trial && trial.size > 1 === size > 1 ? trial.index : undefined;
+    trial && isGroup(trial.size) === isGroup(size) ? trial.index : undefined;
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
@@ -140,14 +165,14 @@ export function AnimationTrialPanel({
     >
       <div className="trial-heading">
         <h2 id="trial-title">
-          <FlaskConical size={16} aria-hidden="true" />
-          ทดลอง Animation
+          <ListChecks size={16} aria-hidden="true" />
+          กำหนดแอนิเมชัน
         </h2>
         <button
           ref={closeButton}
           type="button"
           className="icon-button"
-          aria-label="ปิดการทดลอง"
+          aria-label="ปิดหน้ากำหนดแอนิเมชัน"
           title="ปิด (Esc)"
           onClick={onClose}
         >
@@ -155,7 +180,8 @@ export function AnimationTrialPanel({
         </button>
       </div>
       <p className="field-hint">
-        เล่นเฉพาะจอนี้ ใช้หมายเลขสมมติ ไม่บันทึกผลและไม่ขึ้นจอ Presentation
+        กดชื่อเพื่อทดลองเล่นบนจอนี้ ไม่บันทึกผลและไม่ขึ้นจอ Presentation
+        ติ๊กด้านขวาเพื่อเลือกแบบที่ใช้จับรางวัลจริง
       </p>
       {reducedMotion && (
         <p className="field-hint field-error" role="note">
@@ -165,7 +191,7 @@ export function AnimationTrialPanel({
       <div
         className="mode-selector group-size-selector"
         role="group"
-        aria-label="จำนวนเบอร์ที่ทดลอง"
+        aria-label="จำนวนรางวัลต่อรอบของแอนิเมชัน"
       >
         {Array.from({ length: MAX_GROUP_SIZE }, (_, i) => i + 1).map((n) => (
           <button
@@ -178,26 +204,64 @@ export function AnimationTrialPanel({
             {n} เบอร์
           </button>
         ))}
+        <button
+          type="button"
+          className={`special-size ${size === "special" ? "selected" : ""}`}
+          aria-pressed={size === "special"}
+          onClick={() => setSize("special")}
+        >
+          <Star size={14} aria-hidden="true" />
+          รางวัลพิเศษ
+        </button>
       </div>
-      <p className="trial-count">
-        {size > 1 ? "แอนิเมชันกลุ่ม" : "แอนิเมชันเดี่ยว"} {list.length} แบบ
-      </p>
+      <div className="trial-count">
+        <span>
+          {!set
+            ? "รางวัลพิเศษใช้ฉากนี้ทุกครั้ง"
+            : `${set === "group" ? `กลุ่ม 2–${MAX_GROUP_SIZE} เบอร์` : "แบบเดี่ยว"} · ใช้จับจริง ${ticked.length} จาก ${all.length} แบบ`}
+        </span>
+        {set && ticked.length < all.length && (
+          <button type="button" onClick={() => onTick(set, all, true, all)}>
+            เลือกทั้งหมด
+          </button>
+        )}
+      </div>
       <ul className="trial-list">
-        {list.map((a, i) => (
-          <li key={a.id}>
+        {list.map((a) => (
+          <li
+            key={a.id}
+            className={ticked.includes(a.id) ? undefined : "is-off"}
+          >
             <button
               type="button"
-              className={current === i ? "selected" : ""}
-              aria-current={current === i || undefined}
-              onClick={() => onStart(i, size)}
+              className={current === a.index ? "selected" : ""}
+              aria-current={current === a.index || undefined}
+              onClick={() => onStart(a.index, size)}
             >
-              {current === i ? (
+              {current === a.index ? (
                 <RotateCcw size={13} aria-hidden="true" />
               ) : (
                 <Play size={13} aria-hidden="true" />
               )}
               {a.name}
             </button>
+            {set && (
+              <label
+                title={
+                  ticked.length === 1 && ticked[0] === a.id
+                    ? "ต้องเลือกไว้อย่างน้อย 1 แบบ"
+                    : "ใช้ในการจับรางวัลจริง"
+                }
+              >
+                <input
+                  type="checkbox"
+                  aria-label={`ใช้ ${a.name} ในการจับรางวัลจริง`}
+                  checked={ticked.includes(a.id)}
+                  disabled={ticked.length === 1 && ticked[0] === a.id}
+                  onChange={(e) => onTick(set, [a.id], e.target.checked, all)}
+                />
+              </label>
+            )}
           </li>
         ))}
       </ul>

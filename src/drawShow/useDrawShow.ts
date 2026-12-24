@@ -3,6 +3,8 @@ import { awardBand, bandPalette, numberLabel } from "../domain";
 import type { Award, DrawState } from "../domain";
 import {
   ANIMATIONS,
+  DRAWN,
+  SPECIAL,
   celebrate,
   celebrationFor,
   colorEffectFor,
@@ -11,6 +13,7 @@ import {
   endingFor,
   ownDrawMs,
   playDraw,
+  staysOn,
   stopCelebration,
   stopColor,
   stopDraw,
@@ -18,16 +21,36 @@ import {
   takeHandoff,
 } from "./engine";
 import type { NumberLook } from "./engine";
+import { GROUP_ANIMATIONS } from "./groupEngine";
 import { carryFlames, dropRoom, holdRoom, roomHeld } from "./candleWax";
 import { carryFire, lookUp } from "./fireworkCard";
-import { carryLetter, leaveVillage } from "./paperMail";
+import { carryLetter, leaveFlight } from "./paperMail";
 import { carryRing, dropRing } from "./sparkCard";
 import { carrySpot, dropSpot, spotLit } from "./spotCard";
 import { leaveWood, shedSparks } from "./sparkTrace";
 import { leaveDesk, tearLabel } from "./stampPress";
 import { REVEALS } from "./scenes/reveals";
-import { animationForAward } from "./sequence";
+import { ANIMATION_BAG_KEY, animationForAward } from "./sequence";
 import "./drawShow.css";
+
+/** The animation of a single draw: the next of the cycle, or the special prize's own.
+    off: the ids that are not to play. */
+export const singleAnimationFor = (
+  { id, special }: Award,
+  off: readonly string[] = [],
+) =>
+  special
+    ? SPECIAL
+    : DRAWN[
+        animationForAward(
+          id,
+          DRAWN.length,
+          undefined,
+          undefined,
+          ANIMATION_BAG_KEY,
+          (i) => !off.includes(ANIMATIONS[DRAWN[i]].id),
+        )
+      ];
 
 // Each phase stays within 2 s: the draw animation, then the colour change, then the celebration.
 export const MAX_DRAW_MS = 2000;
@@ -35,7 +58,17 @@ export const MAX_DRAW_MS = 2000;
 export function withOwnLength(s: DrawState): DrawState {
   const { pending } = s;
   if (!pending || pending.group || pending.animation === undefined) return s;
-  const longer = ownDrawMs(pending.animation) - s.drawDurationMs;
+  const own = ownDrawMs(pending.animation);
+  // The special prize is its scene and nothing else, however long single draws are set.
+  if (pending.award.special && own)
+    return {
+      ...s,
+      pending: {
+        ...pending,
+        revealAt: Date.parse(pending.award.drawnAt) + own,
+      },
+    };
+  const longer = own - s.drawDurationMs;
   if (longer <= 0) return s;
   return {
     ...s,
@@ -66,6 +99,8 @@ export interface DrawShow {
   award: Award;
   index: number;
   phase: DrawShowPhase;
+  /** Cut short: the result stands on a fresh card, clear of the effects left halfway. */
+  skipped?: boolean;
 }
 
 // The zoomed number keeps the look it had in the scene (ink, shadow, the paper or tile
@@ -91,6 +126,21 @@ function applyLook(number: HTMLElement, look: NumberLook | null | undefined) {
   else number.style.removeProperty("--look-box-shadow");
 }
 
+// The ring of sparks darkens it with the stage (lastLight.js); in the grand scene of Lumi
+// it turns to snow as the land comes up (lumiGrand.js).
+const ON_LAST_ROUND = ["spellring", "lumiGrand"];
+/** Whether the draw now under way opens on the last round's result and takes it away
+    itself, where every other scene clears the stage first. */
+export function opensOnLastRound({ pending }: DrawState): boolean {
+  if (pending?.animation === undefined) return false;
+  const list = pending.group ? GROUP_ANIMATIONS : ANIMATIONS;
+  return (
+    ON_LAST_ROUND.includes(list[pending.animation]?.id) &&
+    supportsDrawShow() &&
+    !reducedMotion()
+  );
+}
+
 const reducedMotion = () =>
   typeof window.matchMedia === "function" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -109,7 +159,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
   const clearStage = () => {
     stopDraw();
     stopColor();
-    stopCelebration();
+    stopCelebration(canvasRef.current, true);
     const host = fxRef.current;
     host?.replaceChildren();
     host?.classList.remove("fade-out");
@@ -156,7 +206,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     const index =
       pending.animation !== undefined && pending.animation < ANIMATIONS.length
         ? pending.animation
-        : animationForAward(award.id, ANIMATIONS.length);
+        : singleAnimationFor(award, state.scenesOff.single);
     const durationMs = Math.min(
       ownDrawMs(index) || MAX_DRAW_MS,
       Math.max(MIN_DRAW_MS, remainingMs),
@@ -198,10 +248,20 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     () => () => {
       active.current?.cancel();
       active.current = null;
-      stopCelebration();
+      stopCelebration(canvasRef.current);
     },
     [],
   );
+
+  // The draw button pressed again before the colour is out: straight to the result.
+  useLayoutEffect(() => {
+    if (!show || show.phase === "done" || show.award.id !== state.skippedShow)
+      return;
+    active.current?.cancel();
+    clearStage();
+    setShow({ ...show, phase: "done", skipped: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.skippedShow, show]);
 
   const phase = show?.phase;
   const id = show?.award.id;
@@ -404,7 +464,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     const letter = handoff!.fade[0]?.closest(".pv-letter");
     if (ending === "glide" && number && letter) {
       // The open letter swoops to the centre with the number on it and takes the shape of
-      // the card, while the village sinks away (paperMail.js).
+      // the card, while the scene fades (paperMail.js).
       const { look } = handoff!;
       const paper = letter.getBoundingClientRect();
       const x = from.left + from.width / 2;
@@ -425,7 +485,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
         },
         ZOOM_MS,
       );
-      leaveVillage(scene, ZOOM_MS);
+      leaveFlight(scene, ZOOM_MS);
       card.animate(
         [
           {
@@ -527,6 +587,8 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
       // The stage lights or the chapel stay for the colour step and clear themselves.
       const card = cardRef.current;
       if (card && (spotLit(card) || roomHeld(card))) return;
+      // A scene that stays is taken over by its celebration.
+      if (staysOn(celebrationFor(ANIMATIONS[show!.index].id))) return;
       if (host) host.innerHTML = "";
     }, ZOOM_MS + 50);
     const next = window.setTimeout(
@@ -580,6 +642,8 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     if (phase !== "done" || !show) return;
     const card = cardRef.current;
     card?.querySelectorAll(".cl, .cx").forEach((e) => e.remove());
+    // The celebration measures the card, so a fresh one does not pop in.
+    if (card && show.skipped) card.style.animation = "none";
     const canvas = canvasRef.current;
     if (canvas)
       celebrate(
@@ -590,6 +654,46 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
       );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, id]);
+
+  // A celebration that stays is fitted to the stage and the card: painted anew when the
+  // stage changes its size, and taken down with a result that is cancelled.
+  const stays =
+    phase === "done" && staysOn(celebrationFor(ANIMATIONS[show!.index].id));
+  const cancelled =
+    stays &&
+    !pending &&
+    !state.awards.some((a) => a.id === id && !a.voidedAt);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!stays || !canvas) return;
+    if (cancelled) return stopCelebration(canvas, true);
+    if (typeof ResizeObserver === "undefined") return;
+    let size = `${canvas.clientWidth}x${canvas.clientHeight}`;
+    let timer = 0;
+    const watch = new ResizeObserver(() => {
+      const now = `${canvas.clientWidth}x${canvas.clientHeight}`;
+      if (now === size) return;
+      size = now;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(
+        () =>
+          celebrate(
+            canvas,
+            cardRef.current,
+            celebrationFor(ANIMATIONS[show!.index].id),
+            bandPalette[awardBand(show!.award)].hex,
+            true,
+          ),
+        150,
+      );
+    });
+    watch.observe(canvas);
+    return () => {
+      window.clearTimeout(timer);
+      watch.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stays, cancelled, id]);
 
   return { show, fxRef, cardRef, canvasRef };
 }

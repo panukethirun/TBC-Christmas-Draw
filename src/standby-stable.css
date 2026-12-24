@@ -1,0 +1,169 @@
+/* The stable at the bottom left of the standby screen, with its animals. Sizes
+   are in container units, like the rest of the screen (standby.css). */
+.sb-stable {
+  position: absolute;
+  left: 2.5cqw;
+  bottom: 0;
+  width: 52cqh;
+  --settle: 1.2s;
+}
+.sb-stable .sb-lit > div > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+/* The twinkling star stands over the roof's peak. */
+.sb-stable-star {
+  position: absolute;
+  left: 50%;
+  top: -5.8cqh;
+  width: 7cqh;
+  margin-left: -3.5cqh;
+  filter: drop-shadow(0 0 1.4cqh #f3d690);
+  animation: sb-twinkle 2.6s ease-in-out infinite;
+}
+.standby-starry .sb-stable-star {
+  filter: drop-shadow(0 0 2.2cqh #f3d690) drop-shadow(0 0 0.6cqh #fff6d8);
+}
+/* The child's light and the lantern's breathe a little. */
+.sm-breathe {
+  animation: sb-glow 3s ease-in-out infinite alternate;
+}
+.sb-day .sm-inside {
+  opacity: 0.8;
+}
+
+/* ----- the lamb in the straw ----- */
+
+/* The lamb breathes, nods now and then, flicks an ear and blinks. */
+.sb-lamb-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sb-breathe 3.2s ease-in-out infinite;
+}
+@keyframes sb-breathe {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1.015 1.05;
+  }
+}
+.sb-lamb-head {
+  transform-box: fill-box;
+  transform-origin: 85% 50%;
+  animation: sb-nod 6s ease-in-out infinite;
+}
+@keyframes sb-nod {
+  0%,
+  55%,
+  100% {
+    rotate: 0deg;
+  }
+  65% {
+    rotate: -9deg;
+  }
+  75% {
+    rotate: -9deg;
+  }
+}
+.sb-lamb-ear {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: sb-ear 5s ease-in-out 1.3s infinite;
+}
+@keyframes sb-ear {
+  0%,
+  88%,
+  100% {
+    rotate: 0deg;
+  }
+  92% {
+    rotate: -18deg;
+  }
+  96% {
+    rotate: 4deg;
+  }
+}
+.sb-lamb-eye {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: sb-lamb-blink 4.2s ease-in-out infinite;
+}
+@keyframes sb-lamb-blink {
+  0%,
+  93%,
+  100% {
+    scale: 1 1;
+  }
+  96.5% {
+    scale: 1 0.1;
+  }
+}
+/* ----- after dark ----- */
+
+/* Everything dims but what gives light, and what stands in the manger's light
+   keeps more of its own colour. */
+.sb-stable .sb-dark > svg > :not(defs, .sb-lamp) {
+  filter: brightness(0.66) saturate(0.86);
+}
+.sb-stable .sb-dark > svg > .sm-near {
+  filter: brightness(0.9);
+}
+/* ----- glows ----- */
+
+.sb-stable-halo {
+  left: -12%;
+  right: -12%;
+  top: -4%;
+  bottom: -14%;
+  background: radial-gradient(
+    closest-side,
+    #f3d69038,
+    #f3d69014 60%,
+    transparent
+  );
+}
+.sb-stable-halo-night {
+  background: radial-gradient(
+    closest-side,
+    #f3c06a40,
+    #f3c06a18 60%,
+    transparent
+  );
+}
+/* Soft enough to see the family's faces. */
+.sb-stable-glow {
+  left: 20%;
+  right: 18%;
+  top: 48%;
+  bottom: -6%;
+  mix-blend-mode: screen;
+}
+.sb-stable-glow > i {
+  background: radial-gradient(
+    closest-side,
+    #ffdc945c,
+    #f0b45a2b 50%,
+    transparent
+  );
+  animation: sb-glow 3s ease-in-out infinite alternate;
+}
+/* The pool of light in front. */
+.sb-stable-pool {
+  left: -6%;
+  right: -12%;
+  bottom: -4cqh;
+  height: 11cqh;
+  background: radial-gradient(closest-side, #f0b45a40, transparent);
+  mix-blend-mode: screen;
+}
+
+/* On a screen narrower than 3:2 the greeting reaches over the stable, so it is
+   smaller there. */
+@container (max-aspect-ratio: 149/100) {
+  .sb-stable {
+    width: 46cqh;
+  }
+}

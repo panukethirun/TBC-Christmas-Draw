@@ -1,0 +1,36 @@
+<!-- Members, pair 15 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<circle cx="40" cy="60" r="3" fill="rgb(128,128,128)"/>
+<circle cx="132" cy="34" r="2.4" fill="rgb(128,128,128)"/>
+<circle cx="300" cy="22" r="3.4" fill="rgb(128,128,128)"/>
+<circle cx="420" cy="42" r="2.2" fill="rgb(128,128,128)"/>
+<circle cx="512" cy="26" r="3" fill="rgb(128,128,128)"/>
+<circle cx="586" cy="96" r="2.6" fill="rgb(128,128,128)"/>
+<g opacity="0.66" transform="translate(310 300) scale(1) translate(-310 -300)">
+<path d="M-10 314V254L15 224L40 254V314Z" fill="rgb(143,143,143)"/>
+<path d="M-15 258L15 224L45 258" stroke="rgb(242,242,242)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M38 314V276L55 256L72 276V314Z" fill="rgb(92,92,92)"/>
+<path d="M33 280L55 256L77 280" stroke="rgb(242,242,242)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M548 314V272L565 252L582 272V314Z" fill="rgb(92,92,92)"/>
+<path d="M543 276L565 252L587 276" stroke="rgb(242,242,242)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M580 314V248L605 218L630 248V314Z" fill="rgb(143,143,143)"/>
+<path d="M575 252L605 218L635 252" stroke="rgb(242,242,242)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 264v-9a4.50 4.50 0 0 1 9 0v9z" fill="rgb(255,255,255)"/>
+<path d="M600 258v-9a4.50 4.50 0 0 1 9 0v9z" fill="rgb(255,255,255)"/>
+</g>
+<g transform="translate(620 0) scale(-1 1)">
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

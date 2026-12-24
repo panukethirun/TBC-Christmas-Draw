@@ -26,6 +26,7 @@ import {
 import {
   drawCamera,
   drawGloss,
+  greetings,
   paintCameraParts,
   paintMilk,
   paintPhoto,
@@ -62,7 +63,7 @@ export async function scene(c) {
 
   const back = live();
   const parts = paintCameraParts(K),
-    print = paintPrint(K),
+    words = greetings(texts.length),
     milk = paintMilk(K, false),
     dusk = paintMilk(K, true),
     shade = paintShade(K),
@@ -82,9 +83,10 @@ export async function scene(c) {
     num.textContent = text;
     c.final(i, num, { reveal: "polaroid" });
     const rest = rnd(-0.028, 0.028),
-      photo = paintPhoto(film[i], K);
+      photo = paintPhoto(film[i], K),
+      print = paintPrint(K, words[i]);
     num.rv = { photo, print, z: Z / size, lean: rest };
-    return { x, y, num, rest, photo };
+    return { x, y, num, rest, photo, print };
   });
   // The order they are taken in: along the first line and back along the second.
   const second = prints.filter((_, i) => c.line(i));
@@ -267,7 +269,7 @@ export async function scene(c) {
       put(g, p.photo, 0, 0);
       putAt(g, dusk, 0, 0, { o: later * 0.8 });
       putAt(g, milk, 0, 0, { o: first });
-      put(g, print, 0, 0);
+      put(g, p.print, 0, 0);
       if (up === 0) {
         // Still in the shade of the camera's lip.
         g.fillStyle = lin(g, 0, lip, 0, lip + 70, [

@@ -4,6 +4,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+/** The Admin's preview: the Presentation page itself, in a frame. */
+const preview = (page: Page) => page.frameLocator(".admin-preview iframe");
+
 let app: ElectronApplication;
 let page: Page;
 let dataDir: string;
@@ -66,19 +69,19 @@ test("native Admin and Presentation share persisted results and resume after an 
     ).evaluate((window) => window.getTitle()),
   ).toBe("แฮปปี้คริสต์มาส — Presentation");
   await page.getByRole("button", { name: "จับรางวัล", exact: true }).click();
-  await expect(screen.getByText("ใครจะเป็นผู้ได้รับรางวัลคนต่อไป?")).toBeVisible();
+  await expect(screen.getByText("Drawing…")).toBeVisible();
   // Close the whole application while a draw is reserved, then reopen with the same data.
   await app.close();
   await launch();
   await expect(
-    page.locator(
+    preview(page).locator(
       ".draw-display:not(.is-spinning) [data-testid='winning-number']",
     ),
   ).toBeVisible({
     timeout: 12000,
   });
-  await expect(page.getByTestId("winning-number")).toHaveText("001");
-  await expect(page.getByTestId("winning-number")).toHaveAttribute(
+  await expect(preview(page).getByTestId("winning-number")).toHaveText("001");
+  await expect(preview(page).getByTestId("winning-number")).toHaveAttribute(
     "data-band",
     "orange",
   );
@@ -89,13 +92,13 @@ test("native Admin and Presentation share persisted results and resume after an 
     page.getByRole("button", { name: "กำลังส่งต่อความสุข..." }),
   ).toBeVisible();
   await expect(
-    page.locator(
+    preview(page).locator(
       ".draw-display:not(.is-spinning) [data-testid='winning-number']",
     ),
   ).toBeVisible({
     timeout: 12000,
   });
-  await expect(page.getByTestId("winning-number")).toHaveAttribute(
+  await expect(preview(page).getByTestId("winning-number")).toHaveAttribute(
     "data-band",
     "yellow",
   );

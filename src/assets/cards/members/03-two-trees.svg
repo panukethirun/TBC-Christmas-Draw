@@ -1,0 +1,53 @@
+<!-- Members, pair 3 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="314">
+<stop stop-color="rgb(87,87,87)"/>
+<stop offset="1" stop-color="rgb(31,31,31)"/>
+</linearGradient>
+<linearGradient id="t1b5341" gradientUnits="userSpaceOnUse" x1="0" y1="130" x2="0" y2="304">
+<stop stop-color="rgb(173,173,173)"/>
+<stop offset="1" stop-color="rgb(73,73,73)"/>
+</linearGradient>
+<linearGradient id="t24664d" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="304">
+<stop stop-color="rgb(148,148,148)"/>
+<stop offset="1" stop-color="rgb(59,59,59)"/>
+</linearGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<circle cx="40" cy="60" r="3" fill="rgb(128,128,128)"/>
+<circle cx="132" cy="34" r="2.4" fill="rgb(128,128,128)"/>
+<circle cx="300" cy="22" r="3.4" fill="rgb(128,128,128)"/>
+<circle cx="420" cy="42" r="2.2" fill="rgb(128,128,128)"/>
+<circle cx="512" cy="26" r="3" fill="rgb(128,128,128)"/>
+<circle cx="586" cy="96" r="2.6" fill="rgb(128,128,128)"/>
+<g transform="translate(620 0) scale(-1 1)">
+<path d="M0 314V246Q150 232 320 268T620 280V314Z" fill="url(#hl)"/>
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+<g opacity="0.66" transform="translate(618 296) scale(0.82) translate(-618 -296)">
+<path d="M584 294h8v11.2h-8Z" fill="rgb(128,128,128)"/>
+<path d="M588 216Q602.4 272 636 296Q588 304 540 296Q573.6 272 588 216Z" fill="url(#t1b5341)"/>
+<path d="M588 216Q596.1 247.4 610.1 268.7q-3.7 7.2 -7.4 -1.9q-3.7 11.2 -7.4 0.6q-7.4 12 -14.8 0q-3.7 9.6 -7.4 -0.6q-3.7 8 -7.4 1.9Q579.9 247.4 588 216Z" fill="rgb(230,230,230)"/>
+<path d="M588 174.4Q599.5 225.9 626.4 248Q588 256 549.6 248Q576.5 225.9 588 174.4Z" fill="url(#t1b5341)"/>
+<path d="M588 174.4Q594.5 203.3 605.7 222.9q-3 7.2 -5.9 -1.9q-3 11.2 -5.9 0.6q-5.9 12 -11.8 0q-3 9.6 -5.9 -0.6q-3 8 -5.9 1.9Q581.5 203.3 588 174.4Z" fill="rgb(230,230,230)"/>
+<path d="M588 136Q595.9 183 614.4 203.2Q588 211.2 561.6 203.2Q580.1 183 588 136Z" fill="url(#t1b5341)"/>
+<path d="M588 136Q592.4 162.3 600.2 180.3q-2 7.2 -4.1 -1.9q-2 11.2 -4.1 0.6q-4.1 12 -8.1 0q-2 9.6 -4.1 -0.6q-2 8 -4.1 1.9Q583.6 162.3 588 136Z" fill="rgb(230,230,230)"/>
+<path d="M545.9 296h4.2v5.9h-4.2Z" fill="rgb(128,128,128)"/>
+<path d="M548 256Q555.6 285.4 573.2 298Q548 302.2 522.8 298Q540.4 285.4 548 256Z" fill="url(#t24664d)"/>
+<path d="M548 256Q552.2 272.5 559.6 283.7q-1.9 3.8 -3.9 -1q-1.9 5.9 -3.9 0.3q-3.9 6.3 -7.8 0q-1.9 5 -3.9 -0.3q-1.9 4.2 -3.9 1Q543.8 272.5 548 256Z" fill="rgb(230,230,230)"/>
+<path d="M548 234.2Q554 261.2 568.2 272.8Q548 277 527.8 272.8Q542 261.2 548 234.2Z" fill="url(#t24664d)"/>
+<path d="M548 234.2Q551.4 249.3 557.3 259.6q-1.6 3.8 -3.1 -1q-1.6 5.9 -3.1 0.3q-3.1 6.3 -6.2 0q-1.6 5 -3.1 -0.3q-1.6 4.2 -3.1 1Q544.6 249.3 548 234.2Z" fill="rgb(230,230,230)"/>
+<path d="M548 214Q552.2 238.7 561.9 249.3Q548 253.5 534.1 249.3Q543.8 238.7 548 214Z" fill="url(#t24664d)"/>
+<path d="M548 214Q550.3 227.8 554.4 237.2q-1.1 3.8 -2.1 -1q-1.1 5.9 -2.1 0.3q-2.1 6.3 -4.3 0q-1.1 5 -2.1 -0.3q-1.1 4.2 -2.1 1Q545.7 227.8 548 214Z" fill="rgb(230,230,230)"/>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

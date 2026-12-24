@@ -271,8 +271,9 @@
   position: absolute;
   translate: -50% -50%;
   padding: 0;
-  color: #3c0e07;
-  text-shadow: 0 0 0.24em #ffd79acc;
+  /* Written by hand on a canvas over it (lanternNumber.js). */
+  color: transparent;
+  text-shadow: none;
 }
 .group-fx .ln-ink span {
   display: inline-block;
@@ -353,8 +354,7 @@
   left: 0;
   top: 0;
 }
-/* N30 sparkler: everything but the numbers is drawn in sparkWrite.js. The dark is also the
-   ring of sparks' (spellring). */
+/* N30 sparkler: everything but the numbers is drawn in sparkWrite.js. */
 .group-fx .spk-dim {
   position: absolute;
   inset: 0;

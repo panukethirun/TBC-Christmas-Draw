@@ -11,6 +11,9 @@
 //              yet shown, with its own copy of the number; cards are all there are.
 //   cheer(o)   the celebration round the finished cards.
 //              o: { g, W, H, cards, bands, alive, ms }: cards are { x, y, w, h, r }, middles.
+//   stays      true for a scene left on the stage behind the number and its colour: exit() leaves
+//              it, and cheer() takes it over and goes on until the next draw. With o.settled it
+//              starts without its opening (the stage has changed its size).
 //   gap        ms between one card's colour and the next in a group; 0 for all at once.
 //
 // Everything a reveal puts in the card has the class cx: it is taken away with the show.

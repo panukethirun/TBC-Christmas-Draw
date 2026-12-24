@@ -71,15 +71,21 @@ export function animationForAward(
     : localStorage,
   random: () => number = Math.random,
   key: string = ANIMATION_BAG_KEY,
+  // Which ones may play now. The rest wait in the bag, so one ticked back on still has its
+  // turn in the cycle. With none left at all, every one may.
+  allowed: (index: number) => boolean = () => true,
 ): number {
   const saved = read(store, total, key);
   // The same award (a re-render, a reopened screen) keeps its animation.
   if (saved.awardId === awardId && saved.index !== undefined)
     return saved.index;
-  const bag = saved.bag.length
+  const some = Array.from({ length: total }, (_, i) => i).some(allowed);
+  const may = (i: number) => !some || allowed(i);
+  const bag = saved.bag.some(may)
     ? [...saved.bag]
     : shuffled(total, saved.last, random);
-  const index = bag.pop()!;
+  const fresh = bag.findLastIndex((i) => may(i) && i !== saved.last);
+  const [index] = bag.splice(fresh < 0 ? bag.findLastIndex(may) : fresh, 1);
   const next: Saved = { total, bag, last: index, awardId, index };
   try {
     store.setItem(key, JSON.stringify(next));

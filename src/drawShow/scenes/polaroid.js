@@ -6,6 +6,7 @@ import {
   clamp,
   easeInOut,
   easeOut,
+  mixUp,
   paintGlow,
   put,
   rnd,
@@ -45,6 +46,35 @@ const CHROME = [
   [1, "#4a5554"],
 ];
 let lastPicture = -1;
+
+// What is written under the pictures: a blessing each, no two alike in a round.
+export const GREETINGS = [
+  "Merry Christmas",
+  "God bless you",
+  "Joy to the world",
+  "Peace on earth",
+  "Jesus loves you",
+  "Hope, love & joy",
+  "You are loved",
+  "Peace be with you",
+  "Peace to your home",
+  "Rejoice always",
+  "Grace & peace to you",
+  "Love & blessings",
+  "Be filled with joy",
+  "Walk in His light",
+  "God be with you",
+  "Blessed Christmas",
+];
+let unsaid = [];
+/** The next n greetings (up to 16), all different; none comes back until all have been used. */
+export function greetings(n) {
+  if (unsaid.length < n) {
+    const left = unsaid;
+    unsaid = [...left, ...mixUp(GREETINGS.filter((w) => !left.includes(w)))];
+  }
+  return unsaid.splice(0, n);
+}
 
 /** The camera about the middle of its slot. */
 const paintCamera = (k) =>
@@ -338,8 +368,24 @@ const paintButton = (k) =>
     g.fill();
   });
 
-/** The print's card round its empty window. */
-export const paintPrint = (k) =>
+/** The words in ink on the wide edge under the picture, made to fit it. */
+function writeGreeting(g, words) {
+  const { h, win, top } = PRINT,
+    font = (px) => `600 ${px}px "Dancing Script", cursive`;
+  g.fillStyle = "#2f4c5e";
+  g.textAlign = "center";
+  g.font = font(66);
+  g.font = font(66 * Math.min(1, (win - 8) / g.measureText(words).width));
+  g.fillText(words, 0, win / 2 + (h - top - win / 2) / 2 + 18);
+}
+/** A greeting by itself, to lay over a print painted without one. */
+export const paintGreeting = (k, words) =>
+  pic(PRINT.w, PRINT.h, PRINT.w / 2, PRINT.top, k, (g) =>
+    writeGreeting(g, words),
+  );
+
+/** The print's card round its empty window, with a greeting under it if one is given. */
+export const paintPrint = (k, words) =>
   pic(PRINT.w + 4, PRINT.h + 4, PRINT.w / 2 + 2, PRINT.top + 2, k, (g) => {
     const { w, h, win, top } = PRINT;
     g.beginPath();
@@ -356,17 +402,10 @@ export const paintPrint = (k) =>
     g.lineWidth = 1.6;
     box(g, -w / 2 + 1, -top + 1, w - 2, h - 2, 5);
     g.stroke();
-    // The pod's crimp under the wide edge, and the caption in ink.
+    // The pod's crimp under the wide edge, and the greeting in ink.
     g.fillStyle = "rgba(120,100,66,.16)";
     g.fillRect(-w / 2, h - top - 22, w, 1.4);
-    g.fillStyle = "#2f4c5e";
-    g.font = '600 66px "Dancing Script", cursive';
-    g.textAlign = "center";
-    g.fillText(
-      "Christmas " + new Date().getFullYear(),
-      0,
-      win / 2 + (h - top - win / 2) / 2 + 18,
-    );
+    if (words) writeGreeting(g, words);
     // The picture lies a hair below the card.
     g.strokeStyle = "rgba(50,40,20,.5)";
     g.lineWidth = 1.6;
@@ -549,7 +588,7 @@ export async function scene(c) {
   const front = live();
 
   const camera = paintCameraParts(K),
-    print = paintPrint(K),
+    print = paintPrint(K, greetings(1)[0]),
     milk = paintMilk(K, false),
     dusk = paintMilk(K, true),
     shade = paintShade(K);

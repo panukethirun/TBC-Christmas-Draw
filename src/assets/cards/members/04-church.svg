@@ -1,0 +1,44 @@
+<!-- Members, pair 4 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="314">
+<stop stop-color="rgb(87,87,87)"/>
+<stop offset="1" stop-color="rgb(31,31,31)"/>
+</linearGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<circle cx="40" cy="60" r="3" fill="rgb(128,128,128)"/>
+<circle cx="132" cy="34" r="2.4" fill="rgb(128,128,128)"/>
+<circle cx="300" cy="22" r="3.4" fill="rgb(128,128,128)"/>
+<circle cx="420" cy="42" r="2.2" fill="rgb(128,128,128)"/>
+<circle cx="512" cy="26" r="3" fill="rgb(128,128,128)"/>
+<circle cx="586" cy="96" r="2.6" fill="rgb(128,128,128)"/>
+<g transform="translate(620 0) scale(-1 1)">
+<path d="M0 314V246Q150 232 320 268T620 280V314Z" fill="url(#hl)"/>
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+<g opacity="0.66" transform="translate(618 296) scale(0.86) translate(-618 -296)">
+<g transform="translate(568 294) rotate(0) scale(0.66)">
+<g transform="translate(0 0) rotate(0) scale(1)">
+<rect x="-6" y="-46" width="66" height="50" fill="rgb(133,133,133)"/>
+<path d="M-6 -44L4 -72H56L66 -44Z" fill="rgb(82,82,82)"/>
+<path d="M0 -58L4 -76Q30 -82 56 -76L68 -43q-7 5 -12 -2q-8 7 -15 0q-9 7 -16 0Z" fill="rgb(230,230,230)"/>
+<rect x="-34" y="-84" width="32" height="88" fill="rgb(133,133,133)"/>
+<path d="M-39 -82L-18 -132L3 -82Z" fill="rgb(82,82,82)"/>
+<path d="M-41 -80L-18 -138L-5 -106Q-11 -98 -15 -106Q-21 -94 -25 -98Q-30 -84 -41 -80Z" fill="rgb(230,230,230)"/>
+<path d="M-18 -136V-158M-25 -150H-11" stroke="rgb(230,230,230)" stroke-width="4"/>
+<path d="M-24 -50v-12a6 7 0 0 1 12 0v12ZM12 -14v-14a5 7 0 0 1 10 0v14ZM34 -14v-14a5 7 0 0 1 10 0v14Z" fill="rgb(255,255,255)"/>
+<path d="M-26 4v-22a8 10 0 0 1 16 0v22Z" fill="rgb(82,82,82)"/>
+</g>
+</g>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

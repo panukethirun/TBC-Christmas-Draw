@@ -1,0 +1,54 @@
+<!-- Members, pair 14 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<g opacity="0.7" transform="translate(310 0) scale(1) translate(-310 0)">
+<path d="M-6,2C150,20 420,17 626,0" stroke="rgb(179,179,179)" stroke-width="2.50"/>
+<g transform="translate(16 4.3) rotate(5.54) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(224,224,224)"/>
+</g>
+<g transform="translate(63.7 8.2) rotate(3.86) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(128,128,128)"/>
+</g>
+<g transform="translate(115.9 11.1) rotate(2.54) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(224,224,224)"/>
+</g>
+<g transform="translate(171.8 13) rotate(1.45) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(128,128,128)"/>
+</g>
+<g transform="translate(230.5 14) rotate(0.51) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(224,224,224)"/>
+</g>
+<g transform="translate(291.3 14.1) rotate(-0.31) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(128,128,128)"/>
+</g>
+<g transform="translate(353.2 13.4) rotate(-1.09) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(224,224,224)"/>
+</g>
+<g transform="translate(415.7 11.7) rotate(-1.84) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(128,128,128)"/>
+</g>
+<g transform="translate(477.7 9.3) rotate(-2.60) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(224,224,224)"/>
+</g>
+<g transform="translate(538.6 6.2) rotate(-3.39) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(128,128,128)"/>
+</g>
+<g transform="translate(597.5 2.2) rotate(-4.24) scale(1)">
+<path d="M-14 0H14L0 24Z" fill="rgb(224,224,224)"/>
+</g>
+</g>
+<g transform="translate(620 0) scale(-1 1)">
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

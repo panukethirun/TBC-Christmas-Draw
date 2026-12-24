@@ -3,7 +3,7 @@
 // over the slip; four darts pin its corners, one after the other, and the silk is pulled
 // tight into the card. The celebration is a drop of small parachutes with parcels, stars and
 // gingerbread, while darts fly up and burst balloons.
-import { burstBits, paintBalloon } from "../balloonArt.js";
+import { burstBits, makeBalloon } from "../balloonArt.js";
 import { drawCords, drawDart, paintChute, unit } from "../dartSky.js";
 import {
   clamp,
@@ -623,10 +623,10 @@ function cheer(o) {
         x,
         y,
         p,
-        pic: paintBalloon(
+        art: makeBalloon(
           R,
           [...p, CREAM],
-          ["snow", "candy", "dots", "snow", "candy"][i],
+          ["snow", "candy", "dots", "nordic", "candy"][i],
           0,
           k,
         ),
@@ -673,7 +673,15 @@ function cheer(o) {
       g.quadraticCurveTo(x + R * 0.3, y + R * 2.2, x - R * 0.1, y + R * 3);
       g.stroke();
       g.globalAlpha = out;
-      putAt(g, m.pic, x, y, { a: Math.sin(t / 380 + m.ph) * 0.08 });
+      // Stretched as it shoots up, then wobbling to rest.
+      const e = 0.13 * Math.exp(-t / 330) * Math.cos(t / 62);
+      m.art.draw(g, {
+        x,
+        y,
+        tilt: Math.sin(t / 380 + m.ph) * 0.08,
+        spin: m.ph + t / 1500 + 2 * up,
+        e: [-0.6 * e, e, 0],
+      });
     }
     for (const d of drops) {
       const s = t - d.t0;

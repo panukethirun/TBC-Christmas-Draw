@@ -2,18 +2,21 @@ import { candleHope } from "./candleHope.js";
 import { candleWave, carryFlames, waxCard } from "./candleWax.js";
 import { cornerOf, floatAway, kindleCard, lanternRelease, lightNumber } from "./lanternLight.js";
 import { carryRing, openRingColor } from "./sparkCard.js";
+import { lastLight } from "./lastLight.js";
 import { fireGlow, sparkPortal } from "./sparkPortal.js";
 import { dartSky } from "./dartSky.js";
 import { carryFire, finale, lookUp, shellCard } from "./fireworkCard.js";
 import { fireworkNight } from "./fireworkNight.js";
 import { giftPile, giftWraps } from "./giftPile.js";
 import { lanternInk, lanternNight } from "./lanternNight.js";
-import { carryLetter, leaveVillage, planeFlock, unfoldCard } from "./paperMail.js";
-import { LETTER, paperVillage } from "./paperVillage.js";
+import { penReady } from "./lanternNumber.js";
+import { carryLetter, leaveFlight, planeFlock, unfoldCard } from "./paperMail.js";
+import { LETTER, paperFlight } from "./paperFlight.js";
 import { scene as baubleGroup } from "./scenes/baubleGroup.js";
 import { scene as polaroidGroup } from "./scenes/polaroidGroup.js";
 import { REVEALS } from "./scenes/reveals.js";
 import { scene as starGroup } from "./scenes/starGroup.js";
+import { scene as tonklaTeam } from "./scenes/tonklaTeam.js";
 import { leaveWood, shedSparks, sparklerCheer, traceCard } from "./sparkTrace.js";
 import { sparkWrite } from "./sparkWrite.js";
 import { stampDesk } from "./stampDesk.js";
@@ -222,29 +225,31 @@ function lanternPlaces({W,H,n,lines}){
   const byY=[...best].sort((a,b)=>a.y-b.y);
   return lines.flatMap(l=>byY.splice(0,l.length).sort((a,b)=>a.x-b.x));
 }
-def("lanterns","ปล่อยโคมลอย","คืนสีครามเหนือทะเลสาบ เด็กผู้หญิงผมยาวสวมมงกุฎดอกไม้ยืนอยู่บนเรือลำเล็ก ปล่อยโคมดวงเด่นลอยขึ้นช้าๆ จนพ้นทะเลสาบและยอดไม้ ไปหาโคมดวงอื่นที่ลอยรออยู่บนฟ้า ตำแหน่งโคมสุ่มใหม่ทุกรอบ แล้วทุกดวงหมุนเร็วๆ พร้อมกันให้เห็นหมายเลข จากนั้นโคมลอยจากไป เหลือหมายเลขเรืองแสงบินมาเรียงกัน","all","kindle","lanterns",async c=>{
+def("lanterns","ปล่อยโคมลอย","ยามค่ำสีม่วงชมพูกลางทะเลสาบ มีเมืองบนเนินเขาและศาลาดอกไม้อยู่ริมน้ำ หญิงสาวนั่งในเรือประดับดอกไม้ ปล่อยโคมกระดาษให้เห็นแวบเดียว แล้วกล้องพุ่งตามโคมขึ้นฟ้า ลอยผ่านฝูงโคมนับร้อยดวง ตำแหน่งโคมสุ่มใหม่ทุกรอบ จากนั้นแสงไล่ขึ้นในกระดาษทุกดวงพร้อมกันจนเห็นหมายเลข แล้วโคมลอยจากไป เหลือหมายเลขเรืองแสงบินมาเรียงกัน","all","kindle","lanterns",async c=>{
   const {W,H,D,n,texts}=c,places=lanternPlaces(c),own=places.findIndex(p=>p.own);
-  // A long climb, then every number comes round quickly at the same moment.
-  const night=lanternNight({root:c.el("div","ln-stage"),W,H,D,look:[D*.08,D*.76],lanterns:texts.map((t,i)=>{const {x,y,w}=places[i];
-    return {x,y,w,turn:D*.78,lock:D*.89,...(i===own?{go:D*.08,arrive:D*.82}:{}),
-      card:el=>{const card=c.card(el,lanternInk(w,c.len),t);c.final(i,card,{lit:true});return card}}})});
+  // Only a glimpse of her letting it go, about a second whatever the number of winners. The rest
+  // is the flight up through the lanterns, and then every number comes out at once.
+  const T=Math.min(D,3500);
+  await penReady();
+  const night=lanternNight({root:c.el("div","ln-stage"),W,H,D,lift:[-T*.1,T*.12],go:T*.13,pull:[T*.1,T*.32],look:[T*.15,T*.42],arrive:D*.8,show:[D*.79,D*.93],lanterns:texts.map((t,i)=>{const {x,y,w}=places[i];
+    return {x,y,w,own:i===own,card:el=>{const card=c.card(el,lanternInk(w,c.len),t);c.final(i,card,{lit:true});return card}}})});
   await c.loop((t,dt)=>{if(t>D)return false;night.step(t,dt)});
 });
 
 /* The instant camera takes a picture of each number (scenes/polaroidGroup.js). */
 def("polaroid","กล้องโพลารอยด์","กล้องโพลารอยด์หุ้มหนังเลื่อนไปถ่ายทีละที่ กดชัตเตอร์ ไฟแฟลชวาบที่ตัวกล้อง รูปเลื่อนออกจากช่องแล้วลอยขึ้นมาเรียงกัน สะบัดเบาๆ จนภาพคริสต์มาสและหมายเลขค่อยๆ ชัดขึ้นทีละใบ","one","own:polaroid","own:polaroid",polaroidGroup);
 
-/* Darts: balloons floating over the stage's own background; one thrower, seen from behind,
-   pops the ones that hold a number (dartSky.js). They float somewhere else each round. */
-def("darts","ปาลูกดอกใส่ลูกโป่ง","ลูกโป่งสีสดลอยโปร่งๆ อยู่บนฟ้าบนพื้นหลังเดิมของเวที คนใส่หมวกไหมพรมปาลูกดอกขึ้นไปทีละดอก ลูกที่โดนปาลอยอยู่คนละที่ทุกรอบ ลูกโป่งแตกโพละ แล้วกระดาษที่ซ่อนอยู่ข้างในกางร่มชูชีพสีเดียวกับลูกโป่งลอยลงมา เผยหมายเลขทีละใบ","one","own:darts","own:darts",async c=>{
+/* Darts: soft balloons floating over the stage's own background; one dart to a number takes
+   aim and flies by itself (dartSky.js). They float somewhere else each round. */
+def("darts","ปาลูกดอกใส่ลูกโป่ง","ลูกโป่งลายคริสต์มาสลอยขึ้นมาเต็มฟ้า เนื้อยางยืดหยุ่น หมุนรอบตัวและเอนไปตามลม เชือกพลิ้วตาม ลูกดอกลอยขึ้นมาเรียงกันด้านล่าง แล้วเล็ง ง้างถอยหลัง และพุ่งขึ้นไปเองทีละดอก ลูกโป่งบุ๋มแล้วแตกโพละ แรงลมดันลูกข้างๆ จนโยกเยก แล้วกระดาษที่ซ่อนอยู่ข้างในกางร่มชูชีพสีเดียวกับลูกโป่งลอยลงมา เผยหมายเลขทีละใบ","one","own:darts","own:darts",async c=>{
   const {W,H,D,n,texts}=c,root=c.el("div","br-stage"),two=c.rows>1,STEP=W*(c.cols===2?.36:.27),any=v=>(Math.random()*2-1)*v;
   const size=Math.min(c.cfit(STEP*.86),H*(two?.125:.17));
-  // Two lines for 4 and 5, the lower one leaving its middle to the thrower; one line goes up
+  // Two lines for 4 and 5, the lower one leaving its middle to the darts; one line goes up
   // and down. Each place shifts a little, by less than the room between two slips.
   const up=Math.random()<.5?0:1,free=Math.max(0,STEP-size*(c.len*.62+.72))*.35;
   const targets=texts.map((_,i)=>{const {k,m}=c.spot(i),line=c.line(i);
     return {x:W/2+(k-(m-1)/2)*(line?W*.5:STEP)+any(Math.min(free,W*.03)),y:H*(two?(line?.6:.17)+any(.015):(i+up)%2?.37:.22)+(two?0:H*any(.03))}});
-  const sky=dartSky({root,W,H,D,targets,order:shuffle(texts.map((_,i)=>i)),hits:c.seq(.27,.83),size,more:two?6:7});
+  const sky=dartSky({root,W,H,D,targets,order:shuffle(texts.map((_,i)=>i)),hits:c.seq(.33,.83),size,more:two?6:7});
   texts.forEach((t,i)=>{const card=c.card(sky.holds[i],size,t);card.classList.add("ink","dk-slip");c.final(i,card,{reveal:"darts"});sky.hang(i,card)});
   await c.loop((t,dt)=>{if(t>D)return false;sky.step(t,dt)});
 });
@@ -257,49 +262,52 @@ def("stamp","ตรายางปั๊มหมายเลข","โต๊ะ�
   await c.loop((t,dt)=>{if(t>D)return false;scene.step(t,dt)});
 });
 
-/* Sparklers: one for every place in a line, all writing at once (sparkWrite.js). On two lines
-   the same ones write the upper line first and then the lower. */
-def("sparkler","ไฟเย็นเขียนตัวเลข","คืนหิมะตกในป่าสน ไฟเย็นหลายก้านลอยขึ้นมา พอติดไฟก็เขียนหมายเลขกลางอากาศพร้อมกัน ก้านละเบอร์ ถ้ามีสองแถวก็เขียนแถวบนเสร็จแล้วลงมาเขียนแถวล่างต่อ เส้นแสงค้างอยู่เหมือนภาพถ่ายเปิดหน้ากล้อง ป่าสนสว่างตามแสง แล้วเส้นแสงเย็นลงเป็นหมายเลขผู้ได้รับรางวัล","all","trace","sparklers",async c=>{
+/* Sparklers: the numbers catch fire one after another, burn together and cool together
+   (sparkWrite.js). */
+def("sparkler","ตัวเลขไฟเย็น","คืนหิมะตกในป่าสน หมายเลขติดไฟขึ้นมากลางอากาศทีละเบอร์ ไฟลามไปทั้งตัวแล้วลุกเป็นประกายไฟเย็นพร้อมกันทุกเบอร์ ป่าสนสว่างขึ้นรอบๆ แล้วไฟเย็นลงเป็นหมายเลขผู้ได้รับรางวัล","all","trace","sparklers",async c=>{
   const {W,H,D,texts,cols,rows,len}=c,two=rows>1,
     size=Math.min(W*.92/(cols*(len*.62+.28)+(cols-1)*.3),H*(two?.27:.4)),step=size*(len*.62+.58);
   await Promise.race([document.fonts.load(`800 ${size}px Manrope`,texts.join("")),c.wait(200)]);
   if(!c.alive())throw "abort";
-  const scene=sparkWrite({root:c.el("div","sw-stage"),W,H,D,numbers:texts.map((text,i)=>{
-    const {k,m}=c.spot(i),line=c.line(i),lag=k*.028;
-    const [a,b]=two?(line?[.5,.86]:[.06,.42]):[.07,.76];
-    return {x:W/2+(k-(m-1)/2)*step,y:H*(two?[.34,.7][line]:.5),size,text,rod:k,from:D*(a+lag),to:D*(b+lag),
+  const scene=sparkWrite({root:c.el("div","sw-stage"),W,H,D,cool:D*.8,numbers:texts.map((text,i)=>{
+    const {k,m}=c.spot(i),line=c.line(i),from=D*(.05+.38*i/texts.length);
+    return {x:W/2+(k-(m-1)/2)*step,y:H*(two?[.34,.7][line]:.5),size,text,from,to:from+Math.min(D*.24,900),
       card:el=>{const card=c.card(el,size,text);card.classList.add("spk-card");c.final(i,card,{sparks:true});return card}}})});
   await c.loop((t,dt)=>{if(t>D)return false;scene.step(t,dt)});
 });
 
-/* Paper planes: a child at an attic window for every number, each throwing one; the planes
-   come in from different sides, loop, and open into letters (paperVillage.js). */
-def("plane","เครื่องบินกระดาษ","ค่ำคืนในหมู่บ้านหิมะ เด็กๆ ใส่หมวกไหมพรมยืนอยู่ที่หน้าต่างใต้หลังคาบ้านละคน ปาเครื่องบินกระดาษออกมาทีละลำ กล้องลอยตามขึ้นไป แต่ละลำตีลังกากลางอากาศแล้วร่อนเข้ามาจากคนละทิศ คลี่ออกตามรอยพับทีละพับเป็นจดหมายขอบลายแอร์เมลที่เขียนหมายเลขผู้ได้รับรางวัลไว้","one","mail","planes",async c=>{
-  const {W,H,D,n,texts,rows,cols}=c,s=Math.min(H*(rows>1?.33:.42),W*.9/(cols*1.07)/LETTER),go=c.seq(.07,.36);
-  const village=paperVillage({root:c.el("div","pv-stage"),W,H,D,climb:rows>1?.95:.5,passing:7,letters:texts.map((t,i)=>{const {k,m}=c.spot(i);
+/* Paper planes, one for every number: they sweep in from different sides, loop, and open
+   into letters (paperFlight.js). */
+def("plane","เครื่องบินกระดาษ","เครื่องบินกระดาษพุ่งเข้ามาจากนอกจอทีละลำจากคนละทิศ โฉบผ่านใกล้ๆ จนเกล็ดหิมะร่วงจากปีก แล้วบินห่างออกไปบนฟ้า แต่ละลำตีลังกากลางอากาศแล้วร่อนกลับเข้ามา คลี่ออกตามรอยพับทีละพับเป็นจดหมายขอบลายแอร์เมลที่เขียนหมายเลขผู้ได้รับรางวัลไว้","one","mail","planes",async c=>{
+  const {W,H,D,n,texts,rows,cols}=c,s=Math.min(H*(rows>1?.33:.42),W*.9/(cols*1.07)/LETTER),go=c.seq(.02,.36);
+  const flight=paperFlight({root:c.el("div","pv-stage"),W,H,D,passing:7,letters:texts.map((t,i)=>{const {k,m}=c.spot(i);
     return {x:W/2+(k-(m-1)/2)*s*LETTER*1.07,y:H*(rows>1?[.33,.7][c.line(i)]:.54),s,go:go[i],near:go[i]+.38*D,open:go[i]+.57*D,
       card:el=>{const card=c.card(el,c.cfit(s*LETTER*.84),t);card.classList.add("ink");c.final(i,card,{letter:true})}}})});
-  await c.loop((t,dt)=>{village.step(Math.min(t,D),dt);return t<D});
+  await c.loop((t,dt)=>{flight.step(Math.min(t,D),dt);return t<D});
 });
 
 /* ===== G14. Rings of sparks — one portal per number, opening one by one in random order ===== */
-def("spellring","วงแหวนประกายไฟ","เวทีมืดลง จุดประกายไฟเล็กๆ ผุดขึ้นทีละจุดแบบสุ่ม แต่ละจุดหมุนวนขยายออกเป็นวงแหวนประกายไฟ สะเก็ดไฟพุ่งรอบวงและกระเด็นร่วง แล้วหมายเลขผู้ได้รับรางวัลปรากฏขึ้นกลางวง","one","portal","glitter",async c=>{
+def("spellring","วงแหวนประกายไฟ","แสงและสีของเวทีค่อยๆ มอดลงจากขอบจอเข้ามาจนมืดสนิทเหมือนหมดหวัง แล้วจุดประกายไฟเล็กๆ ผุดขึ้นทีละจุดแบบสุ่ม แต่ละจุดหมุนวนขยายออกเป็นวงแหวนประกายไฟ สะเก็ดไฟพุ่งรอบวงและกระเด็นร่วง แล้วหมายเลขผู้ได้รับรางวัลปรากฏขึ้นกลางวง","one","portal","glitter",async c=>{
   const {W,H,SH,D,texts,cols,rows,n}=c;
   // Ring size from the grid, with room for the sparks thrown round each one.
   const R=Math.min(W*.86/cols/2.55,SH*(rows>1?.2:.34),H*(rows>1?.17:.3)),XS=Math.min(W*.92/cols,R*2.6);
   const YS=rows>1?[H*.36,H*.74]:[H*.55];
-  c.el("i","spk-dim").animate([{opacity:0},{opacity:.7,offset:.15},{opacity:.7}],{duration:D,fill:"forwards"});
-  // Random opening order: each ring starts at its own moment and grows for GROW ms.
-  const GROW=Math.min(900,D*.34),order=shuffle(texts.map((_,i)=>i)),starts=c.seq(.04,.5);
+  // The light goes out first, as in the single scene (lastLight.js).
+  const DARK=D*.3,dusk=lastLight({root:c.el("div","ll-stage"),W,H,x:W/2,y:H*.55});
+  // Random opening order: each ring starts at its own moment and grows for GROW ms, the
+  // last one early enough for its number to stand still before the scene is over.
+  const GROW=Math.min(900,D*.34),SHOW=Math.min(600,D*.22),order=shuffle(texts.map((_,i)=>i));
+  const starts=c.seq(.33,Math.min(.68,1-(GROW*.85+SHOW+80)/D));
   const Rg=texts.map((t,i)=>{const {k,m}=c.spot(i),x=W/2+(k-(m-1)/2)*XS,y=YS[c.line(i)],at=starts[order.indexOf(i)];
     const hole=c.el("i","mr-hole");hole.style.cssText+=`left:${x}px;top:${y}px;width:${2*R}px;height:${2*R}px`;
     const hold=c.el("div","mr-hold");hold.style.cssText+=`left:${x}px;top:${y}px`;
     const card=c.card(hold,c.cfit(R*1.45),t);card.style.opacity=0;card.dataset.ring=R;c.final(i,card);
-    c.at(at+GROW*.85,()=>card.animate([{opacity:0,transform:"scale(.55)",filter:"blur(5px) brightness(2)"},{opacity:1,transform:"scale(1.06)",filter:"brightness(1.3)",offset:.6},{opacity:1,transform:"none",filter:"none"}],{duration:Math.min(600,D*.22),easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"}));
+    c.at(at+GROW*.85,()=>card.animate([{opacity:0,transform:"scale(.55)",filter:"blur(5px) brightness(2)"},{opacity:1,transform:"scale(1.06)",filter:"brightness(1.3)",offset:.6},{opacity:1,transform:"none",filter:"none"}],{duration:SHOW,easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"}));
     return {hole,ring:sparkPortal({x,y,R,at,dur:GROW,density:Math.min(.8,2.6/n)})}});
   // Over the dark insides, so the embers turning in them and the light of the rim show.
   const {g}=c.canvas(),glow=fireGlow();
   await c.loop((t,dt)=>{if(t>D)return false;
+    dusk.step(t/DARK);
     g.clearRect(0,0,W,H);g.globalCompositeOperation="lighter";
     Rg.forEach(o=>{o.hole.style.transform=`translate(-50%,-50%) scale(${o.ring.radius(t)/R})`;o.hole.style.opacity=o.ring.dark(t);o.ring.step(g,t,dt)});
     glow.apply(g,R);g.globalCompositeOperation="source-over"});
@@ -311,6 +319,9 @@ def("star","ดาวนำทาง","ท้องฟ้ามืดลง ด�
 
 /* Glass baubles, one to a number, each its own colour (scenes/baubleGroup.js) */
 def("bauble","ลูกบอลคริสต์มาสแตก","ลูกบอลแก้วลายเกล็ดหิมะคนละสีแขวนแกว่งอยู่บนเชือกสั้นยาวไม่เท่ากัน ร้าวทีละจังหวะจนแสงลอดออกมา แล้วแตกกระจายเป็นเศษแก้วทีละลูกแบบสุ่มลำดับ เหลือจุกทองแกว่งอยู่บนเชือก หมายเลขผู้ได้รับรางวัลลอยออกมาจากข้างใน","one","own:bauble","own:bauble",baubleGroup);
+
+/* The card stunt: a stand full of Tonklas turning their boards (scenes/tonklaTeam.js) */
+def("tonklaTeam","ต้นกล้าแปรอักษร","ต้นกล้านับร้อยคนยืนเต็มขั้นอัฒจันทร์ไม้แบบกีฬาสี ต้นกล้าตัวใหญ่ถือธงนำอยู่ข้างหน้า พอให้สัญญาณ ป้ายก็พลิกไล่กันเป็นหน้าต้นกล้ายักษ์ หน้านั้นหัวเราะ แล้วป้ายพลิกเป็นหมายเลขผู้ได้รับรางวัลทีละเบอร์","one","own:tonklaTeam","own:tonklaTeam",tonklaTeam);
 
 /* ================= the result row ================= */
 const HANDOFF_MS = 900;
@@ -349,8 +360,6 @@ export async function handoffGroup(finals, cards, numbers, host) {
     num.style.setProperty("--look-color", f.look.color || cs.color);
     if (cs.textShadow && cs.textShadow !== "none")
       num.style.setProperty("--look-text-shadow", cs.textShadow);
-    // Off its lantern the number needs no paper: it glows.
-    if (f.look.lit) lightNumber(num, cs.color, cs.textShadow, HANDOFF_MS);
     if (e.fire) carryFire(card, num, e);
     if (f.look.sparks) shedSparks(card, num, HANDOFF_MS + i * 60);
     if (f.look.bg) {
@@ -393,6 +402,11 @@ export async function handoffGroup(finals, cards, numbers, host) {
       );
     }
     e.style.visibility = "hidden";
+    // Off its lantern the number needs no paper: it glows.
+    if (f.look.lit) {
+      e.parentNode.style.display = "none";
+      lightNumber(card, num, to.left - cr.left + to.width / 2, to.top - cr.top + to.height / 2, HANDOFF_MS, i * 60);
+    }
     // Printed on a label, it is torn off the sheet with it.
     if (e.stampLabel) {
       num.style.setProperty("--look-text-shadow", "none");
@@ -434,7 +448,7 @@ export async function handoffGroup(finals, cards, numbers, host) {
   if (own) own.exit(host, HANDOFF_MS);
   else if (finals.some((f) => f?.look.lit)) floatAway(host, HANDOFF_MS);
   else if (finals.some((f) => f?.look.sparks)) leaveWood(host, HANDOFF_MS);
-  else if (host.querySelector(".pv-stage")) leaveVillage(host, HANDOFF_MS);
+  else if (host.querySelector(".pv-stage")) leaveFlight(host, HANDOFF_MS);
   else if (host.querySelector(".fw-stage")) lookUp(host, HANDOFF_MS);
   else if (finals.some((f) => f?.look.wax)) {
     host.querySelector(".cn-stage")?.candleRig?.leave(HANDOFF_MS);

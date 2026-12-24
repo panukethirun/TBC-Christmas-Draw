@@ -11,7 +11,7 @@ import { iAmACLyrics } from "./lyrics/iAmAC";
 import { IAmACDecor } from "./IAmACDecor";
 import { PerformanceFireworks } from "./PerformanceFireworks";
 import { Standby } from "./Standby";
-import type { PerformanceId, StandbyStyle } from "./domain";
+import type { PerformanceId, SceneTheme } from "./domain";
 import "./performance.css";
 
 type Theme = "lyrics" | "sleigh" | "fireworks" | "candles" | "standby";
@@ -483,12 +483,12 @@ export function PerformanceStage({
   id,
   startedAt,
   preview = false,
-  standbyStyle = "stable",
+  sceneTheme = "day",
 }: {
   id: PerformanceId;
   startedAt: number;
   preview?: boolean;
-  standbyStyle?: StandbyStyle;
+  sceneTheme?: SceneTheme;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const info = performances[id];
@@ -639,7 +639,7 @@ export function PerformanceStage({
           song={info.song}
         />
       )}
-      {standby && <Standby variant={standbyStyle} />}
+      {standby && <Standby theme={sceneTheme} />}
       <div className="perf-notes" hidden={standby}>
         {notes.map((n, i) => (
           <span

@@ -1,23 +1,15 @@
 import { useId, type CSSProperties } from "react";
-import { standbyTime, type StandbyStyle } from "./domain";
+import type { SceneTheme } from "./domain";
 import "./draw-scene.css";
 
-/* The draw screen follows the time of day picked for the standby: by day it
-   is the green it has always been; after dark ("ยามค่ำ") the sky round the
+/* The draw screen in the show's theme, the same one the standby takes: by day
+   it is the green it has always been; after dark ("ยามค่ำ") the sky round the
    stage and the stage itself turn night blue with stars; under snow
-   ("หิมะ") the snow falls thicker and lies along the foot of the stage. Like
+   ("หิมะ") the snow falls thicker and settles on the firs and the card. Like
    the standby, it passes from one to the next rather than cutting. */
-export function sceneClass({
-  standby,
-  drawTheme,
-}: {
-  standby: StandbyStyle;
-  drawTheme: boolean;
-}) {
-  if (!drawTheme) return "";
-  const time = standbyTime(standby);
-  if (time === "snow") return "scene-night scene-snow";
-  return time === "night" ? "scene-night" : "";
+export function sceneClass({ theme }: { theme: SceneTheme }) {
+  if (theme === "snow") return "scene-night scene-snow";
+  return theme === "night" ? "scene-night" : "";
 }
 
 const starStyle = (x: number, y: number, s: number, delay: number) =>
@@ -46,55 +38,9 @@ export function NightBackdrop() {
   );
 }
 
-const stageStars = Array.from({ length: 48 }, (_, i) => ({
-  x: (i * 37.9 + 7) % 100,
-  y: (i * 23.3 + 5) % 88,
-  s: 0.5 + ((i * 7) % 5) * 0.25,
-  delay: -((i * 1.37) % 5),
-}));
-
-/* Inside the stage, behind everything on it: its night sky with stars, and
-   the snow lying along its foot. */
-export function StageNight() {
-  return (
-    <>
-      <div className="stage-night" aria-hidden="true">
-        {stageStars.map((s, i) => (
-          <i key={i} style={starStyle(s.x, s.y, s.s, s.delay)} />
-        ))}
-      </div>
-      <svg
-        className="stage-drift"
-        viewBox="0 0 1000 60"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="stage-drift-g" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#d3ddf0" />
-            <stop offset=".5" stopColor="#a6b3ce" />
-            <stop offset="1" stopColor="#8592b0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0 30C60 18 120 20 190 28S320 40 400 33 540 14 620 20 760 40 840 34 950 16 1000 24V60H0Z"
-          fill="url(#stage-drift-g)"
-        />
-        <path
-          d="M0 30C60 18 120 20 190 28S320 40 400 33 540 14 620 20 760 40 840 34 950 16 1000 24"
-          fill="none"
-          stroke="#eef3ff"
-          strokeOpacity=".6"
-          strokeWidth="2"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-    </>
-  );
-}
-
-/* A small random source, seeded so a card keeps its snow while it is shown. */
-function seeded(seed: string) {
+/* A small random source, seeded: a card keeps its snow while it is shown, and
+   the backdrop's firs are the same every time. */
+export function randomFrom(seed: string) {
   let h = 2166136261;
   for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return () => {
@@ -110,9 +56,9 @@ const f1 = (n: number) => n.toFixed(1);
    random for each card, each with its own heaps and drips over the front.
    The drawing's x is a percent of the card's width; its y a percent of the
    card's height, with the card's top edge at y = 14. The left end keeps clear
-   of the holly on the top-left corner. */
+   of the card's rounded corner. */
 export function cardSnowPath(seed: string) {
-  const r = seeded(seed);
+  const r = randomFrom(seed);
   const between = (lo: number, hi: number) => lo + r() * (hi - lo);
   const drifts: [number, number][] = [];
   if (r() < 0.45) {

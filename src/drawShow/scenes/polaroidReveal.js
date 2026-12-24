@@ -15,7 +15,9 @@ import { PL_SCENES } from "../sharedArt.js";
 import { grain, lerp, lin, pic, putAt, rad, smooth, span } from "./kit.js";
 import {
   drawCamera,
+  GREETINGS,
   paintCameraParts,
+  paintGreeting,
   paintPhoto,
   paintPrint,
   PRINT,
@@ -304,6 +306,9 @@ function cheer(o) {
       })),
     ),
   );
+  // A greeting on each of the sixteen, all different.
+  const words = mixUp([...GREETINGS]);
+  prints.forEach((p, i) => (p.words = paintGreeting(k * small, words[i])));
   // More flashes, from cameras out in the dark.
   const pops = Array.from({ length: 13 }, (_, i) => ({
     at: 80 + i * 115 + rnd(-30, 30),
@@ -341,6 +346,7 @@ function cheer(o) {
       g.scale(z * flip, z);
       put(g, p.p, 0, 0);
       put(g, frame, 0, 0);
+      put(g, p.words, 0, 0);
       g.restore();
     }
     for (const c of cams) {

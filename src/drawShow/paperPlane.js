@@ -1,6 +1,6 @@
 // A paper plane that is really folded: a sheet of paper, creased the way the classic dart is,
 // drawn at any stage between the plane and the flat sheet. Used by the paper-plane scenes
-// (paperVillage.js) and by what follows them (paperMail.js).
+// (paperFlight.js) and by what follows them (paperMail.js).
 //
 // The sheet is measured in its own height: x from 0 to L along it, y from -0.5 to 0.5 across,
 // with the nose at (L, 0). Every crease runs from the nose, at an angle to the middle line:

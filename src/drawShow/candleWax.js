@@ -417,7 +417,7 @@ export function waxCard(card, number, layer, band) {
         frontAt((i / N) * w, p),
       );
       if (p < 1) {
-        // The holly on the corners reaches past the card, so the mask does too.
+        // The mask reaches a little past the card, so its edges stay whole.
         const over = (y) => -em * 0.3 * clamp(y / (em * 0.4), 0, 1),
           out = em * 0.25,
           top = ys.map((y, i) => [(i / N) * w, over(y)]),

@@ -1,0 +1,42 @@
+<!-- Guests, pair 1 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="314">
+<stop stop-color="rgb(87,87,87)"/>
+<stop offset="1" stop-color="rgb(31,31,31)"/>
+</linearGradient>
+<linearGradient id="t1b5341" gradientUnits="userSpaceOnUse" x1="0" y1="130" x2="0" y2="304">
+<stop stop-color="rgb(173,173,173)"/>
+<stop offset="1" stop-color="rgb(73,73,73)"/>
+</linearGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<circle cx="40" cy="60" r="3" fill="rgb(128,128,128)"/>
+<circle cx="132" cy="34" r="2.4" fill="rgb(128,128,128)"/>
+<circle cx="300" cy="22" r="3.4" fill="rgb(128,128,128)"/>
+<circle cx="420" cy="42" r="2.2" fill="rgb(128,128,128)"/>
+<circle cx="512" cy="26" r="3" fill="rgb(128,128,128)"/>
+<circle cx="586" cy="96" r="2.6" fill="rgb(128,128,128)"/>
+<g>
+<path d="M0 314V246Q150 232 320 268T620 280V314Z" fill="url(#hl)"/>
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+<g opacity="0.66" transform="translate(618 296) scale(0.8) translate(-618 -296)">
+<path d="M561.6 294h8.8v12.3h-8.8Z" fill="rgb(128,128,128)"/>
+<path d="M566 208Q581.8 269.6 618.8 296Q566 304.8 513.2 296Q550.2 269.6 566 208Z" fill="url(#t1b5341)"/>
+<path d="M566 208Q574.9 242.5 590.4 266q-4.1 7.9 -8.1 -2.1q-4.1 12.3 -8.1 0.7q-8.1 13.2 -16.2 0q-4.1 10.6 -8.1 -0.7q-4.1 8.8 -8.1 2.1Q557.1 242.5 566 208Z" fill="rgb(230,230,230)"/>
+<path d="M566 162.2Q578.7 218.9 608.2 243.2Q566 252 523.8 243.2Q553.3 218.9 566 162.2Z" fill="url(#t1b5341)"/>
+<path d="M566 162.2Q573.1 194 585.5 215.6q-3.2 7.9 -6.5 -2.1q-3.2 12.3 -6.5 0.7q-6.5 13.2 -13 0q-3.2 10.6 -6.5 -0.7q-3.2 8.8 -6.5 2.1Q558.9 194 566 162.2Z" fill="rgb(230,230,230)"/>
+<path d="M566 120Q574.7 171.7 595 193.9Q566 202.7 537 193.9Q557.3 171.7 566 120Z" fill="url(#t1b5341)"/>
+<path d="M566 120Q570.9 149 579.4 168.7q-2.2 7.9 -4.5 -2.1q-2.2 12.3 -4.5 0.7q-4.5 13.2 -8.9 0q-2.2 10.6 -4.5 -0.7q-2.2 8.8 -4.5 2.1Q561.1 149 566 120Z" fill="rgb(230,230,230)"/>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

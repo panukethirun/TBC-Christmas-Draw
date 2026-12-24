@@ -650,12 +650,6 @@
     cursive;
   color: #1f5a44;
 }
-/* The painted sky of the darts scene (N25) */
-.draw-fx .br-stage {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
 /* Shared by the paper snowflake, carol sheet and cocoa scenes. */
 .draw-fx .card.bare.ice {
   color: #f4fbfd;
@@ -675,38 +669,6 @@
   text-shadow:
     0.02em 0.01em 0.03em #7a4e2c99,
     -0.02em -0.01em 0.03em #7a4e2c99;
-}
-/* N25 darts at balloons in the sky: everything but the slips with the numbers is drawn in dartSky.js */
-.draw-fx .dk-cam,
-.draw-fx .dk-tags {
-  position: absolute;
-  inset: 0;
-}
-.draw-fx .dk-cam {
-  will-change: transform;
-}
-.draw-fx .dk-hold {
-  position: absolute;
-  left: 0;
-  top: 0;
-  will-change: transform;
-}
-/* The slip of paper: it hangs under a parachute and turns with it about the canopy's hem. */
-.draw-fx .card.bare.dk-slip {
-  position: absolute;
-  top: 0;
-  left: 0;
-  translate: -50% 0;
-  transform-origin: 50% 0;
-  padding: 0.24em 0.36em 0.12em;
-  border-radius: 0.08em;
-  background: #f6efdc;
-  color: #163e33;
-  text-shadow: none;
-  box-shadow:
-    0 0.06em 0.16em #0009,
-    inset 0 0 0 0.03em #f6efdc,
-    inset 0 0 0 0.045em #8f323859;
 }
 /* N27 numbering stamp: the desk in stampDesk.js, what follows it in stampPress.js */
 .draw-fx .sk-stage {
@@ -747,8 +709,7 @@
 .result-card .cx.st-press {
   z-index: 4;
 }
-/* N30 sparkler: everything but the numbers is drawn in sparkWrite.js. The dark is also the
-   ring of sparks' (spellring). */
+/* N30 sparkler: everything but the numbers is drawn in sparkWrite.js. */
 .draw-fx .spk-dim {
   position: absolute;
   inset: 0;
@@ -773,7 +734,7 @@
     0 0 0.4em #ff8a1e59;
 }
 /* A soft shade in the middle of the print so the number reads on any scene. */
-/* N32 paper plane (paperVillage.js) */
+/* N32 paper plane (paperFlight.js) */
 .draw-fx .pv-stage,
 .draw-fx .pv-inks {
   position: absolute;
@@ -853,13 +814,19 @@
     opacity: 0;
   }
 }
-/* N50 ring of sparks: the stage dims, the portal's middle is dark, the number sits
+/* N50 ring of sparks: the stage goes black, the portal's middle is dark, the number sits
    in it. The sparks themselves are drawn on the canvas. */
-.draw-fx .mr-dim {
+/* The light going out before the ring of sparks, single and group (lastLight.js): first the
+   stage's colour, then the stage. */
+.ll-stage,
+.ll-ash,
+.ll-night {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 55%, #0a0f0dcc, #050807ee 70%);
+}
+.ll-ash {
   opacity: 0;
+  backdrop-filter: grayscale(1) brightness(0.8);
 }
 .draw-fx .mr-hole {
   position: absolute;

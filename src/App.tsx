@@ -13,9 +13,10 @@ import {
   ArrowUpRight,
   Check,
   CheckCircle2,
+  ChevronDown,
   CircleHelp,
   Clock3,
-  FlaskConical,
+  ListChecks,
   Gift,
   History,
   LayoutDashboard,
@@ -29,6 +30,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Star,
   Users,
   Volume2,
   VolumeX,
@@ -39,9 +41,18 @@ import confetti from "canvas-confetti";
 import presentationStar from "./assets/presentation-christmas-star.png";
 import presentationRecent from "./assets/presentation-recent.png";
 import Snowfall from "./Snowfall";
-import { CardSnow, NightBackdrop, sceneClass, StageNight } from "./DrawScene";
-import { StandbyCollections } from "./StandbyCollections";
+import { CardSnow, NightBackdrop, sceneClass } from "./DrawScene";
+import { CornerBough, StageBackdrop } from "./StageBackdrop";
+import { RoundLabel } from "./RoundLabel";
 import { BrightnessControl } from "./BrightnessControl";
+import { ThemeControl } from "./ThemeControl";
+import {
+  inPreviewFrame,
+  PresentationPreview,
+  reportShow,
+  useFrameTrial,
+  useShareScreenSize,
+} from "./PreviewFrame";
 import { AnimationTrialPanel, useAnimationTrial } from "./AnimationTrial";
 import { useAdminMusic } from "./Music";
 import {
@@ -62,6 +73,7 @@ import {
   DRAW_SECONDS_STEP,
   exportCSV,
   finishDraw,
+  skipShow,
   randomIndex,
   groups,
   initialState,
@@ -69,6 +81,7 @@ import {
   isDrawDuration,
   latestAward,
   latestRound,
+  pendingAwards,
   MAX_DRAW_SECONDS,
   MAX_GROUP_SIZE,
   drawDurationFor,
@@ -85,8 +98,10 @@ import {
   setCounts,
   setGroupSize,
   setPerformance,
-  setStandbyStyle,
-  setDrawTheme,
+  setShowAwards,
+  setScenesOn,
+  setSpecial,
+  setTheme,
   setBrightness,
   STORAGE_KEY,
 } from "./domain";
@@ -98,23 +113,30 @@ import type {
   DrawState,
   Mode,
   PerformanceId,
-  StandbyStyle,
+  SceneTheme,
 } from "./domain";
 import { transact, useDrawState } from "./store";
-import { useDrawShow, withOwnLength } from "./drawShow/useDrawShow";
-import { ANIMATIONS, supportsDrawShow } from "./drawShow/engine";
-import { animationForAward } from "./drawShow/sequence";
+import {
+  opensOnLastRound,
+  singleAnimationFor,
+  useDrawShow,
+  withOwnLength,
+} from "./drawShow/useDrawShow";
+import { ownDrawMs, SPECIAL, supportsDrawShow } from "./drawShow/engine";
 import { groupAnimationFor, useGroupShow } from "./drawShow/useGroupShow";
+import { cardSceneImage, preloadCardScenes, withCardScene } from "./cardScenes";
 
-// Pick the draw animation once, with the draw, so every screen plays the same one.
-// A group draw picks from the group animations.
+// Pick the draw animation and the card pictures once, with the draw, so every screen
+// shows the same ones. A group draw picks from the group animations.
 function withAnimation(s: DrawState): DrawState {
   if (!s.pending) return s;
   const id = s.pending.award.id;
   const animation = s.pending.group
-    ? groupAnimationFor(id)
-    : animationForAward(id, ANIMATIONS.length);
-  return withOwnLength({ ...s, pending: { ...s.pending, animation } });
+    ? groupAnimationFor(id, s.scenesOff.group)
+    : singleAnimationFor(s.pending.award, s.scenesOff.single);
+  return withCardScene(
+    withOwnLength({ ...s, pending: { ...s.pending, animation } }),
+  );
 }
 
 type Page = "draw" | "participants" | "history";
@@ -341,177 +363,10 @@ function BrandMark() {
   );
 }
 
-/* A hanging glass bauble: a ruby one with gold bands, or a ribbed gold one with a ruby band.
-   Gradient ids come from useId, so the Admin preview and the stage never share them. */
-function Bauble({ variant }: { variant: "ruby" | "gold" }) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const ruby = variant === "ruby";
-  return (
-    <svg viewBox="0 0 100 118" fill="none">
-      <defs>
-        <radialGradient id={`${id}b`} cx="0.36" cy="0.32" r="0.75">
-          {ruby ? (
-            <>
-              <stop offset="0" stopColor="#f29a9b" />
-              <stop offset="0.32" stopColor="#c94858" />
-              <stop offset="0.72" stopColor="#8c283d" />
-              <stop offset="1" stopColor="#521727" />
-            </>
-          ) : (
-            <>
-              <stop offset="0" stopColor="#fdf2d0" />
-              <stop offset="0.3" stopColor="#ebc670" />
-              <stop offset="0.7" stopColor="#b5893a" />
-              <stop offset="1" stopColor="#664a1b" />
-            </>
-          )}
-        </radialGradient>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f8e8b8" />
-          <stop offset="0.45" stopColor="#e0bb64" />
-          <stop offset="1" stopColor="#987234" />
-        </linearGradient>
-        <radialGradient id={`${id}h`} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id={`${id}c`}>
-          <circle cx="50" cy="68" r="46" />
-        </clipPath>
-      </defs>
-      <circle cx="50" cy="6" r="4" stroke={`url(#${id}g)`} strokeWidth="2" />
-      <rect
-        x="40"
-        y="10"
-        width="20"
-        height="13"
-        rx="2.5"
-        fill={`url(#${id}g)`}
-      />
-      <path
-        d="M43 12v9M47 12v9M51 12v9M55 12v9"
-        stroke="#8a6527"
-        strokeOpacity="0.45"
-      />
-      <circle cx="50" cy="68" r="46" fill={`url(#${id}b)`} />
-      <g clipPath={`url(#${id}c)`}>
-        {ruby ? (
-          <>
-            <path
-              d="M0 58Q50 72 100 58"
-              stroke={`url(#${id}g)`}
-              strokeWidth="3"
-            />
-            <path
-              d="M0 80Q50 94 100 80"
-              stroke={`url(#${id}g)`}
-              strokeWidth="3"
-            />
-            <path
-              d="M2 69Q50 83 98 69"
-              stroke="#f0d28c"
-              strokeOpacity="0.9"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeDasharray="0.1 7.4"
-            />
-            <g
-              stroke="#fff"
-              strokeOpacity="0.45"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            >
-              <path d="M50 92v16M43 96l14 8M43 104l14-8" />
-            </g>
-          </>
-        ) : (
-          <>
-            <g stroke="#fff8e0" strokeOpacity="0.28" strokeWidth="1.2">
-              <ellipse cx="50" cy="68" rx="14" ry="46" />
-              <ellipse cx="50" cy="68" rx="30" ry="46" />
-              <ellipse cx="50" cy="68" rx="42" ry="46" />
-            </g>
-            <path d="M0 72Q50 88 100 72" stroke="#b03f55" strokeWidth="10" />
-            <path
-              d="M0 66Q50 82 100 66M0 78Q50 94 100 78"
-              stroke="#f3e6c4"
-              strokeOpacity="0.7"
-              strokeWidth="1.2"
-            />
-          </>
-        )}
-      </g>
-      <circle
-        cx="50"
-        cy="68"
-        r="45.3"
-        stroke="#fff"
-        strokeOpacity="0.18"
-        strokeWidth="1.4"
-      />
-      <ellipse
-        cx="33"
-        cy="46"
-        rx="14"
-        ry="8"
-        transform="rotate(-38 33 46)"
-        fill={`url(#${id}h)`}
-      />
-      <circle cx="44" cy="35" r="2.2" fill="#fff" fillOpacity="0.55" />
-      <g className="bauble-snow">
-        {ruby ? (
-          <>
-            <path
-              className="bauble-snow-shade"
-              d="M10 47C9 37 18 27 28 24C34 17 44 16 50 18C58 15 68 19 72 24C80 25 88 33 88 42Q84 34 76 31Q72 38 69 31Q60 25 50 26Q40 25 30 30Q26 36 22 34Q15 39 12 49Q10 49 10 47Z"
-              transform="translate(0 1.6)"
-            />
-            <path d="M10 47C9 37 18 27 28 24C34 17 44 16 50 18C58 15 68 19 72 24C80 25 88 33 88 42Q84 34 76 31Q72 38 69 31Q60 25 50 26Q40 25 30 30Q26 36 22 34Q15 39 12 49Q10 49 10 47Z" />
-            <path d="M39 11Q39.5 7 44 7.5Q50 5.5 56 7Q61 7.5 61 11Q58 12.5 55 11.5Q50 13 45 11.5Q41 13 39 11Z" />
-          </>
-        ) : (
-          <>
-            <path
-              className="bauble-snow-shade"
-              d="M20 34C24 26 34 20 44 20C52 16 62 17 70 22C80 22 90 30 93 44C94 50 90 52 88 48Q86 40 80 36Q70 30 60 28Q50 27 42 29Q36 30 32 31Q30 40 27 39Q25 34 22 36Q19 38 20 34Z"
-              transform="translate(0 1.6)"
-            />
-            <path d="M20 34C24 26 34 20 44 20C52 16 62 17 70 22C80 22 90 30 93 44C94 50 90 52 88 48Q86 40 80 36Q70 30 60 28Q50 27 42 29Q36 30 32 31Q30 40 27 39Q25 34 22 36Q19 38 20 34Z" />
-            <path d="M48 11Q50 7 55 7.5Q60 7 61.5 11Q61 13 58 12Q53 13 48 11Z" />
-          </>
-        )}
-      </g>
-      <path
-        className="bauble-glint"
-        d="M30 30l1.6 6.4L38 38l-6.4 1.6L30 46l-1.6-6.4L22 38l6.4-1.6Z"
-        fill="#fff"
-      />
-    </svg>
-  );
-}
 function FestiveArt() {
   return (
     <div className="festive-art" aria-hidden="true">
-      <div className="bauble bauble-one">
-        <Bauble variant="ruby" />
-      </div>
-      <div className="bauble bauble-two">
-        <Bauble variant="gold" />
-      </div>
-      <ChristmasStar className="art-star star-one" />
-      <ChristmasStar className="art-star star-two" />
-      <ChristmasStar className="art-star star-three" />
-      <div className="art-snow snow-one">✧</div>
-      <div className="art-snow snow-two">✧</div>
-      <div className="pine-branch">
-        <i />
-        <i />
-        <i />
-        <i />
-        <i />
-        <i />
-        <i />
-      </div>
+      <CornerBough />
     </div>
   );
 }
@@ -553,22 +408,77 @@ function PoolCard({ color, state }: { color: Color; state: DrawState }) {
     </div>
   );
 }
+// After a show ends the draw button rests this long, counted from the last press, before
+// it draws again.
+const SETTLE_MS = 700;
 // The stage's still decoration. One constant, so React skips it when the stage redraws:
 // the rolling numbers change every 75 ms all through a draw.
 const STAGE_DECOR = (
   <>
-    <StageNight />
+    <StageBackdrop />
     <Snowfall contained />
     <FestiveArt />
   </>
 );
+/** The row of a group's cards: up to 3 stand on one line; 4 and 5 take two (2 + 2,
+    3 + 2), set larger. */
+function groupRowLayout(numbers: number[]) {
+  const digits = Math.max(3, ...numbers.map((n) => numberLabel(n).length));
+  const size = Math.max(1, numbers.length);
+  const perLine = size > 3 ? Math.ceil(size / 2) : size;
+  return {
+    perLine,
+    fontSize: `calc(min(${perLine < size ? 12 : 16}cqi, ${(88 / (perLine * (digits * 0.62 + 0.72) + (perLine - 1) * 0.3)).toFixed(3)}cqi))`,
+  };
+}
+/** The last round's result, still standing where it was as a scene that opens on it
+    begins (opensOnLastRound). The scene fades it (lastLight.js). */
+function LastRound({ awards }: { awards: Award[] }) {
+  const { perLine, fontSize } = groupRowLayout(awards.map((a) => a.number));
+  const grouped = awards.length > 1;
+  const cards = awards.map((a, i) => (
+    <Fragment key={a.id}>
+      {grouped && i === perLine && <i className="group-break" />}
+      <div
+        className={`result-card ${grouped ? "group-card" : ""}`}
+        style={
+          {
+            "--digit-scale": Math.min(1, 3 / String(a.number).length),
+            "--card-scene": cardSceneImage(a),
+          } as CSSProperties
+        }
+      >
+        <div
+          className="winning-number award-number"
+          data-band={awardBand(a)}
+          style={bandStyle(awardBand(a))}
+        >
+          {numberLabel(a.number)}
+        </div>
+        <CardSnow seed={a.id} />
+      </div>
+    </Fragment>
+  ));
+  return grouped ? (
+    <div
+      className="group-row"
+      style={{ "--group-fs": fontSize } as CSSProperties}
+      aria-hidden="true"
+    >
+      {cards}
+    </div>
+  ) : (
+    <div aria-hidden="true">{cards}</div>
+  );
+}
 function DrawDisplay({
   state,
-  presentation = false,
   trialName,
+  onShow,
 }: {
   state: DrawState;
-  presentation?: boolean;
+  /** Told the award whose show is still on its way to the final card; null when none is. */
+  onShow?: (awardId: string | null) => void;
   /** Set while the Admin tries out an animation: the stage is labelled with it, so
       its made-up winners are never taken for real ones. */
   trialName?: string;
@@ -579,6 +489,7 @@ function DrawDisplay({
   const [rolling, setRolling] = useState({ color: "red" as Color, number: 1 });
   const [rollingGroup, setRollingGroup] = useState<number[]>([]);
   const spinning = Boolean(state.pending);
+  useEffect(() => preloadCardScenes(pendingAwards(state)), [state.pending]);
   useEffect(() => {
     if (!state.pending) return;
     const mode = state.pending.award.mode;
@@ -606,7 +517,7 @@ function DrawDisplay({
     const timer = window.setInterval(tick, 75);
     return () => window.clearInterval(timer);
   }, [state.pending, state.counts]);
-  // Admin preview and Presentation play the same draw show until it ends in the band colour.
+  // The show plays until it ends in the band colour.
   const showing =
     show && (show.phase !== "done" || state.pending?.award.id === show.award.id)
       ? show
@@ -616,6 +527,8 @@ function DrawDisplay({
     !!showing && showing.phase !== "wait" && showing.phase !== "draw";
   const drawing = (spinning && !revealed) || animating;
   const result = revealed ? showing.award : spinning ? rolling : winner;
+  // Rolling numbers belong to nobody yet, so they have no picture.
+  const pictured = revealed ? showing.award : spinning ? undefined : winner;
   const resultBand = revealed
     ? awardBand(showing.award)
     : !spinning && winner
@@ -647,6 +560,13 @@ function DrawDisplay({
   const groupMode = state.pending
     ? !!state.pending.group
     : !!groupShowing || round.length > 1;
+  const running = groupShowing ? groupShowing.awards[0] : showing?.award;
+  const unfinished =
+    running && (groupShowing ?? showing)!.phase !== "done" ? running.id : null;
+  useEffect(() => {
+    onShow?.(unfinished);
+    return () => onShow?.(null);
+  }, [unfinished, onShow]);
   const groupAnimating = groupShowing?.phase === "draw";
   const groupRevealed =
     !!groupShowing &&
@@ -654,23 +574,33 @@ function DrawDisplay({
     groupShowing.phase !== "draw";
   const groupDrawing = (spinning && !groupRevealed) || groupAnimating;
   // What the row shows: the show's winners, rolling numbers, or the latest round.
-  const groupRow: { key: string; number: number; band?: BandColor }[] =
-    groupRevealed
-      ? groupShowing.awards.map((a) => ({
+  const groupRow: {
+    key: string;
+    number: number;
+    color: Color;
+    band?: BandColor;
+    picture?: string;
+  }[] = groupRevealed
+    ? groupShowing.awards.map((a) => ({
+        key: a.id,
+        number: a.number,
+        color: a.color,
+        band: groupShowing.phase === "done" ? awardBand(a) : undefined,
+        picture: cardSceneImage(a),
+      }))
+    : spinning
+      ? (state.pending?.group ?? []).map((a, i) => ({
+          key: a.id,
+          number: rollingGroup[i] ?? a.number,
+          color: a.color,
+        }))
+      : round.map((a) => ({
           key: a.id,
           number: a.number,
-          band: groupShowing.phase === "done" ? awardBand(a) : undefined,
-        }))
-      : spinning
-        ? (state.pending?.group ?? []).map((a, i) => ({
-            key: a.id,
-            number: rollingGroup[i] ?? a.number,
-          }))
-        : round.map((a) => ({
-            key: a.id,
-            number: a.number,
-            band: awardBand(a),
-          }));
+          color: a.color,
+          band: awardBand(a),
+          picture: cardSceneImage(a),
+        }));
   const groupBare = groupRevealed && groupShowing.phase !== "done";
   const groupAnnounced = groupRevealed
     ? groupShowing.phase === "done"
@@ -679,24 +609,23 @@ function DrawDisplay({
     : !spinning
       ? round
       : null;
-  const digits = Math.max(
-    3,
-    ...groupRow.map((r) => numberLabel(r.number).length),
+  const { perLine, fontSize: groupFontSize } = groupRowLayout(
+    groupRow.map((r) => r.number),
   );
-  const groupSize = Math.max(1, groupRow.length);
-  // Up to 3 cards stand on one line; 4 and 5 take two (2 + 2, 3 + 2), set larger.
-  const perLine = groupSize > 3 ? Math.ceil(groupSize / 2) : groupSize;
-  // The Admin preview can be wider than 16:9, so its cards are also held to its height.
-  const groupHeightCap = presentation
-    ? ""
-    : `, ${perLine < groupSize ? 15 : 26}cqh`;
-  const groupFontSize = `calc(min(${perLine < groupSize ? 12 : 16}cqi, ${(88 / (perLine * (digits * 0.62 + 0.72) + (perLine - 1) * 0.3)).toFixed(3)}cqi${groupHeightCap}))`;
+  // The last round stays on as the new draw begins, in place of rolling numbers too.
+  const lastRound =
+    round.length > 0 &&
+    !revealed &&
+    !groupRevealed &&
+    opensOnLastRound(state) ? (
+      <LastRound awards={round} />
+    ) : null;
+  const centre = `display-center ${lastRound ? "last-round" : ""}`;
   if (groupMode) {
     return (
       <div
-        className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${groupDrawing ? "is-spinning" : ""} ${groupAnimating ? "is-animating" : ""} ${groupRow.length ? "has-result" : ""} ${sceneClass(state)}`}
+        className={`draw-display presentation-display ${groupDrawing ? "is-spinning" : ""} ${groupAnimating ? "is-animating" : ""} ${groupRow.length ? "has-result" : ""} ${sceneClass(state)}`}
       >
-        <div className="display-grain" />
         {STAGE_DECOR}
         <div ref={fxRef} className="draw-fx" aria-hidden="true" />
         <div ref={group.fxRef} className="group-fx" aria-hidden="true" />
@@ -706,6 +635,11 @@ function DrawDisplay({
           className="draw-confetti"
           aria-hidden="true"
         />
+        <RoundLabel
+          round={roundCount(state)}
+          drawing={groupDrawing}
+          trialName={trialName}
+        />
         <div className="display-topline">
           {groupDrawing && (
             <span className="live-label">
@@ -713,16 +647,11 @@ function DrawDisplay({
               SHARING A LITTLE CHRISTMAS JOY
             </span>
           )}
-          <span className={`round-label ${trialName ? "is-trial" : ""}`}>
-            {trialName
-              ? `ทดลอง · ${trialName}`
-              : groupDrawing
-                ? "กำลังสุ่ม"
-                : `รอบที่ ${roundCount(state)}`}
-          </span>
         </div>
-        <div className="display-center" aria-busy={groupDrawing}>
-          {groupAnimating ? null : (
+        <div className={centre} aria-busy={groupDrawing}>
+          {lastRound ? (
+            lastRound
+          ) : groupAnimating ? null : (
             <>
               <div
                 ref={group.rowRef}
@@ -730,10 +659,13 @@ function DrawDisplay({
                 style={{ "--group-fs": groupFontSize } as CSSProperties}
               >
                 {groupRow.map((r, i) => (
-                  <Fragment key={r.key}>
+                  <Fragment
+                    key={group.show?.skipped ? `${r.key}-final` : r.key}
+                  >
                     {i === perLine && <i className="group-break" />}
                     <div
                       className={`result-card group-card ${groupBare ? "is-bare" : ""}`}
+                      style={{ "--card-scene": r.picture } as CSSProperties}
                     >
                       <div
                         className={`winning-number award-number ${groupBare ? "is-bare" : ""}`}
@@ -768,9 +700,8 @@ function DrawDisplay({
   }
   return (
     <div
-      className={`draw-display ${presentation ? "presentation-display" : "admin-preview"} ${drawing ? "is-spinning" : ""} ${animating ? "is-animating" : ""} ${result ? "has-result" : ""} ${sceneClass(state)}`}
+      className={`draw-display presentation-display ${drawing ? "is-spinning" : ""} ${animating ? "is-animating" : ""} ${result ? "has-result" : ""} ${sceneClass(state)}`}
     >
-      <div className="display-grain" />
       {STAGE_DECOR}
       <div ref={fxRef} className="draw-fx" aria-hidden="true" />
       <div ref={group.fxRef} className="group-fx" aria-hidden="true" />
@@ -780,6 +711,11 @@ function DrawDisplay({
         className="draw-confetti"
         aria-hidden="true"
       />
+      <RoundLabel
+        round={roundCount(state) + (winner ? 0 : 1)}
+        drawing={drawing}
+        trialName={trialName}
+      />
       <div className="display-topline">
         {(drawing || !winner) && (
           <span className="live-label">
@@ -787,26 +723,14 @@ function DrawDisplay({
             {drawing ? "SHARING A LITTLE CHRISTMAS JOY" : "LET THE JOY BEGIN"}
           </span>
         )}
-        <span className={`round-label ${trialName ? "is-trial" : ""}`}>
-          {trialName
-            ? `ทดลอง · ${trialName}`
-            : drawing
-              ? "กำลังสุ่ม"
-              : `รอบที่ ${roundCount(state) + (winner ? 0 : 1)}`}
-        </span>
       </div>
-      {animating && (
-        <span className="winner-eyebrow draw-ask">
-          ใครจะเป็นผู้ได้รับรางวัลคนต่อไป?
-        </span>
-      )}
-      <div className="display-center" aria-busy={drawing}>
-        {animating ? null : result ? (
+      <div className={centre} aria-busy={drawing}>
+        {lastRound ? (
+          lastRound
+        ) : animating ? null : result ? (
           <>
-            {drawing && (
-              <span className="winner-eyebrow">ใครจะเป็นผู้ได้รับรางวัลคนต่อไป?</span>
-            )}
             <div
+              key={show?.skipped ? "final" : "live"}
               ref={cardRef}
               className={`result-card ${revealed ? "is-new" : ""} ${bare ? "is-bare" : ""}`}
               style={
@@ -815,6 +739,7 @@ function DrawDisplay({
                     1,
                     3 / String(result.number).length,
                   ),
+                  "--card-scene": pictured && cardSceneImage(pictured),
                 } as CSSProperties
               }
             >
@@ -855,8 +780,16 @@ function DrawDisplay({
 function RecentAwards({
   state,
   strip = false,
+  open = false,
+  onToggle,
+  onShowAwards,
 }: {
   state: DrawState;
+  /** The Admin list folds down to its heading and the ribbon switch. */
+  open?: boolean;
+  onToggle?: () => void;
+  /** The Admin list: turns the Presentation's ribbon on and off. */
+  onShowAwards?: (show: boolean) => void;
   /** Presentation: one row under the stage of the five awards before the one on the
       stage, newest on the left; the fifth is half in shadow when more follow. */
   strip?: boolean;
@@ -896,51 +829,74 @@ function RecentAwards({
   if (!strip) {
     return (
       <aside
-        className="presentation-history"
+        className={`presentation-history ${open ? "" : "collapsed"}`}
         aria-labelledby="recent-awards-title"
       >
         <div className="presentation-history-head">
-          <h2 id="recent-awards-title">
-            <img
-              className="presentation-recent-icon"
-              src={presentationRecent}
-              alt=""
-              width={20}
-              height={20}
-            />
-            รางวัลที่ประกาศแล้ว
+          <h2>
+            <button
+              type="button"
+              className="history-toggle"
+              aria-expanded={open}
+              aria-controls="recent-awards-list"
+              onClick={onToggle}
+            >
+              <img
+                className="presentation-recent-icon"
+                src={presentationRecent}
+                alt=""
+                width={20}
+                height={20}
+              />
+              <span id="recent-awards-title">รางวัลที่ประกาศแล้ว</span>
+              <ChevronDown size={18} aria-hidden="true" />
+            </button>
           </h2>
-        </div>
-        {roundGroups.length ? (
-          <ol
-            className="presentation-history-list"
-            tabIndex={0}
-            aria-label="รางวัลที่ประกาศแล้ว ล่าสุดก่อน"
+          {/* Changing it resizes the Presentation's stage, so not during a draw. */}
+          <button
+            type="button"
+            role="switch"
+            className="ribbon-switch"
+            aria-checked={state.showAwards}
+            disabled={!!state.pending}
+            onClick={() => onShowAwards?.(!state.showAwards)}
           >
-            {roundGroups.map(({ round: n, awards: group }) =>
-              group.length > 1 ? (
-                <li key={group[0].id} className="history-group">
-                  <span className="presentation-history-round">
-                    รอบที่ {n}
-                    <span className="history-group-count">
-                      {group.length} ใบ
+            แสดงบน Presentation
+            <i aria-hidden="true" />
+          </button>
+        </div>
+        <div id="recent-awards-list" className="history-body" hidden={!open}>
+          {roundGroups.length ? (
+            <ol
+              className="presentation-history-list"
+              tabIndex={0}
+              aria-label="รางวัลที่ประกาศแล้ว ล่าสุดก่อน"
+            >
+              {roundGroups.map(({ round: n, awards: group }) =>
+                group.length > 1 ? (
+                  <li key={group[0].id} className="history-group">
+                    <span className="presentation-history-round">
+                      รอบที่ {n}
+                      <span className="history-group-count">
+                        {group.length} ใบ
+                      </span>
                     </span>
-                  </span>
-                  <span className="history-group-numbers">
-                    {group.map(chip)}
-                  </span>
-                </li>
-              ) : (
-                <li key={group[0].id}>
-                  <span className="presentation-history-round">รอบที่ {n}</span>
-                  {chip(group[0])}
-                </li>
-              ),
-            )}
-          </ol>
-        ) : (
-          <p>ยังไม่มีรางวัลที่ประกาศ</p>
-        )}
+                    <span className="history-group-numbers">
+                      {group.map(chip)}
+                    </span>
+                  </li>
+                ) : (
+                  <li key={group[0].id}>
+                    <span className="presentation-history-round">รอบที่ {n}</span>
+                    {chip(group[0])}
+                  </li>
+                ),
+              )}
+            </ol>
+          ) : (
+            <p>ยังไม่มีรางวัลที่ประกาศ</p>
+          )}
+        </div>
       </aside>
     );
   }
@@ -1051,7 +1007,6 @@ function Participants({
     <section className="participants-card" id="participant-settings">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">THE MORE, THE MERRIER</span>
           <h2>
             จัดการผู้เข้าร่วม <Users size={18} />
           </h2>
@@ -1161,10 +1116,6 @@ function Participants({
           </p>
         )}
         <div className="participants-footer">
-          <span>
-            <ShieldCheck size={15} />
-            แต่ละกลุ่มเริ่มที่ 001 · สีใหม่ใช้กับรอบถัดไป
-          </span>
           <button className="button button-green button-sm" type="submit">
             <Check size={15} />
             บันทึกจำนวนและสี
@@ -1218,7 +1169,11 @@ function AwardHistory({
   // Newest round first; a group's winners stay together, in the order they were drawn.
   const rounds = awardRounds(state)
     .reverse()
-    .map((r) => ({ ...r, size: r.awards.length, awards: r.awards.filter(matches) }))
+    .map((r) => ({
+      ...r,
+      size: r.awards.length,
+      awards: r.awards.filter(matches),
+    }))
     .filter((r) => r.awards.length);
   const shown = rounds.reduce((sum, r) => sum + r.awards.length, 0);
   return (
@@ -1388,8 +1343,8 @@ function AwardHistory({
         )}
       </section>
       <p className="history-footnote">
-        บันทึกทุกผลอัตโนมัติ · ไฟล์ CSV มีหมายเลข สี Wristband ของรางวัล เวลา
-        และผลที่ยกเลิก เปิดได้ใน Excel และ Google Sheets
+        บันทึกทุกผลอัตโนมัติ · ไฟล์ CSV มีหมายเลข สี Wristband ของรางวัล เวลา และผลที่ยกเลิก
+        เปิดได้ใน Excel และ Google Sheets
       </p>
     </div>
   );
@@ -1628,6 +1583,8 @@ export default function App() {
   const presentation =
     window.location.pathname.replace(/\/$/, "") === "/presentation";
   const performer = usePerformancePlayer(!presentation);
+  useShareScreenSize(presentation && !inPreviewFrame);
+  const frameTrial = useFrameTrial();
   const onStage = state.performance;
   // Background music pauses for a song, but keeps playing behind the standby screen.
   const adminMusic = useAdminMusic(
@@ -1684,6 +1641,8 @@ export default function App() {
   const [drawSeconds, setDrawSeconds] = useState(
     String(savedDurationMs / 1000),
   );
+  // The announced winners start folded away on every launch.
+  const [showWinners, setShowWinners] = useState(false);
   const [showDrawTiming, setShowDrawTiming] = useState(false);
   const drawTimingButton = useRef<HTMLButtonElement>(null);
   const [showDrawSize, setShowDrawSize] = useState(false);
@@ -1805,7 +1764,8 @@ export default function App() {
     }
   };
   useEffect(() => {
-    if (!state.pending) return;
+    // The Admin around the preview frame saves the result.
+    if (!state.pending || inPreviewFrame) return;
     const { revealAt, award } = state.pending;
     let timer: number;
     let finishing = false;
@@ -1856,8 +1816,46 @@ export default function App() {
       });
     }
   }, [winner, presentation, state.awards.length]);
+  // The show goes on after the winner is saved: the bare number, then its colour.
+  // Until that is out, the draw button shows the result instead of drawing again.
+  const [unfinishedShow, setUnfinishedShow] = useState<string | null>(null);
+  // Presses meant for the show that land just after its end must not start a draw: the
+  // button rests until they stop.
+  const [settling, setSettling] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
+  const settleTimer = useRef<number | undefined>(undefined);
+  const settle = () => {
+    window.clearTimeout(settleTimer.current);
+    setSettling(true);
+    settleTimer.current = window.setTimeout(
+      () => setSettling(false),
+      SETTLE_MS,
+    );
+  };
+  const drawRunning = !!state.pending || !!unfinishedShow;
+  const wasRunning = useRef(drawRunning);
+  useLayoutEffect(() => {
+    if (wasRunning.current === drawRunning) return;
+    wasRunning.current = drawRunning;
+    if (!drawRunning) return settle();
+    window.clearTimeout(settleTimer.current);
+    setSettling(false);
+  }, [drawRunning]);
+  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
+  const showResultNow = () => {
+    if (state.pending || !unfinishedShow) return;
+    void run(() => transact((s) => skipShow(s, unfinishedShow)));
+  };
   const startDraw = async () => {
-    if (busy || state.pending || !durationValid || !canDrawWithWeight) return;
+    if (
+      busy ||
+      drawRunning ||
+      settling ||
+      !previewReady ||
+      !durationValid ||
+      !canDrawWithWeight
+    )
+      return;
     setBusy(true);
     await run(() =>
       transact((s) =>
@@ -1891,10 +1889,10 @@ export default function App() {
       aria-hidden="true"
     />
   );
-  const pickStandby = (style: StandbyStyle) =>
-    void run(() => transact((s) => setStandbyStyle(s, style)));
-  const toggleDrawTheme = () =>
-    void run(() => transact((s) => setDrawTheme(s, !s.drawTheme)));
+  const changeTheme = (theme: SceneTheme) =>
+    void run(() => transact((s) => setTheme(s, theme)));
+  const changeShowAwards = (show: boolean) =>
+    void run(() => transact((s) => setShowAwards(s, show)));
   const backToDraw = () => {
     performer.stop();
     return run(() => transact((s) => setPerformance(s, null)));
@@ -2035,6 +2033,14 @@ export default function App() {
   const changeGroupSize = (size: number) => {
     void run(() => transact((s) => setGroupSize(s, size)));
   };
+  const pickSpecial = () => void run(() => transact(setSpecial));
+  // What one press draws, as its button says it.
+  const roundSize = state.special ? "รางวัลพิเศษ" : `${groupSize} เบอร์`;
+  const pickRound = (pick: () => void) => {
+    pick();
+    setShowDrawSize(false);
+    drawSizeButton.current?.focus();
+  };
   const round = latestRound(state);
   const saveDuration = () => {
     if (durationValid && durationMs !== savedDurationMs) {
@@ -2098,7 +2104,11 @@ export default function App() {
     setBusy(true);
     try {
       if (confirmation.type === "reset") {
-        const freshState = setPerformance(initialState(), STANDBY_ID);
+        // Which scenes play is a choice for the show, not data of the round just run.
+        const freshState = setPerformance(
+          { ...initialState(), scenesOff: state.scenesOff },
+          STANDBY_ID,
+        );
         await transact(() => freshState, true);
         setSetupView("closed");
         setDrawSeconds(String(freshState.drawDurationMs / 1000));
@@ -2120,13 +2130,18 @@ export default function App() {
                 prize: action.award.prize,
                 allGuestWeight: pendingGuestWeight ?? next.allGuestWeight,
                 groupSize: cancelled.length,
+                special: action.award.special === true,
               },
               Date.now(),
               randomIndex,
               action.round ?? action.award,
             ),
           );
-          return { ...drawn, groupSize: next.groupSize };
+          return {
+            ...drawn,
+            groupSize: next.groupSize,
+            special: next.special,
+          };
         });
       }
       announce(
@@ -2228,7 +2243,7 @@ export default function App() {
         <PerformanceStage
           id={onStage.id}
           startedAt={onStage.startedAt}
-          standbyStyle={state.standby}
+          sceneTheme={state.theme}
         />
         <footer className="presentation-footer">
           <button
@@ -2245,12 +2260,20 @@ export default function App() {
         {toastElement}
       </div>
     );
-  if (presentation)
+  if (presentation) {
+    // A trial brings its own round and winners; the look stays the show's.
+    const shown = frameTrial.trial
+      ? {
+          ...frameTrial.trial.state,
+          theme: state.theme,
+          showAwards: state.showAwards,
+        }
+      : state;
     return (
       <div className={`presentation-shell ${sceneClass(state)}`}>
         <NightBackdrop />
         <Snowfall />
-        {errorBanner}
+        {!inPreviewFrame && errorBanner}
         <main>
           <div className="presentation-heading">
             <h1 lang="en">
@@ -2321,26 +2344,45 @@ export default function App() {
               />
             </h1>
           </div>
-          <div className="presentation-layout">
-            <DrawDisplay state={state} presentation />
-            <RecentAwards state={state} strip />
+          <div
+            className={`presentation-layout ${state.showAwards ? "" : "no-ribbon"}`}
+          >
+            <DrawDisplay
+              key={frameTrial.stageKey}
+              state={shown}
+              trialName={frameTrial.trial?.name}
+              onShow={
+                inPreviewFrame && !frameTrial.trial ? reportShow : undefined
+              }
+            />
+            {state.showAwards && <RecentAwards state={shown} strip />}
           </div>
         </main>
-        <footer className="presentation-footer">
-          <button
-            className="icon-button light"
-            onClick={fullscreen}
-            disabled={fullscreenBusy}
-            title={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
-            aria-label={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
-          >
-            {isFullscreen ? <Minimize2 size={21} /> : <Maximize2 size={21} />}
-          </button>
-        </footer>
-        {dimElement}
-        {toastElement}
+        {/* The Admin has its own controls and messages, and dims the frame itself. */}
+        {!inPreviewFrame && (
+          <>
+            <footer className="presentation-footer">
+              <button
+                className="icon-button light"
+                onClick={fullscreen}
+                disabled={fullscreenBusy}
+                title={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
+                aria-label={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
+              >
+                {isFullscreen ? (
+                  <Minimize2 size={21} />
+                ) : (
+                  <Maximize2 size={21} />
+                )}
+              </button>
+            </footer>
+            {dimElement}
+            {toastElement}
+          </>
+        )}
       </div>
     );
+  }
 
   const titles = {
     draw: "Draw console.",
@@ -2459,19 +2501,10 @@ export default function App() {
                         <span className="live-dot" aria-hidden="true" />
                         LIVE DRAW
                       </h2>
-                      <button
-                        type="button"
-                        role="switch"
-                        className="theme-switch"
-                        aria-checked={state.drawTheme}
-                        onClick={toggleDrawTheme}
-                        title="หน้าจับรางวัลเปลี่ยนเป็นค่ำหรือหิมะตามภาพหน้าพักที่เลือก"
-                      >
-                        <span className="theme-switch-track" aria-hidden="true">
-                          <i />
-                        </span>
-                        ธีมตามหน้าพัก
-                      </button>
+                      <ThemeControl
+                        value={state.theme}
+                        onChange={changeTheme}
+                      />
                       <div className="live-draw-actions">
                         <a
                           href={
@@ -2545,41 +2578,31 @@ export default function App() {
                     </div>
                     {onStage ? (
                       <>
-                        {hasTrack(onStage.id) ? (
-                          <div className="performance-preview">
-                            <PerformanceStage
-                              id={onStage.id}
-                              startedAt={onStage.startedAt}
-                              preview
-                            />
+                        <div className="performance-preview">
+                          <PerformanceStage
+                            id={onStage.id}
+                            startedAt={onStage.startedAt}
+                            sceneTheme={state.theme}
+                            preview
+                          />
+                          {hasTrack(onStage.id) && (
                             <PerformancePlay
                               id={onStage.id}
                               player={performer}
                             />
-                          </div>
-                        ) : (
-                          <StandbyCollections
-                            value={state.standby}
-                            onPick={pickStandby}
-                          >
-                            <PerformanceStage
-                              id={onStage.id}
-                              startedAt={onStage.startedAt}
-                              standbyStyle={state.standby}
-                              preview
-                            />
-                          </StandbyCollections>
-                        )}
+                          )}
+                        </div>
                         <PerformanceControls
                           id={onStage.id}
                           player={performer}
                         />
                       </>
                     ) : (
-                      <DrawDisplay
-                        key={trial.stageKey}
-                        state={trial.trial?.state ?? state}
-                        trialName={trial.trial?.name}
+                      <PresentationPreview
+                        trial={trial.trial}
+                        stageKey={trial.stageKey}
+                        onReady={setPreviewReady}
+                        onShow={setUnfinishedShow}
                       />
                     )}
                     <div className="draw-action-area" hidden={!!onStage}>
@@ -2716,25 +2739,35 @@ export default function App() {
                       <div className="draw-submit-row">
                         <button
                           className="button draw-button"
+                          // Still takes presses while it rests: each one starts the rest over.
+                          aria-disabled={settling || undefined}
                           onClick={() => {
-                            void startDraw();
+                            if (settling) settle();
+                            else if (unfinishedShow) showResultNow();
+                            else void startDraw();
                           }}
                           disabled={
-                            busy ||
                             !!state.pending ||
-                            selectedLeft < groupSize ||
-                            !durationValid ||
-                            !canDrawWithWeight ||
-                            !!storageError
+                            !!storageError ||
+                            (!unfinishedShow &&
+                              (busy ||
+                                !previewReady ||
+                                selectedLeft < groupSize ||
+                                !durationValid ||
+                                !canDrawWithWeight))
                           }
                         >
                           <Sparkles size={20} />
                           <span>
                             {state.pending
                               ? "กำลังส่งต่อความสุข..."
-                              : groupSize > 1
-                                ? `จับรางวัล ${groupSize} เบอร์`
-                                : "จับรางวัล"}
+                              : unfinishedShow
+                                ? "แสดงผลทันที"
+                                : state.special
+                                  ? "จับรางวัลพิเศษ"
+                                  : groupSize > 1
+                                    ? `จับรางวัล ${groupSize} เบอร์`
+                                    : "จับรางวัล"}
                           </span>
                           {!state.pending && <ArrowRight size={21} />}
                         </button>
@@ -2744,7 +2777,7 @@ export default function App() {
                             ref={drawSizeButton}
                             className="button draw-timing-toggle draw-size-toggle"
                             type="button"
-                            aria-label={`จำนวนรางวัลต่อรอบ ${groupSize} เบอร์`}
+                            aria-label={`จำนวนรางวัลต่อรอบ ${roundSize}`}
                             aria-expanded={showDrawSize}
                             aria-controls="draw-size-panel"
                             title="จำนวนรางวัลต่อรอบ"
@@ -2754,8 +2787,12 @@ export default function App() {
                               setShowDrawSize(!showDrawSize);
                             }}
                           >
-                            <Users size={16} aria-hidden="true" />
-                            {groupSize} เบอร์
+                            {state.special ? (
+                              <Star size={16} aria-hidden="true" />
+                            ) : (
+                              <Users size={16} aria-hidden="true" />
+                            )}
+                            {roundSize}
                           </button>
                           <div
                             className="draw-timing-panel draw-size-panel"
@@ -2786,23 +2823,36 @@ export default function App() {
                                   key={size}
                                   type="button"
                                   className={
-                                    groupSize === size ? "selected" : ""
+                                    !state.special && groupSize === size
+                                      ? "selected"
+                                      : ""
                                   }
-                                  aria-pressed={groupSize === size}
+                                  aria-pressed={
+                                    !state.special && groupSize === size
+                                  }
                                   disabled={!!state.pending}
-                                  onClick={() => {
-                                    changeGroupSize(size);
-                                    setShowDrawSize(false);
-                                    drawSizeButton.current?.focus();
-                                  }}
+                                  onClick={() =>
+                                    pickRound(() => changeGroupSize(size))
+                                  }
                                 >
                                   {size} เบอร์
                                 </button>
                               ))}
+                              <button
+                                type="button"
+                                className={`special-size ${state.special ? "selected" : ""}`}
+                                aria-pressed={state.special}
+                                disabled={!!state.pending}
+                                onClick={() => pickRound(pickSpecial)}
+                              >
+                                <Star size={14} aria-hidden="true" />
+                                รางวัลพิเศษ
+                              </button>
                             </div>
                             <p className="field-hint">
-                              มากกว่า 1 เบอร์ใช้แอนิเมชันกลุ่ม
-                              แต่ละจำนวนเบอร์ตั้งเวลาแยกกันที่ปุ่มนาฬิกา
+                              {state.special
+                                ? `รางวัลพิเศษจับ 1 เบอร์ ใช้ฉากพระราชวังน้ำแข็งของ Lumi ยาว ${ownDrawMs(SPECIAL) / 1000} วินาที`
+                                : "มากกว่า 1 เบอร์ใช้แอนิเมชันกลุ่ม แต่ละจำนวนเบอร์ตั้งเวลาแยกกันที่ปุ่มนาฬิกา"}
                             </p>
                           </div>
                         </div>
@@ -2813,7 +2863,13 @@ export default function App() {
                           aria-label="ตั้งเวลาแอนิเมชัน"
                           aria-expanded={showDrawTiming}
                           aria-controls="draw-timing-panel"
-                          title="ตั้งเวลาแอนิเมชัน"
+                          // The scene of the special prize has a length of its own.
+                          disabled={state.special}
+                          title={
+                            state.special
+                              ? "รางวัลพิเศษใช้เวลาตามฉาก"
+                              : "ตั้งเวลาแอนิเมชัน"
+                          }
                           onClick={() => {
                             setShowDrawSize(false);
                             if (showDrawTiming) closeDrawTiming();
@@ -2821,18 +2877,21 @@ export default function App() {
                           }}
                         >
                           <Clock3 size={16} aria-hidden="true" />
-                          {(durationValid ? durationMs : savedDurationMs) /
-                            1000}{" "}
+                          {(state.special
+                            ? ownDrawMs(SPECIAL)
+                            : durationValid
+                              ? durationMs
+                              : savedDurationMs) / 1000}{" "}
                           วิ
                         </button>
                         <button
                           ref={trialButton}
                           className="button draw-timing-toggle"
                           type="button"
-                          aria-label="ทดลอง Animation"
+                          aria-label="กำหนดแอนิเมชัน"
                           aria-expanded={trial.open}
                           aria-controls="trial-panel"
-                          title="ทดลอง Animation"
+                          title="กำหนดและทดลองแอนิเมชัน"
                           disabled={!!state.pending}
                           onClick={() => {
                             setShowDrawSize(false);
@@ -2841,8 +2900,8 @@ export default function App() {
                             else trial.setOpen(true);
                           }}
                         >
-                          <FlaskConical size={16} aria-hidden="true" />
-                          ทดลอง
+                          <ListChecks size={16} aria-hidden="true" />
+                          แอนิเมชัน
                         </button>
                         <div
                           className="draw-timing-panel"
@@ -2972,13 +3031,18 @@ export default function App() {
                     )}
                     {participantsCard}
                   </div>
-                  <RecentAwards state={state} />
+                  <RecentAwards
+                    state={state}
+                    open={showWinners}
+                    onToggle={() => setShowWinners((shown) => !shown)}
+                    onShowAwards={changeShowAwards}
+                  />
                   {/* Over setup and winners, so the stage stays in view while the
                       animations are tried one after another. */}
                   {trial.open && !setupFull && (
                     <AnimationTrialPanel
                       trial={trial.trial}
-                      defaultSize={groupSize}
+                      defaultSize={state.special ? "special" : groupSize}
                       onStart={(index, size) => {
                         trial.start(index, size);
                         // On a small screen the list can be below the stage.
@@ -2986,6 +3050,12 @@ export default function App() {
                           .querySelector(".draw-card .admin-preview")
                           ?.scrollIntoView?.({ block: "nearest" });
                       }}
+                      scenesOff={state.scenesOff}
+                      onTick={(set, ids, on, all) =>
+                        void run(() =>
+                          transact((s) => setScenesOn(s, set, ids, on, all)),
+                        )
+                      }
                       onClose={closeTrial}
                     />
                   )}

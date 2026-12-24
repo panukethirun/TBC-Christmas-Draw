@@ -1,4 +1,4 @@
-export function leaveVillage(host: Element, ms: number): void;
+export function leaveFlight(host: Element, ms: number): void;
 export function carryLetter(
   card: HTMLElement,
   number: HTMLElement,

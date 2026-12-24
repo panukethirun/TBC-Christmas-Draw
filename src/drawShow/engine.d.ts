@@ -3,6 +3,10 @@ export interface DrawAnimationInfo {
   name: string;
 }
 export const ANIMATIONS: readonly DrawAnimationInfo[];
+/** The animations single draws take turns through, as indexes into ANIMATIONS. */
+export const DRAWN: readonly number[];
+/** The one the special prize plays. */
+export const SPECIAL: number;
 export function colorEffectFor(id: string): string;
 export type DrawEnding =
   | "lift"
@@ -66,5 +70,14 @@ export function celebrate(
   card: HTMLElement | null,
   kind: string,
   band: string,
+  /** One that stays starts as it is later on, without its opening. */
+  settled?: boolean,
 ): void;
-export function stopCelebration(): void;
+/** Ends the celebration on that canvas. soft: one that stays fades away instead of going
+    at once. */
+export function stopCelebration(
+  canvas: HTMLCanvasElement | null,
+  soft?: boolean,
+): void;
+/** Whether a celebration goes on until the next draw. */
+export function staysOn(kind: string): boolean;

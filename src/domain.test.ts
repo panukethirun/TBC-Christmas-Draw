@@ -22,14 +22,15 @@ import {
   setBandColors,
   setDrawDuration,
   setGroupSize,
+  setScenesOn,
+  setSpecial,
   setCounts,
   setPerformance,
   setBrightness,
-  setDrawTheme,
-  setStandbyStyle,
-  standbyScene,
-  standbyTime,
-  STANDBY_STYLES,
+  setShowAwards,
+  setTheme,
+  skipShow,
+  SCENE_THEMES,
 } from "./domain";
 import type { Award, DrawState, Mode } from "./domain";
 
@@ -524,42 +525,55 @@ describe("stage performances", () => {
     void _omit;
     expect(parseState(JSON.stringify(old)).performance).toBeNull();
   });
-  it("remembers the standby picture, and falls back to the stable", () => {
-    expect(populated().standby).toBe("stable");
-    const night = setStandbyStyle(setPerformance(populated(), 5), "stableSnow");
-    expect(night.standby).toBe("stableSnow");
-    expect(night.performance?.id).toBe(5);
-    expect(parseState(JSON.stringify(night)).standby).toBe("stableSnow");
-    expect(setStandbyStyle(night, "stableSnow")).toBe(night);
+});
+
+describe("show theme", () => {
+  it("starts by day and keeps each theme when saved", () => {
+    expect(populated().theme).toBe("day");
+    for (const theme of SCENE_THEMES) {
+      const s = setTheme(populated(), theme);
+      expect(s.theme).toBe(theme);
+      expect(parseState(JSON.stringify(s)).theme).toBe(theme);
+      expect(setTheme(s, theme)).toBe(s);
+    }
     expect(
-      parseState(JSON.stringify({ ...night, standby: "disco" })).standby,
-    ).toBe("stable");
-    // Pictures taken out of Collections fall back too.
-    for (const standby of ["night", "stableNight"])
-      expect(parseState(JSON.stringify({ ...night, standby })).standby).toBe(
-        "stable",
-      );
-    const { standby: _omit, ...old } = night;
+      parseState(JSON.stringify({ ...populated(), theme: "disco" })).theme,
+    ).toBe("day");
+  });
+  it("takes the time of day from data saved with a standby picture", () => {
+    const { theme: _omit, ...old } = populated();
     void _omit;
-    expect(parseState(JSON.stringify(old)).standby).toBe("stable");
+    expect(parseState(JSON.stringify(old)).theme).toBe("day");
+    for (const [standby, theme] of [
+      ["stable", "day"],
+      ["stableStarry", "night"],
+      ["stableSnow", "snow"],
+      ["mangerStarry", "night"],
+      ["redrawnSnow", "snow"],
+      ["disco", "day"],
+    ])
+      expect(
+        parseState(JSON.stringify({ ...old, standby, drawTheme: false })).theme,
+      ).toBe(theme);
   });
 });
 
-describe("standby scenes", () => {
-  it("has three scenes, each by day, after dark and under snow", () => {
-    expect(
-      STANDBY_STYLES.map((s) => [standbyScene(s), standbyTime(s)]),
-    ).toEqual(
-      ["stable", "manger", "redrawn"].flatMap((scene) =>
-        ["day", "night", "snow"].map((time) => [scene, time]),
-      ),
-    );
+describe("announced winners on the Presentation", () => {
+  it("are hidden until switched on, and the choice is kept", () => {
+    const s = populated();
+    expect(s.showAwards).toBe(false);
+    const shown = setShowAwards(s, true);
+    expect(parseState(JSON.stringify(shown)).showAwards).toBe(true);
+    expect(setShowAwards(shown, true)).toBe(shown);
+    expect(setShowAwards(shown, false).showAwards).toBe(false);
   });
-  it("keeps each new picture when saved", () => {
-    for (const style of STANDBY_STYLES) {
-      const s = setStandbyStyle(populated(), style);
-      expect(parseState(JSON.stringify(s)).standby).toBe(style);
-    }
+  it("stay hidden for data saved before the switch, or a broken value", () => {
+    const { showAwards: _omit, ...old } = populated();
+    void _omit;
+    expect(parseState(JSON.stringify(old)).showAwards).toBe(false);
+    expect(
+      parseState(JSON.stringify({ ...old, showAwards: "yes" })).showAwards,
+    ).toBe(false);
   });
 });
 
@@ -681,14 +695,17 @@ describe("group draws", () => {
   });
 });
 
-describe("draw screen theme", () => {
-  it("follows the standby by default and keeps the switch when saved", () => {
-    expect(populated().drawTheme).toBe(true);
-    const off = setDrawTheme(populated(), false);
-    expect(off.drawTheme).toBe(false);
-    expect(parseState(JSON.stringify(off)).drawTheme).toBe(false);
-    const { drawTheme: _, ...old } = populated();
-    expect(parseState(JSON.stringify(old)).drawTheme).toBe(true);
+describe("cutting a show short", () => {
+  it("marks the drawn award, and leaves a pending draw alone", () => {
+    const pending = beginDraw(populated(), 0);
+    const id = pending.pending!.award.id;
+    expect(skipShow(pending, id)).toBe(pending);
+    const drawn = finishDraw(pending, pending.pending!.revealAt);
+    const skipped = skipShow(drawn, id);
+    expect(skipped).toEqual({ ...drawn, skippedShow: id });
+    expect(parseState(JSON.stringify(skipped)).skippedShow).toBe(id);
+    const { skippedShow: _, ...old } = drawn;
+    expect(parseState(JSON.stringify(old)).skippedShow).toBeNull();
   });
 });
 
@@ -723,5 +740,38 @@ describe("awardRounds", () => {
       [3, ["5"]],
     ]);
     expect(roundCount(s)).toBe(3);
+  });
+});
+
+describe("choosing the scenes", () => {
+  const all = ["gift", "bauble", "globe"];
+  it("ticks scenes off and on for each set, and keeps one on", () => {
+    let s = setScenesOn(initialState(), "single", ["gift"], false, all);
+    s = setScenesOn(s, "single", ["globe"], false, all);
+    expect(s.scenesOff).toEqual({ single: ["gift", "globe"], group: [] });
+    expect(() => setScenesOn(s, "single", ["bauble"], false, all)).toThrow();
+    expect(parseState(JSON.stringify(s)).scenesOff).toEqual(s.scenesOff);
+    expect(setScenesOn(s, "single", all, true, all).scenesOff.single).toEqual(
+      [],
+    );
+  });
+  it("opens older saves with every scene on and no special prize", () => {
+    const { scenesOff, special, ...older } = initialState();
+    const s = parseState(JSON.stringify(older));
+    expect([s.scenesOff, s.special]).toEqual([scenesOff, special]);
+  });
+});
+
+describe("the special prize", () => {
+  it("draws one winner until a number of winners is picked", () => {
+    const s = setSpecial(setGroupSize(populated(4, 3), 3));
+    expect([s.groupSize, s.special]).toEqual([1, true]);
+    const drawn = beginDraw(s, 1000);
+    expect(drawn.pending!.group).toBeUndefined();
+    expect(drawn.pending!.award.special).toBe(true);
+    expect(parseState(JSON.stringify(drawn)).pending).toEqual(drawn.pending);
+    const back = setGroupSize(s, 1);
+    expect(back.special).toBe(false);
+    expect(beginDraw(back, 1000).pending!.award.special).toBeUndefined();
   });
 });

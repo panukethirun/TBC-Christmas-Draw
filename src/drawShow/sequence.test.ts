@@ -46,4 +46,27 @@ describe("draw animation sequence", () => {
     );
     expect(new Set(seen).size).toBe(30);
   });
+
+  it("leaves out the ones ticked off, and gives them back their turn", () => {
+    const pick = (id: string, on: number[]) =>
+      animationForAward(
+        id,
+        6,
+        undefined,
+        undefined,
+        ANIMATION_BAG_KEY,
+        (i) => on.includes(i),
+      );
+    const some = Array.from({ length: 12 }, (_, i) => pick(`a${i}`, [1, 3, 4]));
+    expect(new Set(some)).toEqual(new Set([1, 3, 4]));
+    some.slice(1).forEach((n, i) => expect(n).not.toBe(some[i]));
+    expect(pick("only-1", [2])).toBe(2);
+    expect(pick("only-2", [2])).toBe(2);
+    // With nothing ticked a draw still has a scene.
+    expect(pick("none", [])).toBeLessThan(6);
+    const all = [0, 1, 2, 3, 4, 5];
+    expect(new Set(all.concat(all).map((_, i) => pick(`b${i}`, all)))).toEqual(
+      new Set(all),
+    );
+  });
 });

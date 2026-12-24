@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
+import type { Trial } from "./AnimationTrial";
 import { beginDraw, initialState, parseState, STORAGE_KEY } from "./domain";
 import { transact } from "./store";
 
@@ -18,6 +19,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, "", "/");
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -31,6 +33,7 @@ it.each(["focus", "pageshow", "visibilitychange"])(
       mode: "members",
     });
     await transact(() => reserved);
+    window.history.replaceState(null, "", "/presentation");
     render(<App />);
     const resume = () => {
       const target = event === "visibilitychange" ? document : window;
@@ -57,21 +60,36 @@ it.each(["focus", "pageshow", "visibilitychange"])(
   },
 );
 
-it("tries out an animation on the preview without saving anything", async () => {
+it("sends a trial to the preview without saving anything", async () => {
   await transact(() => ({ ...initialState(), counts: { red: 5, blue: 5 } }));
   const saved = localStorage.getItem(STORAGE_KEY);
   render(<App />);
-  fireEvent.click(screen.getByRole("button", { name: "ทดลอง Animation" }));
+  const frame = screen.getByTitle<HTMLIFrameElement>("ตัวอย่างจอ Presentation");
+  const sent = vi.spyOn(frame.contentWindow!, "postMessage");
+  const trial = () =>
+    (sent.mock.lastCall as unknown as [{ trial: Trial | null }])[0].trial;
+  fireEvent(
+    window,
+    new MessageEvent("message", {
+      data: { type: "noel-preview-ready" },
+      origin: window.location.origin,
+      source: frame.contentWindow,
+    }),
+  );
+  expect(trial()).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "กำหนดแอนิเมชัน" }));
   fireEvent.click(screen.getByRole("button", { name: "กล่องของขวัญ" }));
+  expect(trial()).toMatchObject({ name: "กล่องของขวัญ" });
+  expect(trial()!.state.pending).not.toBeNull();
   await act(async () => vi.advanceTimersByTimeAsync(5000));
-  expect(screen.getByText("ทดลอง · กล่องของขวัญ")).toBeInTheDocument();
-  expect(screen.getByTestId("winning-number")).toHaveAttribute("data-band");
+  expect(trial()!.state.pending).toBeNull();
+  expect(trial()!.state.awards).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: "3 เบอร์" }));
   fireEvent.click(screen.getByRole("button", { name: "กองของขวัญ" }));
   await act(async () => vi.advanceTimersByTimeAsync(5000));
-  expect(screen.getAllByTestId("winning-number")).toHaveLength(3);
-  fireEvent.click(screen.getByRole("button", { name: "ปิดการทดลอง" }));
-  expect(screen.queryByTestId("winning-number")).toBeNull();
+  expect(trial()!.state.awards).toHaveLength(4);
+  fireEvent.click(screen.getByRole("button", { name: "ปิดหน้ากำหนดแอนิเมชัน" }));
+  expect(trial()).toBeNull();
   expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
 });
 
@@ -98,6 +116,31 @@ it("keeps a duration of its own for each number of winners", async () => {
   expect(clock).toHaveTextContent("1.5 วิ");
   await pick(2);
   expect(clock).toHaveTextContent("2.5 วิ");
+});
+
+it("ticks scenes off for real draws, always keeping one", async () => {
+  await transact(() => ({ ...initialState(), counts: { red: 5, blue: 5 } }));
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "กำหนดแอนิเมชัน" }));
+  const saved = () => parseState(localStorage.getItem(STORAGE_KEY)!);
+  const tick = async (box: HTMLElement) => {
+    fireEvent.click(box);
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+  };
+  await tick(
+    screen.getByRole("checkbox", { name: /^ใช้ กล่องของขวัญ ใน/ }),
+  );
+  expect(saved().scenesOff).toEqual({ single: ["gift"], group: [] });
+  fireEvent.click(screen.getByRole("button", { name: "2 เบอร์" }));
+  const boxes = screen.getAllByRole("checkbox", { name: /^ใช้ / });
+  for (const box of boxes) await tick(box);
+  expect(saved().scenesOff.group).toHaveLength(boxes.length - 1);
+  expect(boxes.at(-1)).toBeDisabled();
+  await tick(screen.getByRole("button", { name: "เลือกทั้งหมด" }));
+  expect(saved().scenesOff).toEqual({ single: ["gift"], group: [] });
+  // The special prize has one scene, with nothing to tick.
+  fireEvent.click(screen.getByRole("button", { name: "รางวัลพิเศษ" }));
+  expect(screen.queryAllByRole("checkbox", { name: /^ใช้ / })).toHaveLength(0);
 });
 
 it("dims the Admin along with the Presentation", async () => {

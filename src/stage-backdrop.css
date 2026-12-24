@@ -1,0 +1,215 @@
+/* The draw screen's starry night (StageBackdrop.tsx, StarSky.tsx). The green
+   sky of the day theme is always there; the blue one of night and snow, and
+   their land, are copies that fade in over it. */
+.stage-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 40% at 50% 100%, #3a7d6a8c, transparent 75%),
+    linear-gradient(180deg, #04160f, #0a2a21 42%, #174639 82%, #1f5646);
+}
+.stage-night {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 40% at 50% 100%, #3a56907a, transparent 75%),
+    linear-gradient(180deg, #02050f, #081128 42%, #142449 82%, #1c3059);
+}
+/* The stars, over whichever sky is out. */
+.stage-heavens,
+.stage-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage-heavens {
+  transition: opacity 0.9s ease-in-out;
+}
+.stage-twinkle {
+  position: absolute;
+  width: calc(var(--s) * 0.2cqi);
+  min-width: 1.4px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #f3f5ff;
+  box-shadow: 0 0 0.5em #dfe6ffcc;
+  animation: scene-twinkle var(--beat) ease-in-out var(--delay) infinite;
+}
+.stage-twinkle.has-rays {
+  width: calc(var(--s) * 1.15cqi);
+  background: radial-gradient(closest-side, #dfe6ff4d, transparent);
+  box-shadow: none;
+}
+.stage-twinkle svg {
+  display: block;
+}
+/* Now and then a star falls, high on the right. */
+.stage-meteor {
+  position: absolute;
+  left: 84%;
+  top: 9%;
+  width: 11cqi;
+  height: 1.5px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #fffbe9, #dfe6ff66 30%, transparent);
+  transform-origin: 0 50%;
+  rotate: -24deg;
+  opacity: 0;
+  animation: stage-meteor 19s linear 6s infinite;
+}
+@keyframes stage-meteor {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.2);
+  }
+  1% {
+    opacity: 0.85;
+  }
+  4.5%,
+  100% {
+    opacity: 0;
+    transform: translateX(-26cqi) scaleX(1);
+  }
+}
+.stage-land,
+.stage-valley {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The sky and the land draw back while a draw plays and behind its result. */
+.stage-lands {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.9s ease-in-out;
+}
+:is(.is-animating, .has-result) .stage-lands {
+  opacity: 0.68;
+}
+:is(.is-animating, .has-result) .stage-heavens {
+  opacity: 0.55;
+}
+:is(.is-animating, .has-result) .stage-meteor {
+  animation: none;
+}
+.stage-night,
+.land-night,
+.land-snow {
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity;
+  transition:
+    opacity 2.8s ease-in-out,
+    visibility 0s 2.8s;
+}
+.scene-night :is(.stage-night, .land-night),
+.scene-snow .land-snow {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 2.8s ease-in-out,
+    visibility 0s;
+}
+
+/* The guiding star. */
+.stage-star {
+  position: absolute;
+  left: 21%;
+  top: 25%;
+  width: clamp(38px, 6.4cqi, 104px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.stage-star::before {
+  content: "";
+  position: absolute;
+  inset: -90%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ead9ae2e, #ead9ae0d 45%, #ead9ae00);
+}
+.stage-star svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  animation: stage-star 5s ease-in-out infinite alternate;
+}
+@keyframes stage-star {
+  from {
+    opacity: 0.6;
+    scale: 0.92;
+  }
+  to {
+    opacity: 0.95;
+    scale: 1;
+  }
+}
+
+/* The bough in the corner. */
+.stage-bough {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: clamp(130px, 21cqi, 330px);
+  aspect-ratio: 320 / 170;
+}
+.stage-bough > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  will-change: transform;
+  animation: bough-wind var(--beat) ease-in-out var(--delay) infinite;
+}
+/* A slow breath of wind, with one light flutter as it passes. */
+@keyframes bough-wind {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  22% {
+    transform: rotate(calc(var(--sway) * 0.5));
+  }
+  40% {
+    transform: rotate(calc(var(--sway) * -0.25));
+  }
+  56% {
+    transform: rotate(var(--sway));
+  }
+  64% {
+    transform: rotate(calc(var(--sway) * 0.6));
+  }
+  72% {
+    transform: rotate(calc(var(--sway) * 0.8));
+  }
+  88% {
+    transform: rotate(calc(var(--sway) * -0.15));
+  }
+}
+.bough-snow {
+  stroke: #dfe7f5;
+  stroke-width: 2.4;
+  opacity: 0;
+  transition: opacity 1.4s ease-in-out;
+}
+.scene-snow .bough-snow {
+  opacity: 0.8;
+  transition: opacity 1.6s ease-in-out 1.7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-backdrop *,
+  .stage-heavens,
+  .stage-lands,
+  .stage-bough > svg,
+  .bough-snow {
+    animation: none !important;
+    transition: none !important;
+  }
+}

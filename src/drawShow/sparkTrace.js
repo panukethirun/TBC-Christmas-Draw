@@ -1,9 +1,16 @@
 // What follows the sparkler scenes (sparkWrite.js), single and group alike. The number leaves
 // the wood still glowing and shedding sparks. For the colour step the fire comes back and
 // draws the card round it in one stroke, burning in the band colour, which soaks in from the
-// line until the card is whole. The celebration: a row of sparklers, waving.
+// line until the card is whole. The celebration: burning stars, firs and hearts.
 import { clamp, easeInOut, easeOut, rnd, sheet, TAU } from "./paintKit.js";
-import { drawSparkler, softGlow, sparkShower } from "./sparkWrite.js";
+import {
+  burnFigure,
+  fadeBristles,
+  glowLine,
+  lineOf,
+  softGlow,
+  sparkShower,
+} from "./sparkWrite.js";
 
 const lerp = (a, b, q) => a + (b - a) * q;
 const mix = (a, b, q) => {
@@ -267,48 +274,74 @@ const pace = (f) => lerp(f, f * f * (3 - 2 * f), 0.7);
 
 /* ---------- the celebration ---------- */
 
+// One-stroke shapes in a 100 x 100 box.
+const SHAPES = [
+  "M50 3 L61.8 36.8 L97.6 37.5 L69 59.2 L79.4 93.5 L50 73 L20.6 93.5 L31 59.2 L2.4 37.5 L38.2 36.8 Z",
+  "M50 2 L72 32 L62 32 L84 60 L71 60 L95 88 L56 88 L56 99 L44 99 L44 88 L5 88 L29 60 L16 60 L38 32 L28 32 Z",
+  "M50 92 C18 68 4 50 4 31 C4 15 15 6 27 6 C38 6 46 13 50 23 C54 13 62 6 73 6 C85 6 96 15 96 31 C96 50 82 68 50 92 Z",
+];
+
 /**
- * Lit sparklers come up all along the stage and wave together, and sparks fly from the
- * edges of the cards. g draws in stage pixels (W x H); cards: { x, y, w, h, r }, the middle,
- * size and corner of each; bands: their colours; alive(): false once something else has the stage.
+ * Stars, firs and hearts catch fire round the cards, one after another, as the number did, and
+ * sparks fly from the edges of the cards. g draws in stage pixels (W x H); cards: { x, y, w, h, r },
+ * the middle, size and corner of each; bands: their colours; alive(): false once something else
+ * has the stage.
  */
 export function sparklerCheer({ g, W, H, cards, bands, alive, ms }) {
   const u = H * 0.2,
     colors = [...new Set(bands)],
-    low = Math.max(...cards.map((c) => c.y + c.h / 2)),
-    count = Math.max(5, Math.round((W / H) * 4.6)),
+    count = Math.max(6, Math.round((W / H) * 5)),
     // Gold ones, and some that burn in each winner's colour.
     tints = [
-      sparkShower(u),
-      ...colors.map((c) =>
-        sparkShower(u, [
-          "#fff8ea",
-          mix(c, "#fff4dc", 0.5),
-          mix(c, "#fff4dc", 0.12),
-        ]),
-      ),
-    ];
-  const crowd = Array.from({ length: count }, (_, i) => {
-    const at = (i + 0.5) / count,
-      x = W * at + rnd(-0.12, 0.12) * (W / count),
-      long = H * rnd(0.24, 0.29),
-      under = cards.some((c) => Math.abs(c.x - x) < c.w / 2 + H * 0.08),
-      side = Math.abs(at - 0.5) * 2;
-    return {
-      x,
-      long,
-      // Under a card they stay below it; beside the cards they reach higher.
-      y: under
-        ? Math.max(low + H * 0.05, H * rnd(0.72, 0.8))
-        : H * lerp(0.7, 0.42, side) + H * rnd(-0.05, 0.06),
-      shower: tints[i % tints.length],
-      t0: rnd(0, 60) + Math.abs(at - 0.5) * 260,
-      ph: rnd(0, TAU),
-      sway: rnd(330, 430),
-      wide: H * rnd(0.03, 0.055),
-      trail: [],
-    };
-  });
+      { shower: sparkShower(u) },
+      ...colors.map((c) => {
+        const pale = mix(c, "#fff4dc", 0.5),
+          cols = ["#fff8ea", pale, mix(c, "#fff4dc", 0.12)];
+        return {
+          shower: sparkShower(u, cols),
+          cols,
+          line: [c, c, cols[2], cols[2], pale, "#fffaf0"],
+        };
+      }),
+    ],
+    hair = sheet(W, H, 1);
+
+  // Each stands in the open, as far as it can from the cards and from the others.
+  const shapes = [];
+  for (let i = 0; i < count; i++) {
+    const r = H * rnd(0.065, 0.1);
+    let best = null,
+      room = 0;
+    for (let j = 0; j < 60; j++) {
+      const x = rnd(r * 1.3, W - r * 1.3),
+        y = rnd(r * 1.4, H - r * 1.4),
+        free = Math.min(
+          ...cards.map(
+            (c) =>
+              Math.max(
+                Math.abs(c.x - x) - c.w / 2,
+                Math.abs(c.y - y) - c.h / 2,
+              ) - r,
+          ),
+          ...shapes.map((s) => (Math.hypot(s.x - x, s.y - y) - (r + s.r) * 1.25) * 0.6),
+        );
+      if (free > room) [best, room] = [{ x, y }, free];
+    }
+    if (!best) continue;
+    const a = rnd(-0.2, 0.2) * (i % SHAPES.length === 1 ? 0.3 : 1),
+      f = lineOf(SHAPES[i % SHAPES.length], (x, y) => {
+        const X = ((x - 50) / 50) * r,
+          Y = ((y - 50) / 50) * r;
+        return [
+          best.x + X * Math.cos(a) - Y * Math.sin(a),
+          best.y + X * Math.sin(a) + Y * Math.cos(a),
+        ];
+      });
+    f.a = (i / count) * ms * 0.42 + rnd(0, 60);
+    f.b = f.a + 340;
+    f.seed = rnd(0.2, 0.8);
+    shapes.push({ ...best, r, f, tint: tints[i % tints.length] });
+  }
   const spray = sparkShower(u),
     flare = softGlow(H * 0.3, "255,206,130", 0.4),
     t0 = performance.now();
@@ -327,7 +360,7 @@ export function sparklerCheer({ g, W, H, cards, bands, alive, ms }) {
     last = now;
     g.clearRect(0, 0, W, H);
     if (t >= ms) return;
-    const out = clamp((ms - t) / 380, 0, 1);
+    const out = clamp((ms - t) / 420, 0, 1);
     // All of it passes behind the cards.
     g.save();
     g.beginPath();
@@ -335,46 +368,32 @@ export function sparklerCheer({ g, W, H, cards, bands, alive, ms }) {
     for (const c of cards)
       g.roundRect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h, c.r);
     g.clip("evenodd");
-    for (const o of crowd) {
-      const up = easeOut(clamp((t - o.t0) / 420, 0, 1)) * easeInOut(out);
-      if (up <= 0) continue;
-      const w = Math.sin(t / (o.sway / Math.PI / 1.1) + o.ph),
-        x = o.x + w * o.wide * 1.5,
-        y = lerp(H + o.long * 0.4, o.y, up) + Math.abs(w) * o.wide * 0.4,
-        a = -0.12 + w * 0.32;
-      // A short streak of light behind each fire.
-      o.trail.push([x, y, t]);
-      while (o.trail.length && t - o.trail[0][2] > 260) o.trail.shift();
+    fadeBristles(hair.g, W, H, dt);
+    for (const { x, y, r, f, tint } of shapes) {
+      const size = r * 1.1,
+        lit = burnFigure(f, t, dt, {
+          g,
+          hair: hair.g,
+          shower: tint.shower,
+          size,
+          heat: out,
+          cols: tint.cols,
+        });
+      if (!lit) continue;
+      const wide = r * 2.4;
       g.globalCompositeOperation = "lighter";
-      g.globalAlpha = 0.2 * out;
-      g.drawImage(flare.cv, x - H * 0.24, y - H * 0.24, H * 0.48, H * 0.48);
-      g.lineCap = "round";
-      for (let i = 1; i < o.trail.length; i++) {
-        const [ax, ay] = o.trail[i - 1],
-          [bx, by] = o.trail[i],
-          f = i / o.trail.length;
-        g.globalAlpha = f * f * 0.7 * out;
-        g.strokeStyle = "#ffdc9c";
-        g.lineWidth = u * 0.05 * f;
-        g.beginPath();
-        g.moveTo(ax, ay);
-        g.lineTo(bx, by);
-        g.stroke();
-      }
-      g.globalAlpha = 1;
-      g.globalCompositeOperation = "source-over";
-      drawSparkler(g, x, y, {
-        a,
-        long: o.long,
-        burnt: u * (0.1 + (0.25 * t) / ms),
-        u,
+      g.globalAlpha = 0.3 * out * (lit[1] - lit[0]);
+      g.drawImage(flare.cv, x - wide, y - wide, wide * 2, wide * 2);
+      glowLine(g, f, ...lit, {
+        size,
+        alpha: out * rnd(0.86, 1),
+        cols: tint.line,
       });
-      o.shower.burn(x, y, o.px ?? x, o.py ?? y, dt, 0.62 * out);
-      o.shower.fire(g, x, y, 0.9 * out);
-      [o.px, o.py] = [x, y];
     }
     g.globalAlpha = out;
-    tints.forEach((s) => s.step(g, dt));
+    g.globalCompositeOperation = "lighter";
+    g.drawImage(hair.cv, 0, 0, W, H);
+    tints.forEach((s) => s.shower.step(g, dt));
     spray.step(g, dt);
     g.restore();
     g.globalAlpha = 1;

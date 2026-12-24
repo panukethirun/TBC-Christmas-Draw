@@ -1,0 +1,15 @@
+<!-- Guests, pair 12 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<path d="M0 314V238C130 212 210 269.2 330 245.8S520 212 620 222.4V314Z" fill="rgb(36,36,36)"/>
+<path d="M0 314V262C130 242 210 278 330 268S520 242 620 250V314Z" fill="rgb(71,71,71)"/>
+<path d="M0 314V282C130 268 210 298.8 330 286.2S520 268 620 273.6V314Z" fill="rgb(128,128,128)"/>
+<path d="M0 314V299C130 290 210 304.4 330 301.7S520 290 620 293.6V314Z" fill="rgb(214,214,214)"/>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

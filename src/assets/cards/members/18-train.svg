@@ -1,0 +1,82 @@
+<!-- Members, pair 18 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="314">
+<stop stop-color="rgb(87,87,87)"/>
+<stop offset="1" stop-color="rgb(31,31,31)"/>
+</linearGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<circle cx="40" cy="60" r="3" fill="rgb(128,128,128)"/>
+<circle cx="132" cy="34" r="2.4" fill="rgb(128,128,128)"/>
+<circle cx="300" cy="22" r="3.4" fill="rgb(128,128,128)"/>
+<circle cx="420" cy="42" r="2.2" fill="rgb(128,128,128)"/>
+<circle cx="512" cy="26" r="3" fill="rgb(128,128,128)"/>
+<circle cx="586" cy="96" r="2.6" fill="rgb(128,128,128)"/>
+<path d="M0 314V256Q150 240 320 268T620 272V314Z" fill="url(#hl)"/>
+<g opacity="0.66" transform="translate(618 304) scale(0.8) translate(-618 -304)">
+<g transform="translate(560 304) rotate(0) scale(1)">
+<rect x="-130" y="-36" width="68" height="28" rx="3" fill="rgb(158,158,158)"/>
+<path d="M-133 -35Q-96 -46 -59 -35q-9 5 -17 0q-9 5 -18 0q-10 5 -19 0q-9 5 -20 0Z" fill="rgb(230,230,230)"/>
+<rect x="-122" y="-28" width="11" height="10" fill="rgb(255,255,255)"/>
+<rect x="-102" y="-28" width="11" height="10" fill="rgb(255,255,255)"/>
+<rect x="-82" y="-28" width="11" height="10" fill="rgb(255,255,255)"/>
+<path d="M-64 -11h12" stroke="rgb(41,41,41)" stroke-width="3"/>
+<circle cx="-116" cy="-6" r="6" fill="rgb(41,41,41)"/>
+<circle cx="-116" cy="-6" r="2.20" fill="rgb(230,230,230)"/>
+<circle cx="-76" cy="-6" r="6" fill="rgb(41,41,41)"/>
+<circle cx="-76" cy="-6" r="2.20" fill="rgb(230,230,230)"/>
+<rect x="-206" y="-36" width="68" height="28" rx="3" fill="rgb(143,143,143)"/>
+<path d="M-209 -35Q-172 -46 -135 -35q-9 5 -17 0q-9 5 -18 0q-10 5 -19 0q-9 5 -20 0Z" fill="rgb(230,230,230)"/>
+<rect x="-198" y="-28" width="11" height="10" fill="rgb(255,255,255)"/>
+<rect x="-178" y="-28" width="11" height="10" fill="rgb(255,255,255)"/>
+<rect x="-158" y="-28" width="11" height="10" fill="rgb(255,255,255)"/>
+<path d="M-140 -11h12" stroke="rgb(41,41,41)" stroke-width="3"/>
+<circle cx="-192" cy="-6" r="6" fill="rgb(41,41,41)"/>
+<circle cx="-192" cy="-6" r="2.20" fill="rgb(230,230,230)"/>
+<circle cx="-152" cy="-6" r="6" fill="rgb(41,41,41)"/>
+<circle cx="-152" cy="-6" r="2.20" fill="rgb(230,230,230)"/>
+<rect x="-282" y="-36" width="68" height="28" rx="3" fill="rgb(158,158,158)"/>
+<path d="M-285 -35Q-248 -46 -211 -35q-9 5 -17 0q-9 5 -18 0q-10 5 -19 0q-9 5 -20 0Z" fill="rgb(230,230,230)"/>
+<rect x="-274" y="-28" width="11" height="10" fill="rgb(255,255,255)"/>
+<rect x="-254" y="-28" width="11" height="10" fill="rgb(255,255,255)"/>
+<rect x="-234" y="-28" width="11" height="10" fill="rgb(255,255,255)"/>
+<path d="M-216 -11h12" stroke="rgb(41,41,41)" stroke-width="3"/>
+<circle cx="-268" cy="-6" r="6" fill="rgb(41,41,41)"/>
+<circle cx="-268" cy="-6" r="2.20" fill="rgb(230,230,230)"/>
+<circle cx="-228" cy="-6" r="6" fill="rgb(41,41,41)"/>
+<circle cx="-228" cy="-6" r="2.20" fill="rgb(230,230,230)"/>
+<path d="M-52 -8V-48H-22V-8Z" fill="rgb(163,163,163)"/>
+<path d="M-57 -47Q-37 -58 -17 -47Z" fill="rgb(230,230,230)"/>
+<rect x="-45" y="-41" width="15" height="13" fill="rgb(255,255,255)"/>
+<rect x="-24" y="-34" width="54" height="26" rx="8" fill="rgb(107,107,107)"/>
+<path d="M12 -32V-46H22V-32ZM8 -46H26V-51H8Z" fill="rgb(41,41,41)"/>
+<path d="M-8 -34a6 7 0 0 1 12 0Z" fill="rgb(255,255,255)"/>
+<path d="M28 -10L44 0H22Z" fill="rgb(143,143,143)"/>
+<circle cx="31" cy="-24" r="4" fill="rgb(255,255,255)"/>
+<circle cx="-40" cy="-9" r="9" fill="rgb(41,41,41)"/>
+<circle cx="-40" cy="-9" r="2.20" fill="rgb(230,230,230)"/>
+<circle cx="-16" cy="-9" r="9" fill="rgb(41,41,41)"/>
+<circle cx="-16" cy="-9" r="2.20" fill="rgb(230,230,230)"/>
+<circle cx="6" cy="-6" r="6" fill="rgb(41,41,41)"/>
+<circle cx="6" cy="-6" r="2.20" fill="rgb(230,230,230)"/>
+<circle cx="22" cy="-6" r="6" fill="rgb(41,41,41)"/>
+<circle cx="22" cy="-6" r="2.20" fill="rgb(230,230,230)"/>
+<g fill="rgb(230,230,230)" opacity=".7">
+<circle cx="14" cy="-62" r="7"/>
+<circle cx="2" cy="-72" r="9"/>
+<circle cx="-14" cy="-80" r="11"/>
+</g>
+</g>
+</g>
+<path d="M0 304H620V314H0Z" fill="url(#snow)"/>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

@@ -1,0 +1,39 @@
+<!-- Guests, pair 18 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<g opacity="0.66" transform="translate(618 262) scale(1) translate(-618 -262)">
+<g transform="translate(556 262) scale(0.4 0.4)">
+<path d="M-38 -14Q0 -6 40 -18L28 6H-26Z" fill="rgb(230,230,230)"/>
+<path d="M0 -12V-92" stroke="rgb(204,204,204)" stroke-width="3.50"/>
+<path d="M5 -86C30 -74 34 -44 28 -24Q16 -28 5 -26Z" fill="rgb(242,242,242)"/>
+<path d="M-5 -78C-24 -64 -30 -42 -29 -24Q-16 -28 -5 -26Z" fill="rgb(148,148,148)"/>
+<path d="M0 -92l16 5l-16 5Z" fill="rgb(255,255,255)"/>
+</g>
+<g transform="translate(600 254) scale(0.28 0.28)">
+<path d="M-38 -14Q0 -6 40 -18L28 6H-26Z" fill="rgb(230,230,230)"/>
+<path d="M0 -12V-92" stroke="rgb(204,204,204)" stroke-width="3.50"/>
+<path d="M5 -86C30 -74 34 -44 28 -24Q16 -28 5 -26Z" fill="rgb(242,242,242)"/>
+<path d="M-5 -78C-24 -64 -30 -42 -29 -24Q-16 -28 -5 -26Z" fill="rgb(148,148,148)"/>
+<path d="M0 -92l16 5l-16 5Z" fill="rgb(255,255,255)"/>
+</g>
+</g>
+<path d="M0 314V262Q40 252 80 262T160 262T240 262T320 262T400 262T480 262T560 262T640 262V314Z" fill="rgb(61,61,61)"/>
+<g opacity="0.66" transform="translate(2 284) scale(0.8) translate(-2 -284)">
+<g transform="translate(46 280) scale(1.02 1.02)">
+<path d="M-38 -14Q0 -6 40 -18L28 6H-26Z" fill="rgb(230,230,230)"/>
+<path d="M0 -12V-92" stroke="rgb(204,204,204)" stroke-width="3.50"/>
+<path d="M5 -86C30 -74 34 -44 28 -24Q16 -28 5 -26Z" fill="rgb(242,242,242)"/>
+<path d="M-5 -78C-24 -64 -30 -42 -29 -24Q-16 -28 -5 -26Z" fill="rgb(148,148,148)"/>
+<path d="M0 -92l16 5l-16 5Z" fill="rgb(255,255,255)"/>
+</g>
+</g>
+<path d="M0 314V284Q50 272 100 284T200 284T300 284T400 284T500 284T600 284T700 284V314Z" fill="rgb(128,128,128)"/>
+<path d="M0 314V302Q50 293 100 302T200 302T300 302T400 302T500 302T600 302T700 302V314Z" fill="rgb(204,204,204)"/>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

@@ -1,0 +1,31 @@
+<!-- Guests, pair 4 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="314">
+<stop stop-color="rgb(87,87,87)"/>
+<stop offset="1" stop-color="rgb(31,31,31)"/>
+</linearGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<g opacity="0.66" transform="translate(618 6) scale(0.76) translate(-618 -6)">
+<g transform="translate(562 60) scale(1 1)">
+<path d="M10 -30A32 32 0 1 0 30 16A27 27 0 0 1 10 -30Z" fill="rgb(235,235,235)"/>
+</g>
+<path d="M504 27Q504 36 513 36Q504 36 504 45Q504 36 495 36Q504 36 504 27Z" fill="rgb(230,230,230)"/>
+<path d="M596 113Q596 120 603 120Q596 120 596 127Q596 120 589 120Q596 120 596 113Z" fill="rgb(179,179,179)"/>
+<path d="M448 18Q448 24 454 24Q448 24 448 30Q448 24 442 24Q448 24 448 18Z" fill="rgb(153,153,153)"/>
+</g>
+<g>
+<path d="M0 314V246Q150 232 320 268T620 280V314Z" fill="url(#hl)"/>
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>

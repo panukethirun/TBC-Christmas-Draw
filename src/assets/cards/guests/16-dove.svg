@@ -1,0 +1,32 @@
+<!-- Guests, pair 16 of 20. White alone, so the wristband colour shows through; the greys in
+     the mask are its strength. From mockups/scene-cards.html?simple. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 314" preserveAspectRatio="xMidYMax slice" fill="none">
+<defs>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="314">
+<stop stop-color="rgb(87,87,87)"/>
+<stop offset="1" stop-color="rgb(31,31,31)"/>
+</linearGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="264" x2="0" y2="314">
+<stop stop-color="rgb(224,224,224)"/>
+<stop offset="1" stop-color="rgb(143,143,143)"/>
+</linearGradient>
+<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="314">
+<g opacity=".8">
+<g>
+<path d="M0 314V246Q150 232 320 268T620 280V314Z" fill="url(#hl)"/>
+<path d="M0 314V286Q170 272 350 292T620 288V314Z" fill="url(#snow)"/>
+</g>
+<g opacity="0.66" transform="translate(2 150) scale(0.82) translate(-2 -150)">
+<g transform="translate(38 150) scale(0.72 0.72)">
+<path d="M-36 12C-24 15 -14 11 -7 3C-18 -8 -24 -24 -21 -42C-7 -34 5 -22 11 -8C13 -24 24 -37 40 -42C41 -26 36 -10 26 0C33 1 37 -7 44 -7C49 -7 52 -4 53 0L60 3L52 6C46 18 31 26 14 24C4 24 -4 22 -11 19L-40 27L-31 18Z" fill="rgb(242,242,242)"/>
+<path d="M11 -8C13 -24 24 -37 40 -42C41 -26 36 -10 26 0C20 3 14 0 11 -8Z" fill="rgb(153,153,153)"/>
+<circle cx="45" cy="0" r="2" fill="rgb(26,26,26)"/>
+<path d="M58 4Q66 12 64 28" stroke="rgb(204,204,204)" stroke-width="2.40"/>
+<path d="M63 10q10 -4 14 4q-9 5 -14 -4ZM66 19q-13 -1 -14 8q10 2 14 -8ZM65 25q11 -2 12 7q-9 3 -12 -7Z" fill="rgb(204,204,204)"/>
+</g>
+</g>
+</g>
+</mask>
+</defs>
+<rect width="620" height="314" fill="#fff" mask="url(#mk)"/>
+</svg>
