@@ -1,10 +1,10 @@
 // The fireworks scenes, single (engine.js) and group (groupEngine.js): a snowy village under a
 // dark green winter night. Shells climb from behind the roofs and open in many shapes, their
-// light falling on the snow below. The shell that carries a number bursts, and its sparks
-// turn back and gather into the figures. fireworkCard.js takes it from there.
+// light falling on the snow below. The shell that carries a number bursts straight into its
+// figures, made of that kind of firework (fireworkDigits.js). fireworkCard.js takes it from there.
+import { DIGIT_KINDS, digitSpots, fireNumber } from "./fireworkDigits.js";
 import {
   clamp,
-  easeInOut,
   easeOut,
   mixUp,
   paintGlow,
@@ -269,9 +269,7 @@ const SHELLS = {
     ];
   },
 };
-const TYPES = Object.keys(SHELLS),
-  // Full and round enough to carry a number.
-  GRAND = ["chrys", "willow", "peony", "palm", "saturn"];
+const TYPES = Object.keys(SHELLS);
 
 const BANDS = 6;
 /**
@@ -874,63 +872,21 @@ const HUES = [
   "#fff0d0",
 ];
 
-/** Points spread over the figures of a number, half of them along the edges, in the
-    pixels of root. */
-function grains(root, el, n) {
-  const cs = getComputedStyle(el),
-    b = root.getBoundingClientRect(),
-    node = el.firstChild,
-    size = parseFloat(cs.fontSize),
-    out = [];
-  const text = node.textContent;
-  for (let i = 0; i < text.length; i++) {
-    const r = document.createRange();
-    r.setStart(node, i);
-    r.setEnd(node, i + 1);
-    const c = r.getBoundingClientRect(),
-      s = sheet(size * 1.1, size * 1.6, 0.5 + 40 / size),
-      { g, cv } = s,
-      k = cv.width / s.w;
-    g.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
-    g.textAlign = "center";
-    const up = g.measureText(text[i]).fontBoundingBoxAscent;
-    g.fillText(text[i], s.w / 2, up);
-    const {
-        data,
-        width: w,
-        height: h,
-      } = g.getImageData(0, 0, cv.width, cv.height),
-      on = (x, y) =>
-        x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] > 120,
-      edge = [],
-      fill = [];
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++)
-        if (on(x, y))
-          (on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1)
-            ? fill
-            : edge
-          ).push([x, y]);
-    const take = (list, m, rim) =>
-      mixUp(list)
-        .slice(0, m)
-        .forEach(([x, y]) =>
-          out.push({
-            x: c.left - b.left + c.width / 2 - s.w / 2 + (x + rnd(0, 1)) / k,
-            y: c.top - b.top + (y + rnd(0, 1)) / k,
-            i,
-            rim,
-          }),
-        );
-    take(edge, Math.round((n / text.length) * 0.55), true);
-    take(fill, Math.round((n / text.length) * 0.45), false);
-  }
-  return out;
-}
+// The two colours of a figure. Every one in a round is different, so that no two numbers look
+// like one group.
+const PAIRS = [
+  ["#63e0a4", "#fff0d0"],
+  ["#7fc4ff", "#eef4ff"],
+  ["#c79bff", "#ffc4e4"],
+  ["#ff9ed0", "#fff0d0"],
+  ["#8ff0e6", "#d9c4ff"],
+  ["#fff0d0", "#8ff0c4"],
+];
 
 /**
  * numbers: { x, y, size, at, r, card(el) }: the middle and font size of each, when its shell
- * bursts (ms), how wide, and what makes its element. more: other shells, { x, y, r, at }, that
+ * bursts (ms), how wide, and what makes its element. With a list of times there is a shell for
+ * every figure. more: other shells, { x, y, r, at }, that
  * only light the sky. pace: 1 at full length, less when the show has to be shorter.
  */
 export function fireworkNight({ root, W, H, numbers, more, pace }) {
@@ -952,17 +908,13 @@ export function fireworkNight({ root, W, H, numbers, more, pace }) {
   inks.className = "fw-inks";
   root.append(ground, inks);
 
-  // Alone in the sky it is one of the full ones, not the ring.
-  const grand = mixUp(GRAND.slice(0, numbers.length > 1 ? 5 : 4)),
+  const kinds = mixUp([...DIGIT_KINDS]),
+    pairs = mixUp([...PAIRS]),
     types = mixUp([...TYPES]),
     hues = mixUp([...HUES]),
     ways = mixUp(["straight", "arc", "twist"]),
     foot = H - h * 0.45,
     RISE = 760 * pace;
-  // From the burst: the sparks turn back, and the figures take light.
-  const TURN = 170 * pace,
-    GATHER = 400 * pace,
-    LIT = TURN + GATHER;
 
   const small = more.map((o, i) => {
     const c1 = hues[(i + 2) % hues.length];
@@ -987,58 +939,48 @@ export function fireworkNight({ root, W, H, numbers, more, pace }) {
       }),
     };
   });
-  const main = numbers.map((o, i) => {
+  let nth = 0;
+  const main = [];
+  const signs = numbers.map((o) => {
     const el = document.createElement("div");
     el.className = "fw-num";
     el.style.cssText = `left:${o.x}px;top:${o.y}px`;
     inks.append(el);
+    // The text only keeps the place of the number, and stands in for it if the show is cut.
     const card = o.card(el),
-      c1 = hues[i % hues.length],
-      dust = grains(root, card, o.size > H * 0.24 ? 460 : 270);
+      text = card.textContent,
+      place = digitSpots(card, root),
+      each = Array.isArray(o.at);
     card.style.opacity = 0;
-    const fly = mixUp(ball(dust.length, 0.35));
-    dust.forEach((q, j) => {
-      const f = fly[j];
-      Object.assign(q, {
-        dx: f.dx * o.r * 0.72,
-        dy: f.dy * o.r * 0.72,
-        // From left to right, though not in step.
-        late:
-          clamp((q.x - o.x) / (o.size * 2.2) + 0.5, 0, 1) * 0.34 + rnd(0, 0.16),
-        bend: rnd(-0.22, 0.22),
-        ph: rnd(0, TAU),
-        s: rnd(0.7, 1.25),
-        vx: rnd(-1, 1),
-        vy: rnd(-0.6, 0.5),
+    const launch = (x, y, at) => {
+      const i = nth++,
+        kind = kinds[i % kinds.length],
+        pair = kind === "willow" ? [GOLD, PALE] : pairs[i % pairs.length];
+      main.push({
+        at,
+        ro: rocket({ x, y, foot, go: at - RISE, at, size: H * 0.005, way: ways[i % 3] }),
+        sh: shell({
+          x,
+          y,
+          r: o.r,
+          type: kind,
+          c1: pair[0],
+          c2: pair[1],
+          life: 0.95 * pace,
+          quick: 1.35 / pace,
+        }),
       });
-    });
-    return {
-      ...o,
-      card,
-      dust,
-      lit: false,
-      w: card.offsetWidth,
-      sh: shell({
-        x: o.x,
-        y: o.y,
-        r: o.r,
-        type: grand[i],
-        c1,
-        c2: hues[(i + 1) % hues.length],
-        life: 1.2 * pace,
-        quick: 1.5 / pace,
-      }),
-      ro: rocket({
-        x: o.x,
-        y: o.y,
-        foot,
-        go: o.at - RISE,
-        at: o.at,
-        size: H * 0.0055,
-        way: ways[i % 3],
-      }),
-      rgb: blend(grand[i] === "willow" ? GOLD : c1, "#ffffff", 0.12),
+      return { kind, at, colours: pair.map((c) => blend(c, c, 0)) };
     };
+    const one = !each && launch(o.x, place.spots[0].y, o.at),
+      fire = fireNumber({
+        text,
+        pace,
+        together: !each,
+        figures: place.spots.map((p, i) => one || launch(p.x, p.y, o.at[i])),
+      });
+    card.fire = fire;
+    return { ...o, fire, place, first: each ? Math.min(...o.at) : o.at, w: card.offsetWidth };
   });
   const flakes = Array.from({ length: 46 }, () => ({
     x: rnd(0, W),
@@ -1047,73 +989,6 @@ export function fireworkNight({ root, W, H, numbers, more, pace }) {
     ph: rnd(0, TAU),
   }));
   const shadow = lightOf("0,0,0");
-  // Where a grain is a ms after the burst.
-  const place = (o, q, a) => {
-    const s = Math.max(0, a) / 1000 / pace,
-      e = 1 - Math.exp(-6.5 * s),
-      bx = o.x + q.dx * e,
-      by = o.y + q.dy * e + o.r * 0.12 * s * s,
-      u = easeInOut(
-        clamp((a - TURN - q.late * GATHER * 0.8) / (GATHER * 0.6), 0, 1),
-      ),
-      b = Math.sin(Math.PI * u) * q.bend;
-    return [
-      lerp(bx, q.x, u) + (q.y - by) * b,
-      lerp(by, q.y, u) - (q.x - bx) * b,
-      u,
-    ];
-  };
-
-  function dustOf(g, o, t, gone) {
-    const a = t - o.at;
-    if (a < 0) return;
-    g.globalCompositeOperation = "lighter";
-    const cool = clamp((a - LIT) / 240, 0, 1),
-      R = Math.max(1.1, o.size * 0.017),
-      P = o.dust.map((q) => place(o, q, a));
-    // The way each has just come, while they fly.
-    // Few of them show in the burst itself; the rest take light as they turn back.
-    const wake = clamp((a - TURN * 0.7) / (GATHER * 0.5), 0, 1);
-    if (cool < 1) {
-      g.beginPath();
-      o.dust.forEach((q, i) => {
-        const [x, y] = place(o, q, a - 24);
-        g.moveTo(x, y);
-        g.lineTo(P[i][0], P[i][1]);
-      });
-      g.lineCap = "round";
-      g.lineWidth = R * 0.6;
-      g.strokeStyle = `rgb(${o.rgb})`;
-      g.globalAlpha = 0.5 * wake * (1 - cool);
-      g.stroke();
-    }
-    const tip = dot(o.rgb),
-      white = dot("255,240,214");
-    o.dust.forEach((q, i) => {
-      // Once the figures burn, only the sparks round their edge stay, twinkling.
-      if (cool >= 1 && !q.rim) return;
-      let [x, y, u] = P[i],
-        r = R * q.s * lerp(1.5, 2.5, wake),
-        al = lerp(i % 5 ? 0 : 0.8, 1, wake);
-      const tw = 0.5 + 0.5 * Math.sin(t / 74 + q.ph);
-      if (cool > 0) {
-        al = q.rim ? lerp(1, tw ** 5, cool) : 1 - cool;
-        r *= q.rim ? lerp(1, 0.5 + 0.45 * tw, cool) : 1;
-      }
-      if (gone > 0) {
-        // The number leaves: they drop away, glittering.
-        const f = clamp(gone * 1.25 - q.late * 0.5, 0, 1);
-        x += q.vx * o.size * 0.5 * f;
-        y += (q.vy * f + 1.5 * f * f) * o.size * 0.6;
-        al *= 1 - f;
-      }
-      g.globalAlpha = al;
-      g.drawImage(u > 0.96 && i % 3 ? white : tip, x - r, y - r, r * 2, r * 2);
-    });
-    g.globalAlpha = 1;
-    g.globalCompositeOperation = "source-over";
-  }
-
   let last = 0;
   function step(t, dt, gone = 0) {
     last = t;
@@ -1128,34 +1003,26 @@ export function fireworkNight({ root, W, H, numbers, more, pace }) {
     }
     for (const o of main) {
       o.ro.draw(g, t);
-      o.sh.draw(g, (t - o.at) / 1000, 1 - gone);
+      // The rest of the shell gives way to the figure.
+      const a = (t - o.at) / 1000;
+      o.sh.draw(g, a, (1 - gone) * lerp(1, 0.6, clamp(a / (0.3 * pace), 0, 1)));
     }
-    for (const o of main) {
+    for (const o of signs) {
       // The sky darkens behind the figures so they stay clear.
-      const q = clamp((t - o.at - TURN) / GATHER, 0, 1) * (1 - gone);
-      if (q > 0) {
-        g.globalCompositeOperation = "destination-out";
-        g.globalAlpha = 0.8 * q;
-        const sw = o.w * 0.86,
-          sh = o.size * 0.95;
-        g.drawImage(shadow, o.x - sw, o.y - sh, sw * 2, sh * 2);
-        g.globalAlpha = 1;
-      }
+      const q = clamp((t - o.first - 120 * pace) / (420 * pace), 0, 1) * (1 - gone);
+      if (q <= 0) continue;
+      g.globalCompositeOperation = "destination-out";
+      g.globalAlpha = 0.72 * q;
+      const sw = o.w * 0.86,
+        sh = o.size * 0.95;
+      g.drawImage(shadow, o.x - sw, o.y - sh, sw * 2, sh * 2);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = "source-over";
     }
-    for (const o of main) {
-      dustOf(g, o, t, gone);
-      if (!o.lit && t >= o.at + LIT * 0.86) {
-        o.lit = true;
-        o.card.animate(
-          [
-            { opacity: 0, color: "#ffffff" },
-            { opacity: 1, color: "#ffffff", offset: 0.4 },
-            { opacity: 1 },
-          ],
-          { duration: 330 * pace, easing: "ease-out" },
-        );
-        o.card.style.opacity = 1;
-      }
+    for (const o of signs) {
+      // Once it leaves, the number burns on the result card (carryFire in fireworkCard.js).
+      if (gone > 0) o.fire.shed(g, o.place, gone);
+      else o.fire.draw(g, o.place, t);
     }
 
     /* snow in the air */

@@ -307,13 +307,13 @@ def(
 def(
   "fireworks",
   "พลุฉลอง",
-  "คืนหิมะเหนือหมู่บ้านและโบสถ์ พลุหลายทรงยิงขึ้นจากหลังหลังคาทีละลูก แสงพลุส่องหิมะบนหลังคาเป็นสี ลูกใหญ่ลูกสุดท้ายระเบิดกลางฟ้า แล้วประกายไฟย้อนกลับมารวมกันเป็นหมายเลขผู้ได้รับรางวัล",
+  "คืนหิมะเหนือหมู่บ้านและโบสถ์ พลุหลายทรงยิงขึ้นจากหลังหลังคาทีละลูก แสงพลุส่องหิมะบนหลังคาเป็นสี แล้วลูกใหญ่ขึ้นไประเบิดกลางฟ้าทีละหลัก ออกมาเป็นหมายเลขผู้ได้รับรางวัลที่ลุกเป็นพลุคนละแบบคนละสี",
   async (c) => {
     const { W, H, D } = c,
-      pace = D / 2000,
-      size = Math.min(c.fit(W * 0.6), H * 0.36),
+      pace = D / 2400,
+      size = Math.min((W * 0.72) / (c.len * 0.66), H * 0.5),
       side = Math.random() < 0.5 ? 0 : 1,
-      // Small shells to both sides in turn while the big one climbs.
+      // Small shells to both sides in turn while the big ones climb.
       at = (i, u, v, r, ms) => ({
         x: W * ((i + side) % 2 ? 1 - u : u),
         y: H * v,
@@ -330,16 +330,16 @@ def(
           x: W / 2,
           y: H * 0.46,
           size,
-          at: 900 * pace,
-          r: H * 0.44,
+          // A shell for every figure, one after the other.
+          at: c.stops(0.31, 0.56).map((ms, i, all) => ms - (all[0] - D * 0.33)),
+          r: Math.min(H * 0.34, size * 0.72),
           card: (el) => c.final(c.card(el, size)),
         },
       ],
       more: [
         at(0, rand(0.16, 0.24), rand(0.3, 0.38), 0.26, -90),
         at(1, rand(0.14, 0.24), rand(0.24, 0.34), 0.27, 210),
-        at(0, rand(0.3, 0.36), rand(0.18, 0.24), 0.2, 480),
-        at(1, rand(0.3, 0.36), rand(0.34, 0.4), 0.16, 690),
+        at(0, rand(0.24, 0.32), rand(0.16, 0.22), 0.2, 480),
         at(1, rand(0.07, 0.12), rand(0.44, 0.52), 0.21, 1180),
         at(0, rand(0.07, 0.13), rand(0.24, 0.34), 0.24, 1400),
       ],
@@ -349,8 +349,8 @@ def(
       show.step(t, dt);
     });
   },
-  // Time for the climb, the burst and the figures: the most a draw may take.
-  2000,
+  // Time for the climb, a burst for every figure, and a moment to read them.
+  2400,
 );
 
 /* ===== 14. Decode ===== */

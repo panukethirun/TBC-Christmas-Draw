@@ -4,7 +4,7 @@ import { cornerOf, floatAway, kindleCard, lanternRelease, lightNumber } from "./
 import { carryRing, openRingColor } from "./sparkCard.js";
 import { fireGlow, sparkPortal } from "./sparkPortal.js";
 import { dartSky } from "./dartSky.js";
-import { finale, lookUp, shellCard } from "./fireworkCard.js";
+import { carryFire, finale, lookUp, shellCard } from "./fireworkCard.js";
 import { fireworkNight } from "./fireworkNight.js";
 import { giftPile, giftWraps } from "./giftPile.js";
 import { lanternInk, lanternNight } from "./lanternNight.js";
@@ -182,18 +182,18 @@ def("candles","เทียนแห่งความหวัง","โบส�
   await c.loop((t,dt)=>{if(t+late>D)return false;scene.step(t+late,dt)});
 });
 
-/* ===== G9. Fireworks — a shell per number, sent up in turn over a snowy village; the sparks
-   of each come back together as its figures (fireworkNight.js) ===== */
-def("fireworks","พลุฉลอง","คืนหิมะเหนือหมู่บ้านและโบสถ์ พลุยิงขึ้นจากหลังหลังคาทีละลูก ระเบิดคนละทรงคนละสี ทั้งดอกเบญจมาศ หลิวทอง ปาล์ม วงแหวน เกล็ดหิมะ และดาว แสงพลุส่องหิมะบนหลังคาเป็นสี แล้วประกายไฟของแต่ละลูกย้อนกลับมารวมกันเป็นหมายเลขผู้ได้รับรางวัล","one","shell","finale",async c=>{
+/* ===== G9. Fireworks — a shell per number, sent up in turn over a snowy village, each
+   bursting into its figures as a firework of its own kind (fireworkNight.js, fireworkDigits.js) ===== */
+def("fireworks","พลุฉลอง","คืนหิมะเหนือหมู่บ้านและโบสถ์ พลุยิงขึ้นจากหลังหลังคาทีละลูก แต่ละลูกระเบิดออกมาเป็นหมายเลขผู้ได้รับรางวัลที่ลุกเป็นพลุคนละแบบคนละสี ทั้งดอกเบญจมาศ ดอกโบตั๋น หลิวทอง ปาล์ม ประกายแตกสี่แฉก เกล็ดหิมะ และดาว แสงพลุส่องหิมะบนหลังคาเป็นสี","one","shell","finale",async c=>{
   const {W,H,D,texts,cols,rows,len}=c,pace=Math.min(1,D/5000),em=len*.62+.72;
-  const F=Math.min(W*.84/(cols*em+(cols-1)*.45),H*(rows>1?.17:.24)),XS=F*(em+.45),YS=rows>1?[H*.29,H*.6]:[H*.43];
+  const F=Math.min(W*.88/(cols*em+(cols-1)*.45),H*(rows>1?.21:.3)),XS=F*(em+.45),YS=rows>1?[H*.29,H*.6]:[H*.43];
   const locks=c.seq(.2,.7),order=shuffle(texts.map((_,i)=>i));
   const show=fireworkNight({root:c.el("div","fw-stage"),W,H,pace,
     numbers:texts.map((t,i)=>{const {k,m}=c.spot(i);
       return {x:W/2+(k-(m-1)/2)*XS,y:YS[c.line(i)],size:F,at:locks[order[i]],r:Math.min(XS*.62,H*(rows>1?.27:.36)),
         card:el=>{const card=c.card(el,F,t);c.final(i,card);return card}}}),
     // Small ones between, out at the sides and higher up.
-    more:[-.03,.05,.12,.23,.35,.46,.57,.68,.78,.85,.9].map((q,i)=>({x:W*(i%2?rand(.86,.95):rand(.05,.14)),y:H*rand(.14,.5),r:H*rand(.13,.19),at:D*q,dim:.65}))});
+    more:[-.03,.05,.12,.23,.35,.46,.57,.68,.78,.85,.9].map((q,i)=>({x:W*(i%2?rand(.91,.97):rand(.03,.09)),y:H*rand(.12,.5),r:H*rand(.11,.16),at:D*q,dim:.6}))});
   await c.loop((t,dt)=>{if(t>D)return false;show.step(t,dt)});
 });
 
@@ -350,6 +350,7 @@ export async function handoffGroup(finals, cards, numbers, host) {
       num.style.setProperty("--look-text-shadow", cs.textShadow);
     // Off its lantern the number needs no paper: it glows.
     if (f.look.lit) lightNumber(num, cs.color, cs.textShadow, HANDOFF_MS);
+    if (e.fire) carryFire(card, num, e);
     if (f.look.sparks) shedSparks(card, num, HANDOFF_MS + i * 60);
     if (f.look.bg) {
       num.style.setProperty(

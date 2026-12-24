@@ -19,7 +19,7 @@ import {
 } from "./engine";
 import type { NumberLook } from "./engine";
 import { carryFlames, dropRoom, holdRoom, roomHeld } from "./candleWax";
-import { lookUp } from "./fireworkCard";
+import { carryFire, lookUp } from "./fireworkCard";
 import { carryLetter, leaveVillage } from "./paperMail";
 import { carryRing, dropRing } from "./sparkCard";
 import { carrySpot, dropSpot, spotLit } from "./spotCard";
@@ -116,7 +116,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     const card = cardRef.current;
     card
       ?.querySelectorAll(
-        ".cl, .cx, .fw-burst, .spot-glint, .wax-flame, .wax-run, .spark-fire",
+        ".cl, .cx, .fw-burst, .fw-digits, .spot-glint, .wax-flame, .wax-run, .spark-fire",
       )
       .forEach((e) => e.remove());
     if (card) {
@@ -309,8 +309,9 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     }
 
     if (ending === "lookup") {
-      // The camera looks up from the village: the roofs sink away, the last sparks drop off
-      // the figures, and the number comes on to the centre on its own.
+      // The camera looks up from the village: the roofs sink away, sparks drop off the
+      // figures, and the number comes on to the centre, still burning.
+      if (number) carryFire(card, number, handoff!.fade[0]);
       for (const e of handoff!.fade)
         (e as HTMLElement).style.visibility = "hidden";
       lookUp(scene, ZOOM_MS);

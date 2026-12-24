@@ -1,8 +1,10 @@
 // What follows the fireworks scenes (fireworkNight.js), single and group alike. The camera
-// looks up from the roofs and the number comes along, its sparks falling away. For the colour
-// step a small rocket climbs to the number and bursts there in the band colour: where the
-// sparks fly the card is coloured, up to its edge, and there they fall and go out. The
+// looks up from the roofs and the number comes along, still burning as the fireworks it is
+// made of, some of its sparks falling away. For the colour step a small rocket climbs to the
+// number and bursts there in the band colour: where the sparks fly the card is coloured, with
+// its own figures on it, up to its edge, and there they fall and go out. The
 // celebration is the last volley of the night, in the winners' colours.
+import { digitSpots } from "./fireworkDigits.js";
 import { blend, dot, rocket, shell } from "./fireworkNight.js";
 import {
   clamp,
@@ -24,6 +26,36 @@ export function lookUp(host, ms) {
     duration: ms * 0.95,
     fill: "forwards",
   });
+}
+
+/**
+ * The number goes on burning on its result card. final is its element in the scene; number,
+ * in card, only keeps its place. To be called before the caller moves the card.
+ */
+export function carryFire(card, number, final) {
+  const fire = final?.fire;
+  if (!fire) return;
+  card.querySelectorAll(".fw-digits").forEach((e) => e.remove());
+  const c = card.getBoundingClientRect(),
+    place = digitSpots(number, card),
+    pad = place.cap * 0.75,
+    W = c.width + pad * 2,
+    H = c.height + pad * 2,
+    { cv, g } = sheet(W, H, Math.min(devicePixelRatio || 1, 2));
+  cv.className = "fw-digits";
+  // Under the layers of the colour step, which take its place.
+  cv.style.cssText = `position:absolute;z-index:0;pointer-events:none;left:${-pad}px;top:${-pad}px;width:${W}px;height:${H}px`;
+  g.translate(pad, pad);
+  number.style.setProperty("--look-color", "transparent");
+  number.style.setProperty("--look-text-shadow", "none");
+  card.append(cv);
+  const loop = () => {
+    if (!cv.isConnected) return;
+    g.clearRect(-pad, -pad, W + 2, H + 2);
+    fire.draw(g, place, fire.now(), { shade: true });
+    requestAnimationFrame(loop);
+  };
+  loop();
 }
 
 const CLIMB = 300, // the rocket comes up
@@ -109,6 +141,7 @@ export function shellCard(card, number, layer, band) {
       } else {
         whole = true;
         layer.style.clipPath = "none";
+        card.querySelectorAll(".fw-digits").forEach((e) => e.remove());
       }
     }
     hot.style.opacity =

@@ -87,7 +87,7 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 | --- | --- | --- |
 | `spellring` | `sparkPortal.js` | `sparkCard.js` |
 | `followspot` (เดี่ยวเท่านั้น) | `followSpot.js` | `spotCard.js` |
-| `fireworks` | `fireworkNight.js` | `fireworkCard.js` |
+| `fireworks` | `fireworkNight.js` (หมู่บ้าน พลุ และจังหวะ), `fireworkDigits.js` (ตัวเลขที่ทำจากพลุ ไม่ใช้ฟอนต์: เส้นเลขใน `LINES` และ 7 แบบใน `KINDS` ชื่อตรงกับทรงพลุใน `SHELLS`) เลขลุกต่อบนการ์ดด้วย `carryFire` จนพลุสีของกลุ่มระเบิด | `fireworkCard.js` |
 | `candles` | `candleHope.js` | `candleWax.js` |
 | `stamp` | `stampDesk.js`, `stampTool.js` | `stampPress.js` |
 | `sparkler` | `sparkWrite.js` | `sparkTrace.js` |
