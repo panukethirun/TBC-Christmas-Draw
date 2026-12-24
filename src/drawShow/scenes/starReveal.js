@@ -46,7 +46,7 @@ const PERCH = -1.27,
   SMALL = 0.68;
 
 /** Dust the star sheds: { x, y, vx, vy, s, p, life } that twinkles and sinks. */
-function stardust(fall) {
+export function stardust(fall) {
   let bits = [];
   return {
     add: (b) => bits.push({ age: 0, ph: rnd(0, TAU), ...b }),
@@ -91,13 +91,16 @@ function carry(o) {
       core: paintCore(S, f.k),
     },
     high = rv ? rv.NY - rv.END.y : em * 1.6,
-    beam = paintBeam(rv ? rv.L : em * 2.6);
+    // In a group the light is narrower, and one picture of it serves them all.
+    beam = rv?.beam ?? paintBeam(rv ? rv.L : em * 2.6);
   if (rv) rv.go = true;
   // Its size on the card at the end, against that of its picture.
   const size1 = (SMALL * S * 2) / (pics.rays.w / 2),
     dust = stardust(em * 0.5),
-    mote = paintGlow(em * 0.1, "255,240,208", 1),
-    glint = paintGlint(em * 0.12, f.k * 1.5);
+    mote = paintGlow(em * 0.1, rv?.rgb ?? "255,240,208", 1),
+    glint = paintGlint(em * 0.12, f.k * 1.5, rv?.tones),
+    clock0 = rv?.t ?? 0,
+    since0 = rv?.since ?? 0;
   travel(o, { peak: 1.1, up: 0.05, turn: 1.6, at: 0.66 });
   const rig = (f.cv.rig = { f, pics, size1, x: 0, y: 0, done: false });
   let owed = 0;
@@ -107,23 +110,31 @@ function carry(o) {
     const t = Math.max(0, t0 - delay),
       e = easeInOut(span(t, 0, ms * 0.82)),
       sway = Math.sin(Math.PI * e),
-      clock = (rv?.t ?? 0) + (rv ? 0 : t),
+      clock = clock0 + t0,
       px = sway * em * 0.16 + Math.sin(t / 300) * em * 0.015 * e,
       py = lerp((-high * q) / ky, perch, e) + Math.sin(t / 340) * em * 0.02 * e;
     rig.x = px;
     rig.y = py;
     rig.t = clock;
+    rig.since = since0 + t0;
     f.wipe();
     // The beam draws in to the number and lets go of it once that is in its place.
     const hold = 1 - smooth(span(t, ms * 0.62, ms * 1.02)),
       s = q / ky,
-      wide = lerp((s * ky) / kx, 0.74 * s, e);
+      wide = lerp((s * ky) / kx, 0.74 * s, e) * (rv?.wide ?? 1);
     putAt(g, beam, px, py, {
       a: -px / (em * 1.5) / 2,
       sx: wide,
       sy: s * lerp(1, 0.86, e),
       o: hold * lerp(1, 0.8, e),
     });
+    // A painted number (starDigits.js) comes along as it is.
+    if (rv?.figures) {
+      g.save();
+      g.scale(em / rv.figures.F, em / rv.figures.F);
+      rv.figures.draw(g, since0 + t0);
+      g.restore();
+    }
     g.globalCompositeOperation = "lighter";
     for (owed += sec * 70 * Math.min(1, sway * 1.5 + 0.12); owed > 1; owed--) {
       const big = Math.random() < 0.16;
@@ -163,7 +174,7 @@ const ROUND = 860, // once round the number
   LAG = 1.5, // how far the light near the middle is behind, in radians
   SOFT = 0.75, // how far its front fades out, and its start fades in
   CLOSE = 200; // the last of it closes in
-async function color({ card, number, layer, band }) {
+async function color({ card, number, layer, band, n = 1 }) {
   layer.style.opacity = 0;
   const old = [...card.querySelectorAll("canvas")].find((c) => c.rig),
     rig = old?.rig;
@@ -185,8 +196,10 @@ async function color({ card, number, layer, band }) {
     mote = paintGlow(em * 0.1, pale, 1),
     glint = paintGlint(em * 0.12, k * 1.5),
     dust = stardust(em * 0.9),
-    RX = w / 2 + em * 0.36,
-    RY = h / 2 + em * 0.36,
+    // Closer in a row of cards, to keep off the next one and the edge of the stage.
+    room = em * (n > 1 ? 0.18 : 0.36),
+    RX = w / 2 + room,
+    RY = h / 2 + room,
     far = Math.hypot(w, h) * 0.56;
   // The light it leaves: strands that follow the swirl, some lighter and some deeper.
   const silk = pic(w, h, w / 2, h / 2, k, (p) => {
@@ -300,6 +313,15 @@ async function color({ card, number, layer, band }) {
       }
     }
     g.restore();
+    // The constellation fills up with white as the colour comes, until the card's own number
+    // is there.
+    const figures = rig?.pics.figures;
+    if (figures) {
+      g.save();
+      g.scale(em / figures.F, em / figures.F);
+      figures.draw(g, rig.since + t, 1 - smooth(span(t, 0, ROUND * 0.6)));
+      g.restore();
+    }
 
     g.globalCompositeOperation = "lighter";
     // The tail along its way.

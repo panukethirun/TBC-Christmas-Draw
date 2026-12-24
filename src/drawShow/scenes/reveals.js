@@ -4,7 +4,6 @@ import { reveal as book } from "./bookReveal.js";
 import { reveal as carol } from "./carolReveal.js";
 import { reveal as cocoa } from "./cocoaReveal.js";
 import { reveal as crane } from "./craneReveal.js";
-import { reveal as cuckoo } from "./cuckooReveal.js";
 import { reveal as curtain } from "./curtainReveal.js";
 import { reveal as darts } from "./dartsReveal.js";
 import { reveal as decode } from "./decodeReveal.js";
@@ -37,7 +36,6 @@ export const REVEALS = {
   carol,
   cocoa,
   crane,
-  cuckoo,
   curtain,
   darts,
   decode,

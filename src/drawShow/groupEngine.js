@@ -11,9 +11,9 @@ import { lanternInk, lanternNight } from "./lanternNight.js";
 import { carryLetter, leaveVillage, planeFlock, unfoldCard } from "./paperMail.js";
 import { LETTER, paperVillage } from "./paperVillage.js";
 import { scene as baubleGroup } from "./scenes/baubleGroup.js";
-import { scene as cuckooGroup } from "./scenes/cuckooGroup.js";
 import { scene as polaroidGroup } from "./scenes/polaroidGroup.js";
 import { REVEALS } from "./scenes/reveals.js";
+import { scene as starGroup } from "./scenes/starGroup.js";
 import { leaveWood, shedSparks, sparklerCheer, traceCard } from "./sparkTrace.js";
 import { sparkWrite } from "./sparkWrite.js";
 import { stampDesk } from "./stampDesk.js";
@@ -305,8 +305,9 @@ def("spellring","วงแหวนประกายไฟ","เวทีมื
     glow.apply(g,R);g.globalCompositeOperation="source-over"});
 });
 
-/* Cuckoo clocks, one to a number (scenes/cuckooGroup.js) */
-def("cuckoo","นาฬิกากุ๊กกู","นาฬิกากุ๊กกูทรงบ้านไม้แกะสลักหลังคามีหิมะ ลงมาแขวนเรียงกันคนละสี เข็มหมุนเร็วขึ้นเรื่อยๆ จนถึงเที่ยงตรง แล้วตีบอกเวลาทีละเรือนแบบสุ่มลำดับ ประตูบานเล็กเปิดผาง นกกุ๊กกูโผล่ออกมาร้อง ผืนผ้าใต้ชายคาทิ้งตัวลงมาให้เห็นหมายเลขผู้ได้รับรางวัล จากนั้นนกคาบหมายเลขบินมาเรียงกัน","one","own:cuckoo","own:cuckoo",cuckooGroup);
+/* A star to each number, no two alike, from all sides of the sky, and each number a
+   constellation (scenes/starGroup.js, starDigits.js). All in white. */
+def("star","ดาวนำทาง","ท้องฟ้ามืดลง ดาวสีขาวแต่ละดวงบินมาจากคนละทิศทีละดวง รูปทรง หาง และท่าบินไม่ซ้ำกัน มีดาวนำทาง ดาวหาง ผลึกหิมะ ดาวห้าแฉก และดาววงแหวน พอถึงที่ก็สาดลำแสงแล้วปล่อยดาวดวงเล็กลงมา เส้นแสงลากเชื่อมดาวทีละดวงจนเป็นกลุ่มดาวรูปหมายเลขผู้ได้รับรางวัล","one","own:star","own:star",starGroup);
 
 /* Glass baubles, one to a number, each its own colour (scenes/baubleGroup.js) */
 def("bauble","ลูกบอลคริสต์มาสแตก","ลูกบอลแก้วลายเกล็ดหิมะคนละสีแขวนแกว่งอยู่บนเชือกสั้นยาวไม่เท่ากัน ร้าวทีละจังหวะจนแสงลอดออกมา แล้วแตกกระจายเป็นเศษแก้วทีละลูกแบบสุ่มลำดับ เหลือจุกทองแกว่งอยู่บนเชือก หมายเลขผู้ได้รับรางวัลลอยออกมาจากข้างใน","one","own:bauble","own:bauble",baubleGroup);

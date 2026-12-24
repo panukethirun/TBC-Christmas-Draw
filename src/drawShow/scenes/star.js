@@ -16,18 +16,20 @@ import {
   span,
 } from "./kit.js";
 
-// One ray of light: a needle fading from white through cream to the blue of the sky.
-export function ray(g, a, len, w, o) {
+const WARM = [
+  [0, "rgba(255,255,255,1)"],
+  [0.16, "rgba(255,246,222,.85)"],
+  [0.45, "rgba(236,222,190,.34)"],
+  [0.75, "rgba(150,190,214,.12)"],
+  [1, "rgba(120,170,205,0)"],
+];
+// One ray of light: a needle fading from white through cream to the blue of the sky, or
+// through the tones given.
+export function ray(g, a, len, w, o, tones = WARM) {
   g.save();
   g.rotate(a);
   g.globalAlpha = o;
-  g.fillStyle = lin(g, 0, 0, len, 0, [
-    [0, "rgba(255,255,255,1)"],
-    [0.16, "rgba(255,246,222,.85)"],
-    [0.45, "rgba(236,222,190,.34)"],
-    [0.75, "rgba(150,190,214,.12)"],
-    [1, "rgba(120,170,205,0)"],
-  ]);
+  g.fillStyle = lin(g, 0, 0, len, 0, tones);
   g.beginPath();
   g.moveTo(0, -w);
   g.quadraticCurveTo(len * 0.16, -w * 0.32, len, 0);
@@ -38,7 +40,7 @@ export function ray(g, a, len, w, o) {
 const DOWN = TAU / 4;
 
 /** The four long rays, the lower one longest, with the short ones between them. */
-export const paintRays = (S, k) =>
+export const paintRays = (S, k, tones) =>
   pic(S * 4, S * 5, S * 2, S * 2, k, (g) => {
     g.globalCompositeOperation = "lighter";
     for (const [a, len, w] of [
@@ -47,14 +49,14 @@ export const paintRays = (S, k) =>
       [0, 1.55, 0.055],
       [TAU / 2, 1.55, 0.055],
     ]) {
-      ray(g, a, S * len, S * w, 0.95);
-      ray(g, a, S * len * 0.55, S * w * 2.4, 0.3);
+      ray(g, a, S * len, S * w, 0.95, tones);
+      ray(g, a, S * len * 0.55, S * w * 2.4, 0.3, tones);
     }
     for (let i = 0; i < 4; i++)
       ray(g, DOWN / 2 + i * DOWN, S * 0.72, S * 0.036, 0.8);
   });
 /** Hair-thin rays all round, turned slowly over the others so the star shimmers. */
-export const paintHairs = (S, k) =>
+export const paintHairs = (S, k, tones) =>
   pic(S * 3, S * 3, S * 1.5, S * 1.5, k, (g) => {
     g.globalCompositeOperation = "lighter";
     for (let i = 0; i < 46; i++)
@@ -64,6 +66,7 @@ export const paintHairs = (S, k) =>
         S * rnd(0.35, i % 5 ? 0.85 : 1.3),
         S * rnd(0.006, 0.014),
         rnd(0.25, 0.65),
+        tones,
       );
   });
 export const paintCore = (S, k) =>
@@ -91,9 +94,9 @@ export const paintCore = (S, k) =>
     ]);
     g.fillRect(-S, -S, S * 2, S * 2);
   });
-export const paintGlint = (r, k) =>
+export const paintGlint = (r, k, tones) =>
   pic(r * 2, r * 2, r, r, k, (g) => {
-    for (let i = 0; i < 4; i++) ray(g, i * DOWN, r, r * 0.1, 1);
+    for (let i = 0; i < 4; i++) ray(g, i * DOWN, r, r * 0.1, 1, tones);
     g.fillStyle = rad(g, 0, 0, 0, 0, 0, r * 0.34, [
       [0, "#ffffff"],
       [0.4, "rgba(255,250,236,.8)"],
@@ -133,16 +136,22 @@ export function paintBeam(L) {
   });
 }
 
-/** The star at x, y from its pictures: the core, and rays and hairs that shimmer over time. */
-export function drawStar(g, { rays, hairs, core }, x, y, size, t, o) {
+/**
+ * The star at x, y from its pictures: the core, and rays and hairs that shimmer over time.
+ * Those of a group (starKinds.js) may also turn, and have more to them than rays.
+ */
+export function drawStar(g, pics, x, y, size, t, o) {
+  const { rays, hairs, core, turn, roll = 0, extra } = pics;
   putAt(g, core, x, y, { sx: size * 1.1, o });
   putAt(g, hairs, x, y, { a: t / 2600, sx: size, o: o * 0.9 });
   putAt(g, hairs, x, y, { a: -t / 3400, sx: size * 0.8, o: o * 0.6 });
   putAt(g, rays, x, y, {
+    a: (turn?.(t) ?? 0) + roll,
     sx: size * (1 + 0.05 * Math.sin(t / 61)),
     sy: size * (1 + 0.05 * Math.sin(t / 74 + 1)),
     o,
   });
+  extra?.(g, x, y, size, t, o);
 }
 
 export async function scene(c) {
