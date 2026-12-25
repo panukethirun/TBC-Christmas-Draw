@@ -56,8 +56,8 @@ const TURN_KEYS: Record<string, SlideTurn> = {
   Home: "first",
   End: "last",
 };
-/** Turn pages from the keyboard, as in PowerPoint. */
-export function useSlideKeys(active: boolean, onTurn: (to: SlideTurn) => void) {
+/** Turn pages from the keyboard, as in PowerPoint. The Admin's alone. */
+function useSlideKeys(active: boolean, onTurn: (to: SlideTurn) => void) {
   const turn = useRef(onTurn);
   turn.current = onTurn;
   useEffect(() => {
@@ -207,19 +207,18 @@ export function SlideStage({
 const FADE_MS = 900;
 /** The slides over the Presentation. They fade in over whatever is on it once the first page
     is drawn, and fade out to show it again; a draw under way takes the screen at once.
-    covering: nothing else needs to be drawn. */
+    covering: nothing else needs to be drawn.
+    Nothing pressed here turns the page: only the Admin does. */
 export function useSlidesLayer({
   up,
   cut,
   slides,
   theme,
-  onTurn,
 }: {
   up: boolean;
   cut: boolean;
   slides: SlidesOnShow;
   theme: SceneTheme;
-  onTurn: (to: SlideTurn) => void;
 }) {
   const [phase, setPhase] = useState<
     "off" | "drawing" | "fading in" | "on" | "fading out"
@@ -259,7 +258,6 @@ export function useSlidesLayer({
           deck={deckOf(slides)}
           page={slides.page}
           theme={theme}
-          onTurn={onTurn}
           onLook={() => {
             if (drawn.current) return;
             drawn.current = true;

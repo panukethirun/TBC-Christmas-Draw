@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { CSSProperties, FormEvent, MouseEvent, Ref } from "react";
+import type { CSSProperties, FormEvent, Ref } from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -59,8 +59,7 @@ import {
 } from "./PreviewFrame";
 import { AnimationTrialPanel, useAnimationTrial } from "./AnimationTrial";
 import { useAdminMusic } from "./Music";
-import { openPresentation } from "./openPresentation";
-import { SlidesPage, useSlideKeys, useSlidesLayer } from "./Slides";
+import { SlidesPage, useSlidesLayer } from "./Slides";
 import {
   hasTrack,
   performanceClock,
@@ -1519,8 +1518,9 @@ function ConfirmDialog({
     </dialog>
   );
 }
-/** The big Play button over the Admin preview, shown while the song is not
-    playing: a performance waits for the Admin to start its song. */
+/** The big button in the middle of the song's picture on the Admin: it starts the song,
+    and the same place pauses it. While the song plays it shows only for a moment after
+    the pointer moves, so the picture stays clear. */
 function PerformancePlay({
   id,
   player,
@@ -1528,15 +1528,47 @@ function PerformancePlay({
   id: PerformanceId;
   player: ReturnType<typeof usePerformancePlayer>;
 }) {
+  const [near, setNear] = useState(false);
+  const leave = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(leave.current), []);
   const mine = player.current === id;
-  if (mine && player.playing) return null;
+  const playing = mine && player.playing;
   const fresh = !mine || player.ended;
-  const label = !mine ? "เริ่มเพลง" : player.ended ? "เล่นอีกครั้ง" : "เล่นต่อ";
+  const label = playing
+    ? "หยุดชั่วคราว"
+    : !mine
+      ? "เริ่มเพลง"
+      : player.ended
+        ? "เล่นอีกครั้ง"
+        : "เล่นต่อ";
+  const hide = () => {
+    window.clearTimeout(leave.current);
+    setNear(false);
+  };
   return (
-    <div className="performance-play">
-      <button type="button" onClick={() => player.play(id, fresh)}>
+    <div
+      className={`performance-play ${playing ? "is-playing" : ""} ${near ? "is-near" : ""}`}
+      onPointerMove={() => {
+        window.clearTimeout(leave.current);
+        leave.current = window.setTimeout(() => setNear(false), 1800);
+        setNear(true);
+      }}
+      onPointerLeave={hide}
+    >
+      <button
+        type="button"
+        onClick={() => {
+          hide();
+          if (playing) player.pause();
+          else player.play(id, fresh);
+        }}
+      >
         <span className="performance-play-icon" aria-hidden="true">
-          <Play size={34} fill="currentColor" />
+          {playing ? (
+            <Pause size={34} fill="currentColor" />
+          ) : (
+            <Play size={34} fill="currentColor" />
+          )}
         </span>
         <span className="performance-play-label">
           {label} · <span lang="en">{performances[id].song}</span>
@@ -2001,15 +2033,12 @@ export default function App() {
       announce("ไม่พบไฟล์ที่อัปโหลดไว้ในเครื่องนี้ จึงใช้ไฟล์ที่มากับแอปแทน", true);
     });
   };
-  // The Admin's page listens for its own, so that they rest while it edits.
-  useSlideKeys(slidesUp, turnSlides);
   // The one Presentation window is shared with the draw: it fades from one to the other.
   const slidesLayer = useSlidesLayer({
     up: slidesUp,
     cut: !presentation || !!state.pending,
     slides,
     theme: state.theme,
-    onTurn: turnSlides,
   });
   // The slide over the whole Admin window, for running the slides from this screen.
   const [slidesFull, setSlidesFull] = useState(false);
@@ -2440,35 +2469,13 @@ export default function App() {
   };
   // The Presentation can open on standby or a performance before anyone is registered.
   const presentationLocked = setupRequired && !onStage && !slides.open;
-  const onOpenPresentation = (e: MouseEvent<HTMLAnchorElement>) => {
-    adminMusic.startPresentation();
-    // The desktop app opens its own window from the link.
-    if (e.metaKey || e.ctrlKey || e.shiftKey || window.churchDesktop) return;
-    e.preventDefault();
-    void run(async () => {
-      const opened = await openPresentation("/presentation");
-      if (opened === "denied")
-        announce(
-          "เบราว์เซอร์ยังไม่อนุญาตให้จัดการหน้าต่างบนจออื่น กดไอคอนหน้าที่อยู่เว็บเพื่ออนุญาต หรือลากหน้าต่างไปจอที่ 2 เอง",
-          true,
-        );
-      if (opened === "waiting")
-        announce("เปิดบนจอที่ 2 แล้ว กดตรงไหนก็ได้ในหน้านี้อีกครั้งเพื่อให้เต็มจอ");
-      if (opened === "window")
-        announce(
-          "เปิดหน้าต่างใหม่แล้ว ยังไม่พบจอที่ 2 กดเปิด Presentation อีกครั้งเพื่อให้เต็มจอ",
-        );
-      if (opened === "blocked")
-        announce("เบราว์เซอร์ยังไม่ได้เปิดหน้าต่าง กดเปิด Presentation อีกครั้ง", true);
-    });
-  };
   const setupFull = setupView !== "closed";
   // In the header of the Live Draw and of the slides.
   const screenActions = (
     <>
       <a
         href={presentationLocked ? undefined : "/presentation"}
-        onClick={presentationLocked ? undefined : onOpenPresentation}
+        onClick={presentationLocked ? undefined : adminMusic.startPresentation}
         target="_blank"
         rel="noopener"
         role="link"

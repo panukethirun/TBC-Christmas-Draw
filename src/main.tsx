@@ -11,12 +11,10 @@ import "@fontsource/noto-sans-thai/400.css";
 import "@fontsource/noto-sans-thai/500.css";
 import "@fontsource/noto-sans-thai/600.css";
 import App from "./App";
-import { fillWhenAsked } from "./openPresentation";
 import { shareRefresh } from "./refresh";
 import "./styles.css";
 import "./history.css";
 
-fillWhenAsked();
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 let start = 0;
 const render = () =>

@@ -24,6 +24,8 @@ test("the Admin auto-starts and loops the bundled track offline with a clean Pre
     .getByRole("link", { name: "เปิด Presentation จาก Live Draw" })
     .click();
   const presentation = await popup;
+  // A tab of the same browser window, not a window without the browser's toolbar.
+  expect(await presentation.evaluate(() => window.toolbar.visible)).toBe(true);
   await expect(
     presentation.getByRole("heading", { name: "Happy Christmas" }),
   ).toBeVisible();
@@ -1047,6 +1049,29 @@ test("the PowerPoint page jumps to a slide picked from the list, on every screen
   ).toBeInViewport();
 });
 
+test("nothing pressed on the Presentation turns its slides: only the Admin does", async ({
+  page,
+}) => {
+  await page.goto("/#powerpoint");
+  const screen = await page.context().newPage();
+  await screen.goto("/presentation");
+  await expect(screen.locator(".slides-layer")).toHaveCSS("opacity", "1");
+  await page.getByRole("button", { name: "ไปหน้า 3", exact: true }).click();
+  const third = screen.getByRole("img", { name: /^สไลด์ 3 / });
+  await expect(third).toBeVisible();
+  await screen.bringToFront();
+  await third.click();
+  for (const key of ["ArrowRight", "ArrowLeft", "PageDown", "Space", "End"])
+    await screen.keyboard.press(key);
+  // A turn would reach the Admin within this time.
+  await screen.waitForTimeout(500);
+  await expect(third).toBeVisible();
+  await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("3 / 45");
+  await page.bringToFront();
+  await page.keyboard.press("ArrowRight");
+  await expect(screen.getByRole("img", { name: /^สไลด์ 4 / })).toBeVisible();
+});
+
 test("slides are rearranged, hidden, added and rewritten without turning the Presentation", async ({
   page,
 }) => {
@@ -1060,7 +1085,7 @@ test("slides are rearranged, hidden, added and rewritten without turning the Pre
     page.getByRole("button", { name: `เลือกหน้า ${n}`, exact: true });
   await thumb(3).click();
   await page.getByRole("button", { name: "เพิ่มหน้าใหม่" }).click();
-  await expect(onScreen(/^สไลด์ 1 จาก 42$/)).toBeVisible();
+  await expect(onScreen(/^สไลด์ 1 จาก 46$/)).toBeVisible();
   const words = page.getByRole("textbox", { name: "ข้อความ" });
   await expect(words).toBeFocused();
   // The arrow keys belong to the text here.
@@ -1071,14 +1096,14 @@ test("slides are rearranged, hidden, added and rewritten without turning the Pre
   await thumb(3).click();
   await page.getByRole("button", { name: "ซ่อนหน้านี้" }).click();
   await page.getByRole("button", { name: "แก้ไขเสร็จแล้ว" }).click();
-  await expect(onScreen(/^สไลด์ 1 จาก 42$/)).toBeVisible();
+  await expect(onScreen(/^สไลด์ 1 จาก 46$/)).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(onScreen(/^สไลด์ 2 /)).toBeVisible();
   await expect(screen.locator(".slide-layer.is-shown")).toContainText("ขอบคุณ");
   await page.keyboard.press("ArrowRight");
   await expect(onScreen(/^สไลด์ 4 /)).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("4 / 42");
+  await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("4 / 46");
 });
 
 test("the Presentation fades between the draw and the slides in the same window", async ({
@@ -1182,8 +1207,17 @@ test("each song has the page after its slide, played from the Admin", async ({
   await page.getByRole("button", { name: /เริ่มเพลง/ }).click();
   await expect(song).toHaveJSProperty("paused", false);
   await expect(stage(screen)).not.toHaveAttribute("data-audio", "idle");
-  // A press on the picture does not end the song; turning the page does.
-  await page.locator(".slide-stage").click({ position: { x: 30, y: 30 } });
+  // The middle of the picture pauses the song, and starts it again where it was.
+  const middle = page.locator(".performance-play button");
+  await middle.click();
+  await expect(song).toHaveJSProperty("paused", true);
+  await expect(middle).toContainText("เล่นต่อ");
+  await middle.click();
+  await expect(song).toHaveJSProperty("paused", false);
+  await expect(middle).toContainText("หยุดชั่วคราว");
+  await expect(screen.locator(".performance-play")).toHaveCount(0);
+  // A press on the rest of the picture does not end the song; turning the page does.
+  await page.locator(".slides-screen").click({ position: { x: 30, y: 30 } });
   await expect(count).toHaveText("37 / 45");
   await expect(song).toHaveJSProperty("paused", false);
   await page.keyboard.press("ArrowRight");
@@ -1222,7 +1256,8 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
     buffer: readFileSync("src/assets/christmas-slides.pptx"),
   });
   await expect(page.getByTitle("งานใหม่.pptx")).toBeVisible();
-  await expect(count).toHaveText("1 / 45");
+  // The songs' own pages come with the bundled deck only.
+  await expect(count).toHaveText("1 / 41");
   await screen.reload();
   await expect(screen.locator(".slide-layer.is-shown")).toContainText(
     "คริสตจักรธนบุรี",
