@@ -201,6 +201,15 @@ export function useGroupShow(state: DrawState) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending?.award.id]);
 
+  // Back to the waiting scene with a result on the stage: its show and celebration go.
+  const waitsAtGate = state.atGate && !pending;
+  useEffect(() => {
+    if (!waitsAtGate) return;
+    active.current?.cancel();
+    active.current = null;
+    setShow(null);
+  }, [waitsAtGate]);
+
   // The draw button pressed again before the colours are out: straight to the result.
   useLayoutEffect(() => {
     if (

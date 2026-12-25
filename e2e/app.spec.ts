@@ -142,8 +142,17 @@ test("the button on the standby preview opens the waiting scene, after a draw to
     await expect(stage.locator(".draw-display.is-waiting")).toBeVisible();
     await expect(stage.getByTestId("winning-number")).toHaveCount(0);
   }
+  // Nothing to go back to while the waiting scene is up; with a result there is.
+  const toWait = page.locator(".preview-wait");
+  await expect(toWait).toHaveCount(0);
   await draw(page);
   await expect(preview(page).locator(".is-waiting")).toHaveCount(0);
+  await toWait.click();
+  for (const stage of [preview(page), screen]) {
+    await expect(stage.locator(".draw-display.is-waiting")).toBeVisible();
+    await expect(stage.getByTestId("winning-number")).toHaveCount(0);
+  }
+  await expect(toWait).toHaveCount(0);
 });
 
 test("one theme changes the standby and the draw together", async ({

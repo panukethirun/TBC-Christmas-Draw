@@ -269,6 +269,17 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, pending?.award.id]);
 
+  // Back to the waiting scene with a result on the stage: its show and celebration go.
+  const waitsAtGate = state.atGate && !pending;
+  useEffect(() => {
+    if (!waitsAtGate) return;
+    active.current?.cancel();
+    active.current = null;
+    clearStage();
+    setShow(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waitsAtGate]);
+
   useEffect(
     () => () => {
       active.current?.cancel();

@@ -37,3 +37,17 @@
 .preview-screen > iframe.is-ready {
   visibility: visible;
 }
+/* Back to the waiting scene, in the corner across from the one the way on to the draw has
+   on the standby. The round's plaque keeps the corner itself (RoundLabel.tsx), so it
+   stands just above that. */
+.preview-wait {
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  bottom: calc(7.2% + 8px);
+  box-shadow: 0 3px 12px #0007;
+}
+/* The winners ribbon lifts the plaque. */
+.preview-wait.over-ribbon {
+  bottom: calc(16.5% + 8px);
+}

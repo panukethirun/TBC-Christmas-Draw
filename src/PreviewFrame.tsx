@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { DrawState } from "./domain";
 import "./preview-frame.css";
 
@@ -126,6 +126,7 @@ export function PresentationPreview({
   stageKey,
   onReady,
   onShow,
+  children,
 }: {
   trial: FrameTrial | null;
   /** Changes when a trial is dropped, so the stage starts afresh. */
@@ -134,6 +135,8 @@ export function PresentationPreview({
   onReady: (ready: boolean) => void;
   /** Told the award whose show is still on its way to the final card; null when none is. */
   onShow: (awardId: string | null) => void;
+  /** The Admin's own controls over the picture. */
+  children?: ReactNode;
 }) {
   const screen = useScreenSize();
   const screenRef = useRef<HTMLDivElement>(null);
@@ -213,6 +216,7 @@ export function PresentationPreview({
             transform: `scale(${scale})`,
           }}
         />
+        {children}
       </div>
     </div>
   );

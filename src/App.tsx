@@ -16,6 +16,7 @@ import {
   ChevronDown,
   CircleHelp,
   Clock3,
+  DoorOpen,
   ListChecks,
   Gift,
   History,
@@ -1963,7 +1964,7 @@ export default function App() {
     performer.stop();
     return run(() => transact((s) => setPerformance(s, null)));
   };
-  /** From the preview of the standby or a song: the draw, at its waiting scene. */
+  /** From the preview of the standby, a song or a result: the draw, at its waiting scene. */
   const goToGate = () => {
     if (setupRequired) return openSetup();
     performer.stop();
@@ -2709,7 +2710,23 @@ export default function App() {
                         stageKey={trial.stageKey}
                         onReady={setPreviewReady}
                         onShow={setUnfinishedShow}
-                      />
+                      >
+                        {/* With a result on the stage: back to the waiting scene. */}
+                        {winner &&
+                          !state.atGate &&
+                          !drawRunning &&
+                          !trial.trial && (
+                            <button
+                              className={`button button-green preview-wait ${state.showAwards ? "over-ribbon" : ""}`}
+                              type="button"
+                              title="พาทุกจอกลับไปหน้ารอก่อนจับรางวัล"
+                              onClick={goToGate}
+                            >
+                              <DoorOpen size={15} aria-hidden="true" />
+                              หน้ารอ
+                            </button>
+                          )}
+                      </PresentationPreview>
                     )}
                     <div className="draw-action-area" hidden={!!onStage}>
                       <div className="draw-mode-settings">
