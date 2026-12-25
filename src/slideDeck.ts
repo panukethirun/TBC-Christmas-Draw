@@ -7,7 +7,7 @@ import type { PerformanceId } from "./domain";
     of its sha256. slideShow.test.ts checks both. Changes made to another file's slides are
     dropped, as they would land on the wrong pages. */
 export const SLIDE_COUNT = 41;
-export const SLIDES_VERSION = "d0aad336";
+export const SLIDES_VERSION = "0f05f84a";
 /** A page added blank borrows page 5: one box in the middle of the slide. */
 export const BLANK_FROM = 4;
 /** The pages that announce the draw or a song, by their place in the bundled file, from 0.
@@ -21,6 +21,53 @@ export const PAGE_LINKS: Readonly<Record<number, PerformanceId | "draw">> = {
   32: 4,
   33: "draw",
 };
+
+/** Where the band plays behind the words: The Blessing Chord's two songs, from the page that
+    announces each to its last verse, by their place in the bundled file, from 0, both ends
+    included. Nowhere else (the user's wish). slideShow.test.ts checks what they say. */
+export const BAND_PAGES = [
+  [7, 12],
+  [22, 28],
+] as const;
+
+/** The page that welcomes everyone, which has a scene of its own (SlideWelcome.tsx). */
+export const WELCOME_PAGE = 0;
+/** The page for questions, which has a scene of its own (SlideQna.tsx). */
+export const QNA_PAGE = 29;
+/** The two prayers, which have scenes of their own too (SlidePrayer.tsx). */
+export const PRAYER_PAGES = { opening: 1, closing: 34 } as const;
+export const PRAYERS = ["opening", "closing"] as const;
+/** The pages before a draw, which share a scene of their own (SlideGift.tsx). */
+export const GIFT_PAGES: readonly number[] = [14, 33];
+/** The two songs everyone sings together, from the page with its name to its last verse: a
+    scene for each, the same on all its pages (SlideHymn.tsx). */
+export const HYMN_PAGES = {
+  joy: [2, 3, 4, 5, 6] as readonly number[],
+  night: [15, 16, 17, 18, 19] as readonly number[],
+};
+export type Hymn = keyof typeof HYMN_PAGES;
+export const HYMNS = ["joy", "night"] as const;
+/** The page that announces the church's choir (SlideChoir.tsx), and the one that says who
+    shares God's word (SlideSharing.tsx): a scene for each. */
+export const CHOIR_PAGE = 20;
+export const SHARING_PAGE = 21;
+/** We Wish You a Merry Christmas, from its name to its last words: a picture for each
+    (SlideCarol.tsx). */
+export const CAROL_PAGES: readonly number[] = [35, 36, 37, 38, 39, 40];
+
+/** How far the words of a page of the bundled file stand above their place in it, in percent
+    of the slide's height, so that the scene at the foot does not compete with them (the
+    user's wish). The verses of one song move alike. */
+export function liftOf(from: number) {
+  // Its word is inside the wreath; the other fills the slide to the top.
+  if (from === QNA_PAGE || from === 28) return 0;
+  // Four lines low on the page, over the tallest friends. Any higher and the last verse
+  // meets the fireworks.
+  if (CAROL_PAGES.includes(from) && from !== CAROL_PAGES[0]) return 6;
+  // Full pages with less room above them.
+  if (from === 12 || from === 23) return 3;
+  return 5;
+}
 
 export interface DeckPage {
   id: string;
@@ -36,6 +83,16 @@ export interface DeckPage {
   added?: boolean;
 }
 export type Deck = readonly DeckPage[];
+
+/** How the band stands on a page of the bundled file: large in the middle on the page that
+    announces a song, then small at the side, clear of the song's words (the user's wish). */
+export type BandPlace = "middle" | "side";
+export const bandOn = ({ from }: DeckPage): BandPlace | null => {
+  const song = BAND_PAGES.find(
+    ([first, last]) => from >= first && from <= last,
+  );
+  return song ? (from === song[0] ? "middle" : "side") : null;
+};
 
 const fileDecks = new Map<number, Deck>();
 /** The pages of a file as they come: always the same list for the same count. */

@@ -6,9 +6,13 @@
 }
 .theme-lyrics .perf-sky {
   background:
-    radial-gradient(ellipse 55% 45% at 50% 46%, #2c5d4a99, transparent 70%),
+    radial-gradient(
+      ellipse 55% 45% at 50% 46%,
+      var(--sky-halo),
+      transparent 70%
+    ),
     radial-gradient(ellipse 90% 60% at 50% 120%, #c9a45a33, transparent 70%),
-    linear-gradient(180deg, #0b2823, #113a30 55%, #134034);
+    linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low));
 }
 .lyrics {
   position: absolute;

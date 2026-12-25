@@ -477,6 +477,18 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({
   drift: (i % 3) - 1,
 }));
 
+/** Falling only in the snow theme. The same on every screen: no Math.random. */
+const flakes = Array.from({ length: 40 }, (_, i) => {
+  const part = (by: number) => (i * by) % 1;
+  return {
+    left: `${(part(0.618) * 100).toFixed(1)}%`,
+    "--s": (0.4 + part(0.377) * 0.7).toFixed(2),
+    "--o": (0.35 + part(0.731) * 0.4).toFixed(2),
+    "--duration": `${(12 + part(0.459) * 10).toFixed(1)}s`,
+    "--delay": `${(-part(0.283) * 22).toFixed(1)}s`,
+  } as CSSProperties;
+});
+
 /** The backdrop the Presentation shows during a performance, also used as the
     Admin preview. It moves with the music the Admin window is playing. */
 export function PerformanceStage({
@@ -556,6 +568,7 @@ export function PerformanceStage({
     <div
       ref={stage}
       className={`performance-stage theme-${info.theme} ${preview ? "is-preview" : ""}`}
+      data-scene={sceneTheme}
       data-audio="idle"
       data-testid="performance-stage"
       aria-label={
@@ -565,6 +578,13 @@ export function PerformanceStage({
     >
       <div className="perf-sky" />
       <div className="perf-glow" />
+      {!standby && (
+        <div className="perf-flakes">
+          {flakes.map((style, i) => (
+            <i key={i} style={style} />
+          ))}
+        </div>
+      )}
       {preview && <Snowfall contained />}
       {info.theme === "sleigh" && (
         <div className="perf-theme">

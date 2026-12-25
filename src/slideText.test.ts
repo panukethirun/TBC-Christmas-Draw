@@ -13,8 +13,8 @@ const count = (xml: string, tag: string) =>
 
 describe("the words of a slide", () => {
   it("reads lines as they stand on the slide", () => {
-    expect(readText(slide(1))).toHaveLength(2);
-    expect(readText(slide(1))[0].split("\n")).toHaveLength(4);
+    expect(readText(slide(1))).toHaveLength(1);
+    expect(readText(slide(1))[0].split("\n")).toHaveLength(3);
     expect(readText(slide(16))).toEqual(["TBC Christmas Gift"]);
   });
   it("reads back what was written, on every slide of the file", () => {
@@ -30,10 +30,10 @@ describe("the words of a slide", () => {
     }
   });
   it("keeps the size, the breaks and the runs of lines left alone", () => {
-    const [title, date] = readText(slide(1));
-    const lines = title.split("\n");
+    const [text] = readText(slide(1));
+    const lines = text.split("\n");
     lines[1] = "ขอต้อนรับทุกท่าน";
-    const made = writeText(slide(1), [lines.join("\n"), date]);
+    const made = writeText(slide(1), [lines.join("\n")]);
     expect(count(made, "br")).toBe(count(slide(1), "br"));
     expect(count(made, "p")).toBe(count(slide(1), "p"));
     expect(made.match(/sz="7200"/g)!.length).toBeGreaterThanOrEqual(4);
@@ -52,7 +52,10 @@ describe("the words of a slide", () => {
   });
   it("finds a slide to borrow for a blank page", () => {
     const size = { width: 12192000, height: 6858000 };
-    expect(blankSlide([slide(1), slide(5), slide(1)], size)).toBe(1);
-    expect(blankSlide([slide(1)], size)).toBeNull();
+    // Two boxes of words are not a page to write on.
+    const two = slide(1).replace(/<p:sp>.*<\/p:sp>/s, "$&$&");
+    expect(readText(two)).toHaveLength(2);
+    expect(blankSlide([two, slide(5), two], size)).toBe(1);
+    expect(blankSlide([two], size)).toBeNull();
   });
 });

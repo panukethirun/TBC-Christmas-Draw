@@ -1,0 +1,182 @@
+/* The sky of "ยามราตรีศรีหรรษา" (SlideNightSky.tsx). The theme is a set of colours here. */
+.slide-hymn.is-night {
+  --star: #f8ecc9;
+  --moon: #f7e6b4;
+  --crater: #d9bf83;
+  --moon-dark: #1d4a40;
+  --cloud: #3b7566;
+  --glow: #f3e2ab;
+  --milky: #9fd2bd;
+}
+.slide-hymn.is-night.sc-night {
+  --star: #fff4d6;
+  --moon: #fbeec6;
+  --crater: #dcc793;
+  --moon-dark: #1a2a55;
+  --cloud: #3a5088;
+  --glow: #f2e4bd;
+  --milky: #a5b4f0;
+}
+.slide-hymn.is-night.sc-snow {
+  --star: #f3f7ff;
+  --moon: #f2f5ff;
+  --crater: #c3cde6;
+  --moon-dark: #3c5184;
+  --cloud: #8296c4;
+  --glow: #dbe6ff;
+  --milky: #c4d3f7;
+}
+.slide-hymn.is-night > .sc-sky {
+  background: linear-gradient(180deg, #051a1b, #0b322f 48%, #1f6151 90%);
+}
+.slide-hymn.is-night > .sc-sky-night {
+  background: linear-gradient(180deg, #04071a, #0c1540 46%, #2a3a78 90%);
+}
+/* As wide and as high as the screen, whatever its shape. */
+.sc-picture > .ns-haze {
+  left: calc(800 * var(--u) - 50cqw);
+  top: 0;
+  width: 100cqw;
+  height: 100cqh;
+  background: linear-gradient(180deg, #14234acc, #2a3f73cc 50%, #5f78aacc 92%);
+  opacity: 0;
+  transition: opacity var(--change);
+}
+.sc-snow .ns-haze {
+  opacity: 1;
+}
+
+.ns-milky {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--milky), transparent);
+  opacity: 0.17;
+  rotate: 41deg;
+}
+.ns-milky.is-core {
+  opacity: 0.15;
+}
+.sc-snow .ns-milky {
+  opacity: 0.1;
+}
+.ns-stars {
+  fill: none;
+  stroke: var(--star);
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+.ns-stars.is-twinkling {
+  opacity: 1;
+  animation: ns-twinkle 5.2s ease-in-out var(--late) infinite;
+}
+@keyframes ns-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+.ns-bright {
+  fill: var(--star);
+  animation: ns-bright 6.4s ease-in-out var(--late) infinite;
+}
+@keyframes ns-bright {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.66);
+  }
+}
+
+/* ----- the moon ----- */
+.ns-moonlight {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  opacity: 0.26;
+  animation: ns-moonlight 9s ease-in-out infinite;
+}
+@keyframes ns-moonlight {
+  50% {
+    opacity: 0.17;
+    transform: scale(0.95);
+  }
+}
+/* Ice in the air draws a ring round it. */
+.ns-ring {
+  border: calc(3 * var(--u)) solid #eaf1ff;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity var(--change);
+}
+.sc-snow .ns-ring {
+  opacity: 0.22;
+}
+.ns-moon {
+  fill: var(--moon);
+}
+.ns-moon-dark {
+  fill: var(--moon-dark);
+  opacity: 0.4;
+}
+.ns-crater {
+  fill: var(--crater);
+  opacity: 0.6;
+}
+.ns-cloud {
+  fill: var(--cloud);
+  opacity: 0.6;
+  animation: ns-drift var(--time) ease-in-out infinite alternate;
+}
+@keyframes ns-drift {
+  from {
+    transform: translateX(-9%);
+  }
+  to {
+    transform: translateX(14%);
+  }
+}
+
+/* ----- a shooting star, now and then ----- */
+.ns-falling {
+  border-radius: 50%;
+  background: linear-gradient(90deg, #fffdf2, #fff3cf99 30%, transparent);
+  opacity: 0;
+  rotate: -32deg;
+  animation: ns-falling 17s linear 3s infinite;
+}
+.ns-falling.is-late {
+  animation-delay: 11s;
+}
+@keyframes ns-falling {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.3);
+  }
+  1.5% {
+    opacity: 0.95;
+  }
+  5.5%,
+  100% {
+    opacity: 0;
+    transform: translateX(-190%) scaleX(1);
+  }
+}
+
+/* ----- the star over the stable ----- */
+.ns-guide {
+  fill: #fff6da;
+  animation: ns-guide 5s ease-in-out infinite;
+}
+@keyframes ns-guide {
+  50% {
+    transform: scale(0.88);
+  }
+}
+.ns-star-light {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  opacity: 0.42;
+  animation: ns-star-light 5s ease-in-out infinite;
+}
+@keyframes ns-star-light {
+  50% {
+    opacity: 0.26;
+    transform: scale(0.9);
+  }
+}

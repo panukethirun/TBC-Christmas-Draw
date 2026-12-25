@@ -1,286 +1,457 @@
-/* The night at Bethlehem behind the slides (SlideBackdrop.tsx). The theme is a set of
+/* The snowy hill and the band behind the slides (SlideBackdrop.tsx). The theme is a set of
    colours here; they pass into each other when it changes. */
 .slide-backdrop {
   --change: 1.8s ease-in-out;
-  --hill-3: #1c5144;
-  --hill-2: #1a4a3d;
-  --hill-2-front: #164136;
-  --hill-1: #123830;
-  --hill-0: #0d2c26;
-  --wall: #a88f68;
-  --wall-shade: #7f6a4b;
-  --roof: #c2a87c;
-  --plant: #2d6b52;
-  /* How well lit the people and animals are. */
-  --lit: 0.86;
-  --snow: 0;
+  --hill-far: #1d5647;
+  --hill-near: #2f6f5d;
+  --snow: #b9d3c8;
+  --roof: #dbe9e1;
+  --sapling: #16443a;
+  /* Half a beat: one frame of the band. */
+  --half: 0.3s;
   position: absolute;
   inset: 0;
   overflow: hidden;
   isolation: isolate;
   container-type: size;
 }
-.slide-backdrop:is(.bl-night, .bl-snow) {
-  --hill-3: #15213d;
-  --hill-2: #121c35;
-  --hill-2-front: #0f182e;
-  --hill-1: #0b1325;
-  --hill-0: #070d1b;
-  --wall: #6b5c4b;
-  --wall-shade: #4a4038;
-  --roof: #7d6c57;
-  --plant: #1c3f3a;
-  --lit: 0.68;
+.slide-backdrop.xm-night {
+  --hill-far: #1a2c55;
+  --hill-near: #2a4274;
+  --snow: #a3b6dc;
+  --roof: #cdd9f1;
+  --sapling: #13244a;
 }
-.slide-backdrop.bl-snow {
-  --hill-3: #3a4969;
-  --hill-2: #5a6a8c;
-  --hill-2-front: #6d7d9f;
-  --hill-1: #7f8eae;
-  --hill-0: #96a4c1;
-  --lit: 0.74;
-  --snow: 1;
+.slide-backdrop.xm-snow {
+  --hill-far: #3f5487;
+  --hill-near: #667cad;
+  --snow: #dfe8f9;
+  --roof: #f1f5fd;
+  --sapling: #253a69;
 }
-.bl-air {
+.xm-sky {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 46% 40% at 96% 94%, #f3d69030, transparent 72%),
-    linear-gradient(180deg, #0b2822, #113a30 52%, #1d5344 88%);
+  background: linear-gradient(180deg, #0a2822, #103a30 55%, #1c5848 92%);
 }
-.bl-air-night {
-  background:
-    radial-gradient(ellipse 46% 40% at 96% 94%, #f0b45a2e, transparent 72%),
-    linear-gradient(180deg, #020510, #071022 46%, #13203c 88%);
+.xm-sky-night {
+  background: linear-gradient(180deg, #050a1c, #0b1732 50%, #1b2f5c 92%);
   opacity: 0;
   transition: opacity var(--change);
 }
-:is(.bl-night, .bl-snow) > .bl-air-night {
+:is(.xm-night, .xm-snow) > .xm-sky-night {
   opacity: 1;
 }
-.slide-backdrop svg {
+
+/* One unit of the picture, which is as large as the screen lets it be whole, as the slide
+   is, and stands on the screen's foot. */
+.xm-picture {
+  --u: min(0.0625cqw, 100cqh / 900);
+  position: absolute;
+  left: calc(50% - 800 * var(--u));
+  bottom: 0;
+  width: calc(1600 * var(--u));
+  height: calc(900 * var(--u));
+}
+.xm-picture > * {
+  position: absolute;
+  display: block;
+}
+.xm-stars {
+  fill: #f6e9c6;
+  opacity: 0.6;
+}
+.xm-picture > .xm-land {
+  left: calc(800 * var(--u) - 50cqw);
+  bottom: 0;
+  width: 100cqw;
+  height: calc(120 * var(--u));
+}
+.xm-land path,
+.xm-sapling,
+.xm-roof {
+  transition: fill var(--change);
+}
+.xm-hill-far {
+  fill: var(--hill-far);
+}
+.xm-hill-near {
+  fill: var(--hill-near);
+}
+.xm-snow {
+  fill: var(--snow);
+}
+.xm-sapling {
+  fill: var(--sapling);
+}
+.xm-roof {
+  fill: var(--roof);
+}
+.xm-far-houses {
+  transition: opacity 0.6s ease-in-out;
+}
+.has-band .xm-far-houses {
+  opacity: 0;
+}
+.xm-smoke {
+  border-radius: 50%;
+  background: #dfe7ea;
+  opacity: 0;
+  animation: xm-smoke 6s linear var(--delay) infinite;
+}
+@keyframes xm-smoke {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  20% {
+    opacity: 0.32;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(16 * var(--u)), calc(-30 * var(--u))) scale(1.9);
+  }
+}
+
+/* ----- the firs ----- */
+.xm-fir > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.xm-fir.is-flipped {
+  transform: scaleX(-1);
+}
+.xm-bulbs {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
+  animation: xm-bulbs 2.4s ease-in-out calc(var(--i) * -0.8s) infinite;
 }
-
-.bl-stars {
-  fill: #f6e7bd;
-  opacity: 0.5;
-  transition: opacity var(--change);
-}
-:is(.bl-night, .bl-snow) .bl-stars {
-  fill: #eef1ff;
-  opacity: 0.95;
-}
-.bl-star {
-  fill: #f8e3ad;
-}
-.bl-star-ray {
-  fill: #f3d690;
-  opacity: 0.8;
-}
-.bl-breathe {
-  animation: bl-breathe 3.6s ease-in-out infinite alternate;
-}
-@keyframes bl-breathe {
-  from {
-    opacity: 0.62;
+@keyframes xm-bulbs {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
   }
 }
-@keyframes bl-blink {
-  from {
-    opacity: 0.3;
-  }
-}
-:is(.bl-blink-0, .bl-blink-1, .bl-blink-2, .bl-blink-3) {
-  animation: bl-blink 2.6s ease-in-out infinite alternate;
-}
-.bl-blink-1 {
-  animation-delay: -0.9s;
-}
-.bl-blink-2 {
-  animation-duration: 3.3s;
-  animation-delay: -1.7s;
-}
-.bl-blink-3 {
-  animation-duration: 2.1s;
-  animation-delay: -0.4s;
-}
 
-.bl-land path,
-.bl-land rect {
+/* ----- the band ----- */
+/* Behind the snow until its page comes: up one after another, and down again together.
+   `transform` is that; `translate` and `scale` put each in the row under the song's name,
+   where they also wait once they are out of sight, and let go of it when the words come. */
+.xm-player {
+  visibility: hidden;
+  transform-origin: var(--foot) 100%;
+  transform: translateY(135%);
+  translate: calc(var(--row-x) * var(--u)) calc(var(--row-y) * var(--u));
+  scale: var(--row-size);
   transition:
-    fill var(--change),
-    stroke var(--change);
+    transform 0.45s cubic-bezier(0.5, 0, 0.9, 0.5),
+    visibility 0s 0.45s,
+    translate 0s 0.5s,
+    scale 0s 0.5s;
 }
-.bl-hill-3 {
-  fill: var(--hill-3);
+.has-band .xm-player {
+  visibility: visible;
+  transform: none;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 1.35, 0.4, 1) calc(var(--i) * 0.11s),
+    visibility 0s,
+    translate 0.9s cubic-bezier(0.2, 0.75, 0.25, 1),
+    scale 0.9s cubic-bezier(0.2, 0.75, 0.25, 1);
 }
-.bl-hill-2 {
-  fill: var(--hill-2);
+.is-side .xm-player {
+  translate: 0 0;
+  scale: 1;
 }
-.bl-hill-2-front {
-  fill: var(--hill-2-front);
+.xm-groove,
+.xm-part {
+  width: 100%;
+  height: 100%;
 }
-.bl-hill-1 {
-  fill: var(--hill-1);
+.xm-groove {
+  transform-origin: var(--foot) 100%;
 }
-.bl-hill-0 {
-  fill: var(--hill-0);
-}
-.bl-snow-line {
-  fill: none;
-  stroke: #dfe7f8;
-  stroke-width: 3;
-  opacity: calc(var(--snow) * 0.75);
-}
-.bl-town-snow {
-  fill: #cfd9ee;
-  opacity: var(--snow);
-}
-.bl-snow-line,
-.bl-town-snow {
-  transition: opacity var(--change);
-}
-.bl-wall {
-  fill: var(--wall);
-}
-.bl-wall-shade {
-  fill: var(--wall-shade);
-}
-.bl-roof {
-  fill: var(--roof);
-}
-.bl-window {
-  fill: #ffd98a;
-}
-.bl-window-dark {
-  fill: #2b2620;
-}
-.bl-trunk {
-  fill: var(--wall-shade);
-}
-.bl-palm,
-.bl-cypress {
-  fill: var(--plant);
-}
-
-/* The stable. */
-.bl-manger-glow {
-  fill: url(#bl-manger);
-}
-.bl-manger-light {
-  fill: #f6c46a;
-}
-.bl-stable-inside {
-  fill: #6b4522;
-}
-.bl-stable-wood {
-  fill: #5a3a20;
-}
-.bl-stable-roof {
-  fill: #a57f42;
-}
-.bl-mary {
-  fill: #35588f;
-}
-.bl-joseph {
-  fill: #7a4f2a;
-}
-.bl-crib {
-  fill: #fff3cf;
-}
-
-/* People, animals and trimmings, in the standby's colours. */
-.bl-land :is(g:has(> .bl-camel), g:has(> .bl-crook), g:has(> .bl-sheep)) {
-  filter: brightness(var(--lit));
-  transition: filter var(--change);
-}
-.bl-camel {
-  fill: #b08a58;
-}
-.bl-camel-leg {
-  fill: none;
-  stroke: #b08a58;
-  stroke-width: 6;
-  stroke-linejoin: round;
-}
-.bl-camel-leg.bl-far {
-  stroke: #83643d;
-}
-.bl-tail {
-  fill: none;
-  stroke: #83643d;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.bl-rein {
-  fill: none;
-  stroke: #e0bd72;
-  stroke-width: 1.4;
-}
-.bl-robe-blue {
-  fill: #3f6296;
-}
-.bl-robe-green {
-  fill: #2f7257;
-}
-.bl-robe-brown {
-  fill: #8d6238;
-}
-.bl-robe-fold {
-  fill: #0003;
-}
-.bl-skin {
-  fill: #dba980;
-}
-.bl-beard {
-  fill: #5a3a24;
-}
-.bl-crook {
-  fill: none;
-  stroke: #a57f42;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.bl-sheep {
-  fill: #eee5cf;
-}
-.bl-sheep-dark {
-  fill: #6a5744;
-}
-.bl-wine {
-  fill: #a83a50;
-}
-.bl-wine-dark {
-  fill: #7d2739;
-}
-.bl-gold {
-  fill: #d9ae58;
-}
-.bl-cream {
-  fill: #f3e8cb;
-}
-
-.bl-snowfall {
+.xm-part {
   position: absolute;
   inset: 0;
+}
+.xm-part > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Each keeps the beat its own way: --half is half a beat. */
+.has-band :is(.is-singer, .is-bass) .xm-groove {
+  animation: xm-sway calc(4 * var(--half)) ease-in-out infinite;
+}
+.has-band .is-bass .xm-groove {
+  animation-delay: calc(-2 * var(--half));
+}
+.has-band .is-guitar .xm-groove {
+  animation: xm-hop calc(2 * var(--half)) cubic-bezier(0.3, 0, 0.7, 1) infinite;
+}
+.has-band .is-nod {
+  animation: xm-nod calc(4 * var(--half)) ease-in-out infinite;
+}
+.has-band :is(.is-guitar, .is-drums) .is-nod {
+  animation-duration: calc(2 * var(--half));
+}
+.has-band .is-singing {
+  animation: xm-singing calc(8 * var(--half)) ease-in-out infinite;
+}
+.has-band .is-wave {
+  animation: xm-wave calc(8 * var(--half)) ease-in-out infinite;
+}
+.has-band .is-wag {
+  animation: xm-wag calc(4 * var(--half)) ease-in-out infinite;
+}
+.has-band .is-strum {
+  animation: xm-strum calc(2 * var(--half)) ease-in-out infinite;
+}
+.has-band .is-fret {
+  animation: xm-fret calc(16 * var(--half)) ease-in-out infinite;
+}
+.has-band :is(.is-press, .is-press-late) {
+  animation: xm-press calc(2 * var(--half)) ease-in-out infinite;
+}
+.has-band :is(.is-hit, .is-hit-late) {
+  animation: xm-hit calc(4 * var(--half)) infinite;
+}
+.has-band :is(.is-ring, .is-ring-late) {
+  animation: xm-ring calc(4 * var(--half)) linear infinite;
+}
+.has-band .is-press-late {
+  animation-delay: calc(-1 * var(--half));
+}
+.has-band :is(.is-hit-late, .is-ring-late) {
+  animation-delay: calc(-2 * var(--half));
+}
+.has-band .is-hit-late {
+  --side: -1;
+}
+@keyframes xm-sway {
+  0%,
+  100% {
+    transform: rotate(-2.6deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-1.5%);
+  }
+  50% {
+    transform: rotate(2.6deg);
+  }
+}
+@keyframes xm-hop {
+  0%,
+  100% {
+    transform: scale(1.015, 0.97);
+  }
+  45% {
+    transform: translateY(-4%) scale(0.995, 1.01);
+  }
+}
+@keyframes xm-nod {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: translateY(1%) rotate(3.5deg);
+  }
+}
+/* Long notes and short ones. */
+@keyframes xm-singing {
+  0%,
+  22%,
+  46%,
+  100% {
+    transform: scale(0.8, 0.3);
+  }
+  8%,
+  16% {
+    transform: none;
+  }
+  30%,
+  38% {
+    transform: scale(0.85, 0.8);
+  }
+  54%,
+  86% {
+    transform: scale(1.05, 1.15);
+  }
+}
+@keyframes xm-wave {
+  0%,
+  100% {
+    transform: rotate(-30deg);
+  }
+  50%,
+  80% {
+    transform: rotate(10deg);
+  }
+  65% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes xm-wag {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes xm-strum {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes xm-fret {
+  0%,
+  22%,
+  100% {
+    transform: none;
+  }
+  25%,
+  47% {
+    transform: translate(-4.5%, 2%);
+  }
+  50%,
+  72% {
+    transform: translate(2.5%, -1.2%);
+  }
+  75%,
+  97% {
+    transform: translate(-2%, 0.9%);
+  }
+}
+@keyframes xm-press {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateY(-3.5%);
+  }
+  50% {
+    transform: none;
+  }
+}
+/* Up slowly, down at once: the stick lands at the start of the beat. */
+@keyframes xm-hit {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  55% {
+    transform: rotate(calc(var(--side, 1) * 38deg));
+    animation-timing-function: ease-in-out;
+  }
+  80% {
+    transform: rotate(calc(var(--side, 1) * 42deg));
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes xm-ring {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: rotate(-7deg);
+  }
+  16% {
+    transform: rotate(5deg);
+  }
+  28% {
+    transform: rotate(-3deg);
+  }
+  42% {
+    transform: rotate(1.5deg);
+  }
+}
+.xm-rug {
   opacity: 0;
-  visibility: hidden;
+  translate: calc(-427 * var(--u)) calc(-11 * var(--u));
+  scale: 2.42 1.7;
   transition:
-    opacity 1.6s ease-in-out,
-    visibility 0s 1.6s;
+    opacity 0.4s ease-in 0.1s,
+    translate 0s 0.5s,
+    scale 0s 0.5s;
 }
-.bl-snow > .bl-snowfall {
+.has-band .xm-rug {
   opacity: 1;
-  visibility: visible;
   transition:
-    opacity 1.6s ease-in-out,
-    visibility 0s;
+    opacity 0.6s ease-out,
+    translate 0.9s cubic-bezier(0.2, 0.75, 0.25, 1),
+    scale 0.9s cubic-bezier(0.2, 0.75, 0.25, 1);
 }
-.bl-snowfall i {
+.is-side .xm-rug {
+  translate: 0 0;
+  scale: 1;
+}
+/* The houses make room for the row. */
+.xm-houses,
+.xm-smoke {
+  transition: opacity 0.6s ease-in-out;
+}
+.is-middle .xm-houses {
+  opacity: 0;
+}
+:is(.is-middle .xm-smoke, .is-middle .for-side, .is-side .for-middle) {
+  display: none;
+}
+.xm-note {
+  overflow: visible;
+  fill: #f0cf7e;
+  stroke: #f0cf7e;
+  stroke-width: 1.6;
+  opacity: 0;
+}
+.xm-note path {
+  fill: none;
+}
+.has-band .xm-note {
+  animation: xm-note 3.6s ease-out calc(1s + var(--i) * 1.3s) infinite;
+}
+@keyframes xm-note {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(12 * var(--u))) rotate(-8deg) scale(0.6);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(calc(-6 * var(--u))) rotate(8deg);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-22 * var(--u))) rotate(-6deg);
+  }
+}
+
+/* ----- the snow in the air ----- */
+.xm-snowfall {
+  position: absolute;
+  inset: 0;
+}
+.xm-snowfall i {
   position: absolute;
   top: 0;
   width: calc(var(--s) * 1cqh);
@@ -288,17 +459,20 @@
   border-radius: 50%;
   background: #f4f7ff;
   opacity: var(--o);
-  animation: bl-fall var(--duration) linear var(--delay) infinite;
+  animation: xm-fall var(--duration) linear var(--delay) infinite;
 }
-@keyframes bl-fall {
+.slide-backdrop:not(.xm-snow) .is-heavy {
+  display: none;
+}
+@keyframes xm-fall {
   from {
-    translate: -1cqh -3cqh;
+    transform: translate(-1cqh, -3cqh);
   }
   50% {
-    translate: 2cqh 50cqh;
+    transform: translate(2cqh, 50cqh);
   }
   to {
-    translate: -1cqh 103cqh;
+    transform: translate(-1cqh, 103cqh);
   }
 }
 
@@ -307,5 +481,8 @@
   .slide-backdrop * {
     animation: none !important;
     transition: none !important;
+  }
+  .xm-snowfall {
+    display: none;
   }
 }

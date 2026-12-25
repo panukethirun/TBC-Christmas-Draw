@@ -1,0 +1,240 @@
+/* The scene of the TBC Christmas Gift pages (SlideGift.tsx). One round: the large present
+   springs open at 11%, shuts at 78% and shakes before it opens again. */
+.slide-gift {
+  --round: 9s;
+}
+.gf-pop {
+  /* How far the lid and the rabbit sink to shut it. */
+  --shut: calc(87 * var(--u));
+  animation: gf-pop var(--round) ease-in-out infinite;
+}
+@keyframes gf-pop {
+  0%,
+  10%,
+  78%,
+  100% {
+    transform: translateY(var(--shut));
+  }
+  3%,
+  7%,
+  90%,
+  97% {
+    transform: translateY(var(--shut)) rotate(-1.4deg);
+  }
+  5%,
+  9%,
+  87%,
+  94% {
+    transform: translateY(var(--shut)) rotate(1.4deg);
+  }
+  13% {
+    transform: translateY(calc(-14 * var(--u)));
+  }
+  16% {
+    transform: translateY(calc(5 * var(--u)));
+  }
+  19%,
+  72% {
+    transform: none;
+  }
+  32%,
+  58% {
+    transform: rotate(-2deg);
+  }
+  45% {
+    transform: rotate(2deg);
+  }
+}
+.gf-shake {
+  animation: gf-shake var(--round) ease-in-out infinite;
+}
+@keyframes gf-shake {
+  0%,
+  19%,
+  84%,
+  100% {
+    transform: none;
+  }
+  3%,
+  7%,
+  90%,
+  97% {
+    transform: rotate(-1.4deg);
+  }
+  5%,
+  9%,
+  87%,
+  94% {
+    transform: rotate(1.4deg);
+  }
+  11% {
+    transform: scale(1.05, 0.93);
+  }
+  14% {
+    transform: scale(0.97, 1.04);
+  }
+}
+/* The light that comes out with the rabbit. */
+.gf-light {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #ffdf9e80,
+    #ffdf9e33 45%,
+    #ffdf9e00
+  );
+  animation: gf-light var(--round) ease-in-out infinite;
+}
+@keyframes gf-light {
+  0%,
+  10%,
+  79%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.7);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  24%,
+  70% {
+    opacity: 0.8;
+    transform: none;
+  }
+}
+.gf-star {
+  opacity: 0;
+  animation: gf-star var(--round) linear infinite;
+}
+@keyframes gf-star {
+  0%,
+  10.5% {
+    opacity: 0;
+    transform: scale(0.3);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  12% {
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  24% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)))
+      rotate(var(--turn));
+    animation-timing-function: ease-in;
+  }
+  36%,
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(var(--x) * 1.06 * var(--u)),
+        calc((var(--y) + 46) * var(--u))
+      )
+      rotate(calc(var(--turn) * 1.4)) scale(0.5);
+  }
+}
+.gf-glint {
+  color: #fff6e2;
+  opacity: 0;
+  animation: gf-glint 5.4s ease-in-out var(--at) infinite;
+}
+@keyframes gf-glint {
+  0%,
+  22%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  11% {
+    opacity: 0.95;
+    transform: rotate(30deg);
+  }
+}
+
+/* ----- the friends, who hop when it opens ----- */
+.gf-hop {
+  animation:
+    var(--idle, none) 5s ease-in-out var(--at, 0s) infinite,
+    gf-hop var(--round) ease-in-out var(--late, 0s) infinite;
+}
+.gf-hop.is-late {
+  --late: 0.18s;
+}
+.gf-hop.sc-breath {
+  --idle: sc-breath;
+}
+.gf-hop.sc-head {
+  --idle: sc-head;
+}
+.gf-hop.gf-hug {
+  --idle: gf-hug;
+}
+.gf-hop.gf-sway {
+  --idle: gf-sway;
+}
+/* `translate`, so that it adds to the slow movement above. */
+@keyframes gf-hop {
+  0%,
+  12%,
+  17%,
+  21%,
+  100% {
+    translate: 0 0;
+  }
+  14.5% {
+    translate: 0 calc(-20 * var(--u));
+  }
+  19% {
+    translate: 0 calc(-9 * var(--u));
+  }
+}
+@keyframes gf-hug {
+  50% {
+    transform: translateY(calc(2 * var(--u))) rotate(1deg);
+  }
+}
+@keyframes gf-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3.4deg);
+  }
+}
+.gf-give {
+  animation: gf-give 4.5s ease-in-out infinite;
+}
+@keyframes gf-give {
+  50% {
+    transform: translate(calc(5 * var(--u)), calc(-5 * var(--u))) rotate(-2deg);
+  }
+}
+.gf-reach {
+  animation: gf-reach 4.5s ease-in-out infinite;
+}
+@keyframes gf-reach {
+  50% {
+    transform: rotate(9deg);
+  }
+}
+.gf-heart {
+  animation: gf-heart 4.5s ease-in-out infinite;
+}
+@keyframes gf-heart {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(calc(14 * var(--u))) scale(0.4);
+  }
+  30%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+  85% {
+    opacity: 0;
+    transform: translateY(calc(-22 * var(--u))) scale(1.1);
+  }
+}

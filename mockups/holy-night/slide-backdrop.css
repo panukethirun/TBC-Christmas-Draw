@@ -1,0 +1,681 @@
+/* The holy night behind the slides (SlideBackdrop.tsx, SlideFolk.tsx). The theme is a set
+   of colours here; they pass into each other when it changes. Only transforms and opacity
+   move, and only on whole pieces, never on a part inside an svg: so the graphics card does
+   it all, and nothing is painted again. */
+.slide-backdrop {
+  --change: 1.8s ease-in-out;
+  --crest-far: #1f5a49;
+  --foot-far: #256653;
+  --crest-far2: #1a4d3d;
+  --foot-far2: #1d5342;
+  --crest-ridge: #1c5040;
+  --foot-ridge: #143f32;
+  --crest-town: #1f5540;
+  --foot-town: #123a2d;
+  --crest-stable: #245c44;
+  --foot-stable: #123a2d;
+  --crest-field: #1a4a34;
+  --foot-field: #0c2a1e;
+  --crest-corner: #27593a;
+  --foot-corner: #0e2a1c;
+  --plant: #143a2d;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+}
+.slide-backdrop:is(.bl-night, .bl-snow) {
+  --crest-far: #1a2b54;
+  --foot-far: #22366a;
+  --crest-far2: #17274c;
+  --foot-far2: #1b2d55;
+  --crest-ridge: #1b3056;
+  --foot-ridge: #122142;
+  --crest-town: #1d3554;
+  --foot-town: #0f1e3a;
+  --crest-stable: #223b58;
+  --foot-stable: #0f1e3a;
+  --crest-field: #14293f;
+  --foot-field: #091322;
+  --crest-corner: #28485a;
+  --foot-corner: #0a1626;
+  --plant: #10223c;
+}
+.slide-backdrop.bl-snow {
+  --crest-far: #4f638f;
+  --foot-far: #33477a;
+  --crest-far2: #566b98;
+  --foot-far2: #2f4371;
+  --crest-ridge: #667ba6;
+  --foot-ridge: #2c4069;
+  --crest-town: #6c81ab;
+  --foot-town: #31466e;
+  --crest-stable: #788db5;
+  --foot-stable: #31466e;
+  --crest-field: #4a5f86;
+  --foot-field: #1b2c4c;
+  --crest-corner: #566d92;
+  --foot-corner: #1a2a48;
+  --plant: #2b4166;
+}
+.bl-air {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 40% at 96% 94%, #f3d69030, transparent 72%),
+    linear-gradient(180deg, #0b2822, #113a30 52%, #1d5344 88%);
+}
+.bl-air-night {
+  background:
+    radial-gradient(ellipse 46% 40% at 96% 94%, #f0b45a2e, transparent 72%),
+    linear-gradient(180deg, #020510, #071022 46%, #13203c 88%);
+  opacity: 0;
+  transition: opacity var(--change);
+}
+:is(.bl-night, .bl-snow) > .bl-air-night {
+  opacity: 1;
+}
+
+/* One unit of the picture, which is as large as the screen lets it be whole, as the slide
+   is, and stands on the screen's foot. A group has a unit of its own (slidePieces.tsx). */
+.bl-picture {
+  --unit: min(0.0625cqw, 100cqh / 900);
+  --u: var(--unit);
+  position: absolute;
+  left: calc(50% - 800 * var(--u));
+  bottom: 0;
+  width: calc(1600 * var(--u));
+  height: calc(900 * var(--u));
+}
+.bl-picture > *,
+.bl-group > * {
+  position: absolute;
+  display: block;
+}
+.bl-piece {
+  overflow: visible;
+}
+.bl-hills {
+  left: calc(800 * var(--u) - 50cqw);
+  bottom: 0;
+  width: 100cqw;
+  height: calc(160 * var(--u));
+}
+.bl-crest-far {
+  stop-color: var(--crest-far);
+}
+.bl-foot-far {
+  stop-color: var(--foot-far);
+}
+.bl-crest-far2 {
+  stop-color: var(--crest-far2);
+}
+.bl-foot-far2 {
+  stop-color: var(--foot-far2);
+}
+.bl-crest-ridge {
+  stop-color: var(--crest-ridge);
+}
+.bl-foot-ridge {
+  stop-color: var(--foot-ridge);
+}
+.bl-crest-town {
+  stop-color: var(--crest-town);
+}
+.bl-foot-town {
+  stop-color: var(--foot-town);
+}
+.bl-crest-stable {
+  stop-color: var(--crest-stable);
+}
+.bl-foot-stable {
+  stop-color: var(--foot-stable);
+}
+.bl-crest-field {
+  stop-color: var(--crest-field);
+}
+.bl-foot-field {
+  stop-color: var(--foot-field);
+}
+.bl-crest-corner {
+  stop-color: var(--crest-corner);
+}
+.bl-foot-corner {
+  stop-color: var(--foot-corner);
+}
+.bl-hills stop {
+  transition: stop-color var(--change);
+}
+.bl-glow {
+  border-radius: 50%;
+}
+
+/* ----- the sky ----- */
+.bl-stars {
+  fill: #f6e7bd;
+  opacity: 0.6;
+  transition: fill var(--change);
+}
+:is(.bl-night, .bl-snow) .bl-stars {
+  fill: #eef1ff;
+  opacity: 0.95;
+}
+.bl-picture > :is(.bl-blink-0, .bl-blink-1, .bl-blink-2, .bl-blink-3) {
+  animation: bl-blink 2.6s ease-in-out infinite alternate;
+}
+.bl-picture > .bl-blink-1 {
+  animation-delay: -0.9s;
+}
+.bl-picture > .bl-blink-2 {
+  animation-duration: 3.3s;
+  animation-delay: -1.7s;
+}
+.bl-picture > .bl-blink-3 {
+  animation-duration: 2.1s;
+  animation-delay: -0.4s;
+}
+@keyframes bl-blink {
+  from {
+    opacity: 0.25;
+  }
+}
+/* Now and then a star falls, high on the left. */
+.bl-meteor {
+  left: calc(330 * var(--u));
+  top: calc(60 * var(--u));
+  width: calc(150 * var(--u));
+  height: max(1px, 1.6 * var(--u));
+  border-radius: 1px;
+  background: linear-gradient(90deg, #fffbe9, #dfe6ff66 30%, transparent);
+  rotate: -24deg;
+  opacity: 0;
+  animation: bl-meteor 23s linear 7s infinite;
+}
+@keyframes bl-meteor {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.2);
+  }
+  1% {
+    opacity: 0.8;
+  }
+  4%,
+  100% {
+    opacity: 0;
+    transform: translateX(calc(-340 * var(--u))) scaleX(1);
+  }
+}
+.bl-halo {
+  background: radial-gradient(
+    closest-side,
+    #fff3cf99,
+    #f6dc9c3d 22%,
+    #f3d69000
+  );
+  animation: bl-glow 3.6s ease-in-out infinite alternate;
+}
+.bl-star-ray {
+  animation: bl-ray 4.2s ease-in-out infinite alternate;
+}
+@keyframes bl-ray {
+  from {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+}
+/* The star's light on the stable. */
+.bl-beam {
+  transform-origin: 50% 0;
+  background: conic-gradient(
+    from 171deg at 50% 0,
+    transparent,
+    #f6dc9c18 3deg,
+    #ffeebd52 9deg,
+    #f6dc9c18 15deg,
+    transparent 18deg
+  );
+  -webkit-mask-image: linear-gradient(#000, #000a 55%, transparent 92%);
+  mask-image: linear-gradient(#000, #000a 55%, transparent 92%);
+  animation: bl-beam 7s ease-in-out infinite alternate;
+}
+@keyframes bl-beam {
+  from {
+    transform: scaleX(0.9);
+    opacity: 0.8;
+  }
+  to {
+    transform: scaleX(1.1);
+  }
+}
+.bl-cloud {
+  fill: #a9cfc0;
+  opacity: 0.1;
+  animation: bl-cloud var(--time) linear calc(var(--time) * var(--at) * -1)
+    infinite;
+  transition: fill var(--change);
+}
+:is(.bl-night, .bl-snow) .bl-cloud {
+  fill: #a9bfe8;
+}
+/* Out of the picture on the left to out of it on the right, from where it stands. */
+@keyframes bl-cloud {
+  from {
+    transform: translateX(calc(var(--at) * -1960 * var(--u)));
+  }
+  to {
+    transform: translateX(calc((1 - var(--at)) * 1960 * var(--u)));
+  }
+}
+
+/* ----- the town and the stable ----- */
+.bl-town-glow {
+  background: radial-gradient(
+    closest-side,
+    #e6c27a30,
+    #e6c27a12 55%,
+    transparent
+  );
+}
+.bl-windows {
+  animation: bl-window calc(5s + var(--i) * 1.7s) ease-in-out
+    calc(var(--i) * -2.3s) infinite;
+}
+@keyframes bl-window {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  46% {
+    opacity: 0.8;
+  }
+  52% {
+    opacity: 0.45;
+  }
+  60% {
+    opacity: 0.85;
+  }
+}
+.bl-cypress {
+  fill: var(--plant);
+  transition: fill var(--change);
+}
+.bl-graze {
+  animation: bl-graze var(--beat) ease-in-out infinite;
+}
+@keyframes bl-graze {
+  0%,
+  62%,
+  100% {
+    transform: rotate(calc(var(--way) * 48deg));
+  }
+  20% {
+    transform: rotate(calc(var(--way) * 56deg));
+  }
+  40% {
+    transform: rotate(calc(var(--way) * 44deg));
+  }
+  72%,
+  90% {
+    transform: rotate(0deg);
+  }
+}
+.bl-stable svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+/* Too small here for its own little movements to be seen: its light breathes instead. */
+.bl-stable svg * {
+  animation: none !important;
+}
+.bl-stable-halo {
+  background: radial-gradient(
+    closest-side,
+    #f6cf8652,
+    #f3c06a1f 55%,
+    transparent
+  );
+  animation: bl-glow 4.6s ease-in-out infinite alternate;
+}
+@keyframes bl-glow {
+  from {
+    opacity: 0.65;
+  }
+}
+
+.bl-pool {
+  background: radial-gradient(
+    closest-side,
+    #f3d69045,
+    #f3c06a14 60%,
+    transparent
+  );
+}
+.bl-fire-pool {
+  background: radial-gradient(
+    closest-side,
+    #f0b45a70,
+    #e09a4a24 60%,
+    transparent
+  );
+  animation: bl-fire 1.9s ease-in-out infinite;
+}
+
+/* ----- wind ----- */
+.bl-sway {
+  will-change: transform;
+  animation: bl-sway var(--beat) ease-in-out var(--delay) infinite;
+}
+@keyframes bl-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  24% {
+    transform: rotate(calc(var(--sway) * 0.55));
+  }
+  42% {
+    transform: rotate(calc(var(--sway) * -0.3));
+  }
+  62% {
+    transform: rotate(var(--sway));
+  }
+  76% {
+    transform: rotate(calc(var(--sway) * 0.5));
+  }
+}
+
+/* ----- the shepherds and their sheep ----- */
+.bl-gaze {
+  animation: bl-gaze var(--beat, 8s) ease-in-out infinite;
+}
+@keyframes bl-gaze {
+  0%,
+  30%,
+  100% {
+    transform: rotate(0deg);
+  }
+  48%,
+  72% {
+    transform: rotate(-5deg);
+  }
+}
+.bl-arm {
+  animation: bl-arm 6s ease-in-out infinite;
+}
+/* The hand's way up and down, which the lantern follows as it swings. */
+.bl-lantern {
+  animation: bl-lantern 6s ease-in-out infinite;
+}
+@keyframes bl-arm {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes bl-lantern {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(3deg);
+  }
+  25% {
+    transform: translate(calc(-1.6 * var(--u)), calc(-2.6 * var(--u)))
+      rotate(-4deg);
+  }
+  50% {
+    transform: translate(calc(-2.7 * var(--u)), calc(-5 * var(--u)))
+      rotate(3deg);
+  }
+  75% {
+    transform: translate(calc(-1.6 * var(--u)), calc(-2.6 * var(--u)))
+      rotate(-3deg);
+  }
+}
+.bl-lantern-glow {
+  background: radial-gradient(
+    closest-side,
+    #ffe3a066,
+    #f3c06a22 45%,
+    transparent
+  );
+  animation: bl-glow 3.4s ease-in-out infinite alternate;
+}
+.bl-tail {
+  animation: bl-tail 3.6s ease-in-out infinite;
+}
+@keyframes bl-tail {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  66%,
+  78%,
+  90% {
+    transform: rotate(16deg);
+  }
+  72%,
+  84% {
+    transform: rotate(-12deg);
+  }
+}
+.bl-dove {
+  animation: bl-dove var(--beat) ease-in-out infinite;
+}
+@keyframes bl-dove {
+  0%,
+  40%,
+  56%,
+  100% {
+    transform: none;
+  }
+  44% {
+    transform: rotate(-9deg);
+  }
+  48% {
+    transform: rotate(4deg);
+  }
+  52% {
+    transform: rotate(-7deg);
+  }
+}
+.bl-breathe {
+  animation: bl-asleep 5s ease-in-out infinite;
+}
+.bl-asleep {
+  animation: bl-asleep var(--beat) ease-in-out infinite;
+}
+@keyframes bl-asleep {
+  50% {
+    transform: scale(1.012, 1.035);
+  }
+}
+.bl-doze {
+  animation: bl-doze var(--beat) ease-in-out infinite;
+}
+@keyframes bl-doze {
+  50% {
+    transform: rotate(3deg);
+  }
+}
+.bl-warm {
+  animation: bl-warm 7s ease-in-out infinite;
+}
+@keyframes bl-warm {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  45%,
+  60% {
+    transform: rotate(6deg);
+  }
+}
+
+/* ----- the fire ----- */
+.bl-fire-glow {
+  background: radial-gradient(
+    closest-side,
+    #f0b45a5c,
+    #e09a4a22 50%,
+    transparent
+  );
+  animation: bl-fire 1.9s ease-in-out infinite;
+}
+@keyframes bl-fire {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  30% {
+    opacity: 0.68;
+  }
+  55% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 0.76;
+  }
+}
+.bl-flame {
+  animation: bl-flame var(--beat) ease-in-out var(--delay) infinite;
+}
+@keyframes bl-flame {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  25% {
+    transform: scale(0.94, 1.07) skewX(3deg);
+  }
+  50% {
+    transform: scale(1.05, 0.92) skewX(-2deg);
+  }
+  75% {
+    transform: scale(0.97, 1.04) skewX(-4deg);
+  }
+}
+.bl-spark {
+  width: calc(3.4 * var(--u));
+  height: calc(3.4 * var(--u));
+  border-radius: 50%;
+  background: #ffe0a0;
+  opacity: 0;
+  animation: bl-spark var(--time) ease-out var(--delay) infinite;
+}
+@keyframes bl-spark {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * var(--u)), calc(var(--dy) * var(--u)))
+      scale(0.3);
+  }
+}
+.bl-mote {
+  border-radius: 50%;
+  background: #ffeebb;
+  box-shadow: 0 0 calc(7 * var(--u)) calc(1 * var(--u)) #f3d69088;
+  opacity: 0;
+  animation: bl-mote var(--time) ease-in-out var(--delay) infinite;
+}
+@keyframes bl-mote {
+  0%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 0.25;
+  }
+  70% {
+    opacity: 0.75;
+  }
+  95% {
+    opacity: 0;
+    transform: translate(
+      calc(var(--dx) * var(--u)),
+      calc(var(--dy) * var(--u))
+    );
+  }
+}
+
+/* ----- snow: on the roofs and the hills ----- */
+.bl-snow-lies,
+.bl-stable .sb-snow {
+  opacity: 0;
+  transition: opacity var(--change);
+}
+.bl-snow-lies {
+  fill: #cfd9ee;
+}
+.bl-stable .sb-snow-drift {
+  display: none;
+}
+.bl-snow :is(.bl-snow-lies, .sb-snow) {
+  opacity: 0.92;
+}
+.bl-snowfall {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1.6s ease-in-out,
+    visibility 0s 1.6s;
+}
+.bl-snow > .bl-snowfall {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 1.6s ease-in-out,
+    visibility 0s;
+}
+.bl-snowfall i {
+  position: absolute;
+  top: 0;
+  width: calc(var(--s) * 1cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f4f7ff;
+  opacity: var(--o);
+  animation: bl-fall var(--duration) linear var(--delay) infinite paused;
+}
+.bl-snow .bl-snowfall i {
+  animation-play-state: running;
+}
+@keyframes bl-fall {
+  from {
+    translate: -1cqh -3cqh;
+  }
+  50% {
+    translate: 2cqh 50cqh;
+  }
+  to {
+    translate: -1cqh 103cqh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-backdrop,
+  .slide-backdrop * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

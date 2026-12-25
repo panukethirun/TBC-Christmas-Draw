@@ -1,16 +1,34 @@
 import { memo } from "react";
 import type { CSSProperties } from "react";
 import type { SceneTheme } from "./domain";
+import type { BandPlace } from "./slideDeck";
+import { PLAYERS } from "./SlideBand";
+import { Fir } from "./SlideFir";
 import "./slide-backdrop.css";
 
-/* The scene behind slides that have no background of their own: the night at Bethlehem.
-   The star stands over the town on the right, the wise men ride towards it from the left,
-   and shepherds watch their sheep between them. All of it keeps to the bottom and right
-   edges, as the words need the rest, and it stays put from page to page: nothing hangs from
-   the top, and nothing steps aside for the words (the user's wish).
+/* The scene behind slides that have no background of their own: Happy Christmas on a snowy
+   hill, with a lit fir at each side and a little village. For The Blessing
+   Chord's songs a band comes up from behind the snow: large in the middle under the
+   song's name, then small at the right while its words are up. On the other pages it is
+   gone.
 
-   It is drawn once and only its colours change with the show's theme (slide-backdrop.css),
-   in the standby's palette. Everything is in a 1600 × 900 picture. */
+   The words need the rest of the screen: the longest lines of the deck reach from 118 to
+   1482 and down to about 795, so everything stays below or beside that. It stays put from
+   page to page: nothing hangs from the top, and nothing steps aside for the words (the
+   user's wish).
+
+   It is a 1600 × 900 picture standing on the screen's foot, all of it drawn in code: the
+   band is in SlideBand.tsx, the trees in SlideFir.tsx. Only transforms and opacity move, so
+   the graphics card does it. */
+
+const n1 = (n: number) => +n.toFixed(1);
+/** A box of the picture; --u is one unit of it. */
+const place = (x: number, y: number, w: number, h: number): CSSProperties => ({
+  left: `calc(${n1(x)} * var(--u))`,
+  top: `calc(${n1(y)} * var(--u))`,
+  width: `calc(${n1(w)} * var(--u))`,
+  height: `calc(${n1(h)} * var(--u))`,
+});
 
 /** The same picture on every screen: no Math.random. */
 function dice(seed: number) {
@@ -20,434 +38,317 @@ function dice(seed: number) {
     return a / 2147483647;
   };
 }
-const at = (n: number) => n.toFixed(1);
+
+/* ----- the band ----- */
+
+/** Where each stands and how tall while the words are up, in the order of PLAYERS: close
+    together at the right. */
+const SPOTS = [
+  { x: 1300, h: 91, sunk: -9 },
+  { x: 1062, h: 94, sunk: -1 },
+  { x: 1141, h: 95, sunk: 2 },
+  { x: 1220, h: 101, sunk: 3 },
+  { x: 1394, h: 94, sunk: 2 },
+];
+/** And in a row under the song's name, whose words reach down to 590. */
+const ROW = [
+  { x: 1264, h: 226 },
+  { x: 344, h: 222 },
+  { x: 566, h: 226 },
+  { x: 796, h: 244 },
+  { x: 1002, h: 226 },
+];
+const FLOOR = 890;
+/** Turns one of SPOTS into its place in ROW (slide-backdrop.css). */
+const inRow = (i: number) => {
+  const { x, h, sunk } = SPOTS[i];
+  return {
+    "--row-x": ROW[i].x - x,
+    "--row-y": -2 - sunk,
+    "--row-size": +(ROW[i].h / h).toFixed(3),
+  };
+};
+const Band = () =>
+  PLAYERS.map(({ who, Figure, w, foot }, i) => {
+    const { x, h, sunk = 0 } = SPOTS[i];
+    return (
+      <div
+        key={who}
+        className={`xm-player is-${who}`}
+        style={
+          {
+            ...place(x - (h * foot) / 200, FLOOR + sunk - h, (h * w) / 200, h),
+            "--i": i,
+            "--foot": `${(foot / w) * 100}%`,
+            ...inRow(i),
+          } as CSSProperties
+        }
+      >
+        <div className="xm-groove">
+          <Figure />
+        </div>
+      </div>
+    );
+  });
+
+/** The rug they all stand on, which makes one group of them. */
+const Rug = () => (
+  <svg className="xm-rug" viewBox="0 0 480 40" style={place(995, 862, 480, 40)}>
+    <ellipse cx="240" cy="22" rx="236" ry="17" fill="#6f2833" />
+    <ellipse cx="240" cy="21" rx="226" ry="14" fill="#8f3a42" />
+    <ellipse
+      cx="240"
+      cy="21"
+      rx="212"
+      ry="11.500"
+      fill="none"
+      stroke="#dcae5a"
+      strokeWidth="1.800"
+    />
+  </svg>
+);
+
+const NOTES = [
+  "M4 17V3L14 1V14M4 5.500 14 3.500",
+  "M6 17V2C8 5 12 5 11 10",
+] as const;
+/** Beside the players' heads, never over the words' last line for long. */
+const notes = [
+  { x: 1096, y: 812, kind: 0 },
+  { x: 1346, y: 808, kind: 1 },
+  { x: 1002, y: 818, kind: 1 },
+  { x: 1256, y: 802, kind: 0 },
+  { x: 1452, y: 810, kind: 0 },
+  { x: 1172, y: 804, kind: 1 },
+];
+const rowNotes = [
+  { x: 454, y: 668, kind: 0 },
+  { x: 1118, y: 650, kind: 1 },
+  { x: 232, y: 690, kind: 1 },
+  { x: 890, y: 640, kind: 0 },
+  { x: 1376, y: 684, kind: 0 },
+  { x: 676, y: 646, kind: 1 },
+];
+const Notes = ({
+  at,
+  className,
+  s = 1,
+}: {
+  at: typeof notes;
+  className: string;
+  s?: number;
+}) =>
+  at.map(({ x, y, kind }, i) => (
+    <svg
+      key={i}
+      className={`xm-note ${className}`}
+      viewBox="-1 0 18 20"
+      style={{ ...place(x, y, 15 * s, 17 * s), "--i": i } as CSSProperties}
+    >
+      <path d={NOTES[kind]} />
+      <ellipse cx="2.600" cy="17" rx="2.600" ry="2" />
+      {kind === 0 && <ellipse cx="12.600" cy="14" rx="2.600" ry="2" />}
+    </svg>
+  ));
+
+/* ----- the hill, the village and the firs ----- */
+
+/* The hills run on to the edges of a screen wider than the picture. */
+const Hills = () => (
+  <svg className="xm-land" viewBox="0 780 1600 120" preserveAspectRatio="none">
+    <path
+      className="xm-hill-far"
+      d="M0 838C160 806 300 812 470 834S760 846 930 824 1270 806 1400 822 1540 836 1600 828V900H0Z"
+    />
+    <path
+      className="xm-hill-near"
+      d="M0 862C180 846 330 852 520 862S900 866 1080 854 1430 846 1600 860V900H0Z"
+    />
+  </svg>
+);
+/** The snow in front, which the band comes up from behind. */
+const Snow = () => (
+  <svg className="xm-land" viewBox="0 780 1600 120" preserveAspectRatio="none">
+    <path
+      className="xm-snow"
+      d="M0 882C130 878 260 888 420 886S700 883 860 886 1180 889 1330 885 1520 880 1600 883V900H0Z"
+    />
+  </svg>
+);
+
+/** Small houses mid-way, left of the band. */
+const houses = [
+  { x: 436, y: 868, s: 0.95, wall: "#7d3a40", smoke: true },
+  { x: 480, y: 871, s: 0.72, wall: "#6d5a45", smoke: false },
+  { x: 584, y: 871, s: 0.85, wall: "#5c6b52", smoke: false },
+  { x: 622, y: 869, s: 1, wall: "#84604a", smoke: true },
+  { x: 742, y: 869, s: 0.95, wall: "#6d5a45", smoke: false },
+  { x: 782, y: 870, s: 0.78, wall: "#7d3a40", smoke: true },
+];
+/** More of them at the right, gone while the band stands there. */
+const farHouses = [
+  { x: 976, y: 868, s: 0.9, wall: "#84604a" },
+  { x: 1082, y: 866, s: 1, wall: "#5c6b52" },
+  { x: 1124, y: 868, s: 0.76, wall: "#7d3a40" },
+  { x: 1280, y: 864, s: 0.95, wall: "#7d3a40" },
+  { x: 1322, y: 866, s: 0.8, wall: "#6d5a45" },
+];
+/** Small firs on the hills: where each stands and how tall it is. */
+const saplings = [
+  [146, 864, 38],
+  [312, 862, 32],
+  [342, 864, 26],
+  [398, 866, 30],
+  [522, 866, 34],
+  [546, 868, 24],
+  [672, 868, 30],
+  [702, 868, 36],
+  [828, 868, 34],
+  [872, 867, 26],
+  [928, 864, 32],
+  [1030, 862, 36],
+  [1128, 861, 28],
+  [1236, 859, 36],
+  [1346, 858, 30],
+  [1462, 860, 36],
+  [1490, 862, 26],
+] as const;
+const sapling = (x: number, y: number, h: number) =>
+  [0, 0.27, 0.52]
+    .map((up, i) => {
+      const w = h * (0.3 - i * 0.07);
+      const foot = y - h * up;
+      return `M${n1(x - w)} ${n1(foot)}L${n1(x)} ${n1(foot - h * 0.48)} ${n1(x + w)} ${n1(foot)}Q${x} ${n1(foot + h * 0.07)} ${n1(x - w)} ${n1(foot)}Z`;
+    })
+    .join("");
+const House = ({
+  x,
+  y,
+  s,
+  wall,
+}: {
+  x: number;
+  y: number;
+  s: number;
+  wall: string;
+}) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M6-34h6v12h-6Z" fill="#4c3a34" />
+    <path d="M-15 0V-18L0-31 15-18V0Z" fill={wall} />
+    <path d="M-3 0v-10h7V0Z" fill="#3b2a24" />
+    <path
+      d="M-19-16-1.500-33Q0-34.500 1.500-33L19-16Q17-13 13.500-15L0-27.500-13.500-15Q-17-13-19-16ZM5-36h8v3H5Z"
+      className="xm-roof"
+    />
+    <path d="M-12-13h6v7h-6ZM7.500-13h5v7h-5ZM-2-21h4v4h-4Z" fill="#ffd98a" />
+  </g>
+);
+const Village = () => (
+  <>
+    <svg
+      className="xm-village"
+      viewBox="100 800 1420 80"
+      style={place(100, 800, 1420, 80)}
+    >
+      <path
+        className="xm-sapling"
+        d={saplings.map(([x, y, h]) => sapling(x, y, h)).join("")}
+      />
+      <g className="xm-houses">
+        {houses.map((house) => (
+          <House key={house.x} {...house} />
+        ))}
+      </g>
+      <g className="xm-far-houses">
+        {farHouses.map((house) => (
+          <House key={house.x} {...house} />
+        ))}
+      </g>
+    </svg>
+    {houses
+      .filter(({ smoke }) => smoke)
+      .flatMap(({ x, y, s }, n) =>
+        [0, 1, 2].map((puff) => (
+          <i
+            key={`${x}-${puff}`}
+            className="xm-smoke"
+            style={
+              {
+                ...place(x + 5 * s, y - 42 * s, 8, 8),
+                "--delay": `${-(puff * 2 + n * 0.7)}s`,
+              } as CSSProperties
+            }
+          />
+        )),
+      )}
+  </>
+);
 
 /* ----- the sky ----- */
 
 const stars = (() => {
   const roll = dice(4021);
-  return Array.from({ length: 110 }, (_, i) => ({
-    x: roll() * 1600,
-    y: 16 + roll() ** 1.2 * 630,
-    r: i % 9 === 0 ? 1.9 : 0.6 + roll() * 0.8,
-    twinkle: i % 9 === 0 ? i % 4 : -1,
-    o: 0.35 + roll() * 0.5,
+  return Array.from({ length: 70 }, () => ({
+    x: n1(roll() * 1600),
+    y: n1(14 + roll() ** 1.3 * 660),
+    r: n1(0.6 + roll() * 0.9),
+    o: n1(0.3 + roll() * 0.5),
   }));
 })();
-/** Above and beside the longest line of the deck, which ends near 1510. */
-const STAR = { x: 1540, y: 96 };
 
-function Sky() {
-  return (
-    <svg
-      className="bl-sky"
-      viewBox="0 0 1600 900"
-      preserveAspectRatio="xMidYMax slice"
-    >
-      <defs>
-        <radialGradient id="bl-halo">
-          <stop offset="0" stopColor="#fff3cf" stopOpacity=".6" />
-          <stop offset=".22" stopColor="#f6dc9c" stopOpacity=".24" />
-          <stop offset="1" stopColor="#f3d690" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="bl-beam" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffeebd" stopOpacity=".34" />
-          <stop offset=".5" stopColor="#f6dc9c" stopOpacity=".12" />
-          <stop offset=".84" stopColor="#f3d690" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <g className="bl-stars">
-        {stars.map((s, i) => (
-          <circle
-            key={i}
-            className={s.twinkle < 0 ? undefined : `bl-blink-${s.twinkle}`}
-            cx={at(s.x)}
-            cy={at(s.y)}
-            r={at(s.r)}
-            opacity={s.twinkle < 0 ? at(s.o) : undefined}
-          />
-        ))}
-      </g>
-      <g transform={`translate(${STAR.x} ${STAR.y})`}>
-        <path d="M-3 0H3L46 720H-46Z" fill="url(#bl-beam)" />
-        <circle className="bl-breathe" r="150" fill="url(#bl-halo)" />
-        <path
-          className="bl-star-ray"
-          d="M0-34 4-4 34 0 4 4 0 34-4 4-34 0-4-4Z"
-          transform="rotate(45)"
-        />
-        <path
-          className="bl-star"
-          d="M0-62 6.5-6.5 46 0 6.5 6.5 0 118-6.5 6.5-46 0-6.5-6.5Z"
-        />
-        <circle r="6" fill="#fffbea" />
-      </g>
-    </svg>
-  );
-}
-
-/* ----- the land ----- */
-
-/** Flat-roofed houses: x, ground, width, height, and what stands on the roof. */
-const houses: [number, number, number, number, ("dome" | "stair" | "")?][] = [
-  [1092, 772, 60, 38],
-  [1140, 768, 52, 62],
-  [1182, 764, 70, 46, "stair"],
-  [1240, 760, 56, 84, "dome"],
-  [1386, 758, 62, 70],
-  [1440, 760, 54, 96, "dome"],
-  [1484, 764, 74, 58, "stair"],
-  [1546, 768, 70, 78],
-  [1118, 786, 66, 40],
-  [1206, 784, 62, 44],
-  [1418, 784, 72, 42],
-  [1502, 786, 60, 46],
-];
-function House({
-  house: [x, ground, w, h, top],
-}: {
-  house: (typeof houses)[number];
-}) {
-  const y = ground - h;
-  const lit = (Math.round(x) / 2) % 3 !== 0;
-  return (
-    <g>
-      {top === "dome" && (
-        <path
-          className="bl-wall"
-          d={`M${x + 8} ${y + 1}a${w / 2 - 8} ${w / 2 - 6} 0 0 1 ${w - 16} 0Z`}
-        />
-      )}
-      <rect className="bl-wall" x={x} y={y} width={w} height={h + 40} />
-      <rect
-        className="bl-wall-shade"
-        x={x + w * 0.66}
-        y={y}
-        width={w * 0.34}
-        height={h + 40}
-      />
-      <rect
-        className="bl-roof"
-        x={x - 2}
-        y={y - 3}
-        width={w + 4}
-        height="6"
-        rx="1"
-      />
-      {top === "stair" && (
-        <path className="bl-roof" d={`M${x + 4} ${y - 3}v-14h16v14Z`} />
-      )}
-      <path
-        className="bl-town-snow"
-        d={`M${x - 3} ${y - 2}q${w / 4}-9 ${w / 2}-6t${w / 2 + 6} 5v2H${x - 3}Z`}
-      />
-      <path
-        className={lit ? "bl-window" : "bl-window-dark"}
-        d={`M${x + w * 0.2} ${y + 30}v-10a5.5 5.5 0 0 1 11 0v10Z`}
-      />
-      {h > 58 && (
-        <path
-          className="bl-window"
-          d={`M${x + w * 0.5} ${y + 52}v-9a5 5 0 0 1 10 0v9Z`}
-        />
-      )}
-    </g>
-  );
-}
-function Palm({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path
-        className="bl-trunk"
-        d="M-4 0C-1-24 0-44 5-66L10-65C6-44 5-22 5 0Z"
-      />
-      <path
-        className="bl-palm"
-        d="M7-66C-6-82-24-80-33-64-20-71-8-70 7-66ZM7-66C-8-70-24-58-25-42-16-54-6-60 7-66ZM7-66C2-86-12-94-24-92-12-86-2-78 7-66ZM7-66C20-84 38-80 47-64 34-71 22-70 7-66ZM7-66C22-68 36-56 37-42 28-54 18-61 7-66ZM7-66C10-86 24-94 36-91 24-86 15-78 7-66Z"
-      />
-    </g>
-  );
-}
-const Cypress = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
-  <path
-    className="bl-cypress"
-    transform={`translate(${x} ${y}) scale(${s})`}
-    d="M0-84C12-58 15-30 11-6 9 2-9 2-11-6-15-30-12-58 0-84Z"
-  />
-);
-
-/** The stable under the star, small and far off, with the light of the manger. */
-function FarStable() {
-  return (
-    <g transform="translate(1338 772)">
-      <circle className="bl-breathe bl-manger-glow" cy="-22" r="74" />
-      <path className="bl-stable-inside" d="M-30 12V-36L0-54 30-36V12Z" />
-      <path className="bl-manger-light" d="M-22 12V-28L0-42 22-28V12Z" />
-      <path className="bl-stable-wood" d="M-33 12v-46h7v46ZM26 12v-46h7v46Z" />
-      <path className="bl-stable-roof" d="M0-66-46-34l5 8L0-54 41-26l5-8Z" />
-      <path className="bl-town-snow" d="M0-67-46-35l2 3L0-61 44-32l2-3Z" />
-      {/* Mary, Joseph and the manger between them */}
-      <path className="bl-mary" d="M-17 12C-18-2-15-12-10-13-5-12-4-2-4 12Z" />
-      <circle className="bl-skin" cx="-9.500" cy="-11" r="3.200" />
-      <path className="bl-joseph" d="M6 12C5-6 8-17 13-18 18-17 19-4 18 12Z" />
-      <circle className="bl-skin" cx="12" cy="-16" r="3.200" />
-      <path className="bl-crib" d="M-5 4H6L4 10H-3Z" />
-    </g>
-  );
-}
-
-/** A wise man on his camel, going right. */
-function WiseMan({
-  x,
-  y,
-  s = 1,
-  robe,
-  cloth,
-  crown,
-}: {
-  x: number;
-  y: number;
-  s?: number;
-  robe: string;
-  cloth: string;
-  crown: "crown" | "turban" | "cap";
-}) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path
-        className="bl-camel-leg bl-far"
-        d="M-26-52-19-29-27-2h6M27-50 21-27 26-2h6"
-      />
-      <path
-        className="bl-camel"
-        d="M-45-55C-48-70-37-77-26-77-18-79-14-95-3-96 7-96 11-81 19-77 27-73 33-73 39-79 45-87 46-101 50-110 52-117 57-120 63-119L65-124 68-118C75-117 83-112 84-108 84-104 78-103 72-104 64-105 61-102 60-96 58-81 54-65 43-55 36-46 20-43 4-43-12-43-26-44-34-46-41-48-44-51-45-55Z"
-      />
-      <path
-        className="bl-camel-leg"
-        d="M-36-52-41-28-34-2h6M34-54 39-28 35-2h6"
-      />
-      <path className="bl-tail" d="M-45-60C-52-52-51-44-50-36" />
-      <path
-        className={`bl-${cloth}`}
-        d="M-17-92C-6-99 8-98 16-88L21-58C8-54-8-54-20-57Z"
-      />
-      <path
-        className="bl-gold"
-        d="M-20.500-61C-8-57 8-57 20.500-62L21-58C8-54-8-54-20-57Z"
-      />
-      <path className="bl-rein" d="M72-107C62-92 38-96 18-104" />
-      {/* the rider */}
-      <path
-        className={`bl-${robe}`}
-        d="M-15-84C-17-108-11-126 0-128 11-126 15-112 16-98L12-80C4-76-8-77-15-84Z"
-      />
-      <path
-        className="bl-robe-fold"
-        d="M-4-126C-10-112-10-96-6-79-10-80-13-82-15-84-17-108-12-123-4-126Z"
-      />
-      <path
-        className={`bl-${robe}`}
-        d="M3-118C12-116 19-110 24-105L20-99C12-102 5-106 1-109Z"
-      />
-      <circle className="bl-skin" cx="23" cy="-103" r="3" />
-      <path className="bl-gold" d="M20-117h12v9H20ZM24-121h4v4h-4Z" />
-      <circle className="bl-skin" cx="2" cy="-134" r="7" />
-      <path
-        className="bl-beard"
-        d="M1-132C3-128 7-129 9-132 9-124 5-121 2-124Z"
-      />
-      {crown === "crown" && (
-        <path
-          className="bl-gold"
-          d="M-6-137-8-149-3-144 1-151 5-144 10-149 9-137Z"
-        />
-      )}
-      {crown === "turban" && (
-        <>
-          <path
-            className="bl-cream"
-            d="M-7-136C-9-147 11-149 11-137 5-140-1-139-7-136Z"
-          />
-          <circle className="bl-wine" cx="4" cy="-143" r="2" />
-        </>
-      )}
-      {crown === "cap" && (
-        <path
-          className="bl-wine"
-          d="M-6-137C-5-148 8-149 9-138ZM-7-137.500H11V-135H-7Z"
-        />
-      )}
-    </g>
-  );
-}
-
-const Sheep = ({
-  x,
-  y,
-  s = 1,
-  flip = false,
-}: {
-  x: number;
-  y: number;
-  s?: number;
-  flip?: boolean;
-}) => (
-  <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
-    <path className="bl-sheep-dark" d="M-9-6h3V2h-3ZM5-6h3V2H5Z" />
-    <path
-      className="bl-sheep"
-      d="M-14-9C-18-14-13-20-8-19-6-24 2-24 4-20 10-22 15-17 13-12 15-7 10-4 6-5 2-2-4-2-7-5-12-4-15-6-14-9Z"
-    />
-    <path
-      className="bl-sheep-dark"
-      d="M11-19C15-21 21-17 21-13 20-10 15-10 12-13Z"
-    />
-  </g>
-);
-function Shepherd({ x, y }: { x: number; y: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <path className="bl-crook" d="M17 2V-50C17-60 28-60 28-52" />
-      <path
-        className="bl-robe-brown"
-        d="M-12 2C-12-20-9-38 1-41 11-38 13-20 13 2Z"
-      />
-      <path
-        className="bl-robe-fold"
-        d="M-12 2C-12-20-9-36-2-40-5-26-5-12-4 2Z"
-      />
-      <path className="bl-robe-brown" d="M4-34 18-27 17-22 3-26Z" />
-      <circle className="bl-skin" cx="2" cy="-46" r="6" />
-      <path className="bl-cream" d="M-6-38C-8-52 1-55 7-50 2-50 0-46 0-38Z" />
-    </g>
-  );
-}
-
-function Land() {
-  return (
-    <svg
-      className="bl-land"
-      viewBox="0 0 1600 900"
-      preserveAspectRatio="xMidYMax slice"
-    >
-      <defs>
-        <radialGradient id="bl-manger">
-          <stop offset="0" stopColor="#ffd98a" stopOpacity=".75" />
-          <stop offset="1" stopColor="#ffc864" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      {/* far mountains */}
-      <path
-        className="bl-hill-3"
-        d="M0 752C90 716 170 728 270 746S470 712 590 736 800 770 920 742 1110 706 1230 730 1460 704 1600 738V900H0Z"
-      />
-      {/* the town on its hill, under the star */}
-      <g
-        transform={`translate(${STAR.x} 838) scale(0.7) translate(-1338 -786)`}
-      >
-        <path
-          className="bl-hill-2"
-          d="M620 900C760 842 900 812 1040 782 1140 760 1240 752 1350 754S1530 758 1600 768V900Z"
-        />
-        <Cypress x={1080} y={784} s={0.7} />
-        <Cypress x={1060} y={790} s={0.5} />
-        <Palm x={1304} y={764} s={0.86} />
-        {houses.slice(0, 8).map((house) => (
-          <House key={house[0]} house={house} />
-        ))}
-        <Palm x={1376} y={770} s={0.7} />
-        <path
-          className="bl-hill-2"
-          d="M880 900C1000 826 1120 796 1300 784H1380C1460 784 1540 786 1600 794V900Z"
-        />
-        <FarStable />
-        {houses.slice(8).map((house) => (
-          <House key={house[0]} house={house} />
-        ))}
-        <path
-          className="bl-hill-2 bl-hill-2-front"
-          d="M800 900C960 846 1100 818 1240 806S1500 808 1600 822V900Z"
-        />
-        <path
-          className="bl-snow-line"
-          d="M860 880C1000 838 1120 816 1240 806S1500 808 1600 822"
-        />
-        <Cypress x={1572} y={826} s={0.95} />
-        <Cypress x={1544} y={824} s={0.66} />
-      </g>
-      {/* the wise men's ridge */}
-      <path
-        className="bl-hill-1"
-        d="M0 852C120 840 250 842 380 850S640 868 800 872 1200 866 1600 874V900H0Z"
-      />
-      <path
-        className="bl-snow-line"
-        d="M0 852C120 840 250 842 380 850S640 868 800 872 1200 866 1600 874"
-      />
-      <WiseMan
-        x={76}
-        y={850}
-        s={0.5}
-        robe="robe-blue"
-        cloth="wine"
-        crown="cap"
-      />
-      <WiseMan
-        x={166}
-        y={849}
-        s={0.55}
-        robe="robe-green"
-        cloth="wine-dark"
-        crown="turban"
-      />
-      <WiseMan
-        x={264}
-        y={850}
-        s={0.6}
-        robe="wine"
-        cloth="robe-blue"
-        crown="crown"
-      />
-      {/* shepherds in the field */}
-      <g transform="translate(700 870) scale(0.8)">
-        <Shepherd x={0} y={0} />
-        <Sheep x={52} y={5} />
-        <Sheep x={96} y={8} s={0.9} flip />
-        <Sheep x={-44} y={6} s={0.95} />
-      </g>
-      <path
-        className="bl-hill-0"
-        d="M0 886C200 880 420 889 640 892S1200 885 1600 890V900H0Z"
-      />
-    </svg>
-  );
-}
-
+/** The first few fall in every theme; the rest only in the snow. */
 const flakes = (() => {
   const roll = dice(913);
-  return Array.from({ length: 46 }, () => ({
-    left: `${at(roll() * 100)}%`,
-    "--s": at(0.35 + roll() * 0.55),
-    "--o": at(0.35 + roll() * 0.4),
-    "--duration": `${at(13 + roll() * 10)}s`,
-    "--delay": `${at(-roll() * 23)}s`,
+  return Array.from({ length: 46 }, (_, i) => ({
+    className: i < 14 ? "" : "is-heavy",
+    style: {
+      left: `${n1(roll() * 100)}%`,
+      "--s": n1(0.4 + roll() * 0.6),
+      "--o": n1(0.35 + roll() * 0.4),
+      "--duration": `${n1(13 + roll() * 10)}s`,
+      "--delay": `${n1(-roll() * 23)}s`,
+    } as CSSProperties,
   }));
 })();
 
 export const SlideBackdrop = memo(function SlideBackdrop({
   theme,
+  band: playing,
 }: {
   theme: SceneTheme;
+  /** Where the band plays, if it does (bandOn). */
+  band: BandPlace | null;
 }) {
   return (
-    <div className={`slide-backdrop bl-${theme}`} aria-hidden="true">
-      <div className="bl-air" />
-      <div className="bl-air bl-air-night" />
-      <Sky />
-      <Land />
-      <div className="bl-snowfall">
-        {flakes.map((style, i) => (
-          <i key={i} style={style as CSSProperties} />
+    <div
+      className={`slide-backdrop xm-${theme} ${playing ? `has-band is-${playing}` : ""}`}
+      aria-hidden="true"
+    >
+      <div className="xm-sky" />
+      <div className="xm-sky xm-sky-night" />
+      <div className="xm-picture">
+        <svg
+          className="xm-stars"
+          viewBox="0 0 1600 700"
+          style={place(0, 0, 1600, 700)}
+        >
+          {stars.map(({ x, y, r, o }, i) => (
+            <circle key={i} cx={x} cy={y} r={r} opacity={o} />
+          ))}
+        </svg>
+        <Hills />
+        <Village />
+        <Fir style={place(-94, 566, 214, 330)} />
+        <Fir style={place(1480, 566, 214, 330)} flip />
+        <Notes at={notes} className="for-side" />
+        <Notes at={rowNotes} className="for-middle" s={2} />
+        <Rug />
+        <Band />
+        <Snow />
+      </div>
+      <div className="xm-snowfall">
+        {flakes.map(({ className, style }, i) => (
+          <i key={i} className={className} style={style} />
         ))}
       </div>
     </div>

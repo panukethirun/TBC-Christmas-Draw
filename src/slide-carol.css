@@ -1,0 +1,162 @@
+/* The pictures of We Wish You a Merry Christmas (SlideCarol.tsx). A bar of the song is
+   --bar; they sway, ring and hop on it. */
+.slide-carol {
+  --bar: 1.6s;
+}
+
+.sc-picture > .cr-act {
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.7s ease-in-out,
+    visibility 0s 0.7s;
+}
+.sc-picture > .cr-act.is-on {
+  opacity: 1;
+  visibility: inherit;
+  transition: opacity 0.7s ease-in-out;
+}
+.cr-act > *,
+.cr-notes > * {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+.cr-act:not(.is-on) * {
+  animation-play-state: paused;
+}
+
+/* The conductor's arms. */
+.cr-beat {
+  animation: cr-beat var(--bar) ease-in-out infinite;
+}
+.cr-beat.is-left {
+  animation-direction: reverse;
+}
+@keyframes cr-beat {
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  33% {
+    transform: rotate(22deg);
+  }
+  66% {
+    transform: rotate(4deg);
+  }
+}
+.cr-beat.is-waiting {
+  animation-duration: calc(4 * var(--bar));
+}
+
+/* ----- the notes ----- */
+.sc-picture .cr-notes {
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease-in-out;
+}
+.sc-picture .cr-notes.is-singing {
+  opacity: 1;
+}
+/* ----- the letters ----- */
+.cr-robin {
+  animation: cr-robin 8s ease-in-out var(--late) infinite;
+}
+@keyframes cr-robin {
+  0% {
+    opacity: 0;
+    transform: translate(calc(-30 * var(--u)), calc(24 * var(--u)));
+  }
+  12%,
+  84% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(
+      calc(var(--far) * 0.32 * var(--u)),
+      calc(-16 * var(--u))
+    );
+  }
+  65% {
+    transform: translate(calc(var(--far) * 0.7 * var(--u)), calc(8 * var(--u)));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+      calc((var(--far) + 30) * var(--u)),
+      calc(-22 * var(--u))
+    );
+  }
+}
+.cr-robin > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cr-wing {
+  transform-origin: 50% 40%;
+  animation: cr-wing 0.42s ease-in-out infinite alternate;
+}
+@keyframes cr-wing {
+  to {
+    transform: scaleY(-0.7);
+  }
+}
+.cr-fire {
+  transform-origin: 50% 100%;
+  animation: cr-fire 1.3s ease-in-out infinite;
+}
+@keyframes cr-fire {
+  30% {
+    transform: scale(0.92, 1.1) skewX(-4deg);
+  }
+  65% {
+    transform: scale(1.06, 0.92) skewX(4deg);
+  }
+}
+
+/* ----- the new year ----- */
+.cr-firework {
+  animation: cr-firework 4.6s ease-out var(--late) infinite;
+}
+@keyframes cr-firework {
+  0% {
+    opacity: 0;
+    transform: scale(0.08);
+  }
+  6% {
+    opacity: 1;
+  }
+  34% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  62%,
+  100% {
+    opacity: 0;
+    transform: translateY(6%) scale(1.05);
+  }
+}
+.cr-paper {
+  border-radius: 1px;
+  opacity: 0;
+  animation: cr-paper 6s linear var(--late) infinite;
+}
+@keyframes cr-paper {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  12%,
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * var(--u)), calc(185 * var(--u)))
+      rotate(var(--turn));
+  }
+}

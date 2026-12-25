@@ -1,0 +1,140 @@
+/* The animals of the slides' songs (SlideFigure.tsx), who sway, ring and hop on --bar, a bar
+   of the song. */
+/* ----- how they move ----- */
+.cr-sway {
+  animation: cr-sway calc(2 * var(--bar)) ease-in-out infinite;
+}
+@keyframes cr-sway {
+  0%,
+  100% {
+    transform: rotate(-2.4deg);
+  }
+  50% {
+    transform: rotate(2.4deg);
+  }
+}
+.cr-walk {
+  animation: cr-walk var(--bar) ease-in-out infinite;
+}
+@keyframes cr-walk {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(calc(-7 * var(--u))) rotate(2.2deg);
+  }
+  75% {
+    transform: translateY(calc(-7 * var(--u))) rotate(-2.2deg);
+  }
+}
+.cr-hop {
+  --high: -10;
+  animation: cr-hop var(--bar) ease-in-out infinite;
+}
+.cr-hop.is-high {
+  --high: -20;
+}
+@keyframes cr-hop {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  8%,
+  52% {
+    transform: scale(1.03, 0.96);
+  }
+  30% {
+    transform: translateY(calc(var(--high) * var(--u))) scale(0.985, 1.02);
+  }
+}
+/* `translate`, so that a bell's arm can turn as well. */
+.cr-bob {
+  animation: cr-bob var(--bar) ease-in-out infinite;
+}
+@keyframes cr-bob {
+  50% {
+    translate: 0 calc(-6 * var(--u));
+  }
+}
+.cr-ring {
+  animation:
+    cr-bob var(--bar) ease-in-out infinite,
+    cr-ring calc(var(--bar) / 2) ease-in-out infinite;
+}
+@keyframes cr-ring {
+  0%,
+  100% {
+    transform: rotate(-13deg);
+  }
+  50% {
+    transform: rotate(15deg);
+  }
+}
+/* Every second one half a round behind. */
+.cr-sway.is-other {
+  animation-delay: calc(-1 * var(--bar));
+}
+:is(.cr-walk, .cr-hop, .cr-bob).is-other {
+  animation-delay: calc(-0.5 * var(--bar));
+}
+.cr-ring.is-other {
+  animation-delay: calc(-0.5 * var(--bar)), calc(-0.25 * var(--bar));
+}
+/* An open mouth over the smile, on each beat. */
+.cr-mouth {
+  animation:
+    cr-sway calc(2 * var(--bar)) ease-in-out infinite,
+    cr-mouth var(--bar) step-end infinite;
+}
+.cr-mouth.is-other {
+  animation-delay:
+    calc(-1 * var(--bar)),
+    -0.12s;
+}
+@keyframes cr-mouth {
+  0%,
+  34%,
+  67% {
+    opacity: 1;
+  }
+  22%,
+  56%,
+  90% {
+    opacity: 0;
+  }
+}
+
+/* ----- the notes ----- */
+.cr-note {
+  color: #ecd49b;
+  opacity: 0.85;
+  animation: cr-note 5s linear var(--late) infinite;
+}
+@keyframes cr-note {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  20%,
+  65% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(
+        calc(var(--away) * 26 * var(--u)),
+        calc(-62 * var(--u))
+      )
+      rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(var(--away) * 34 * var(--u)),
+        calc(-128 * var(--u))
+      )
+      rotate(-8deg);
+  }
+}

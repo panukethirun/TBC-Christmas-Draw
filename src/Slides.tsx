@@ -14,13 +14,35 @@ import {
 } from "lucide-react";
 import { deckOf } from "./domain";
 import type { SceneTheme, SlidesOnShow, SlideTurn } from "./domain";
-import { PAGE_LINKS, stepFrom } from "./slideDeck";
+import {
+  bandOn,
+  CAROL_PAGES,
+  CHOIR_PAGE,
+  GIFT_PAGES,
+  HYMN_PAGES,
+  HYMNS,
+  PAGE_LINKS,
+  PRAYER_PAGES,
+  PRAYERS,
+  QNA_PAGE,
+  SHARING_PAGE,
+  stepFrom,
+  WELCOME_PAGE,
+} from "./slideDeck";
 import type { Deck, DeckChange, DeckPage } from "./slideDeck";
 import { SlideEditor, SureButton } from "./SlideEditor";
 import { openPictures, pageKey, SlideShow } from "./slideShow";
 import { performances, PerformanceStage } from "./Performance";
 import type { SlideLook, SlidePictures, SlidesId } from "./slideShow";
 import { SlideBackdrop } from "./SlideBackdrop";
+import { SlideCarol } from "./SlideCarol";
+import { SlideChoir } from "./SlideChoir";
+import { SlideGift } from "./SlideGift";
+import { SlideHymn } from "./SlideHymn";
+import { SlidePrayer } from "./SlidePrayer";
+import { SlideQna } from "./SlideQna";
+import { SlideSharing } from "./SlideSharing";
+import { SlideWelcome } from "./SlideWelcome";
 import "./slides.css";
 
 const TURN_KEYS: Record<string, SlideTurn> = {
@@ -123,9 +145,60 @@ export function SlideStage({
       onClick={() => onTurn?.("next")}
     >
       {/* Stays up from page to page, so only the words change. */}
-      {inScene && <SlideBackdrop theme={theme} />}
+      {inScene && (
+        <SlideBackdrop theme={theme} band={file ? null : bandOn(deck[page])} />
+      )}
+      {inScene && !file && (
+        <SlideWelcome theme={theme} shown={deck[page]?.from === WELCOME_PAGE} />
+      )}
+      {inScene && !file && (
+        <SlideQna theme={theme} shown={deck[page]?.from === QNA_PAGE} />
+      )}
+      {inScene && !file && (
+        <SlideGift
+          theme={theme}
+          shown={GIFT_PAGES.includes(deck[page]?.from)}
+        />
+      )}
+      {inScene && !file && (
+        <SlideCarol theme={theme} from={deck[page]?.from ?? -1} />
+      )}
+      {inScene && !file && (
+        <SlideChoir theme={theme} shown={deck[page]?.from === CHOIR_PAGE} />
+      )}
+      {inScene && !file && (
+        <SlideSharing theme={theme} shown={deck[page]?.from === SHARING_PAGE} />
+      )}
+      {inScene &&
+        !file &&
+        HYMNS.map((hymn) => (
+          <SlideHymn
+            key={hymn}
+            theme={theme}
+            hymn={hymn}
+            shown={HYMN_PAGES[hymn].includes(deck[page]?.from)}
+          />
+        ))}
+      {inScene &&
+        !file &&
+        PRAYERS.map((prayer) => (
+          <SlidePrayer
+            key={prayer}
+            theme={theme}
+            prayer={prayer}
+            shown={deck[page]?.from === PRAYER_PAGES[prayer]}
+          />
+        ))}
       <div ref={host} className="slide-pages" />
-      {song && <PerformanceStage key={song} id={song} startedAt={0} preview />}
+      {song && (
+        <PerformanceStage
+          key={song}
+          id={song}
+          startedAt={0}
+          sceneTheme={theme}
+          preview
+        />
+      )}
     </div>
   );
 }
@@ -245,10 +318,46 @@ const Thumb = memo(function Thumb({
     >
       <span className="slide-thumb-number">{at + 1}</span>
       <span className="slide-thumb-picture" aria-hidden="true">
-        {drawn && drawn.inScene(page) && <SlideBackdrop theme={theme} />}
+        {drawn && drawn.inScene(page) && (
+          <SlideBackdrop theme={theme} band={drawn.id ? null : bandOn(page)} />
+        )}
+        {drawn && !drawn.id && page.from === WELCOME_PAGE && (
+          <SlideWelcome theme={theme} shown />
+        )}
+        {drawn && !drawn.id && page.from === QNA_PAGE && (
+          <SlideQna theme={theme} shown />
+        )}
+        {drawn && !drawn.id && GIFT_PAGES.includes(page.from) && (
+          <SlideGift theme={theme} shown />
+        )}
+        {drawn && !drawn.id && CAROL_PAGES.includes(page.from) && (
+          <SlideCarol theme={theme} from={page.from} alone />
+        )}
+        {drawn && !drawn.id && page.from === CHOIR_PAGE && (
+          <SlideChoir theme={theme} shown />
+        )}
+        {drawn && !drawn.id && page.from === SHARING_PAGE && (
+          <SlideSharing theme={theme} shown />
+        )}
+        {drawn &&
+          !drawn.id &&
+          HYMNS.map(
+            (hymn) =>
+              HYMN_PAGES[hymn].includes(page.from) && (
+                <SlideHymn key={hymn} theme={theme} hymn={hymn} shown />
+              ),
+          )}
+        {drawn &&
+          !drawn.id &&
+          PRAYERS.map(
+            (prayer) =>
+              page.from === PRAYER_PAGES[prayer] && (
+                <SlidePrayer key={prayer} theme={theme} prayer={prayer} shown />
+              ),
+          )}
         <span ref={host} className="slide-pages" />
         {page.song && (
-          <span className="slide-thumb-song">
+          <span className="slide-thumb-song" data-scene={theme}>
             <MusicIcon size={18} />
             การแสดง {page.song}
             <b lang="en">{performances[page.song].song}</b>
@@ -532,7 +641,7 @@ export function SlidesPage({
             {editing === null && songCover}
             {link && (link === "draw" || songAt >= 0) && (
               <button
-                className="button button-green slides-link"
+                className={`button button-green slides-link ${link === "draw" ? "to-draw" : ""}`}
                 type="button"
                 title={
                   link === "draw"

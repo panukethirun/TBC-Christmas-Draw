@@ -23,6 +23,11 @@
    the stage's light and the ends go off into the dark. Each key goes down and
    lights up as loud as its part of the music (--p, 0 to 1). ---- */
 .iac-keys {
+  --lacquer-dark: #071510;
+  --lacquer: #122a23;
+  --lacquer-light: #1d3a31;
+  --lacquer-edge: #355146;
+  --key-back: #1d3028;
   position: absolute;
   left: 5cqw;
   right: 5cqw;
@@ -31,7 +36,7 @@
   /* The angle at which the keys carry on the lines of the lanes. */
   transform: perspective(90cqh) rotateX(26deg);
   transform-origin: 50% 0;
-  background: linear-gradient(#030d0a, #0a211b);
+  background: linear-gradient(var(--lacquer-dark), var(--lacquer));
   -webkit-mask-image: linear-gradient(
     90deg,
     transparent,
@@ -46,6 +51,14 @@
     #000 70%,
     transparent
   );
+}
+[data-scene="night"] .iac-keys,
+[data-scene="snow"] .iac-keys {
+  --lacquer-dark: #080d1c;
+  --lacquer: #14203d;
+  --lacquer-light: #223358;
+  --lacquer-edge: #3d5180;
+  --key-back: #1c2744;
 }
 /* The edge the keys come out from under: a thin line of light. */
 .iac-keys::after {
@@ -68,7 +81,12 @@
   position: relative;
   flex: 1;
   border-radius: 0 0 0.55cqh 0.55cqh;
-  background: linear-gradient(#1d3028, #6b6a4f 36%, #978d68 88%, #b0a378);
+  background: linear-gradient(
+    var(--key-back),
+    #6b6a4f 36%,
+    #978d68 88%,
+    #b0a378
+  );
   /* The front of the key, below its edge. */
   box-shadow: 0 0.8cqh 0 #4b4c38;
   translate: 0 calc(var(--p) * 0.6cqh);
@@ -106,8 +124,18 @@
   border-radius: 0 0 0.45cqh 0.45cqh;
   /* The front slope, then the rounded top. */
   background:
-    linear-gradient(#0000 86%, #35514688 87%, #0d211b 100%),
-    linear-gradient(90deg, #071510, #1d3a31 22%, #122a23 75%, #071510);
+    linear-gradient(
+      #0000 86%,
+      color-mix(in srgb, var(--lacquer-edge) 53%, #0000) 87%,
+      var(--lacquer) 100%
+    ),
+    linear-gradient(
+      90deg,
+      var(--lacquer-dark),
+      var(--lacquer-light) 22%,
+      var(--lacquer) 75%,
+      var(--lacquer-dark)
+    );
   box-shadow: 0 0.5cqh 0.9cqh #020a08b0;
 }
 .iac-key.is-black::after {

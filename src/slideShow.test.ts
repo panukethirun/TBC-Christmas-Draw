@@ -2,7 +2,22 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { buildPresentation, parseZip } from "@aiden0z/pptx-renderer";
 import { expect, it } from "vitest";
-import { PAGE_LINKS, SLIDE_COUNT, SLIDES_VERSION } from "./slideDeck";
+import {
+  BAND_PAGES,
+  bandOn,
+  CAROL_PAGES,
+  CHOIR_PAGE,
+  GIFT_PAGES,
+  HYMN_PAGES,
+  PAGE_LINKS,
+  PRAYER_PAGES,
+  QNA_PAGE,
+  SHARING_PAGE,
+  WELCOME_PAGE,
+  liftOf,
+  SLIDE_COUNT,
+  SLIDES_VERSION,
+} from "./slideDeck";
 import { readText } from "./slideText";
 import { themeSlides } from "./slideTheme";
 
@@ -22,4 +37,57 @@ it("knows the bundled file and how many slides it shows, all of them in the scen
       { ...says, 4: /Celebration/, 5: /-/, draw: /TBC Christmas Gift/ }[to],
     );
   }
+  // The pages with a scene of their own.
+  const saying = (words: RegExp) =>
+    slides.flatMap(({ slidePath }, at) =>
+      words.test(readText(files.slides.get(slidePath)!).join()) ? at : [],
+    );
+  expect(saying(/TBC Christmas Gift/)).toEqual(GIFT_PAGES);
+  expect(saying(/We Wish you|Good tidings/i)).toEqual(CAROL_PAGES);
+  expect(saying(/คณะนักร้อง/)).toEqual([CHOIR_PAGE]);
+  expect(saying(/แบ่งปันโดย/)).toEqual([SHARING_PAGE]);
+  // A song with everyone: its name, then its four verses.
+  for (const [pages, name] of [
+    [HYMN_PAGES.joy, /เพลงกับที่ประชุม.*ความสุขเปรมปรีดิ์มีแก่ชาวโลก/s],
+    [HYMN_PAGES.night, /เพลงกับที่ประชุม.*ยามราตรีศรีหรรษา/s],
+  ] as const) {
+    const said = pages.map((at) =>
+      readText(files.slides.get(slides[at].slidePath)!).join("\n"),
+    );
+    expect(said[0]).toMatch(name);
+    expect(said.slice(1).map((text) => text.trim()[0])).toEqual([..."1234"]);
+  }
+  const welcome = slides[WELCOME_PAGE].slidePath;
+  expect(readText(files.slides.get(welcome)!).join()).toMatch(/ยินดีต้อนรับ/);
+  const questions = slides[QNA_PAGE].slidePath;
+  expect(readText(files.slides.get(questions)!).join()).toMatch(/Q&A/);
+  // The two pages whose words stay where the file has them.
+  expect(slides.flatMap((_, at) => (liftOf(at) ? [] : at))).toEqual([28, 29]);
+  expect(readText(files.slides.get(slides[28].slidePath)!).join()).toMatch(
+    /^\s*2\.\s*พระเยซูไถ่เรา/,
+  );
+  for (const [prayer, says] of [
+    ["opening", /อธิษฐานเปิด/],
+    ["closing", /อธิษฐานขอพระพร/],
+  ] as const) {
+    const { slidePath } = slides[PRAYER_PAGES[prayer]];
+    expect(readText(files.slides.get(slidePath)!).join()).toMatch(says);
+  }
+  // The band starts where The Blessing Chord is announced and stops before what follows.
+  const words = slides.map(({ slidePath }) =>
+    readText(files.slides.get(slidePath)!).join(),
+  );
+  expect(
+    words.flatMap((page, at) => (/The Blessing Chord/.test(page) ? at : [])),
+  ).toEqual(BAND_PAGES.map(([first]) => first));
+  // Large under the song's name, at the side while its words are up, and nowhere else.
+  const standing = words.map((_, from) => bandOn({ id: "", from }));
+  for (const [first, last] of BAND_PAGES) {
+    expect(standing[first]).toBe("middle");
+    for (let at = first + 1; at <= last; at++)
+      expect(standing[at]).toBe("side");
+    expect(standing[last + 1]).toBeNull();
+  }
+  expect(words[BAND_PAGES[0][1] + 1]).toMatch(/การแสดงของเด็กรวี/);
+  expect(words[BAND_PAGES[1][1] + 1]).toMatch(/Q&A/);
 });

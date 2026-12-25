@@ -1,0 +1,342 @@
+/* The Q&A page's scene (SlideQna.tsx), over the other slides' one. */
+.slide-qna {
+  --change: 1.8s ease-in-out;
+  --hill-far: #1d5647;
+  --hill-near: #2f6f5d;
+  --snow: #b9d3c8;
+  --drift: #cfe2da;
+  --cap: #dbe9e1;
+  --fir: #1f5a43;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  /* Gone once it has faded out: a scene at rest would still cost work on every frame. */
+  display: none;
+  opacity: 0;
+  transition:
+    opacity 0.7s ease-in-out,
+    display 0.7s allow-discrete;
+}
+.slide-qna.is-shown {
+  display: block;
+  opacity: 1;
+}
+@starting-style {
+  .slide-qna.is-shown {
+    opacity: 0;
+  }
+}
+.slide-qna.qa-night {
+  --hill-far: #1a2c55;
+  --hill-near: #2a4274;
+  --snow: #a3b6dc;
+  --drift: #b9c9e8;
+  --cap: #cdd9f1;
+  --fir: #1d4a4c;
+}
+.slide-qna.qa-snow {
+  --hill-far: #3f5487;
+  --hill-near: #667cad;
+  --snow: #d3dff5;
+  --drift: #e8eefb;
+  --cap: #f1f5fd;
+  --fir: #2b5a5c;
+}
+.qa-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0a2822, #103a30 55%, #1c5848 92%);
+}
+.qa-sky-night {
+  background: linear-gradient(180deg, #050a1c, #0b1732 50%, #1b2f5c 92%);
+  opacity: 0;
+  transition: opacity var(--change);
+}
+:is(.qa-night, .qa-snow) > .qa-sky-night {
+  opacity: 1;
+}
+
+/* One unit of the picture, which is as large as the screen lets it be whole, as the slide
+   is, and stands on the screen's foot. */
+.qa-picture {
+  --u: min(0.0625cqw, 100cqh / 900);
+  position: absolute;
+  left: calc(50% - 800 * var(--u));
+  bottom: 0;
+  width: calc(1600 * var(--u));
+  height: calc(900 * var(--u));
+}
+/* As the slide itself: whole, in the middle of the screen. */
+.qa-picture.is-middle {
+  bottom: calc(50% - 450 * var(--u));
+}
+.qa-picture > * {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+.qa-stars {
+  fill: #f6e9c6;
+  opacity: 0.7;
+}
+.slide-qna path {
+  transition: fill var(--change);
+}
+.qa-hill-far {
+  fill: var(--hill-far);
+}
+.qa-hill-near {
+  fill: var(--hill-near);
+}
+.qa-snow {
+  fill: var(--snow);
+}
+.qa-drift {
+  fill: var(--drift);
+}
+.qa-cap {
+  fill: var(--cap);
+}
+.qa-fir {
+  fill: var(--fir);
+}
+/* Behind the words, so that nothing of the sky shows between them. */
+.qa-within {
+  fill: #06140f;
+  fill-opacity: 0.34;
+}
+.qa-lights {
+  animation: qa-lights 3.2s ease-in-out calc(var(--i) * -1.07s) infinite;
+}
+@keyframes qa-lights {
+  50% {
+    opacity: 0.25;
+  }
+}
+.qa-glow {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffcf7a66, #ffcf7a00);
+  animation: qa-glow 2.6s ease-in-out infinite;
+}
+@keyframes qa-glow {
+  50% {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+}
+
+/* ----- the talk ----- */
+/* All in one round of 15 s: the rabbit asks at 0, the fawn at 5 and the hedgehog at 10, and
+   the bear answers each 2.4 s later (`words` in SlideQna.tsx). */
+.qa-words {
+  opacity: 0;
+  animation: qa-words 15s linear var(--at) infinite;
+}
+.qa-words.is-first {
+  opacity: 1;
+}
+@keyframes qa-words {
+  0% {
+    opacity: 0;
+    transform: translateY(12%) scale(0.3);
+    animation-timing-function: cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  3% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  13% {
+    opacity: 1;
+    transform: translateY(-4%);
+    animation-timing-function: ease-in-out;
+  }
+  23% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  26%,
+  100% {
+    opacity: 0;
+    transform: translateY(-14%) scale(0.92);
+  }
+}
+/* A paw up while asking, waving to be seen. */
+.qa-paw {
+  animation: qa-paw 15s ease-in-out infinite;
+}
+@keyframes qa-paw {
+  0%,
+  6%,
+  12% {
+    transform: rotate(-9deg);
+  }
+  3%,
+  9%,
+  15% {
+    transform: rotate(11deg);
+  }
+  22%,
+  94% {
+    transform: rotate(34deg) scaleY(0.8);
+  }
+  100% {
+    transform: rotate(-9deg);
+  }
+}
+.qa-rabbit-head {
+  animation: qa-tilt 5s ease-in-out infinite;
+}
+.qa-fawn-head {
+  animation: qa-fawn 15s ease-in-out -10s infinite;
+}
+@keyframes qa-tilt {
+  0%,
+  45%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  55%,
+  90% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes qa-fawn {
+  0%,
+  14% {
+    transform: rotate(-6deg) translateY(-1.5%);
+  }
+  7% {
+    transform: rotate(5deg);
+  }
+  24%,
+  60% {
+    transform: rotate(3deg);
+  }
+  42%,
+  92% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(-6deg) translateY(-1.5%);
+  }
+}
+.qa-hedgehog {
+  animation: qa-hop 15s ease-in-out -5s infinite;
+}
+@keyframes qa-hop {
+  0%,
+  6%,
+  12%,
+  100% {
+    transform: none;
+  }
+  3%,
+  9% {
+    transform: translateY(-7%) scale(0.98, 1.03);
+  }
+  30%,
+  60%,
+  90% {
+    transform: scaleY(0.985);
+  }
+  45%,
+  75% {
+    transform: none;
+  }
+}
+/* It listens with its head to one side, then nods and lifts a paw to answer. */
+.qa-bear-head {
+  animation: qa-bear-head 5s ease-in-out infinite;
+}
+@keyframes qa-bear-head {
+  0%,
+  100% {
+    transform: none;
+  }
+  12%,
+  40% {
+    transform: rotate(-5deg);
+  }
+  52%,
+  68% {
+    transform: rotate(2deg) translateY(1%);
+  }
+  60%,
+  78% {
+    transform: rotate(1deg) translateY(-1%);
+  }
+}
+.qa-bear-arm {
+  animation: qa-bear-arm 5s ease-in-out infinite;
+}
+@keyframes qa-bear-arm {
+  0%,
+  40%,
+  100% {
+    transform: rotate(-26deg);
+  }
+  52%,
+  72% {
+    transform: rotate(5deg);
+  }
+  62%,
+  82% {
+    transform: rotate(-6deg);
+  }
+}
+
+/* ----- the snow in the air ----- */
+.qa-snowfall {
+  position: absolute;
+  inset: 0;
+}
+.qa-snowfall i {
+  position: absolute;
+  top: 0;
+  width: calc(var(--s) * 1cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f4f7ff;
+  opacity: var(--o);
+  animation: qa-fall var(--duration) linear var(--delay) infinite;
+}
+.slide-qna:not(.qa-snow) .is-heavy {
+  display: none;
+}
+@keyframes qa-fall {
+  from {
+    transform: translate(-1cqh, -3cqh);
+  }
+  50% {
+    transform: translate(2cqh, 50cqh);
+  }
+  to {
+    transform: translate(-1cqh, 103cqh);
+  }
+}
+
+/* It rests while another page is up, and in the list of small pictures. */
+.slide-qna:not(.is-shown) * {
+  animation-play-state: paused;
+}
+.slide-thumb :is(.slide-qna, .slide-qna *) {
+  animation: none !important;
+  transition: none !important;
+}
+.slide-thumb .qa-snowfall {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-qna,
+  .slide-qna * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .qa-snowfall {
+    display: none;
+  }
+}

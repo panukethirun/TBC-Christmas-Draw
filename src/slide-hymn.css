@@ -1,0 +1,55 @@
+/* The songs with everyone (SlideHymn.tsx). A bar of each is --bar. */
+.slide-hymn {
+  --bar: 1.8s;
+}
+.slide-hymn.is-night {
+  --bar: 2.6s;
+}
+
+/* ----- the child asleep ----- */
+.hy-child {
+  animation: hy-child 4.6s ease-in-out infinite;
+}
+@keyframes hy-child {
+  50% {
+    transform: scale(1.01, 1.035);
+  }
+}
+.hy-child-light {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffefc2, #ffe3a066 45%, #ffe3a000);
+  opacity: 0.75;
+  animation: hy-child-light 4.6s ease-in-out infinite;
+}
+@keyframes hy-child-light {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ----- the lights of the candles ----- */
+@keyframes hy-rise {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  18%,
+  65% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)));
+  }
+}
+.hy-light {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff6d8 30%,
+    #ffd27a99 55%,
+    #ffd27a00
+  );
+  opacity: 0;
+  animation: hy-rise 10s ease-out var(--late) infinite;
+}

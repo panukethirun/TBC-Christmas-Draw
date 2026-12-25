@@ -2,6 +2,27 @@
    window plays the song. Sizes use the stage's own container units, so the Admin
    preview is the same picture, smaller. The Admin window sends the music's loudness
    (--level, --beat, --b0…--b15); without it the stage keeps its own gentle motion. */
+/* The sky's colours, which the show's theme sets and which pass into each other. */
+@property --sky-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0c2b25;
+}
+@property --sky-mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #113a30;
+}
+@property --sky-low {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #15443a;
+}
+@property --sky-halo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #355a3b55;
+}
 .performance-stage {
   --level: 0.3;
   --beat: 0;
@@ -12,9 +33,78 @@
   overflow: hidden;
   isolation: isolate;
   container-type: size;
-  background: var(--presentation-bg, #113a30);
+  background: var(--sky-mid);
   color: #f5e6c7;
   animation: perf-enter 0.9s ease both;
+  transition:
+    --sky-top 1.8s ease-in-out,
+    --sky-mid 1.8s ease-in-out,
+    --sky-low 1.8s ease-in-out,
+    --sky-halo 1.8s ease-in-out;
+}
+.performance-stage.theme-lyrics {
+  --sky-top: #0b2823;
+  --sky-low: #134034;
+  --sky-halo: #2c5d4a99;
+}
+.performance-stage.theme-sleigh {
+  --sky-top: #0a2622;
+  --sky-mid: #0f3530;
+  --sky-low: #164539;
+}
+.performance-stage.theme-candles {
+  --sky-mid: #123b31;
+  --sky-low: #1d4436;
+}
+/* By night, and in the snow, where the sky is lighter over the ground: the blues of the
+   slides before and after (slide-backdrop.css). */
+.performance-stage[data-scene="night"] {
+  --sky-top: #050a1c;
+  --sky-mid: #0d1a3a;
+  --sky-low: #1b2f5c;
+  --sky-halo: #2f4a8066;
+  --rim: #14244a;
+}
+.performance-stage[data-scene="snow"] {
+  --sky-top: #0a1430;
+  --sky-mid: #1a2c5a;
+  --sky-low: #40578f;
+  --sky-halo: #4a65a066;
+  --rim: #1a2c5a;
+}
+.perf-flakes {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.8s ease-in-out;
+  pointer-events: none;
+}
+[data-scene="snow"] > .perf-flakes {
+  opacity: 1;
+}
+.perf-flakes i {
+  position: absolute;
+  top: 0;
+  width: calc(var(--s) * 1cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f4f7ff;
+  opacity: var(--o);
+  animation: perf-flake var(--duration) linear var(--delay) infinite paused;
+}
+[data-scene="snow"] > .perf-flakes i {
+  animation-play-state: running;
+}
+@keyframes perf-flake {
+  from {
+    transform: translate(-1cqh, -3cqh);
+  }
+  50% {
+    transform: translate(2cqh, 50cqh);
+  }
+  to {
+    transform: translate(-1cqh, 103cqh);
+  }
 }
 .performance-stage.is-preview {
   position: relative;
@@ -45,18 +135,22 @@
 }
 .perf-sky {
   background:
-    radial-gradient(ellipse 80% 60% at 50% 18%, #355a3b55, transparent 65%),
-    linear-gradient(180deg, #0c2b25, #113a30 55%, #15443a);
+    radial-gradient(
+      ellipse 80% 60% at 50% 18%,
+      var(--sky-halo),
+      transparent 65%
+    ),
+    linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low));
 }
 .theme-sleigh .perf-sky {
   background:
     radial-gradient(ellipse 60% 50% at 80% 18%, #f5e6c71f, transparent 60%),
-    linear-gradient(180deg, #0a2622, #0f3530 50%, #164539);
+    linear-gradient(180deg, var(--sky-top), var(--sky-mid) 50%, var(--sky-low));
 }
 .theme-candles .perf-sky {
   background:
     radial-gradient(ellipse 90% 55% at 50% 105%, #c9813c55, transparent 70%),
-    linear-gradient(180deg, #0c2b25, #123b31 55%, #1d4436);
+    linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low));
 }
 /* The light that breathes with the music. */
 .perf-glow {
@@ -149,9 +243,9 @@
   stroke-width: calc(var(--w) * 1px);
 }
 .perf-rim {
-  color: #12352c;
-  fill: #12352c;
-  stroke: #12352c;
+  color: var(--rim, #12352c);
+  fill: var(--rim, #12352c);
+  stroke: var(--rim, #12352c);
   stroke-width: 3;
   stroke-linejoin: round;
   opacity: 0;
@@ -574,6 +668,19 @@
   border-radius: 7px;
   background: #04140f66;
   animation: perf-enter 0.3s ease both;
+  transition: background 0.25s ease;
+}
+/* The song is playing: the picture is clear, and the button waits unseen in its place. */
+.performance-play.is-playing {
+  background: none;
+}
+.performance-play.is-playing button {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.performance-play.is-playing.is-near button,
+.performance-play.is-playing button:focus-visible {
+  opacity: 1;
 }
 .performance-play button {
   display: grid;
@@ -603,7 +710,7 @@
     box-shadow 0.15s ease;
 }
 /* The triangle sits a little right of centre, so it looks centred. */
-.performance-play-icon svg {
+.performance-play:not(.is-playing) .performance-play-icon svg {
   translate: 3px 0;
 }
 .performance-play button:hover .performance-play-icon {

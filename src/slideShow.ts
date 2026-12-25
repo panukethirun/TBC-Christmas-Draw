@@ -1,7 +1,7 @@
 import type { PresentationData, SlideHandle } from "@aiden0z/pptx-renderer";
 import slidesUrl from "./assets/christmas-slides.pptx?url";
 import type { PerformanceId } from "./domain";
-import { stepFrom } from "./slideDeck";
+import { liftOf, stepFrom } from "./slideDeck";
 import type { Deck, DeckPage, SlidesUpload } from "./slideDeck";
 import { readUpload, saveUpload } from "./slideStore";
 import { blankSlide, readText, writeText } from "./slideText";
@@ -19,6 +19,8 @@ const loadRenderer = () => import("@aiden0z/pptx-renderer");
 
 interface SlideFile {
   presentation: PresentationData;
+  /** Whether it is the file that comes with the app. */
+  bundled: boolean;
   /** Slide XML by path. */
   xml: Map<string, string>;
   /** The paths of the slides that stand in our scene (SlideBackdrop.tsx). */
@@ -31,7 +33,10 @@ async function readBundled() {
   if (!response.ok) throw new Error("Unable to load the bundled slides");
   return response.arrayBuffer();
 }
-async function readFile(data: Promise<ArrayBuffer>): Promise<SlideFile> {
+async function readFile(
+  data: Promise<ArrayBuffer>,
+  bundled = false,
+): Promise<SlideFile> {
   const [{ parseZipLazyMedia, buildPresentation }, zip] = await Promise.all([
     loadRenderer(),
     data,
@@ -41,6 +46,7 @@ async function readFile(data: Promise<ArrayBuffer>): Promise<SlideFile> {
   const presentation = buildPresentation(files, { lazySlides: true });
   return {
     presentation,
+    bundled,
     xml: files.slides,
     themed,
     slides: presentation.slides.filter((slide) => !slide.hidden),
@@ -53,7 +59,7 @@ let last: { id: SlidesId; file: Promise<SlideFile> } | undefined;
 /** The file is read once, for the slide and the pictures of all pages beside it. */
 function loadFile(id: SlidesId) {
   if (last && last.id === id) return last.file;
-  const file = readFile(id ? readUpload(id) : readBundled());
+  const file = id ? readFile(readUpload(id)) : readFile(readBundled(), true);
   last = { id, file };
   file.catch(() => {
     if (last?.file === file) last = undefined;
@@ -111,7 +117,7 @@ export const pageKey = ({ from, text, song }: DeckPage) =>
 /** Draws a page into an element at the slide's own size (.slide-layer scales it). */
 function drawPage(
   host: HTMLElement,
-  { presentation, slides, xml, themed }: SlideFile,
+  { presentation, bundled, slides, xml, themed }: SlideFile,
   { from, text }: DeckPage,
   render: Render,
   mediaUrlCache: Map<string, string>,
@@ -144,6 +150,7 @@ function drawPage(
     handle.element.style.background = "none";
     setLines(handle.element);
   }
+  if (bundled) handle.element.style.translate = `0 ${-liftOf(from)}%`;
   layer.append(handle.element);
   host.append(layer);
   const loop = /repeatCount="indefinite"/.test(xml.get(slidePath) ?? "");

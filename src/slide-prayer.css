@@ -1,0 +1,123 @@
+/* The two prayer pages' scenes (SlidePrayer.tsx). */
+.slide-prayer {
+  --light: #bfe0a8;
+}
+.slide-prayer.sc-night {
+  --light: #7fd6c2;
+}
+.slide-prayer.sc-snow {
+  --light: #a9d8ee;
+}
+
+/* ----- those who pray ----- */
+.pr-tail {
+  animation: pr-tail 6s ease-in-out infinite;
+}
+@keyframes pr-tail {
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+/* ----- the candle ----- */
+.pr-flame {
+  transform-origin: 50% 100%;
+  animation: pr-flame 1.7s ease-in-out infinite;
+}
+@keyframes pr-flame {
+  25% {
+    transform: scale(0.94, 1.06) rotate(-2deg);
+  }
+  50% {
+    transform: scale(1.04, 0.95) rotate(1.5deg);
+  }
+  75% {
+    transform: scale(0.97, 1.03) rotate(2.5deg);
+  }
+}
+.pr-spark,
+.pr-fleck {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff6d8 30%,
+    #ffd27a99 55%,
+    #ffd27a00
+  );
+  opacity: 0;
+}
+.pr-spark {
+  animation: pr-spark 11.5s ease-out var(--at) infinite;
+}
+@keyframes pr-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  8% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)))
+      scale(var(--s));
+  }
+}
+
+/* ----- the blessing ----- */
+.pr-light {
+  stop-color: var(--light);
+}
+.pr-aurora {
+  opacity: 0.42;
+  filter: blur(calc(7 * var(--u)));
+  transform-origin: 50% 0;
+  animation: pr-aurora 16s ease-in-out infinite alternate;
+}
+.pr-aurora.is-1 {
+  opacity: 0.3;
+  animation: pr-aurora 21s ease-in-out -9s infinite alternate-reverse;
+}
+@keyframes pr-aurora {
+  from {
+    transform: translateX(-5%) scaleY(0.94);
+  }
+  to {
+    transform: translateX(5%) scaleY(1.1);
+  }
+}
+/* Round those who sit there. */
+.pr-beam {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #ffdf9e4d,
+    #ffdf9e24 50%,
+    #ffdf9e00
+  );
+  animation: sc-glow 7s ease-in-out infinite;
+}
+.pr-fleck {
+  animation: pr-fleck var(--long) linear var(--at) infinite;
+}
+@keyframes pr-fleck {
+  0% {
+    opacity: 0;
+    transform: scale(var(--s));
+  }
+  15%,
+  70% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(calc(var(--x) * var(--u)), calc(200 * var(--u)))
+      scale(var(--s));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, calc(400 * var(--u))) scale(var(--s));
+  }
+}
