@@ -7,7 +7,7 @@
 export const SLIDE_COUNT = 40;
 export const SLIDES_VERSION = "10888892";
 /** A page added blank borrows page 5: one box in the middle of the slide. */
-const BLANK_FROM = 4;
+export const BLANK_FROM = 4;
 
 export interface DeckPage {
   id: string;
@@ -22,13 +22,42 @@ export interface DeckPage {
 }
 export type Deck = readonly DeckPage[];
 
-export const FILE_DECK: Deck = Array.from(
-  { length: SLIDE_COUNT },
-  (_, from) => ({
-    id: `file-${from + 1}`,
-    from,
-  }),
-);
+const fileDecks = new Map<number, Deck>();
+/** The pages of a file as they come: always the same list for the same count. */
+export function fileDeck(count: number): Deck {
+  let deck = fileDecks.get(count);
+  if (!deck) {
+    deck = Array.from({ length: count }, (_, from) => ({
+      id: `file-${from + 1}`,
+      from,
+    }));
+    fileDecks.set(count, deck);
+  }
+  return deck;
+}
+
+/** A PowerPoint file uploaded in the app (slideStore.ts), shown in place of the bundled one. */
+export interface SlidesUpload {
+  id: string;
+  name: string;
+  /** How many slides it shows. */
+  count: number;
+  /** The slide a page added blank borrows, or null where none will do. */
+  blank: number | null;
+}
+export function savedUpload(value: unknown): SlidesUpload | null {
+  const { id, name, count, blank } = (value ?? {}) as Partial<SlidesUpload>;
+  if (
+    typeof id !== "string" ||
+    !id ||
+    typeof name !== "string" ||
+    !Number.isSafeInteger(count) ||
+    count! < 1
+  )
+    return null;
+  const usable = Number.isSafeInteger(blank) && blank! >= 0 && blank! < count!;
+  return { id, name, count: count!, blank: usable ? blank! : null };
+}
 
 export type DeckChange =
   | { type: "move"; id: string; to: number }
@@ -46,12 +75,18 @@ const putAt = (deck: Deck, at: number, ...pages: DeckPage[]): Deck => [
   ...deck.slice(at + 1),
 ];
 
-export function changeDeck(deck: Deck, change: DeckChange): Deck {
+export function changeDeck(
+  deck: Deck,
+  change: DeckChange,
+  /** The slide a blank page is drawn from. */
+  blank: number | null = BLANK_FROM,
+): Deck {
   if (change.type === "add") {
     const at = deck.findIndex((page) => page.id === change.after);
     if (at < 0 || deck.some((page) => page.id === change.id)) return deck;
     const { hidden: _, ...copied } = deck[at];
-    const made = change.copy ? copied : { from: BLANK_FROM, text: [""] };
+    if (!change.copy && blank === null) return deck;
+    const made = change.copy ? copied : { from: blank!, text: [""] };
     return putAt(deck, at, deck[at], { ...made, id: change.id, added: true });
   }
   const at = deck.findIndex((page) => page.id === change.id);
@@ -94,8 +129,8 @@ export function stepFrom(deck: Deck, page: number, step: DeckStep): number {
   return to ?? page;
 }
 
-/** A saved deck, or null where there is none that can be used. */
-export function savedDeck(value: unknown): Deck | null {
+/** A saved deck of a file with so many slides, or null where there is none to use. */
+export function savedDeck(value: unknown, count: number): Deck | null {
   if (!Array.isArray(value) || !value.length) return null;
   const ids = new Set<string>();
   for (const page of value as Partial<DeckPage>[]) {
@@ -105,7 +140,7 @@ export function savedDeck(value: unknown): Deck | null {
       ids.has(page.id) ||
       !Number.isSafeInteger(page.from) ||
       page.from! < 0 ||
-      page.from! >= SLIDE_COUNT ||
+      page.from! >= count ||
       (page.text !== undefined &&
         !(
           Array.isArray(page.text) &&

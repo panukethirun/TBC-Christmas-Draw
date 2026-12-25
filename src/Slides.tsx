@@ -8,14 +8,15 @@ import {
   Minimize2,
   Pencil,
   Presentation,
+  Upload,
 } from "lucide-react";
 import { deckOf } from "./domain";
 import type { SceneTheme, SlidesOnShow, SlideTurn } from "./domain";
 import { stepFrom } from "./slideDeck";
 import type { Deck, DeckChange, DeckPage } from "./slideDeck";
-import { SlideEditor } from "./SlideEditor";
+import { SlideEditor, SureButton } from "./SlideEditor";
 import { openPictures, pageKey, SlideShow } from "./slideShow";
-import type { SlideLook, SlidePictures } from "./slideShow";
+import type { SlideLook, SlidePictures, SlidesId } from "./slideShow";
 import { SlideBackdrop } from "./SlideBackdrop";
 import "./slides.css";
 
@@ -57,6 +58,7 @@ export function useSlideKeys(active: boolean, onTurn: (to: SlideTurn) => void) {
 
 /** The current slide, as large as its box allows. */
 export function SlideStage({
+  file,
   deck,
   page,
   theme,
@@ -64,9 +66,11 @@ export function SlideStage({
   onTurn,
   onLook,
 }: {
+  /** The uploaded file the pages are of, or undefined for the bundled one. */
+  file: SlidesId;
   deck: Deck;
   page: number;
-  /** The show's theme, for the scene behind slides that have no background. */
+  /** The show's theme, for the scene behind the slides. */
   theme: SceneTheme;
   /** Videos are heard from one window only: the Admin's, like the songs. */
   sound?: boolean;
@@ -83,10 +87,15 @@ export function SlideStage({
   useEffect(() => {
     let closed = false;
     let opened: SlideShow | undefined;
-    SlideShow.open(host.current!, sound, (look) => {
-      setInScene(look.inScene);
-      tell.current?.(look);
-    }).then(
+    SlideShow.open(
+      host.current!,
+      sound,
+      (look) => {
+        setInScene(look.inScene);
+        tell.current?.(look);
+      },
+      file,
+    ).then(
       (made) => {
         if (closed) return made.close();
         opened = made;
@@ -99,7 +108,7 @@ export function SlideStage({
       setShow(null);
       opened?.close();
     };
-  }, [sound]);
+  }, [sound, file]);
   useEffect(() => {
     void show?.show(deck, page);
   }, [show, deck, page]);
@@ -167,6 +176,7 @@ export function useSlidesLayer({
         inert={!up}
       >
         <SlideStage
+          file={slides.upload?.id}
           deck={deckOf(slides)}
           page={slides.page}
           theme={theme}
@@ -390,6 +400,8 @@ export function SlidesPage({
   onTurn,
   onFull,
   onEdit,
+  onFile,
+  onFileError,
 }: {
   slides: SlidesOnShow;
   theme: SceneTheme;
@@ -399,8 +411,12 @@ export function SlidesPage({
   onTurn: (to: SlideTurn) => void;
   onFull: (full: boolean) => void;
   onEdit: (change: DeckChange | "restore") => Promise<void>;
+  /** Show this PowerPoint file, or null for the bundled one. */
+  onFile: (picked: File | null) => Promise<void>;
+  onFileError: (error: unknown) => void;
 }) {
   const saved = deckOf(slides);
+  const file = slides.upload?.id;
   // While the slides are being edited, this is the page being worked on. The Presentation
   // stays on its own page, and the keys and presses here do not turn it.
   const [editing, setEditing] = useState<string | null>(null);
@@ -408,17 +424,29 @@ export function SlidesPage({
     null,
   );
   const [spills, setSpills] = useState(false);
-  const [pictures, setPictures] = useState<SlidePictures | null>(null);
+  const [opened, setPictures] = useState<SlidePictures | null>(null);
+  // Those of the last file would not match these pages.
+  const pictures = opened?.id === file ? opened : null;
+  const failed = useRef(onFileError);
+  failed.current = onFileError;
   useEffect(() => {
     let closed = false;
-    openPictures().then(
+    openPictures(file).then(
       (made) => !closed && setPictures(made),
-      (error) => console.error(error),
+      (error) => !closed && failed.current(error),
     );
     return () => {
       closed = true;
     };
-  }, []);
+  }, [file]);
+  const [loading, setLoading] = useState(false);
+  const uploadLabel = loading ? "กำลังเปิดไฟล์…" : "อัปโหลดไฟล์";
+  const chooser = useRef<HTMLInputElement>(null);
+  const changeFile = async (picked: File | null) => {
+    setLoading(true);
+    await onFile(picked);
+    setLoading(false);
+  };
   useSlideKeys(editing === null, onTurn);
   const found = saved.findIndex(({ id }) => id === editing);
   const at = found < 0 ? slides.page : found;
@@ -443,6 +471,11 @@ export function SlidesPage({
         <h2 className="draw-card-label" id="slides-title">
           <Presentation size={15} aria-hidden="true" />
           POWERPOINT
+          {slides.upload && (
+            <span className="slides-file" title={slides.upload.name}>
+              {slides.upload.name}
+            </span>
+          )}
         </h2>
         <div className="live-draw-actions">{actions}</div>
       </div>
@@ -463,6 +496,7 @@ export function SlidesPage({
         <div className="slides-view">
           <div className={`slides-screen ${full ? "is-full" : ""}`}>
             <SlideStage
+              file={file}
               deck={deck}
               page={at}
               theme={theme}
@@ -493,6 +527,7 @@ export function SlidesPage({
             inFile={pictures.textInFile(saved[at].from)}
             spills={spills}
             changed={!!slides.deck}
+            canAdd={slides.upload?.blank !== null}
             onDraft={(text) => setDraft({ id: saved[at].id, text })}
             onPick={work}
             onEdit={onEdit}
@@ -501,41 +536,89 @@ export function SlidesPage({
               work((saved[at - 1] ?? saved[at + 1]).id);
               void onEdit({ type: "remove", id });
             }}
+            onBundled={
+              slides.upload
+                ? () => {
+                    work(null);
+                    void changeFile(null);
+                  }
+                : undefined
+            }
           />
         )}
       </div>
-      <div className="slides-controls">
+      <div
+        className={`slides-controls ${editing === null ? "is-showing" : ""}`}
+      >
         {editing === null ? (
           <>
-            <button
-              className="button button-outline slides-edit"
-              type="button"
-              onClick={() => work(saved[slides.page].id)}
-            >
-              <Pencil size={15} aria-hidden="true" />
-              แก้ไขสไลด์
-            </button>
-            <button
-              className="button button-outline"
-              type="button"
-              disabled={stepFrom(saved, at, "previous") === at}
-              onClick={() => onTurn("previous")}
-            >
-              <ChevronLeft size={16} aria-hidden="true" />
-              ก่อนหน้า
-            </button>
-            <output className="slides-count" aria-label="หน้าที่แสดง">
-              {at + 1} / {saved.length}
-            </output>
-            <button
-              className="button button-green"
-              type="button"
-              disabled={stepFrom(saved, at, "next") === at}
-              onClick={() => onTurn("next")}
-            >
-              ถัดไป
-              <ChevronRight size={16} aria-hidden="true" />
-            </button>
+            <div className="slides-tools">
+              <button
+                className="button button-outline"
+                type="button"
+                disabled={loading}
+                onClick={() => work(saved[slides.page].id)}
+              >
+                <Pencil size={15} aria-hidden="true" />
+                แก้ไขสไลด์
+              </button>
+              {slides.deck ? (
+                <SureButton
+                  icon={<Upload size={15} aria-hidden="true" />}
+                  label={uploadLabel}
+                  sure="กดอีกครั้ง สิ่งที่แก้ในแอปจะหาย"
+                  small={false}
+                  disabled={loading}
+                  onSure={() => chooser.current!.click()}
+                />
+              ) : (
+                <button
+                  className="button button-outline"
+                  type="button"
+                  disabled={loading}
+                  onClick={() => chooser.current!.click()}
+                >
+                  <Upload size={15} aria-hidden="true" />
+                  {uploadLabel}
+                </button>
+              )}
+              <input
+                ref={chooser}
+                type="file"
+                hidden
+                aria-label="ไฟล์ PowerPoint"
+                accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                onChange={(e) => {
+                  const picked = e.target.files?.[0];
+                  // The same file can be picked again after it was saved anew.
+                  e.target.value = "";
+                  if (picked) void changeFile(picked);
+                }}
+              />
+            </div>
+            <div className="slides-turn">
+              <button
+                className="button button-outline"
+                type="button"
+                disabled={stepFrom(saved, at, "previous") === at}
+                onClick={() => onTurn("previous")}
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
+                ก่อนหน้า
+              </button>
+              <output className="slides-count" aria-label="หน้าที่แสดง">
+                {at + 1} / {saved.length}
+              </output>
+              <button
+                className="button button-green"
+                type="button"
+                disabled={stepFrom(saved, at, "next") === at}
+                onClick={() => onTurn("next")}
+              >
+                ถัดไป
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
             <button
               className="button button-outline slides-full"
               type="button"

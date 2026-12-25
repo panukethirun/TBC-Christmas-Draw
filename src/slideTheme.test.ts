@@ -11,7 +11,7 @@ const white = fill(
 );
 const black = `<a:rPr sz="6600">${fill('<a:prstClr val="black"/>')}</a:rPr>`;
 
-describe("a slide without a background", () => {
+describe("a slide in the scene", () => {
   it("turns dark words cream and leaves out the pale panel behind them", () => {
     const xml = themedSlide(slide(shape(white, black)))!;
     expect(xml).toContain('val="FBF3DC"');
@@ -31,9 +31,18 @@ describe("a slide without a background", () => {
     expect(xml).toContain("black");
     expect(xml).toContain("FFD54A");
   });
-  it("is not made for the scene when it has its own background or a table", () => {
-    expect(themedSlide(slide(shape("", ""), "<p:bg/>"))).toBeNull();
-    expect(themedSlide(slide("<p:graphicFrame/>"))).toBeNull();
+  it("stands in the scene instead of its own background", () => {
+    const white = `<a:rPr>${fill('<a:schemeClr val="bg1"/>')}</a:rPr>`;
+    const xml = themedSlide(slide(shape("", white), "<p:bg/>"));
+    expect(xml).not.toContain("p:bg");
+    expect(xml).toContain('val="FBF3DC"');
+  });
+  it("lays a sheet of cream behind a table or a chart", () => {
+    const table = `<p:graphicFrame><p:xfrm><a:off x="500000" y="400000"/><a:ext cx="900000" cy="800000"/></p:xfrm></p:graphicFrame>`;
+    expect(themedSlide(slide(table))).toMatch(
+      /x="380000" y="280000".*cx="1140000" cy="1040000".*FBF3DC.*graphicFrame/,
+    );
+    expect(themedSlide("<not xml")).toBeNull();
   });
   it("sets every word in JasmineUPC at its own size, with room for lines that were in Cordia New", () => {
     const place = `<a:xfrm><a:off x="1500000" y="0"/><a:ext cx="9000000" cy="1"/></a:xfrm>`;

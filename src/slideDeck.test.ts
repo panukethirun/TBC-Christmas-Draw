@@ -5,6 +5,7 @@ import {
   editSlides,
   initialState,
   parseState,
+  swapSlidesFile,
   turnSlide,
 } from "./domain";
 import type { DrawState } from "./domain";
@@ -78,5 +79,24 @@ describe("arranging the slides", () => {
     const drawing = beginDraw({ ...s, counts: { red: 5, blue: 5 } });
     const t = editSlides(drawing, { type: "move", id: "file-1", to: 1 });
     expect(t.pending).toBe(drawing.pending);
+  });
+  it("shows an uploaded file in place of the bundled one, and back", () => {
+    const upload = { id: "u", name: "งาน.pptx", count: 3, blank: 1 };
+    const edited = editSlides(s, { type: "move", id: "file-1", to: 5 });
+    let t = swapSlidesFile(edited, upload);
+    expect(t.slides).toMatchObject({ page: 0, deck: null });
+    expect(ids(t)).toEqual(["file-1", "file-2", "file-3"]);
+    expect(turnSlide(t, "last").slides.page).toBe(2);
+    t = editSlides(t, { type: "add", id: "a", after: "file-3", copy: false });
+    expect(deckOf(t.slides)[3]).toMatchObject({ from: 1, text: [""] });
+    expect(saved(t).slides).toEqual(t.slides);
+    expect(ids(editSlides(t, "restore"))).toHaveLength(3);
+    // A page of the bundled file that the uploaded one does not have.
+    const wrong = { ...t.slides, deck: [{ id: "x", from: 20 }] };
+    expect(saved({ ...t, slides: wrong }).slides.deck).toBeNull();
+    const plain = swapSlidesFile(s, { ...upload, blank: null });
+    const add = { type: "add", id: "a", after: "file-1", copy: false } as const;
+    expect(editSlides(plain, add)).toBe(plain);
+    expect(ids(swapSlidesFile(t, null))).toHaveLength(SLIDE_COUNT);
   });
 });

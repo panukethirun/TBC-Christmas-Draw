@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 /** The Admin's preview: the Presentation page itself, in a frame. */
@@ -1085,4 +1086,40 @@ test("the Presentation fades between the draw and the slides in the same window"
   await page.getByRole("link", { name: "จับรางวัล", exact: true }).click();
   await expect(layer).not.toHaveClass(/is-up/);
   await expect(layer).toHaveCount(0);
+});
+
+test("an uploaded PowerPoint file takes the place of the bundled one on every screen", async ({
+  page,
+}) => {
+  await page.goto("/#powerpoint");
+  const screen = await page.context().newPage();
+  await screen.goto("/presentation");
+  const count = page.getByLabel("หน้าที่แสดง");
+  await page.keyboard.press("ArrowRight");
+  await expect(count).toHaveText("2 / 40");
+  const chooser = page.getByLabel("ไฟล์ PowerPoint", { exact: true });
+  await chooser.setInputFiles({
+    name: "ผิด.pptx",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("not a slide show"),
+  });
+  await expect(page.getByRole("alert")).toContainText("เปิดไฟล์นี้ไม่ได้");
+  await expect(count).toHaveText("2 / 40");
+  await chooser.setInputFiles({
+    name: "งานใหม่.pptx",
+    mimeType: "application/octet-stream",
+    buffer: readFileSync("src/assets/christmas-slides.pptx"),
+  });
+  await expect(page.getByTitle("งานใหม่.pptx")).toBeVisible();
+  await expect(count).toHaveText("1 / 40");
+  await screen.reload();
+  await expect(screen.locator(".slide-layer.is-shown")).toContainText(
+    "คริสตจักรธนบุรี",
+  );
+  await expect(screen.locator(".slide-stage .slide-backdrop")).toBeVisible();
+  await page.getByRole("button", { name: "แก้ไขสไลด์" }).click();
+  await page.getByRole("button", { name: "เอาไฟล์ที่อัปโหลดออก" }).click();
+  await page.getByRole("button", { name: /^กดอีกครั้ง/ }).click();
+  await expect(page.getByTitle("งานใหม่.pptx")).toHaveCount(0);
+  await expect(count).toHaveText("1 / 40");
 });

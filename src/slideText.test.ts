@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parseZip } from "@aiden0z/pptx-renderer";
 import { describe, expect, it } from "vitest";
-import { readText, writeText } from "./slideText";
+import { blankSlide, readText, writeText } from "./slideText";
 
 const file = await parseZip(
   new Uint8Array(readFileSync("src/assets/christmas-slides.pptx")).buffer,
@@ -49,5 +49,10 @@ describe("the words of a slide", () => {
     const made = writeText(slide(16), ["ก\n\nข"]);
     expect(made).toMatch(/<a:endParaRPr[^>]*sz="6600"/);
     expect(readText(made)).toEqual(["ก\n\nข"]);
+  });
+  it("finds a slide to borrow for a blank page", () => {
+    const size = { width: 12192000, height: 6858000 };
+    expect(blankSlide([slide(1), slide(5), slide(1)], size)).toBe(1);
+    expect(blankSlide([slide(1)], size)).toBeNull();
   });
 });

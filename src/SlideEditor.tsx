@@ -13,23 +13,31 @@ import {
 import type { DeckChange, DeckPage } from "./slideDeck";
 
 /** Asks once more before it does what cannot be taken back. */
-function SureButton({
+export function SureButton({
   icon,
   label,
   sure,
+  small = true,
+  disabled = false,
   onSure,
 }: {
   icon: React.ReactNode;
   label: string;
   sure: string;
+  small?: boolean;
+  disabled?: boolean;
   onSure: () => void;
 }) {
   const [asked, setAsked] = useState(false);
   return (
     <button
-      className={`button button-sm ${asked ? "button-danger" : "button-outline"}`}
+      className={`button ${small ? "button-sm" : ""} ${asked ? "button-danger" : "button-outline"}`}
       type="button"
-      onClick={() => (asked ? onSure() : setAsked(true))}
+      disabled={disabled}
+      onClick={() => {
+        setAsked(!asked);
+        if (asked) onSure();
+      }}
       onBlur={() => setAsked(false)}
     >
       {icon}
@@ -48,10 +56,12 @@ export function SlideEditor({
   inFile,
   spills,
   changed,
+  canAdd,
   onDraft,
   onPick,
   onEdit,
   onRemove,
+  onBundled,
 }: {
   page: DeckPage;
   at: number;
@@ -64,10 +74,14 @@ export function SlideEditor({
   spills: boolean;
   /** Something about the deck is not as in the file. */
   changed: boolean;
+  /** The file has a slide that a blank page can borrow. */
+  canAdd: boolean;
   onDraft: (text: string[]) => void;
   onPick: (id: string) => void;
   onEdit: (change: DeckChange | "restore") => Promise<void>;
   onRemove: () => void;
+  /** Go back to the bundled file; only while an uploaded one is shown. */
+  onBundled?: () => void;
 }) {
   const [text, setText] = useState(() =>
     inFile.map((box, i) => page.text?.[i] ?? box),
@@ -149,6 +163,7 @@ export function SlideEditor({
         <button
           className="button button-sm button-outline"
           type="button"
+          disabled={!canAdd}
           onClick={() => void add(false)}
         >
           <Plus size={14} aria-hidden="true" />
@@ -216,6 +231,18 @@ export function SlideEditor({
               write(inFile);
               saved.current = inFile;
               void onEdit("restore");
+            }}
+          />
+        )}
+        {onBundled && (
+          <SureButton
+            icon={<Trash2 size={14} aria-hidden="true" />}
+            label="เอาไฟล์ที่อัปโหลดออก"
+            sure="กดอีกครั้ง กลับไปใช้ไฟล์ของแอป"
+            onSure={() => {
+              // Nothing typed here belongs to the bundled file.
+              saved.current = text;
+              onBundled();
             }}
           />
         )}

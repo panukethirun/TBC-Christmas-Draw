@@ -1,11 +1,13 @@
 import {
   changeDeck,
-  FILE_DECK,
+  fileDeck,
   savedDeck,
+  savedUpload,
+  SLIDE_COUNT,
   SLIDES_VERSION,
   stepFrom,
 } from "./slideDeck";
-import type { Deck, DeckChange, DeckStep } from "./slideDeck";
+import type { Deck, DeckChange, DeckStep, SlidesUpload } from "./slideDeck";
 
 export type Color = "red" | "blue";
 export type Mode = "all" | "members" | "guests";
@@ -99,7 +101,7 @@ export interface DrawState {
   // The stage is back at the waiting scene though winners have been drawn: the last round
   // is off it until the next draw, which opens through the gate as the first one does.
   atGate: boolean;
-  // The PowerPoint slides that come with the app (slideShow.ts).
+  // The PowerPoint slides (slideShow.ts).
   slides: SlidesOnShow;
   // One theme for the whole show: the standby and the draw screen, on every screen.
   theme: SceneTheme;
@@ -134,27 +136,46 @@ export interface SlidesOnShow {
   open: boolean;
   // The pages as arranged in the app, or null for the file's own.
   deck: Deck | null;
-  // The file the deck was arranged from.
+  // The bundled file the deck was arranged from.
   version: string;
+  // The file shown in place of the bundled one, or null.
+  upload: SlidesUpload | null;
 }
 /** The pages of the show, hidden ones too. */
-export const deckOf = (slides: SlidesOnShow): Deck => slides.deck ?? FILE_DECK;
+export const deckOf = ({ deck, upload }: SlidesOnShow): Deck =>
+  deck ?? fileDeck(upload?.count ?? SLIDE_COUNT);
 const savedSlides = (value: unknown): SlidesOnShow => {
   const saved = (value ?? {}) as Partial<SlidesOnShow>;
   const { page, open } = saved;
-  const deck = saved.version === SLIDES_VERSION ? savedDeck(saved.deck) : null;
+  const upload = savedUpload(saved.upload);
+  const count = upload?.count ?? SLIDE_COUNT;
+  // An uploaded file never changes under its id, but the bundled one may with the app.
+  const deck =
+    upload || saved.version === SLIDES_VERSION
+      ? savedDeck(saved.deck, count)
+      : null;
   return {
     page:
       Number.isSafeInteger(page) &&
       page! >= 0 &&
-      page! < (deck ?? FILE_DECK).length
+      page! < (deck?.length ?? count)
         ? page!
         : 0,
     open: open === true,
     deck,
     version: SLIDES_VERSION,
+    upload,
   };
 };
+/** Show an uploaded file from its first page, or the bundled one again. What was changed
+    about the last file's slides goes with it. */
+export const swapSlidesFile = (
+  s: DrawState,
+  upload: SlidesUpload | null,
+): DrawState => ({
+  ...s,
+  slides: { ...s.slides, page: 0, deck: null, upload },
+});
 /** Put the slides on the Presentation, or take them off. A draw under way stays on. */
 export function openSlides(s: DrawState, open: boolean): DrawState {
   if (s.slides.open === open || (open && s.pending)) return s;
@@ -178,7 +199,11 @@ export function editSlides(
   change: DeckChange | "restore",
 ): DrawState {
   const deck = deckOf(s.slides);
-  const next = change === "restore" ? FILE_DECK : changeDeck(deck, change);
+  const { upload } = s.slides;
+  const next =
+    change === "restore"
+      ? fileDeck(upload?.count ?? SLIDE_COUNT)
+      : changeDeck(deck, change, upload ? upload.blank : undefined);
   if (next === deck) return s;
   const { id } = deck[s.slides.page];
   const at = next.findIndex((page) => page.id === id);
@@ -359,7 +384,13 @@ export const initialState = (): DrawState => ({
   pending: null,
   skippedShow: null,
   performance: null,
-  slides: { page: 0, open: false, deck: null, version: SLIDES_VERSION },
+  slides: {
+    page: 0,
+    open: false,
+    deck: null,
+    version: SLIDES_VERSION,
+    upload: null,
+  },
   atGate: false,
   theme: "day",
   brightness: 100,

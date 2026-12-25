@@ -55,6 +55,10 @@
 .presentation-shell.is-slides {
   background: #000;
 }
+/* Words in a table stand on paper, not on the night sky. */
+.slide-layer.is-themed table {
+  text-shadow: none;
+}
 /* The slides over the Presentation: above all of the stage, under the dimming veil. The
    time is FADE_MS in Slides.tsx. */
 .slides-layer {
@@ -316,9 +320,19 @@
   color: #9db3a6;
   font-size: 13px;
 }
-.slides-edit {
-  position: absolute;
-  left: 22px;
+.slides-tools,
+.slides-turn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.slides-file {
+  max-width: 30ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e0bd72;
+  letter-spacing: 0;
 }
 .slides-controls {
   position: relative;
@@ -328,6 +342,10 @@
   gap: 14px;
   padding: 12px 22px;
 }
+.slides-controls.is-showing {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
 .slides-count {
   min-width: 72px;
   text-align: center;
@@ -336,8 +354,7 @@
   font-variant-numeric: tabular-nums;
 }
 .slides-full {
-  position: absolute;
-  right: 22px;
+  justify-self: end;
 }
 @media (max-width: 820px) {
   .slides-desk {
@@ -346,11 +363,8 @@
     min-height: 0;
     aspect-ratio: 2.1;
   }
-  .slides-full,
-  .slides-edit {
-    position: static;
-  }
-  .slides-controls {
+  .slides-controls.is-showing {
+    display: flex;
     flex-wrap: wrap;
   }
   .is-editing .slides-desk {

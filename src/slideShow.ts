@@ -1,14 +1,15 @@
 import type { PresentationData, SlideHandle } from "@aiden0z/pptx-renderer";
 import slidesUrl from "./assets/christmas-slides.pptx?url";
 import { stepFrom } from "./slideDeck";
-import type { Deck, DeckPage } from "./slideDeck";
-import { readText, writeText } from "./slideText";
+import type { Deck, DeckPage, SlidesUpload } from "./slideDeck";
+import { readUpload, saveUpload } from "./slideStore";
+import { blankSlide, readText, writeText } from "./slideText";
 import { loadSlideFonts, setLines, themeSlides } from "./slideTheme";
 
-/* The PowerPoint file that comes with the app (src/assets/christmas-slides.pptx), drawn as
-   HTML by pptx-renderer. DrawState holds the page it is on, and what was changed about
-   the slides in the app (slideDeck.ts). To change the file, put the new one in its place and
-   set SLIDE_COUNT and SLIDES_VERSION in slideDeck.ts.
+/* The PowerPoint file that comes with the app (src/assets/christmas-slides.pptx), or the one
+   uploaded in its place (slideStore.ts), drawn as HTML by pptx-renderer. DrawState holds the page it is on, and what was changed about
+   the slides in the app (slideDeck.ts). To change the bundled file, put the new one in its
+   place and set SLIDE_COUNT and SLIDES_VERSION in slideDeck.ts.
 
    The renderer is loaded when the slides are first shown. It draws text, pictures, tables,
    charts and videos, but plays no PowerPoint animations or transitions. */
@@ -24,11 +25,17 @@ interface SlideFile {
   /** The slides shown, in order: those hidden in PowerPoint are left out. */
   slides: PresentationData["slides"];
 }
-async function readFile(): Promise<SlideFile> {
-  const [{ parseZipLazyMedia, buildPresentation }, response] =
-    await Promise.all([loadRenderer(), fetch(slidesUrl)]);
+async function readBundled() {
+  const response = await fetch(slidesUrl);
   if (!response.ok) throw new Error("Unable to load the bundled slides");
-  const files = await parseZipLazyMedia(await response.arrayBuffer());
+  return response.arrayBuffer();
+}
+async function readFile(data: Promise<ArrayBuffer>): Promise<SlideFile> {
+  const [{ parseZipLazyMedia, buildPresentation }, zip] = await Promise.all([
+    loadRenderer(),
+    data,
+  ]);
+  const files = await parseZipLazyMedia(zip);
   const themed = themeSlides(files);
   const presentation = buildPresentation(files, { lazySlides: true });
   return {
@@ -39,19 +46,55 @@ async function readFile(): Promise<SlideFile> {
   };
 }
 
-let file: Promise<SlideFile> | undefined;
+/** The id of an uploaded file, or undefined for the bundled one. */
+export type SlidesId = string | undefined;
+let last: { id: SlidesId; file: Promise<SlideFile> } | undefined;
 /** The file is read once, for the slide and the pictures of all pages beside it. */
-const loadFile = () =>
-  (file ??= readFile().catch((error) => {
-    file = undefined;
-    throw error;
-  }));
+function loadFile(id: SlidesId) {
+  if (last && last.id === id) return last.file;
+  const file = readFile(id ? readUpload(id) : readBundled());
+  last = { id, file };
+  file.catch(() => {
+    if (last?.file === file) last = undefined;
+  });
+  return file;
+}
+
+const UPLOAD_LIMIT_MB = 200;
+/** Checks a PowerPoint file and keeps it on this computer, for DrawState to name. */
+export async function uploadSlides(picked: File): Promise<SlidesUpload> {
+  if (picked.size > UPLOAD_LIMIT_MB * 1024 * 1024)
+    throw new Error(`ไฟล์ใหญ่เกินไป รองรับไม่เกิน ${UPLOAD_LIMIT_MB} MB`);
+  const data = await picked.arrayBuffer();
+  const [a, b] = new Uint8Array(data, 0, Math.min(2, data.byteLength));
+  // The older .ppt, and any file locked with a password.
+  if (a === 0xd0 && b === 0xcf)
+    throw new Error(
+      "ไฟล์นี้เป็น .ppt รุ่นเก่าหรือมีรหัสผ่าน กรุณาบันทึกเป็น .pptx แบบไม่มีรหัสผ่านแล้วลองใหม่",
+    );
+  const file = await readFile(Promise.resolve(data)).catch((error) => {
+    console.error(error);
+    throw new Error("เปิดไฟล์นี้ไม่ได้ กรุณาเลือกไฟล์ PowerPoint (.pptx)");
+  });
+  if (!file.slides.length) throw new Error("ไฟล์นี้ไม่มีสไลด์ที่แสดงได้");
+  const id = crypto.randomUUID();
+  await saveUpload(id, data).catch((error) => {
+    console.error(error);
+    throw new Error("บันทึกไฟล์ไม่ได้ พื้นที่ในเครื่องอาจเต็ม");
+  });
+  last = { id, file: Promise.resolve(file) };
+  const xml = file.slides.map(({ slidePath }) => file.xml.get(slidePath) ?? "");
+  // The renderer measures in pixels, the file in EMU.
+  const { width, height } = file.presentation;
+  const blank = blankSlide(xml, { width: width * 9525, height: height * 9525 });
+  return { id, name: picked.name, count: file.slides.length, blank };
+}
 
 type Render = Awaited<ReturnType<typeof loadRenderer>>["renderSlide"];
 /** All that drawing a page takes. The words are laid out in their fonts from the start. */
-const loadAll = () =>
+const loadAll = (id: SlidesId) =>
   Promise.all([
-    loadFile(),
+    loadFile(id),
     loadRenderer().then(({ renderSlide }) => renderSlide as Render),
     loadSlideFonts(),
   ]);
@@ -129,6 +172,8 @@ function spillsOver(layer: HTMLElement) {
 /** Draws still pictures of the pages, for the list beside the slide, and knows what the
     pages say. */
 export interface SlidePictures {
+  /** The file they are of. */
+  id: SlidesId;
   /** The slide's width over its height, and its width in the units it is drawn in. */
   shape: number;
   width: number;
@@ -138,10 +183,11 @@ export interface SlidePictures {
   /** Draws a page into an element, and returns how to take it away. */
   draw: (host: HTMLElement, page: DeckPage) => () => void;
 }
-export async function openPictures(): Promise<SlidePictures> {
-  const [file, render] = await loadAll();
+export async function openPictures(id: SlidesId): Promise<SlidePictures> {
+  const [file, render] = await loadAll(id);
   const { width, height } = file.presentation;
   return {
+    id,
     shape: width / height,
     width,
     inScene: ({ from }) => file.themed.has(file.slides[from].slidePath),
@@ -205,8 +251,9 @@ export class SlideShow {
     host: HTMLElement,
     sound: boolean,
     onLook: (look: SlideLook) => void,
+    id: SlidesId,
   ) {
-    const [file, render] = await loadAll();
+    const [file, render] = await loadAll(id);
     return new SlideShow(host, file, render, sound, onLook);
   }
 
@@ -271,7 +318,7 @@ export class SlideShow {
 
   async show(deck: Deck, at: number) {
     const page = deck[at];
-    if (!page) return;
+    if (!page || this.closed) return;
     const key = pageKey(page);
     this.beside = (["next", "previous"] as const).map(
       (step) => deck[stepFrom(deck, at, step)],

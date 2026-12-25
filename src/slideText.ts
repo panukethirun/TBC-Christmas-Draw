@@ -147,3 +147,32 @@ export function writeText(xml: string, text: readonly string[]): string {
   });
   return new XMLSerializer().serializeToString(doc);
 }
+
+/** Of these slides, the one best borrowed for a blank page: a single text box, as near the
+    middle of the slide as there is. Null where none has just one. */
+export function blankSlide(
+  slides: readonly string[],
+  size: { width: number; height: number },
+): number | null {
+  let best: { at: number; off: number } | null = null;
+  slides.forEach((xml, at) => {
+    const boxes = boxesOf(parse(xml));
+    if (boxes.length !== 1) return;
+    const shape = boxes[0].parentElement!;
+    const [place] = shape.getElementsByTagNameNS(A, "xfrm");
+    const pair = (name: string, x: string, y: string) => {
+      const el = place && child(place, name);
+      return el ? [x, y].map((key) => Number(el.getAttribute(key))) : null;
+    };
+    const from = pair("off", "x", "y");
+    const wide = pair("ext", "cx", "cy");
+    // Placed by its layout: used only where no other is.
+    const off =
+      from && wide
+        ? Math.abs((from[0] + wide[0] / 2) / size.width - 0.5) +
+          Math.abs((from[1] + wide[1] / 2) / size.height - 0.5)
+        : 9;
+    if (!best || off < best.off) best = { at, off };
+  });
+  return (best as { at: number } | null)?.at ?? null;
+}

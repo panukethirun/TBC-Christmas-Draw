@@ -1,8 +1,8 @@
 import type { PptxFiles } from "@aiden0z/pptx-renderer";
 
-/* A slide that comes without a background stands in a scene of ours (SlideBackdrop.tsx).
-   Such slides are written dark on white, often on a pale panel, so for the scene their
-   text is turned cream and the panels are left out. The file itself is not changed. */
+/* The slides stand in a scene of ours (SlideBackdrop.tsx) in place of any background of
+   their own. They are mostly written dark on white, often on a pale panel, so for the scene
+   their text is turned cream and the panels are left out. The file itself is not changed. */
 
 const A = "http://schemas.openxmlformats.org/drawingml/2006/main";
 const P = "http://schemas.openxmlformats.org/presentationml/2006/main";
@@ -94,16 +94,31 @@ function recolour(props: Element) {
     );
 }
 
-/** The slide's XML made for the scene, or null for a slide that keeps its own look. */
+/** Tables and charts keep their own colours, made for a pale page: each gets a sheet of
+    cream behind it. */
+function layPaper(frame: Element) {
+  const doc = frame.ownerDocument;
+  const place = child(frame, "xfrm");
+  const [x, y, cx, cy] = [
+    ["off", "x"],
+    ["off", "y"],
+    ["ext", "cx"],
+    ["ext", "cy"],
+  ].map(([part, key]) => Number(child(place, part)?.getAttribute(key)));
+  if (!cx || !cy) return;
+  const edge = 120000;
+  const sheet = new DOMParser().parseFromString(
+    `<p:sp xmlns:p="${P}" xmlns:a="${A}"><p:nvSpPr><p:cNvPr id="0" name="paper"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x - edge}" y="${y - edge}"/><a:ext cx="${cx + edge * 2}" cy="${cy + edge * 2}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${CREAM}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>`,
+    "application/xml",
+  );
+  frame.before(doc.importNode(sheet.documentElement, true));
+}
+
+/** The slide's XML made for the scene, or null where it cannot be read. */
 export function themedSlide(xml: string): string | null {
   const doc = new DOMParser().parseFromString(xml, "application/xml");
-  // Tables and charts have colours of their own that belong on their own page.
-  if (
-    doc.getElementsByTagName("parsererror").length ||
-    doc.getElementsByTagNameNS(P, "bg").length ||
-    doc.getElementsByTagNameNS(P, "graphicFrame").length
-  )
-    return null;
+  if (doc.getElementsByTagName("parsererror").length) return null;
+  for (const bg of [...doc.getElementsByTagNameNS(P, "bg")]) bg.remove();
   for (const shape of doc.getElementsByTagNameNS(P, "sp")) {
     const look = child(shape, "spPr");
     const panel = fillOf(look);
@@ -133,48 +148,15 @@ export function themedSlide(xml: string): string | null {
         if (props) setFont(props);
       }
   }
+  for (const frame of [...doc.getElementsByTagNameNS(P, "graphicFrame")])
+    layPaper(frame);
   return new XMLSerializer().serializeToString(doc);
 }
 
-const relTarget = (rels: string | undefined, kind: string) => {
-  const rel = [...(rels ?? "").matchAll(/<Relationship\b[^>]*>/g)].find(
-    ([tag]) => tag.includes(`/${kind}"`),
-  );
-  return rel?.[0].match(/Target="[^"]*?([^/"]+)"/)?.[1];
-};
-const byName = (parts: Map<string, string>, name: string | undefined) =>
-  name
-    ? [...parts].find(([path]) => path.endsWith(`/${name}`))?.[1]
-    : undefined;
-const hasBackground = (xml = "") => {
-  const bg = /<p:bg>.*?<\/p:bg>/s.exec(xml)?.[0];
-  // Every master has one: plain white is the same as none.
-  return (
-    !!bg &&
-    !/<(?:p:bgRef idx="1001"|a:solidFill)>\s*<a:(?:schemeClr val="(?:bg1|lt1)"|srgbClr val="FFFFFF")/i.test(
-      bg,
-    )
-  );
-};
-
-/** Readies the slides without a background for the scene, and says which they are. */
+/** Readies the slides for the scene, and says which stand in it. */
 export function themeSlides(files: PptxFiles): Set<string> {
   const themed = new Set<string>();
   for (const [path, xml] of files.slides) {
-    const name = path.split("/").pop();
-    const layoutName = relTarget(
-      byName(files.slideRels, `${name}.rels`),
-      "slideLayout",
-    );
-    const masterName = relTarget(
-      byName(files.slideLayoutRels, `${layoutName}.rels`),
-      "slideMaster",
-    );
-    if (
-      hasBackground(byName(files.slideLayouts, layoutName)) ||
-      hasBackground(byName(files.slideMasters, masterName))
-    )
-      continue;
     const made = themedSlide(xml);
     if (!made) continue;
     files.slides.set(path, made);
@@ -199,6 +181,8 @@ export function setLines(slide: HTMLElement) {
   for (const line of slide.querySelectorAll<HTMLElement>(
     "[style*=line-height]",
   )) {
+    // A table sets the height of its own rows.
+    if (line.closest("table")) continue;
     const drawn = Number(line.style.lineHeight);
     if (drawn)
       line.style.lineHeight = String(

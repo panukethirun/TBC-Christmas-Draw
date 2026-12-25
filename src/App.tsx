@@ -97,6 +97,7 @@ import {
   numberLabel,
   openGate,
   openSlides,
+  swapSlidesFile,
   PERFORMANCE_IDS,
   remaining,
   ribbonAwards,
@@ -126,6 +127,8 @@ import type {
   SlideTurn,
 } from "./domain";
 import type { DeckChange } from "./slideDeck";
+import { uploadSlides } from "./slideShow";
+import { keepUpload, LostSlides } from "./slideStore";
 import { transact, useDrawState } from "./store";
 import {
   opensOnLastRound,
@@ -1983,6 +1986,27 @@ export default function App() {
     void run(() => transact((s) => turnSlide(s, to)));
   const changeSlides = (change: DeckChange | "restore") =>
     run(() => transact((s) => editSlides(s, change)));
+  const changeSlidesFile = (picked: File | null) =>
+    run(async () => {
+      const upload = picked && (await uploadSlides(picked));
+      await transact((s) => swapSlidesFile(s, upload));
+      announce(
+        upload
+          ? `เปิด ${upload.name} แล้ว ${upload.count} หน้า`
+          : "กลับมาใช้ไฟล์ที่มากับแอปแล้ว",
+      );
+      // The files that went before are of no more use.
+      await keepUpload(upload?.id).catch(console.error);
+    });
+  const onSlidesError = (error: unknown) => {
+    console.error(error);
+    if (!(error instanceof LostSlides))
+      return announce("เปิดสไลด์ไม่ได้ กรุณาลองเปิดแอปใหม่", true);
+    void run(async () => {
+      await transact((s) => swapSlidesFile(s, null));
+      announce("ไม่พบไฟล์ที่อัปโหลดไว้ในเครื่องนี้ จึงใช้ไฟล์ที่มากับแอปแทน", true);
+    });
+  };
   // The Admin's page listens for its own, so that they rest while it edits.
   useSlideKeys(slidesUp, turnSlides);
   // The one Presentation window is shared with the draw: it fades from one to the other.
@@ -2222,7 +2246,7 @@ export default function App() {
           {
             ...initialState(),
             scenesOff: state.scenesOff,
-            slides: { ...initialState().slides, deck: state.slides.deck },
+            slides: { ...state.slides, page: 0, open: false },
           },
           STANDBY_ID,
         );
@@ -2597,6 +2621,8 @@ export default function App() {
                 onTurn={turnSlides}
                 onFull={changeSlidesFull}
                 onEdit={changeSlides}
+                onFile={changeSlidesFile}
+                onFileError={onSlidesError}
               />
             )}
             {page === "draw" && (
