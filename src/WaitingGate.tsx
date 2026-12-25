@@ -8,8 +8,8 @@ import "./waiting-gate.css";
    the viewer to a fir gate with the presents waiting in its light, and the guiding
    star stands over it. The light travels up the path, lantern by lantern, towards
    the gate. When the draw begins the words go, the viewer walks in through the gate,
-   its light takes the whole screen and then draws together into the guiding star over
-   the stage; the show starts once that is done (OPENING_MS).
+   its light takes the whole screen and goes out, and the show starts on the clear stage
+   (OPENING_MS).
 
    Everything is placed on a picture 1600 by 900 (--u is one unit of it), standing
    on the foot of the screen. The path runs to (800, 742). */

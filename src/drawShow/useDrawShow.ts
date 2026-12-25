@@ -78,7 +78,7 @@ export function withOwnLength(s: DrawState): DrawState {
   };
 }
 /** How long the way in through the gate takes (WaitingGate.tsx; --opening in its CSS). */
-export const OPENING_MS = 2800;
+export const OPENING_MS = 1900;
 /** A draw from the waiting scene (the first, or one after openGate) waits for that before
     its show starts, and is revealed as much later. */
 export function withOpening(s: DrawState): DrawState {
@@ -696,9 +696,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
   const stays =
     phase === "done" && staysOn(celebrationFor(ANIMATIONS[show!.index].id));
   const cancelled =
-    stays &&
-    !pending &&
-    !state.awards.some((a) => a.id === id && !a.voidedAt);
+    stays && !pending && !state.awards.some((a) => a.id === id && !a.voidedAt);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!stays || !canvas) return;

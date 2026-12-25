@@ -209,12 +209,13 @@
 }
 
 /* As the draw begins the viewer walks up the path and in through the gate. Its light
-   takes the whole screen, then draws together into the guiding star, and the stage is
-   there. --walk is the way in; the rest of --opening is the light's. */
+   takes the whole screen and that is the end of it: the light goes out where it stands,
+   before the show starts, so nothing of it moves over the draw. --walk is the way in;
+   the rest of --opening is the light going out. */
 .presentation-display {
   /* OPENING_MS in useDrawShow.ts. */
-  --opening: 2800ms;
-  --walk: calc(var(--opening) * 0.6);
+  --opening: 1900ms;
+  --walk: calc(var(--opening) * 0.88);
   /* The gate's light falls off into the colour of the sky around it. */
   --light-far: #8f8b61;
   --light-edge: #5d6a4c;
@@ -264,10 +265,12 @@
     1
   );
 }
-/* Behind the light the gate is passed. */
+/* Behind the light the gate is passed. Not by visibility: that did not take hold here,
+   and left the gate standing over the start of the show. */
 @keyframes gate-passed {
+  from,
   to {
-    visibility: hidden;
+    opacity: 0;
   }
 }
 @keyframes gate-walk {
@@ -276,7 +279,7 @@
   }
 }
 .is-leaving .gate-words {
-  animation: gate-words-out calc(var(--opening) * 0.2) ease-in both;
+  animation: gate-words-out calc(var(--opening) * 0.3) ease-in both;
 }
 @keyframes gate-words-out {
   to {
@@ -317,65 +320,41 @@
     color-mix(in srgb, var(--light-edge) 18%, transparent) 86%,
     transparent
   );
+  scale: 8;
   opacity: 0;
 }
 .is-leaving .gate-flood {
-  animation:
-    gate-flood var(--opening) both,
-    gate-flood-light var(--opening) both;
-}
-@keyframes gate-flood {
-  0%,
-  63% {
-    translate: 0 0;
-    scale: 8;
-    animation-timing-function: cubic-bezier(0.25, 0.1, 0.2, 1);
-  }
-  100% {
-    /* The star stands at 21%, 25% (stage-backdrop.css). */
-    translate: -29cqw calc(207 * var(--u) - 75cqh);
-    scale: 0.3;
-  }
+  animation: gate-flood-light var(--opening) both;
 }
 @keyframes gate-flood-light {
   0%,
-  52% {
+  76% {
     opacity: 0;
     animation-timing-function: ease-in;
   }
-  60%,
-  64% {
+  88%,
+  89% {
     opacity: 1;
-    animation-timing-function: linear;
-  }
-  80% {
-    opacity: 0.5;
     animation-timing-function: ease-out;
   }
+  /* A little early, for a screen that hears of the draw late. */
+  98%,
   100% {
     opacity: 0;
   }
 }
-/* The land comes nearer on the way in, and settles into its place on the other side. */
+/* The land comes nearer on the way in, and is back in its place behind the light. */
 .presentation-display:has(.is-leaving) .stage-backdrop {
   transform-origin: 50% 77%;
-  animation: stage-near var(--opening) both;
+  animation: stage-near var(--walk);
 }
 @keyframes stage-near {
   0% {
     transform: none;
     animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.7);
   }
-  60% {
-    transform: scale(1.16);
-    animation-timing-function: step-end;
-  }
-  61% {
-    transform: scale(1.1);
-    animation-timing-function: cubic-bezier(0.1, 0.5, 0.3, 1);
-  }
   100% {
-    transform: none;
+    transform: scale(1.16);
   }
 }
 .presentation-display:has(.is-leaving) .stage-star {
