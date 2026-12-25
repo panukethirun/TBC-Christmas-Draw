@@ -157,6 +157,16 @@ test("desktop plays the bundled track in Admin and opens one dedicated Presentat
     .click();
   expect(app.windows()).toHaveLength(2);
   const nativeScreen = await app.browserWindow(screen);
+  // With a second screen connected it is full already.
+  const second = await app.evaluate(
+    ({ screen }) => screen.getAllDisplays().length > 1,
+  );
+  if (second) {
+    await expect
+      .poll(() => nativeScreen.evaluate((window) => window.isFullScreen()))
+      .toBe(true);
+    await screen.getByRole("button", { name: "ย่อจากเต็มจอ" }).click();
+  }
   await screen.getByRole("button", { name: "ขยายเต็มจอ" }).click();
   await expect
     .poll(() => nativeScreen.evaluate((window) => window.isFullScreen()))

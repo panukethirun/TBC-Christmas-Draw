@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { CSSProperties, FormEvent, Ref } from "react";
+import type { CSSProperties, FormEvent, MouseEvent, Ref } from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -59,6 +59,7 @@ import {
 } from "./PreviewFrame";
 import { AnimationTrialPanel, useAnimationTrial } from "./AnimationTrial";
 import { useAdminMusic } from "./Music";
+import { openPresentation } from "./openPresentation";
 import { SlidesPage, useSlideKeys, useSlidesLayer } from "./Slides";
 import {
   hasTrack,
@@ -2469,13 +2470,35 @@ export default function App() {
   };
   // The Presentation can open on standby or a performance before anyone is registered.
   const presentationLocked = setupRequired && !onStage && !slides.open;
+  const onOpenPresentation = (e: MouseEvent<HTMLAnchorElement>) => {
+    adminMusic.startPresentation();
+    // The desktop app opens its own window from the link.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || window.churchDesktop) return;
+    e.preventDefault();
+    void run(async () => {
+      const opened = await openPresentation("/presentation");
+      if (opened === "denied")
+        announce(
+          "เบราว์เซอร์ยังไม่อนุญาตให้จัดการหน้าต่างบนจออื่น กดไอคอนหน้าที่อยู่เว็บเพื่ออนุญาต หรือลากหน้าต่างไปจอที่ 2 เอง",
+          true,
+        );
+      if (opened === "waiting")
+        announce("เปิดบนจอที่ 2 แล้ว กดตรงไหนก็ได้ในหน้านี้อีกครั้งเพื่อให้เต็มจอ");
+      if (opened === "window")
+        announce(
+          "เปิดหน้าต่างใหม่แล้ว ยังไม่พบจอที่ 2 กดเปิด Presentation อีกครั้งเพื่อให้เต็มจอ",
+        );
+      if (opened === "blocked")
+        announce("เบราว์เซอร์ยังไม่ได้เปิดหน้าต่าง กดเปิด Presentation อีกครั้ง", true);
+    });
+  };
   const setupFull = setupView !== "closed";
   // In the header of the Live Draw and of the slides.
   const screenActions = (
     <>
       <a
         href={presentationLocked ? undefined : "/presentation"}
-        onClick={presentationLocked ? undefined : adminMusic.startPresentation}
+        onClick={presentationLocked ? undefined : onOpenPresentation}
         target="_blank"
         rel="noopener"
         role="link"

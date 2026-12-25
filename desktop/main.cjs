@@ -76,15 +76,26 @@ function showWindow(window) {
   window.focus();
 }
 
-function createWindow(presentation = false) {
-  const existing = presentation ? presentationWindow : adminWindow;
-  if (existing && !existing.isDestroyed()) {
-    showWindow(existing);
-    return existing;
+/** The Presentation fills the second screen by itself; one already full stays as it is. */
+function fillProjector(window, projector) {
+  if (window.isFullScreen()) return;
+  if (screen.getDisplayMatching(window.getBounds()).id !== projector.id) {
+    if (window.isMaximized()) window.unmaximize();
+    window.setPosition(projector.workArea.x + 30, projector.workArea.y + 30);
   }
+  void toggleFullscreen(window, true).catch(() => {});
+}
+
+function createWindow(presentation = false) {
   const displays = screen.getAllDisplays();
   const primary = screen.getPrimaryDisplay();
   const projector = displays.find((display) => display.id !== primary.id);
+  const existing = presentation ? presentationWindow : adminWindow;
+  if (existing && !existing.isDestroyed()) {
+    showWindow(existing);
+    if (presentation && projector) fillProjector(existing, projector);
+    return existing;
+  }
   const window = new BrowserWindow({
     width: 1440,
     height: 960,
@@ -115,7 +126,10 @@ function createWindow(presentation = false) {
   if (presentation) presentationWindow = window;
   else adminWindow = window;
 
-  window.once("ready-to-show", () => window.show());
+  window.once("ready-to-show", () => {
+    window.show();
+    if (presentation && projector) fillProjector(window, projector);
+  });
   window.on("closed", () => {
     if (presentation) presentationWindow = null;
     else adminWindow = null;

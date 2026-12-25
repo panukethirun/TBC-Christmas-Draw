@@ -30,6 +30,7 @@ npm run dist:win:zip   # แพ็กเกจ Windows → release/
 src/
   main.tsx, App.tsx        จุดเริ่ม และทุกหน้าของ Admin + Presentation + dialogs (ไฟล์ใหญ่ ค้นด้วยชื่อ function)
   refresh.ts               รีเฟรช Admin แล้ว Presentation รีเฟรชตาม (BroadcastChannel) ถ้าเต็มจอผ่านเบราว์เซอร์จะสร้างหน้าใหม่โดยไม่โหลดซ้ำ เพื่อไม่ให้หลุดจากเต็มจอ
+  openPresentation.ts      ปุ่ม "เปิด Presentation" บน Chrome/Edge เปิดหน้าต่างใหม่เสมอ ห้ามเปิดเป็นแท็บ (ผู้ใช้สั่ง) มี 2 จอ: เปิดเต็มพื้นที่จอที่ 2 แล้วการกดครั้งถัดไปใน Admin สั่งเต็มจอ (เบราว์เซอร์ให้ 1 การกดทำได้อย่างเดียว ทดสอบแล้ว: เทสด้วย Playwright `evaluate` นับเป็นการกด ผลจึงหลอกว่ากดครั้งเดียวได้) Electron ทำเองใน `fillProjector` ของ `desktop/main.cjs` เต็มจอทันที
   domain.ts                กติกาทั้งหมด: DrawState, การสุ่ม, สิทธิ์, สี wristband, parseState, CSV (ฟังก์ชันล้วน ไม่มี UI)
   cardScenes.ts            เลือกภาพบนการ์ดผลตามฉากที่จับในรอบนั้น
   cardArt/                 ภาพบนการ์ดผล วาดด้วยโค้ด ฉากละคู่ (Members / Guests): toys.ts, desk.ts, night.ts รางวัลพิเศษอยู่ใน special*.ts เครื่องมือวาดอยู่ใน kit.ts
