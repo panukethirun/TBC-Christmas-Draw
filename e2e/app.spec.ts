@@ -219,7 +219,7 @@ test("Live Draw has a music toggle and fills the Admin workspace", async ({
   await expect(liveDot).toHaveCSS("animation-name", "none");
   await expect(
     page.getByRole("navigation", { name: "เมนูหลัก" }).getByRole("link"),
-  ).toHaveCount(2);
+  ).toHaveCount(3);
   await expect(page.getByText("ON THE BIG SCREEN")).toHaveCount(0);
   await expect(page.getByText("ทุกหมายเลขในกลุ่มเดียวกันมีโอกาสเท่ากัน")).toHaveCount(
     0,
@@ -1017,4 +1017,23 @@ test("the Admin preview is the Presentation at its window's size", async ({
   await expect(frame.getByText(/^ทดลอง · /)).toBeVisible();
   await page.getByRole("button", { name: "ปิดหน้ากำหนดแอนิเมชัน" }).click();
   await expect(frame.getByText(/^ทดลอง · /)).toHaveCount(0);
+});
+
+test("the PowerPoint page jumps to a slide picked from the list, on every screen", async ({
+  page,
+}) => {
+  await page.goto("/#powerpoint");
+  const screen = await page.context().newPage();
+  await screen.goto("/presentation");
+  const list = page.getByRole("group", { name: "ภาพย่อทุกหน้า" });
+  await expect(list.getByRole("button")).toHaveCount(40);
+  await list.getByRole("button", { name: "ไปหน้า 27", exact: true }).click();
+  for (const shown of [page, screen])
+    await expect(shown.getByRole("img", { name: /^สไลด์ 27 / })).toBeVisible();
+  // Going on from a picked page: the button that was pressed does not take the key.
+  await page.keyboard.press("Space");
+  await expect(screen.getByRole("img", { name: /^สไลด์ 28 / })).toBeVisible();
+  await expect(
+    list.getByRole("button", { name: "ไปหน้า 28", exact: true }),
+  ).toBeInViewport();
 });

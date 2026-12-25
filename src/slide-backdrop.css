@@ -1,0 +1,311 @@
+/* The night at Bethlehem behind the slides (SlideBackdrop.tsx). The theme is a set of
+   colours here; they pass into each other when it changes. */
+.slide-backdrop {
+  --change: 1.8s ease-in-out;
+  --hill-3: #1c5144;
+  --hill-2: #1a4a3d;
+  --hill-2-front: #164136;
+  --hill-1: #123830;
+  --hill-0: #0d2c26;
+  --wall: #a88f68;
+  --wall-shade: #7f6a4b;
+  --roof: #c2a87c;
+  --plant: #2d6b52;
+  /* How well lit the people and animals are. */
+  --lit: 0.86;
+  --snow: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+}
+.slide-backdrop:is(.bl-night, .bl-snow) {
+  --hill-3: #15213d;
+  --hill-2: #121c35;
+  --hill-2-front: #0f182e;
+  --hill-1: #0b1325;
+  --hill-0: #070d1b;
+  --wall: #6b5c4b;
+  --wall-shade: #4a4038;
+  --roof: #7d6c57;
+  --plant: #1c3f3a;
+  --lit: 0.68;
+}
+.slide-backdrop.bl-snow {
+  --hill-3: #3a4969;
+  --hill-2: #5a6a8c;
+  --hill-2-front: #6d7d9f;
+  --hill-1: #7f8eae;
+  --hill-0: #96a4c1;
+  --lit: 0.74;
+  --snow: 1;
+}
+.bl-air {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 40% at 96% 94%, #f3d69030, transparent 72%),
+    linear-gradient(180deg, #0b2822, #113a30 52%, #1d5344 88%);
+}
+.bl-air-night {
+  background:
+    radial-gradient(ellipse 46% 40% at 96% 94%, #f0b45a2e, transparent 72%),
+    linear-gradient(180deg, #020510, #071022 46%, #13203c 88%);
+  opacity: 0;
+  transition: opacity var(--change);
+}
+:is(.bl-night, .bl-snow) > .bl-air-night {
+  opacity: 1;
+}
+.slide-backdrop svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bl-stars {
+  fill: #f6e7bd;
+  opacity: 0.5;
+  transition: opacity var(--change);
+}
+:is(.bl-night, .bl-snow) .bl-stars {
+  fill: #eef1ff;
+  opacity: 0.95;
+}
+.bl-star {
+  fill: #f8e3ad;
+}
+.bl-star-ray {
+  fill: #f3d690;
+  opacity: 0.8;
+}
+.bl-breathe {
+  animation: bl-breathe 3.6s ease-in-out infinite alternate;
+}
+@keyframes bl-breathe {
+  from {
+    opacity: 0.62;
+  }
+}
+@keyframes bl-blink {
+  from {
+    opacity: 0.3;
+  }
+}
+:is(.bl-blink-0, .bl-blink-1, .bl-blink-2, .bl-blink-3) {
+  animation: bl-blink 2.6s ease-in-out infinite alternate;
+}
+.bl-blink-1 {
+  animation-delay: -0.9s;
+}
+.bl-blink-2 {
+  animation-duration: 3.3s;
+  animation-delay: -1.7s;
+}
+.bl-blink-3 {
+  animation-duration: 2.1s;
+  animation-delay: -0.4s;
+}
+
+.bl-land path,
+.bl-land rect {
+  transition:
+    fill var(--change),
+    stroke var(--change);
+}
+.bl-hill-3 {
+  fill: var(--hill-3);
+}
+.bl-hill-2 {
+  fill: var(--hill-2);
+}
+.bl-hill-2-front {
+  fill: var(--hill-2-front);
+}
+.bl-hill-1 {
+  fill: var(--hill-1);
+}
+.bl-hill-0 {
+  fill: var(--hill-0);
+}
+.bl-snow-line {
+  fill: none;
+  stroke: #dfe7f8;
+  stroke-width: 3;
+  opacity: calc(var(--snow) * 0.75);
+}
+.bl-town-snow {
+  fill: #cfd9ee;
+  opacity: var(--snow);
+}
+.bl-snow-line,
+.bl-town-snow {
+  transition: opacity var(--change);
+}
+.bl-wall {
+  fill: var(--wall);
+}
+.bl-wall-shade {
+  fill: var(--wall-shade);
+}
+.bl-roof {
+  fill: var(--roof);
+}
+.bl-window {
+  fill: #ffd98a;
+}
+.bl-window-dark {
+  fill: #2b2620;
+}
+.bl-trunk {
+  fill: var(--wall-shade);
+}
+.bl-palm,
+.bl-cypress {
+  fill: var(--plant);
+}
+
+/* The stable. */
+.bl-manger-glow {
+  fill: url(#bl-manger);
+}
+.bl-manger-light {
+  fill: #f6c46a;
+}
+.bl-stable-inside {
+  fill: #6b4522;
+}
+.bl-stable-wood {
+  fill: #5a3a20;
+}
+.bl-stable-roof {
+  fill: #a57f42;
+}
+.bl-mary {
+  fill: #35588f;
+}
+.bl-joseph {
+  fill: #7a4f2a;
+}
+.bl-crib {
+  fill: #fff3cf;
+}
+
+/* People, animals and trimmings, in the standby's colours. */
+.bl-land :is(g:has(> .bl-camel), g:has(> .bl-crook), g:has(> .bl-sheep)) {
+  filter: brightness(var(--lit));
+  transition: filter var(--change);
+}
+.bl-camel {
+  fill: #b08a58;
+}
+.bl-camel-leg {
+  fill: none;
+  stroke: #b08a58;
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+.bl-camel-leg.bl-far {
+  stroke: #83643d;
+}
+.bl-tail {
+  fill: none;
+  stroke: #83643d;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.bl-rein {
+  fill: none;
+  stroke: #e0bd72;
+  stroke-width: 1.4;
+}
+.bl-robe-blue {
+  fill: #3f6296;
+}
+.bl-robe-green {
+  fill: #2f7257;
+}
+.bl-robe-brown {
+  fill: #8d6238;
+}
+.bl-robe-fold {
+  fill: #0003;
+}
+.bl-skin {
+  fill: #dba980;
+}
+.bl-beard {
+  fill: #5a3a24;
+}
+.bl-crook {
+  fill: none;
+  stroke: #a57f42;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.bl-sheep {
+  fill: #eee5cf;
+}
+.bl-sheep-dark {
+  fill: #6a5744;
+}
+.bl-wine {
+  fill: #a83a50;
+}
+.bl-wine-dark {
+  fill: #7d2739;
+}
+.bl-gold {
+  fill: #d9ae58;
+}
+.bl-cream {
+  fill: #f3e8cb;
+}
+
+.bl-snowfall {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1.6s ease-in-out,
+    visibility 0s 1.6s;
+}
+.bl-snow > .bl-snowfall {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 1.6s ease-in-out,
+    visibility 0s;
+}
+.bl-snowfall i {
+  position: absolute;
+  top: 0;
+  width: calc(var(--s) * 1cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f4f7ff;
+  opacity: var(--o);
+  animation: bl-fall var(--duration) linear var(--delay) infinite;
+}
+@keyframes bl-fall {
+  from {
+    translate: -1cqh -3cqh;
+  }
+  50% {
+    translate: 2cqh 50cqh;
+  }
+  to {
+    translate: -1cqh 103cqh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-backdrop,
+  .slide-backdrop * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

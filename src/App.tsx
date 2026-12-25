@@ -26,6 +26,7 @@ import {
   Music as MusicIcon,
   Pause,
   Play,
+  Presentation as PresentationIcon,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -57,6 +58,7 @@ import {
 } from "./PreviewFrame";
 import { AnimationTrialPanel, useAnimationTrial } from "./AnimationTrial";
 import { useAdminMusic } from "./Music";
+import { SlidesPage, SlideStage, useSlideKeys } from "./Slides";
 import {
   hasTrack,
   performanceClock,
@@ -93,6 +95,7 @@ import {
   modes,
   numberLabel,
   openGate,
+  openSlides,
   PERFORMANCE_IDS,
   remaining,
   ribbonAwards,
@@ -107,6 +110,7 @@ import {
   setTheme,
   setBrightness,
   STORAGE_KEY,
+  turnSlide,
 } from "./domain";
 import type {
   AllSplit,
@@ -117,6 +121,7 @@ import type {
   Mode,
   PerformanceId,
   SceneTheme,
+  SlideTurn,
 } from "./domain";
 import { transact, useDrawState } from "./store";
 import {
@@ -149,7 +154,7 @@ function withAnimation(s: DrawState): DrawState {
   );
 }
 
-type Page = "draw" | "participants" | "history";
+type Page = "draw" | "participants" | "history" | "powerpoint";
 // The standby screen: the one stage entry with no song.
 const STANDBY_ID = PERFORMANCE_IDS.find((id) => !hasTrack(id))!;
 const pageFromHash = (): Page =>
@@ -157,7 +162,9 @@ const pageFromHash = (): Page =>
     ? "participants"
     : window.location.hash === "#history"
       ? "history"
-      : "draw";
+      : window.location.hash === "#powerpoint"
+        ? "powerpoint"
+        : "draw";
 // round: every winner of the latest group, cancelled and drawn again together.
 type Confirmation =
   | { type: "reset" }
@@ -1632,7 +1639,9 @@ export default function App() {
     state.counts.blue === 0 &&
     state.awards.length === 0;
   const [requestedPage, setPage] = useState<Page>(pageFromHash);
-  const page = setupRequired ? "draw" : requestedPage;
+  // Slides can be shown before anyone is registered.
+  const page =
+    setupRequired && requestedPage !== "powerpoint" ? "draw" : requestedPage;
   const [resetCount, setResetCount] = useState(0);
   // Setup taken full screen when the draw is asked for before anyone is registered.
   const [setupView, setSetupView] = useState<"closed" | "open" | "closing">(
@@ -1739,7 +1748,7 @@ export default function App() {
     if (presentation) return;
     const syncPage = () => {
       const nextPage = pageFromHash();
-      if (setupRequired && nextPage !== "draw") {
+      if (setupRequired && nextPage !== "draw" && nextPage !== "powerpoint") {
         window.history.replaceState(null, "", "#draw");
         setPage("draw");
         return;
@@ -1940,6 +1949,34 @@ export default function App() {
     if (setupRequired) return openSetup();
     performer.stop();
     void run(() => transact(openGate));
+  };
+  // The PowerPoint page works like PowerPoint itself: while it is open, its slides are
+  // what the Presentation shows, and leaving it brings back what was there.
+  const slides = state.slides;
+  const slidesPage = !presentation && page === "powerpoint";
+  const slidesUp =
+    presentation && !inPreviewFrame && slides.open && !state.pending;
+  useEffect(() => {
+    if (presentation || storageError) return;
+    if (slidesPage) performer.stop();
+    if (slides.open !== slidesPage)
+      void run(() => transact((s) => openSlides(s, slidesPage)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presentation, storageError, slidesPage, !!state.pending]);
+  const turnSlides = (to: SlideTurn) =>
+    void run(() => transact((s) => turnSlide(s, to)));
+  useSlideKeys(slidesUp || slidesPage, turnSlides);
+  // The slide over the whole Admin window, for running the slides from this screen.
+  const [slidesFull, setSlidesFull] = useState(false);
+  useEffect(() => {
+    if (!isFullscreen) setSlidesFull(false);
+  }, [isFullscreen]);
+  useEffect(() => {
+    if (!slidesPage) setSlidesFull(false);
+  }, [slidesPage]);
+  const changeSlidesFull = (full: boolean) => {
+    setSlidesFull(full);
+    if (full !== isFullscreen) fullscreen();
   };
   const trial = useAnimationTrial(state);
   const trialButton = useRef<HTMLButtonElement>(null);
@@ -2280,6 +2317,31 @@ export default function App() {
     </div>
   );
 
+  const fullscreenButton = (
+    <button
+      className="icon-button light"
+      onClick={fullscreen}
+      disabled={fullscreenBusy}
+      title={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
+      aria-label={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
+    >
+      {isFullscreen ? <Minimize2 size={21} /> : <Maximize2 size={21} />}
+    </button>
+  );
+  if (slidesUp)
+    return (
+      <div className="presentation-shell is-slides">
+        <h1 className="sr-only">สไลด์</h1>
+        <SlideStage
+          page={slides.page}
+          theme={state.theme}
+          onTurn={turnSlides}
+        />
+        <footer className="presentation-footer">{fullscreenButton}</footer>
+        {dimElement}
+        {toastElement}
+      </div>
+    );
   if (presentation && onStage)
     return (
       <div className="presentation-shell is-performance">
@@ -2294,17 +2356,7 @@ export default function App() {
           startedAt={onStage.startedAt}
           sceneTheme={state.theme}
         />
-        <footer className="presentation-footer">
-          <button
-            className="icon-button light"
-            onClick={fullscreen}
-            disabled={fullscreenBusy}
-            title={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
-            aria-label={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
-          >
-            {isFullscreen ? <Minimize2 size={21} /> : <Maximize2 size={21} />}
-          </button>
-        </footer>
+        <footer className="presentation-footer">{fullscreenButton}</footer>
         {dimElement}
         {toastElement}
       </div>
@@ -2343,21 +2395,7 @@ export default function App() {
         {/* The Admin has its own controls and messages, and dims the frame itself. */}
         {!inPreviewFrame && (
           <>
-            <footer className="presentation-footer">
-              <button
-                className="icon-button light"
-                onClick={fullscreen}
-                disabled={fullscreenBusy}
-                title={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
-                aria-label={isFullscreen ? "ย่อจากเต็มจอ" : "ขยายเต็มจอ"}
-              >
-                {isFullscreen ? (
-                  <Minimize2 size={21} />
-                ) : (
-                  <Maximize2 size={21} />
-                )}
-              </button>
-            </footer>
+            <footer className="presentation-footer">{fullscreenButton}</footer>
             {dimElement}
             {toastElement}
           </>
@@ -2370,10 +2408,50 @@ export default function App() {
     draw: "Draw console.",
     participants: "ผู้เข้าร่วมงาน",
     history: "ประวัติผู้ได้รับรางวัล",
+    powerpoint: "Powerpoint",
   };
   // The Presentation can open on standby or a performance before anyone is registered.
-  const presentationLocked = setupRequired && !onStage;
+  const presentationLocked = setupRequired && !onStage && !slides.open;
   const setupFull = setupView !== "closed";
+  // In the header of the Live Draw and of the slides.
+  const screenActions = (
+    <>
+      <a
+        href={presentationLocked ? undefined : "/presentation"}
+        onClick={presentationLocked ? undefined : adminMusic.startPresentation}
+        target="_blank"
+        rel="noopener"
+        role="link"
+        className="button live-presentation-link"
+        aria-label={
+          slidesPage ? "เปิด Presentation" : "เปิด Presentation จาก Live Draw"
+        }
+        aria-disabled={presentationLocked || undefined}
+      >
+        <Monitor size={16} />
+        เปิด Presentation
+        <ArrowUpRight size={13} />
+      </a>
+      <button
+        className="button live-music-toggle"
+        type="button"
+        aria-label="เพลงพื้นหลัง"
+        aria-pressed={adminMusic.enabled}
+        title={
+          adminMusic.warning ??
+          (adminMusic.enabled ? "ปิดเพลงพื้นหลัง" : "เปิดเพลงพื้นหลัง")
+        }
+        onClick={adminMusic.toggle}
+      >
+        {adminMusic.enabled ? (
+          <Volume2 size={16} aria-hidden="true" />
+        ) : (
+          <VolumeX size={16} aria-hidden="true" />
+        )}
+      </button>
+      <BrightnessControl value={state.brightness} onChange={changeBrightness} />
+    </>
+  );
   const participantsCard = (
     <Participants
       key={resetCount}
@@ -2415,6 +2493,11 @@ export default function App() {
                 id: "history",
                 icon: History,
                 label: "ประวัติผู้ได้รับรางวัล",
+              },
+              {
+                id: "powerpoint",
+                icon: PresentationIcon,
+                label: "Powerpoint",
               },
             ] as const
           ).map((item) => {
@@ -2467,6 +2550,21 @@ export default function App() {
             <div className="event-setup card">{participantsCard}</div>
           )}
           <div className="workspace-body">
+            {slidesPage && (
+              <SlidesPage
+                page={slides.page}
+                theme={state.theme}
+                full={slidesFull}
+                actions={
+                  <>
+                    <ThemeControl value={state.theme} onChange={changeTheme} />
+                    {screenActions}
+                  </>
+                }
+                onTurn={turnSlides}
+                onFull={changeSlidesFull}
+              />
+            )}
             {page === "draw" && (
               <div className="live-draw-layout">
                 <section
@@ -2487,51 +2585,7 @@ export default function App() {
                         value={state.theme}
                         onChange={changeTheme}
                       />
-                      <div className="live-draw-actions">
-                        <a
-                          href={
-                            presentationLocked ? undefined : "/presentation"
-                          }
-                          onClick={
-                            presentationLocked
-                              ? undefined
-                              : adminMusic.startPresentation
-                          }
-                          target="_blank"
-                          rel="noopener"
-                          role="link"
-                          className="button live-presentation-link"
-                          aria-label="เปิด Presentation จาก Live Draw"
-                          aria-disabled={presentationLocked || undefined}
-                        >
-                          <Monitor size={16} />
-                          เปิด Presentation
-                          <ArrowUpRight size={13} />
-                        </a>
-                        <button
-                          className="button live-music-toggle"
-                          type="button"
-                          aria-label="เพลงพื้นหลัง"
-                          aria-pressed={adminMusic.enabled}
-                          title={
-                            adminMusic.warning ??
-                            (adminMusic.enabled
-                              ? "ปิดเพลงพื้นหลัง"
-                              : "เปิดเพลงพื้นหลัง")
-                          }
-                          onClick={adminMusic.toggle}
-                        >
-                          {adminMusic.enabled ? (
-                            <Volume2 size={16} aria-hidden="true" />
-                          ) : (
-                            <VolumeX size={16} aria-hidden="true" />
-                          )}
-                        </button>
-                        <BrightnessControl
-                          value={state.brightness}
-                          onChange={changeBrightness}
-                        />
-                      </div>
+                      <div className="live-draw-actions">{screenActions}</div>
                     </div>
                     <div
                       className="mode-selector stage-tabs"

@@ -49,6 +49,11 @@ src/
   Music.tsx                เพลงพื้นหลัง Jingle Bell Rock
   Snowfall.tsx             หิมะตกในพื้นหลัง
 
+  Slides.tsx               แท็บ Powerpoint: หน้าควบคุม, SlideThumbs (แถบภาพย่อทุกหน้าทางซ้าย กดเพื่อกระโดดหน้า วาดเฉพาะภาพที่ใกล้จะเห็น), SlideStage (สไลด์บน Admin และ Presentation), ปุ่มลูกศร + slides.css
+  slideShow.ts             วาดไฟล์ที่ฝังในแอป `assets/christmas-slides.pptx` ด้วย @aiden0z/pptx-renderer ไม่มีการอัปโหลด (ผู้ใช้สั่ง)
+  slideTheme.ts            ปรับสไลด์ที่ไม่มีพื้นหลัง: ตัวหนังสือสีครีม ตัดกล่องขาว ใช้ฟอนต์ JasmineUPC ทุกตัว (ไฟล์อยู่ใน `assets/fonts/`) ขนาดและระยะบรรทัดเท่า PowerPoint
+  SlideBackdrop.tsx        ฉากหลังของสไลด์: คืนนั้นที่เบธเลเฮม ดาวนำทางเหนือเมืองกับคอกสัตว์ โหราจารย์ขี่อูฐ และคนเลี้ยงแกะ + slide-backdrop.css
+
   Performance.tsx          การแสดง 4 เพลง + หน้าพัก: ตาราง performances, เครื่องเล่น, ฉาก  + performance.css
   PerformanceFireworks.tsx พลุของเพลง Celebration
   Lyrics.tsx, lyrics/      เนื้อเพลง "I am a C" ตามเวลา                     + lyrics.css
@@ -71,7 +76,7 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 
 ## การทำงานของข้อมูล
 
-- `/` คือ Admin (หน้าย่อย `#draw`, `#participants`, `#history`) และ `/presentation` คือจอโปรเจกเตอร์ ใช้ `App.tsx` เดียวกัน แยกด้วย pathname
+- `/` คือ Admin (หน้าย่อย `#draw`, `#participants`, `#history`, `#powerpoint`) และ `/presentation` คือจอโปรเจกเตอร์ ใช้ `App.tsx` เดียวกัน แยกด้วย pathname
 - Preview ในหน้าจับรางวัลของ Admin คือ `/presentation?preview` ใน iframe จัดหน้าตามขนาดหน้าต่าง Presentation ที่เปิดอยู่ (LocalStorage `noel-presentation-size` ค่าเริ่มต้น 1920×1080) แล้วย่อลง แก้ที่ Presentation ที่เดียว Preview ตามเอง ไม่ต้องเขียน CSS แยก ส่วนที่ต่างกันแยกด้วย `inPreviewFrame` (ไม่มีปุ่มเต็มจอ ข้อความแจ้ง ม่านหรี่แสง และไม่บันทึกผล) การทดลองส่งเข้า iframe และสถานะการแสดงส่งกลับด้วย `postMessage`
 - ห้ามลดความละเอียดของ iframe (เช่น แก้ `devicePixelRatio`) เพื่อประหยัดแรงเครื่อง เคยทำแล้วแอนิเมชันใน Preview ไม่คม ผู้ใช้ไม่ยอมรับ
 - สถานะทั้งหมดคือ `DrawState` ก้อนเดียวใน LocalStorage แก้ผ่าน `transact((s) => ...)` เท่านั้น อีกแท็บรับผ่าน storage event
@@ -84,6 +89,9 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 - การฉลองผูกกับ canvas (`canvas.celebration` ใน `engine.js`) ไม่ใช่ตัวแปรในโมดูล เพื่อให้หยุดฉากค้างได้แม้ Vite โหลดโมดูลใหม่ระหว่างที่ฉากยังเล่นอยู่
 - `color: "red" | "blue"` เป็นรหัสกลุ่ม (red = Members, blue = Guests) ไม่ใช่สีที่แสดง สีจริงมาจาก `bandColors` / `awardBand()`
 - แถบรางวัลที่ประกาศแล้วบน Presentation แสดงเมื่อ `showAwards` เป็น true (ค่าเริ่มต้น false) เปิดจากสวิตช์ใน `RecentAwards` ของ Admin
+- แท็บ **Powerpoint**: เปลี่ยนไฟล์โดยวางทับ `src/assets/christmas-slides.pptx` แล้วแก้ `SLIDE_COUNT` ใน `domain.ts` `DrawState.slides` เก็บหน้าปัจจุบัน `open` เป็น true ขณะเปิดแท็บนี้ Presentation จึงแสดงสไลด์ทับทุกอย่าง ออกจากแท็บแล้วจอกลับไปเป็นอย่างเดิม ระหว่าง `pending` จอยังเป็นการจับรางวัล **เริ่มใหม่ทั้งหมด** พากลับไปหน้าแรก เสียงวิดีโอดังที่ Admin เท่านั้น ไม่รองรับแอนิเมชันและ transition ของ PowerPoint
+- สไลด์ที่ไม่มีพื้นหลังใช้ฉาก `SlideBackdrop` เปลี่ยนสีตามธีมรวม ฉากต้องอยู่นิ่งทุกหน้า ห้ามมีของห้อยด้านบนหรือของที่คอยหลบตัวหนังสือ (ผู้ใช้สั่งเอาออก) ของในฉากจึงเล็กและชิดขอบล่างกับขอบขวาให้พ้นเนื้อเพลง สไลด์ที่มีพื้นหลัง ตาราง หรือกราฟแสดงตามไฟล์
+- ตัวหนังสือบนสไลด์ต้องเท่ากับ PowerPoint หน้าต่อหน้า (ผู้ใช้สั่ง): PowerPoint ใช้ระยะบรรทัด 1.212 × ขนาดตัวหนังสือสำหรับ JasmineUPC (`setLines`) และห้ามให้ตัวแสดงผลย่อตัวหนังสือเอง (`.slide-words`) กล่องที่ไฟล์ตั้งเป็น Cordia New ถูกขยายข้างละไม่เกิน 10% เพื่อให้ขึ้นบรรทัดเท่าเดิม (`giveRoom`)
 - เพิ่ม field ใน `DrawState`: แก้ interface, `initialState` และใส่ค่าสำรองใน `parseState` เพื่อให้ข้อมูลเก่ายังเปิดได้
 - เสียงเพลงการแสดงเล่นที่ Admin เท่านั้น และส่งระดับเสียงกับเวลาไป Presentation ผ่าน BroadcastChannel
 

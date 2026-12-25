@@ -90,6 +90,8 @@ export interface DrawState {
   // The stage is back at the waiting scene though winners have been drawn: the last round
   // is off it until the next draw, which opens through the gate as the first one does.
   atGate: boolean;
+  // The PowerPoint slides that come with the app (slideShow.ts).
+  slides: SlidesOnShow;
   // One theme for the whole show: the standby and the draw screen, on every screen.
   theme: SceneTheme;
   // How bright the Presentation screen is, in percent: lowered for a dark room.
@@ -114,6 +116,47 @@ function isStagePerformance(value: unknown): value is StagePerformance {
     isPerformanceId(p.id) &&
     Number.isFinite(p.startedAt)
   );
+}
+/** How many slides src/assets/christmas-slides.pptx shows (slideShow.test.ts checks it). */
+export const SLIDE_COUNT = 40;
+export interface SlidesOnShow {
+  // From 0.
+  page: number;
+  // On the Presentation now, over whatever else it shows: while the Admin's PowerPoint
+  // page is open.
+  open: boolean;
+}
+const savedSlides = (value: unknown): SlidesOnShow => {
+  const { page, open } = (value ?? {}) as Partial<SlidesOnShow>;
+  return {
+    page:
+      Number.isSafeInteger(page) && page! >= 0 && page! < SLIDE_COUNT
+        ? page!
+        : 0,
+    open: open === true,
+  };
+};
+/** Put the slides on the Presentation, or take them off. A draw under way stays on. */
+export function openSlides(s: DrawState, open: boolean): DrawState {
+  if (s.slides.open === open || (open && s.pending)) return s;
+  return { ...s, slides: { ...s.slides, open } };
+}
+/** Where to turn: a step, an end, or a page by its number, from 0. */
+export type SlideTurn = "next" | "previous" | "first" | "last" | number;
+/** Turn the page, stopping at either end. */
+export function turnSlide(s: DrawState, to: SlideTurn): DrawState {
+  const { page } = s.slides;
+  const wanted =
+    typeof to === "number"
+      ? to
+      : {
+          next: page + 1,
+          previous: page - 1,
+          first: 0,
+          last: SLIDE_COUNT - 1,
+        }[to];
+  const next = Math.min(Math.max(wanted, 0), SLIDE_COUNT - 1);
+  return next === page ? s : { ...s, slides: { ...s.slides, page: next } };
 }
 // The show's theme: by day, after dark, or under snow.
 export const SCENE_THEMES = ["day", "night", "snow"] as const;
@@ -275,6 +318,7 @@ export const initialState = (): DrawState => ({
   pending: null,
   skippedShow: null,
   performance: null,
+  slides: { page: 0, open: false },
   atGate: false,
   theme: "day",
   brightness: 100,
@@ -596,6 +640,7 @@ export function parseState(raw: string): DrawState {
     skippedShow: typeof s.skippedShow === "string" ? s.skippedShow : null,
     performance: isStagePerformance(s.performance) ? s.performance : null,
     atGate: s.atGate === true,
+    slides: savedSlides(s.slides),
     theme: savedTheme(s.theme, (s as { standby?: unknown }).standby),
     brightness: isBrightness(s.brightness) ? s.brightness : 100,
     showAwards: s.showAwards === true,

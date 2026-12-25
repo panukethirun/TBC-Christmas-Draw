@@ -31,6 +31,9 @@ import {
   setTheme,
   skipShow,
   SCENE_THEMES,
+  openSlides,
+  SLIDE_COUNT,
+  turnSlide,
 } from "./domain";
 import type { Award, DrawState, Mode } from "./domain";
 
@@ -804,5 +807,38 @@ describe("the special prize", () => {
     expect(saved(true)).toEqual([1, 1, 1, null]);
     expect(saved(3)).toEqual([3, 3, 3, null]);
     expect(saved(9)).toEqual([0, undefined, undefined, null]);
+  });
+});
+
+describe("PowerPoint slides", () => {
+  const s = initialState();
+  it("turns pages and stops at either end", () => {
+    expect(turnSlide(s, "previous")).toBe(s);
+    expect(turnSlide(s, "next").slides.page).toBe(1);
+    const last = turnSlide(s, "last");
+    expect(last.slides.page).toBe(SLIDE_COUNT - 1);
+    expect(turnSlide(last, "next")).toBe(last);
+    expect(turnSlide(last, "first").slides.page).toBe(0);
+  });
+  it("jumps to a page", () => {
+    expect(turnSlide(s, 26).slides.page).toBe(26);
+    expect(turnSlide(s, 0)).toBe(s);
+    expect(turnSlide(s, SLIDE_COUNT).slides.page).toBe(SLIDE_COUNT - 1);
+  });
+  it("waits for a draw under way before taking the screen", () => {
+    const pending = beginDraw({ ...s, counts: { red: 5, blue: 5 } });
+    expect(openSlides(pending, true).slides.open).toBe(false);
+    expect(openSlides(s, true).slides.open).toBe(true);
+  });
+  it("survives a save, and older or broken saves start at the first page", () => {
+    const shown = openSlides(turnSlide(s, "next"), true);
+    expect(parseState(JSON.stringify(shown)).slides).toEqual(shown.slides);
+    const start = { page: 0, open: false };
+    const { slides: _, ...older } = s;
+    expect(parseState(JSON.stringify(older)).slides).toEqual(start);
+    expect(
+      parseState(JSON.stringify({ ...s, slides: { page: SLIDE_COUNT } }))
+        .slides,
+    ).toEqual(start);
   });
 });

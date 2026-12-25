@@ -192,7 +192,7 @@ if (!app.requestSingleInstanceLock()) {
         );
         headers.set(
           "Content-Security-Policy",
-          `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src ${presentation ? "'none'" : "'self' blob:"}; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-src ${presentation ? "'none'" : "'self'"}`,
+          `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-src ${presentation ? "'none'" : "'self'"}`,
         );
         return new Response(response.body, {
           status: response.status,
