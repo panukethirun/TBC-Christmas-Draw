@@ -56,7 +56,7 @@ src/
   slideText.ts             อ่านและเขียนข้อความใน XML ของสไลด์ บรรทัดที่ไม่ได้แก้คง XML เดิม
   slideShow.ts             วาดไฟล์ที่ฝังในแอป `assets/christmas-slides.pptx` หรือไฟล์ที่อัปโหลดแทน (`uploadSlides`) ด้วย @aiden0z/pptx-renderer
   slideStore.ts            เก็บไฟล์ที่อัปโหลดใน IndexedDB ของเครื่อง (`noel-slides`) เก็บไฟล์ล่าสุดไฟล์เดียว
-  slideTheme.ts            ปรับสไลด์ให้เข้ากับฉากหลังของแอป: ตัดพื้นหลังเดิม ตัวหนังสือสีครีม ตัดกล่องขาว รองกระดาษสีครีมหลังตารางกับกราฟ ใช้ฟอนต์ JasmineUPC ทุกตัว (ไฟล์อยู่ใน `assets/fonts/`) ขนาดและระยะบรรทัดเท่า PowerPoint
+  slideTheme.ts            ปรับสไลด์ให้เข้ากับฉากหลังของแอป: ตัดพื้นหลังเดิม ตัวหนังสือสีครีม ตัดกล่องขาว รองกระดาษสีครีมหลังตารางกับกราฟ ใช้ฟอนต์ JasmineUPC ทุกตัว (ไฟล์อยู่ใน `assets/fonts/`) ยกเว้นคำที่ไฟล์ตั้งเป็น Dancing Script (หน้า TBC Christmas Gift ผู้ใช้สั่งเป็นตัวเขียน) ขนาดและระยะบรรทัดเท่า PowerPoint
   SlideBackdrop.tsx        ฉากหลังของสไลด์: คืนนั้นที่เบธเลเฮม ดาวนำทางเหนือเมืองกับคอกสัตว์ โหราจารย์ขี่อูฐ และคนเลี้ยงแกะ + slide-backdrop.css
 
   Performance.tsx          การแสดง 4 เพลง + หน้าพัก: ตาราง performances, เครื่องเล่น, ฉาก  + performance.css

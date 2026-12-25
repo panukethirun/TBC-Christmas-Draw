@@ -5,7 +5,7 @@
     of its sha256. slideShow.test.ts checks both. Changes made to another file's slides are
     dropped, as they would land on the wrong pages. */
 export const SLIDE_COUNT = 41;
-export const SLIDES_VERSION = "4c7664f0";
+export const SLIDES_VERSION = "db4c8479";
 /** A page added blank borrows page 5: one box in the middle of the slide. */
 export const BLANK_FROM = 4;
 

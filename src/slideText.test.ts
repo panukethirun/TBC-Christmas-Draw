@@ -15,7 +15,7 @@ describe("the words of a slide", () => {
   it("reads lines as they stand on the slide", () => {
     expect(readText(slide(1))).toHaveLength(2);
     expect(readText(slide(1))[0].split("\n")).toHaveLength(4);
-    expect(readText(slide(16))).toEqual(["จับฉลากของขวัญ"]);
+    expect(readText(slide(16))).toEqual(["TBC Christmas Gift"]);
   });
   it("reads back what was written, on every slide of the file", () => {
     for (const xml of file.slides.values()) {
@@ -47,7 +47,7 @@ describe("the words of a slide", () => {
   });
   it("holds an empty line open at the height of the words", () => {
     const made = writeText(slide(16), ["ก\n\nข"]);
-    expect(made).toMatch(/<a:endParaRPr[^>]*sz="6600"/);
+    expect(made).toMatch(/<a:endParaRPr[^>]*sz="9600"/);
     expect(readText(made)).toEqual(["ก\n\nข"]);
   });
   it("finds a slide to borrow for a blank page", () => {
