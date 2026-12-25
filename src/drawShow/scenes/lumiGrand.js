@@ -88,8 +88,9 @@ const ring = (g, x, y, r, w, o, flat = 1) =>
 /**
  * Flakes of ice that go off in the sky like fireworks. list: [when, x, y, size] each, and may be
  * added to; those that are over are taken out of it. The function it gives draws the others.
+ * solid(i): whether the i-th covers what is behind it instead of adding its light to it.
  */
-export function iceFireworks(list, flakes) {
+export function iceFireworks(list, flakes, solid = () => false) {
   const nth = new Map();
   let n = 0;
   return (g, t, add, { o = 1, tint } = {}) => {
@@ -103,16 +104,19 @@ export function iceFireworks(list, flakes) {
         continue;
       }
       if (!nth.has(one)) {
-        nth.set(one, n++);
-        add(x, y, s);
+        nth.set(one, n);
+        add(x, y, s, n++);
       }
       const i = nth.get(one),
         out = easeOut(Math.min(1, u * 2.1));
       lit(g, () => {
+        // A colour whose light would turn white on the blue lies over it instead.
+        if (solid(i)) g.globalCompositeOperation = "source-over";
         putAt(g, flakes[i % flakes.length], x, y + u * u * s * 0.25, {
           a: i + u * 0.5,
           sx: s * (0.12 + 0.88 * out),
-          o: (1 - u) ** 1.3 * 1.2 * o,
+          // One that covers the sky stays whole for longer: half faded, its colour is muddy.
+          o: (solid(i) ? 2.6 * (1 - u) : (1 - u) ** 1.3 * 1.2) * o,
         });
         g.globalAlpha = (1 - u) ** 2 * 0.8 * o;
         g.strokeStyle = tint?.(i) ?? ["#bff1ff", "#c9c2ff"][i % 2];

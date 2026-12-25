@@ -8,6 +8,26 @@ import { easeInOut, easeOut, rnd, TAU } from "../paintKit.js";
 import { easeBack, lerp, lin, pic, poly, putAt, rad, smooth, span } from "./kit.js";
 import { PALACE } from "./lumiPalace.js";
 
+/** The picture p over again in one colour "r,g,b", with its light and shade: ice lit by that colour. */
+export function dyed(p, c) {
+  const cv = document.createElement("canvas");
+  cv.width = p.cv.width;
+  cv.height = p.cv.height;
+  const g = cv.getContext("2d"),
+    all = (mode, o, fill) => {
+      g.globalCompositeOperation = mode;
+      g.globalAlpha = o;
+      if (fill) ((g.fillStyle = fill), g.fillRect(0, 0, cv.width, cv.height));
+      else g.drawImage(p.cv, 0, 0);
+    };
+  all("source-over", 1);
+  all("color", 1, `rgb(${c})`);
+  all("multiply", 0.4, `rgb(${c})`);
+  // The fills went over its edge as well.
+  all("destination-in", 1);
+  return { cv, w: p.w, h: p.h, ox: p.ox, oy: p.oy };
+}
+
 const lit = (g, f) => {
   g.save();
   g.globalCompositeOperation = "lighter";
@@ -59,14 +79,16 @@ const beamOf = (w, h, k) =>
     ]);
     g.fillRect(-w / 2, -h, w, h);
   });
-/** A cut crystal, l high, with its light round it. */
-const gemOf = (l, k) =>
+/** A cut crystal, l high, with its blue light round it unless it is to be dyed. */
+const gemOf = (l, k, glow = true) =>
   pic(l * 1.5, l * 1.9, l * 0.75, l * 0.95, k, (g) => {
-    g.fillStyle = rad(g, 0, 0, 0, 0, 0, l * 0.75, [
-      [0, "rgba(130,205,255,.5)"],
-      [1, "rgba(130,205,255,0)"],
-    ]);
-    g.fillRect(-l, -l, l * 2, l * 2);
+    if (glow) {
+      g.fillStyle = rad(g, 0, 0, 0, 0, 0, l * 0.75, [
+        [0, "rgba(130,205,255,.5)"],
+        [1, "rgba(130,205,255,0)"],
+      ]);
+      g.fillRect(-l, -l, l * 2, l * 2);
+    }
     const w = l * 0.17,
       [t, b, u] = [-l * 0.5, l * 0.5, -l * 0.14];
     for (const [c, p] of [
@@ -109,6 +131,8 @@ export function iceGlory(W, H, Z, k, palace) {
       puff: () => puffOf(H * 0.16, k * 0.4),
     },
     get = (n) => (had[n] ??= paint[n]());
+  // The crystals in the colours of the group, for the celebration.
+  let tints = null;
   const splinters = Array.from({ length: 84 }, (_, i) => {
     const p = tops[i % tops.length],
       side = i % 7 ? Math.sign(p.x) || (i % 2 ? 1 : -1) : i % 2 ? 1 : -1,
@@ -163,22 +187,32 @@ export function iceGlory(W, H, Z, k, palace) {
     return { x: p.x + rnd(-0.6, 0.6) * p.half, y: p.y * rnd(0.12, 1), at: rnd(0, 1500), s: i % 6 ? rnd(0.3, 0.65) : 1.2 };
   });
 
-  const ringOfGems = (g, t, o, near) => {
+  const ringOfGems = (g, t, o, near, colour) => {
     for (const [i, c] of gems.entries()) {
       const a = c.a + (t / 2600) * c.v,
         d = Math.sin(a);
       if (d > 0 !== near) continue;
       const q = easeBack(span(o * 1.6 - i * 0.04, 0, 1));
       if (!(q > 0)) continue;
-      putAt(g, get("gem"), Math.cos(a) * c.r * HALF * lerp(0.3, 1, q), TOP * c.y + d * TOP * 0.075 + Math.sin(t / 420 + c.ph) * TOP * 0.012, {
-        a: 0.12 * Math.sin(t / 600 + c.ph),
-        sx: c.s * q * (1 + 0.24 * d),
-        o: Math.min(1, o * 2) * (near ? 1 : 0.75),
-      });
+      const put = (p, o2) =>
+        putAt(g, p, Math.cos(a) * c.r * HALF * lerp(0.3, 1, q), TOP * c.y + d * TOP * 0.075 + Math.sin(t / 420 + c.ph) * TOP * 0.012, {
+          a: 0.12 * Math.sin(t / 600 + c.ph),
+          sx: c.s * q * (1 + 0.24 * d),
+          o: Math.min(1, o * 2) * (near ? 1 : 0.75) * o2,
+        });
+      // Two in three take the colour.
+      const tint = colour && i % 3 ? tints[i % tints.length] : null;
+      if (!tint || colour < 1) put(get("gem"), 1);
+      if (tint) put(tint, colour);
     }
   };
   return {
     parts: Object.keys(paint).map((n) => () => get(n)),
+    /** The colours "r,g,b" of the group; behind() and before() show them as far as `colour` says. */
+    tint(colours) {
+      const plain = gemOf(H * 0.085, k, false);
+      tints = colours.map((c) => dyed(plain, c));
+    },
     /** What bursts out of the ice, ms after the light has struck; q: how far the palace is built. */
     rise(g, ms, q, clusters, wheel) {
       const open = easeOut(span(ms, 0, 620));
@@ -237,7 +271,7 @@ export function iceGlory(W, H, Z, k, palace) {
       }
     },
     /** Behind the palace. on: 0 to 1 as the flake on top lights up; ms since then. */
-    behind(g, t, on, ms, wheel, o = 1) {
+    behind(g, t, on, ms, wheel, o = 1, colour = 0) {
       if (on <= 0) return;
       const grow = easeOut(span(ms, 0, 900)),
         breath = 1 + 0.03 * Math.sin(t / 700);
@@ -263,17 +297,17 @@ export function iceGlory(W, H, Z, k, palace) {
           });
         }
       });
-      ringOfGems(g, t, on * o, false);
+      ringOfGems(g, t, on * o, false, colour);
     },
     /** Before it: the crystals on our side, and the glitter of its walls. */
-    before(g, t, on, ms, shine, o = 1) {
+    before(g, t, on, ms, shine, o = 1, colour = 0) {
       if (on <= 0) return;
       for (const p of tops) {
         const from = 90 + (Math.abs(p.x) / HALF) * 520,
           u = span(ms, from, from + 520);
         if (u > 0 && u < 1) lit(g, () => putAt(g, shine, p.x, p.y * 0.97, { sx: 0.6 + 1.1 * easeOut(u), o: 1 - u }));
       }
-      ringOfGems(g, t, on * o, true);
+      ringOfGems(g, t, on * o, true, colour);
       g.save();
       g.fillStyle = "#fff";
       for (const p of sparks) {

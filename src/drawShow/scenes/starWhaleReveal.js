@@ -45,7 +45,7 @@ function carry(o) {
 }
 
 /** The colour "r,g,b" as light: as bright as it gets. */
-function light(hex) {
+export function light(hex) {
   const n = parseInt(hex.slice(1), 16),
     c = [n >> 16, (n >> 8) & 255, n & 255],
     top = Math.max(...c, 40);
