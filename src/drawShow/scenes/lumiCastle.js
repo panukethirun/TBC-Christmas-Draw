@@ -1,4 +1,4 @@
-// The ice castle Lumi builds (lumi.js, lumiReveal.js), drawn as separate pieces that grow out
+// The ice castle in the middle of the palace Lumi builds (lumiPalace.js), drawn as separate pieces that grow out
 // of the ground one after another. After the sketch in mockups/lumi/castle-concept.png.
 //
 // Units of its own: x from the middle, y up from the ground; it is about 1440 wide and 870 high.

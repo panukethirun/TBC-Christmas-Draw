@@ -4,9 +4,10 @@ import {
   groupDrawMs,
   initialState,
   setSpecial,
+  SPECIAL_PRIZES,
 } from "../domain";
 import type { DrawState } from "../domain";
-import { ANIMATIONS, DRAWN, ownDrawMs, SPECIAL } from "./engine";
+import { ANIMATIONS, DRAWN, ownDrawMs, SPECIALS } from "./engine";
 import { GROUP_ANIMATIONS } from "./groupEngine";
 import {
   opensOnLastRound,
@@ -46,7 +47,7 @@ describe("scenes with a length of their own", () => {
 describe("the last round as a draw begins", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("stays on the stage for the ring of sparks and the grand scene alone", () => {
+  it("stays on the stage for the ring of sparks and the special prizes alone", () => {
     vi.stubGlobal(
       "Element",
       class {
@@ -60,18 +61,17 @@ describe("the last round as a draw begins", () => {
     const rings = GROUP_ANIMATIONS.findIndex((a) => a.id === "spellring");
     expect(opensOnLastRound(drawn(ring))).toBe(true);
     expect(opensOnLastRound(drawn(rings, { groupSize: 3 }))).toBe(true);
-    const grand = ANIMATIONS.findIndex((a) => a.id === "lumiGrand");
-    expect(opensOnLastRound(drawn(grand))).toBe(true);
+    for (const i of SPECIALS) expect(opensOnLastRound(drawn(i))).toBe(true);
     expect(opensOnLastRound(drawn(FIREWORKS))).toBe(false);
     expect(opensOnLastRound(initialState())).toBe(false);
   });
 });
 
-describe("the scene of the special prize", () => {
-  const special = (change: Partial<DrawState> = {}) => {
+describe("the scenes of the special prizes", () => {
+  const special = (prize: number, change: Partial<DrawState> = {}) => {
     const s = beginDraw(
       {
-        ...setSpecial(initialState()),
+        ...setSpecial(initialState(), prize),
         counts: { red: 5, blue: 5 },
         ...change,
       },
@@ -81,21 +81,26 @@ describe("the scene of the special prize", () => {
     return withOwnLength({ ...s, pending: { ...s.pending!, animation } });
   };
 
-  it("plays for the special prize and runs its 9 seconds, whatever is set", () => {
-    expect(ANIMATIONS[SPECIAL].id).toBe("lumiGrand");
-    for (const drawDurationMs of [1500, 20_000]) {
-      const { animation, revealAt } = special({ drawDurationMs }).pending!;
-      expect(animation).toBe(SPECIAL);
-      expect(revealAt).toBe(10_000);
-    }
+  it("play one for each special prize, at their own length, whatever is set", () => {
+    expect(SPECIALS).toHaveLength(SPECIAL_PRIZES);
+    const ids = ["lumiGrand", "grandFireworks", "starWhale"];
+    ids.forEach((id, i) => {
+      for (const drawDurationMs of [1500, 20_000]) {
+        const { animation, revealAt } = special(i + 1, {
+          drawDurationMs,
+        }).pending!;
+        expect(ANIMATIONS[animation!].id).toBe(id);
+        expect(revealAt).toBe(1000 + ownDrawMs(animation!));
+      }
+    });
   });
 
-  it("never comes up in another draw, where every other scene does", () => {
+  it("never come up in another draw, where every other scene does", () => {
     const award = drawn(0).pending!.award;
     const seen = new Set(
       DRAWN.map((_, i) => singleAnimationFor({ ...award, id: `other-${i}` })),
     );
-    expect(seen.has(SPECIAL)).toBe(false);
-    expect(seen.size).toBe(ANIMATIONS.length - 1);
+    expect(SPECIALS.filter((i) => seen.has(i))).toEqual([]);
+    expect(seen.size).toBe(ANIMATIONS.length - SPECIALS.length);
   });
 });

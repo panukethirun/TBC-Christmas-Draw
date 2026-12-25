@@ -33,10 +33,11 @@ export interface Award {
   voidedAt?: string;
   // Winners drawn together in one round share its groupId; a single draw has none.
   groupId?: string;
-  // Drawn as the special prize: a redraw is one too.
-  special?: true;
-  // Which pair of card pictures the round shows (see src/cardScenes.ts).
-  scene?: number;
+  // Which special prize it was drawn as, from 1: a redraw is the same one.
+  special?: number;
+  // The draw scene its round was drawn with, whose picture is on the card (see
+  // src/cardScenes.ts).
+  scene?: string;
 }
 export type AllSplit = "ratio" | "standard";
 export const isAllSplit = (value: unknown): value is AllSplit =>
@@ -62,18 +63,21 @@ export interface DrawState {
   awards: Award[];
   // How many winners one press of the draw button picks: 1, or a group of 2–5.
   groupSize: number;
-  // Rounds are the special prize: one winner, with a scene of its own that no other draw
-  // plays (SPECIAL in src/drawShow/engine.js).
-  special: boolean;
+  // Rounds are this special prize, 1–2, or 0 for none: one winner, with a scene of its own
+  // that no other draw plays (SPECIALS in src/drawShow/engine.js).
+  special: number;
   // The draw scenes ticked off in the Admin, by id: real draws leave them out. Kept as the
   // ones left out, so a new scene starts ticked.
   scenesOff: ScenesOff;
   // animation: the draw show both screens play for this award (see src/drawShow).
   // group: every winner of a group draw, in order (award is the first of them); a
   // group plays its own set of animations (see src/drawShow/groupEngine.js).
+  // startAt: the first draw opens with the waiting scene giving way to the stage, and
+  // its show starts then; every other draw starts at once.
   pending: {
     award: Award;
     revealAt: number;
+    startAt?: number;
     animation?: number;
     group?: Award[];
   } | null;
@@ -83,6 +87,9 @@ export interface DrawState {
   // A stage performance: the Presentation shows only its backdrop while the Admin
   // window plays the song. Null while the screens show the draw.
   performance: StagePerformance | null;
+  // The stage is back at the waiting scene though winners have been drawn: the last round
+  // is off it until the next draw, which opens through the gate as the first one does.
+  atGate: boolean;
   // One theme for the whole show: the standby and the draw screen, on every screen.
   theme: SceneTheme;
   // How bright the Presentation screen is, in percent: lowered for a dark room.
@@ -155,7 +162,12 @@ export function setPerformance(
 ): DrawState {
   if (id === null) return s.performance ? { ...s, performance: null } : s;
   if (s.pending) throw new Error("กรุณารอให้การสุ่มเสร็จก่อนเริ่มการแสดง");
-  return { ...s, performance: { id, startedAt: now } };
+  return { ...s, performance: { id, startedAt: now }, atGate: false };
+}
+/** Switch both screens from a performance to the draw's waiting scene. */
+export function openGate(s: DrawState): DrawState {
+  if (s.pending) throw new Error("กรุณารอให้การสุ่มเสร็จก่อน");
+  return { ...s, performance: null, atGate: true };
 }
 export const STORAGE_KEY = "noel-church-lucky-draw-v1";
 export const DEFAULT_PRIZE = "ของขวัญคริสต์มาส";
@@ -196,7 +208,7 @@ export function setGroupSize(s: DrawState, groupSize: number): DrawState {
     throw new Error(`จำนวนรางวัลต่อรอบต้องเป็น 1–${MAX_GROUP_SIZE}`);
   return s.groupSize === groupSize && !s.special
     ? s
-    : { ...s, groupSize, special: false };
+    : { ...s, groupSize, special: 0 };
 }
 /** Ticks scenes on or off for real draws. all: every scene of the set, one of which stays on. */
 export function setScenesOn(
@@ -212,9 +224,26 @@ export function setScenesOn(
     throw new Error("ต้องเลือกแอนิเมชันไว้อย่างน้อย 1 แบบ");
   return { ...s, scenesOff: { ...s.scenesOff, [set]: [...off] } };
 }
-/** The special prize instead of 1–5 winners a round, until a number is picked again. */
-export function setSpecial(s: DrawState): DrawState {
-  return s.special ? s : { ...s, groupSize: 1, special: true };
+/** How many special prizes there are, each with its own scene. */
+export const SPECIAL_PRIZES = 3;
+/** A special prize instead of 1–5 winners a round, until a number is picked again. */
+export function setSpecial(s: DrawState, special: number): DrawState {
+  if (!savedSpecial(special))
+    throw new Error(`รางวัลพิเศษต้องเป็น 1–${SPECIAL_PRIZES}`);
+  return s.special === special ? s : { ...s, groupSize: 1, special };
+}
+// Saves from when there was only one say true.
+const savedSpecial = (value: unknown): number =>
+  value === true
+    ? 1
+    : Number.isInteger(value) &&
+        (value as number) >= 1 &&
+        (value as number) <= SPECIAL_PRIZES
+      ? (value as number)
+      : 0;
+function withSavedSpecial({ special, ...award }: Award): Award {
+  const prize = savedSpecial(special);
+  return prize ? { ...award, special: prize } : award;
 }
 export const groups = {
   red: { name: "สมาชิกคริสตจักร", en: "Members" },
@@ -241,11 +270,12 @@ export const initialState = (): DrawState => ({
   allSplit: "ratio",
   awards: [],
   groupSize: 1,
-  special: false,
+  special: 0,
   scenesOff: { single: [], group: [] },
   pending: null,
   skippedShow: null,
   performance: null,
+  atGate: false,
   theme: "day",
   brightness: 100,
   showAwards: false,
@@ -326,7 +356,7 @@ export function awardRounds(s: DrawState): AwardRound[] {
 export function ribbonAwards(s: DrawState, limit = 5) {
   const earlier = activeAwards(s)
     .reverse()
-    .slice(s.pending ? 0 : latestRound(s).length);
+    .slice(s.pending || s.atGate ? 0 : latestRound(s).length);
   return { awards: earlier.slice(0, limit), more: earlier.length > limit };
 }
 export function remaining(s: DrawState): Counts {
@@ -423,7 +453,7 @@ export function beginDraw(
     mode: s.mode,
     drawnAt: new Date(now).toISOString(),
     ...(groupId ? { groupId } : {}),
-    ...(s.special && size === 1 ? { special: true as const } : {}),
+    ...(s.special && size === 1 ? { special: s.special } : {}),
   }));
   return {
     ...s,
@@ -436,7 +466,12 @@ export function beginDraw(
 }
 export function finishDraw(s: DrawState, now = Date.now()): DrawState {
   if (!s.pending || now < s.pending.revealAt) return s;
-  return { ...s, pending: null, awards: [...s.awards, ...pendingAwards(s)] };
+  return {
+    ...s,
+    pending: null,
+    atGate: false,
+    awards: [...s.awards, ...pendingAwards(s)],
+  };
 }
 /** Ends the show of a drawn award on every screen: the result, in its colour, at once.
     A draw still pending is left to finish. */
@@ -560,11 +595,13 @@ export function parseState(raw: string): DrawState {
     allSplit: isAllSplit(s.allSplit) ? s.allSplit : "ratio",
     skippedShow: typeof s.skippedShow === "string" ? s.skippedShow : null,
     performance: isStagePerformance(s.performance) ? s.performance : null,
+    atGate: s.atGate === true,
     theme: savedTheme(s.theme, (s as { standby?: unknown }).standby),
     brightness: isBrightness(s.brightness) ? s.brightness : 100,
     showAwards: s.showAwards === true,
     groupSize: isGroupSize(s.groupSize) ? s.groupSize : 1,
-    special: s.special === true && s.groupSize === 1,
+    special: s.groupSize === 1 ? savedSpecial(s.special) : 0,
+    awards: s.awards.map(withSavedSpecial),
     scenesOff: {
       single: idList(s.scenesOff?.single),
       group: idList(s.scenesOff?.group),
@@ -573,11 +610,14 @@ export function parseState(raw: string): DrawState {
     pending:
       s.pending && !isAnimationIndex(s.pending.animation)
         ? {
-            award: s.pending.award,
+            award: withSavedSpecial(s.pending.award),
             revealAt: s.pending.revealAt,
             ...(s.pending.group ? { group: s.pending.group } : {}),
           }
-        : s.pending,
+        : s.pending && {
+            ...s.pending,
+            award: withSavedSpecial(s.pending.award),
+          },
   };
 }
 const idList = (value: unknown): string[] =>

@@ -567,6 +567,14 @@
 .performance-preview {
   position: relative;
 }
+/* The way on to the draw, in the corner of the picture and over the Play cover. */
+.preview-draw {
+  position: absolute;
+  z-index: 3;
+  right: 25px;
+  bottom: 14px;
+  box-shadow: 0 3px 12px #0007;
+}
 .performance-play {
   position: absolute;
   inset: 0 11px;

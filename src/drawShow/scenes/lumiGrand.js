@@ -1,13 +1,15 @@
 // The grand draw: Lumi builds a palace of ice. The last result dissolves into snow, which whirls
-// down on a night plain, and out of the whirl of light she appears, turning, while ice flowers
-// open round her. We come up to her as a great flake of light turns behind her, and she throws
-// the light. Then we fly after it over the frozen land, crystals springing up along its way.
+// down on a night plain, and in the whirl of light she stands with her arms wide and her cape
+// spread. She sweeps her arm, and ice flowers open where she points. We come up to her as she
+// gathers the light before a great flake, and closer still as she throws it, one arm over her
+// head. Then we fly after it over the frozen land, crystals springing up along its way.
 // Then, without her, it falls out of the sky on the empty ice: the ground cracks with light, the
 // palace rises past the top of the picture, we draw back until all of it is in sight, the flake
 // on its highest tower lights up with the sky, and we go in to the front wall, where the number
 // freezes figure by figure. The land stays behind the number and its colour, dimmed, and the
-// celebration (lumiGrandReveal.js) goes on in it. The palace is in lumiPalace.js; the rest is
-// shared with the shorter scene (lumi.js).
+// celebration (lumiGrandReveal.js) goes on in it. The palace is in lumiPalace.js, all the light
+// and crystal round it in lumiGlory.js; she herself is in lumiSprite.js, her light in
+// lumiFrost.js, the plain in lumiPlain.js and what the ice is made of in lumiIce.js.
 import { clamp, easeInOut, easeOut, paintGlow, pick, rnd, TAU } from "../paintKit.js";
 import { SPAN, TALL, WALL } from "./lumiCastle.js";
 import {
@@ -19,11 +21,12 @@ import {
   iceFigures,
   iceFlake,
   ICE_INK,
-  ribbonOfLight,
 } from "./lumiIce.js";
+import { iceGlory } from "./lumiGlory.js";
 import { cluster, cracks, curtain, icePalace, PALACE, sigil } from "./lumiPalace.js";
 import { HORIZON, plain } from "./lumiPlain.js";
-import { lumi } from "./lumiPuppet.js";
+import { ribbonOfLight } from "./lumiFrost.js";
+import { FOOT, jointsAt, load, lumiAt, TALL as ART } from "./lumiSprite.js";
 import {
   easeBack,
   layer,
@@ -39,18 +42,18 @@ import {
 } from "./kit.js";
 
 /** How long it takes, and in that time (ms): */
-export const GRAND_MS = 9000;
-const COME = 1050, // she appears in the whirl of light
-  NEAR = 2150, // we go up to her
-  TURN = 3480, // she swings round
-  THROW = 3640, // the light leaves her hand
-  FLY = 4160, // from her to the flight over the land
-  FALL = 5120, // from the flight to the empty plain
-  HIT = 5400, // the light strikes the ground
-  BUILT = 6900, // the palace stands
-  STAR = 6840, // the flake on the highest tower lights up
-  GO_IN = [7380, 8260], // we go in to the front wall
-  FIGURES = [7640, 8220], // the first and the last figure freeze
+export const GRAND_MS = 10000;
+const COME = 950, // she appears in the whirl of light
+  NEAR = 2440, // we go up to her
+  TURN = 3800, // she swings round
+  THROW = 3960, // the light leaves her hand
+  FLY = 4640, // from her to the flight over the land
+  FALL = 5600, // from the flight to the empty plain
+  HIT = 5880, // the light strikes the ground
+  BUILT = 7560, // the palace stands
+  STAR = 7500, // the flake on the highest tower lights up
+  GO_IN = [8380, 9260], // we go in to the front wall
+  FIGURES = [8640, 9220], // the first and the last figure freeze
   FREEZE = 260;
 /** How dark the land is behind the number and its colour. */
 export const DIM = 0.66;
@@ -167,13 +170,16 @@ let set = null;
 export const lastSet = (W, H) => (set && Math.abs(set.W - W) < 2 && Math.abs(set.H - H) < 2 ? set : null);
 export const newSet = (W, H, k) => {
   const Z = Math.min((W * 0.86) / SPAN, (H * 0.85) / TALL);
+  const palace = icePalace(Z, k);
   return (set = {
     W,
     H,
     Z,
     t: GRAND_MS,
     land: plain(W, H, k),
-    palace: icePalace(Z, k),
+    palace,
+    glory: iceGlory(W, H, Z, k, palace),
+    wheel: null,
     sky: null,
     makeSky: () => curtain(W * 1.5, H * 0.72, k, TINTS),
     root: null,
@@ -186,12 +192,13 @@ export async function scene(c) {
   const font = "800 90px Manrope";
   if (!document.fonts.check(font, text))
     await Promise.race([document.fonts.load(font, text), c.wait(250)]);
+  // Normally there already (prepareSpecial in engine.js); otherwise she comes when she is.
+  void load();
   const { root, k, live } = layer(c),
     pace = D / GRAND_MS;
 
-  // The last picture is framed like the shorter scene, so the number is as large as there.
   const props = newSet(W, H, k),
-    { Z, land, palace } = props,
+    { Z, land, palace, glory } = props,
     CX = W * 0.5,
     GY = H * 0.885,
     HOR = H * HORIZON,
@@ -216,12 +223,12 @@ export async function scene(c) {
   props.root = root;
   const rv = (num.rv = { go: false });
 
-  const her = lumi(LARGE),
+  const her = { z: LARGE / 446 },
     ballR = 24 * her.z,
     ball = iceBall(ballR, k),
     shine = paintGlow(H * 0.12, "150,215,255", 1),
     burst = iceBurst(H * 0.3, k),
-    wheel = sigil(H * 0.46, k),
+    wheel = (props.wheel = sigil(H * 0.46, k)),
     flakes = [0.034, 0.022, 0.014].map((r) => iceFlake(r * H, k, 0.25)),
     shard = pic(H * 0.03, H * 0.1, H * 0.015, H * 0.09, k, (g) =>
       crystal(g, H * 0.08, H * 0.022),
@@ -238,6 +245,7 @@ export async function scene(c) {
     },
     had = {},
     get = (name) => (had[name] ??= later[name]());
+  glory.parts.forEach((part, i) => (later[`glory${i}`] = part));
   let cols;
 
   /** Where every figure stands in the picture of all of them. */
@@ -282,9 +290,9 @@ export async function scene(c) {
     ...curve(
       s,
       hand,
-      [hand[0] + W * 0.16, hand[1] - H * 0.16],
-      [W * 0.9, H * 0.5],
-      [W * 1.25, H * 0.2],
+      [hand[0] + W * 0.12, hand[1] - H * 0.34],
+      [W * 0.93, H * 0.78],
+      [W * 1.24, H * 0.06],
     ),
     1,
   ];
@@ -308,26 +316,63 @@ export async function scene(c) {
     const e = root.closest(".draw-display")?.querySelector(selector);
     if (e) e.style.opacity = o;
   };
+  // Where the ball of light is, in px of the drawings: between her hands, and from there it
+  // goes with the hand that throws it.
+  const BALL = [
+      [2740, 650, 470], [2850, 672, 440], [3000, 676, 392], [3280, 676, 388], [3400, 676, 462],
+      [3500, 562, 478], [3620, 566, 508],
+    ],
+    spot = (t) => {
+      let i = 0;
+      while (i < BALL.length - 2 && t >= BALL[i + 1][0]) i++;
+      const [a, b] = [BALL[i], BALL[i + 1]],
+        u = smooth(span(t, a[0], b[0])),
+        p = [lerp(a[1], b[1], u), lerp(a[2], b[2], u)],
+        go = smooth(span(t, 3610, 3730));
+      if (go) {
+        const [x, y] = jointsAt(t).fb;
+        [p[0], p[1]] = [lerp(p[0], x + 44, go), lerp(p[1], y - 8, go)];
+      }
+      return [p[0] - FOOT[0], p[1] - FOOT[1]];
+    };
+  // Glints on her cape and her dress: where between shoulder and hem, and when.
+  const glints = Array.from({ length: 46 }, (_, i) => ({
+    s: i % 3,
+    u: rnd(0.1, 1),
+    v: rnd(-1, 1),
+    at: rnd(0, 900),
+    z: i % 6 ? rnd(0.25, 0.6) : rnd(0.8, 1.2),
+  }));
   const close = (g, f, t, dt, real) => {
-    const turn = easeInOut(span(t, TURN, THROW + 30)),
-      wind = Math.sin(Math.PI * span(t, TURN - 170, TURN + 50)),
+    const turn = easeInOut(span(t, 3340, THROW)),
       kick = t > THROW ? Math.exp(-(t - THROW) / 170) : 0,
-      near = easeInOut(span(t, NEAR, TURN - 130)),
-      // Seen from ever nearer; at 1 she is as large as in the shorter scene.
+      // Up to her while she gathers the light, and closer still as she throws it: from the hand
+      // over her head to her waist, with the light going off in the other half of the picture.
+      near = easeInOut(span(t, 2440, 3240)),
+      into = easeInOut(span(t, 3560, 4010)),
+      bones = jointsAt(t),
+      drive = easeOut(span(t, THROW - 90, THROW + 260)),
       s =
-        Math.exp(lerp(Math.log(lerp(0.36, 0.46, smooth(span(t, 300, NEAR + 300)))), 0, near)) *
-        (1 + 0.07 * span(t, TURN - 160, FLY)),
-      z = 1 + 0.75 * near + 0.06 * span(t, TURN - 160, FLY),
-      hor = H * (0.74 + 0.06 * near),
-      x = lerp(W * 0.5, lerp(W * 0.42, W * 0.36, turn), near) - kick * H * 0.03,
-      feet = hor + H * lerp(0.42, 0.6, near) * s,
-      chest = feet - LARGE * 0.71 * s,
-      grow = easeOut(span(t, NEAR + 60, TURN - 60)),
-      here = span(t, COME, COME + 480),
-      pose = easeInOut(span(t, NEAR - 200, NEAR + 260)),
-      held = 1 - span(t, TURN + 20, THROW);
+        Math.exp(lerp(Math.log(lerp(0.44, 0.5, smooth(span(t, 300, 1900)))), Math.log(0.86), near)) *
+        Math.exp(Math.log(1.5) * into) *
+        (1 + 0.05 * span(t, THROW, FLY)),
+      tallNow = LARGE * s,
+      unit = tallNow / ART,
+      z = 1 + 0.6 * near + 0.5 * into + 0.06 * span(t, THROW, FLY),
+      hor = H * (0.74 + 0.06 * near + 0.06 * into),
+      from = lerp(W * 0.5, W * 0.46, smooth(span(t, 1700, 2380))) - turn * W * 0.05 +
+        // At first she stands in the middle.
+        80 * ((LARGE * s) / ART) * (1 - smooth(span(t, 1700, 2380))),
+      x = lerp(from, W * 0.33 + 41 * unit, into) + drive * W * 0.012 - kick * H * 0.02,
+      feet = lerp(hor + H * lerp(0.365, 0.6, near) * s, H * 0.12 + 741 * unit, into),
+      mid = x + (bones.hip[0] - FOOT[0]) * unit, // the middle of her
+      chest = feet - tallNow * 0.68,
+      here = span(t, COME - 40, COME + 260),
+      // She squeezes the light small before she lets it go.
+      tight = smooth(span(t, 3410, 3610)),
+      grow = easeOut(span(t, 2730, 3180)),
+      held = 1 - span(t, THROW - 30, THROW);
     putAt(g, land, W * 0.5 - W * (0.5 + 0.02 * near) * z, hor - H * HORIZON * z, { sx: z });
-    // The sky begins to stir.
     lit(g, () =>
       putAt(g, get("sky"), W * (0.5 + 0.03 * Math.sin(t / 700)), hor - H * 0.68 * z, {
         sx: z,
@@ -336,175 +381,230 @@ export async function scene(c) {
     );
 
     f.save();
-    f.translate(Math.sin(t / 11) * H * 0.009 * kick, Math.cos(t / 9) * H * 0.008 * kick);
-    // The great flake: flat on the ice under her, and upright behind her.
+    f.translate(Math.sin(t / 11) * H * 0.008 * kick, Math.cos(t / 9) * H * 0.007 * kick);
     const open = easeBack(span(t, COME - 250, COME + 450)),
-      off = easeOut(span(t, THROW, THROW + 420));
+      off = easeOut(span(t, THROW, THROW + 420)),
+      at = spot(t),
+      X = x + at[0] * unit,
+      Y = feet + at[1] * unit;
     lit(f, () => {
       f.save();
-      f.translate(x, feet);
+      f.translate(mid, feet);
       f.scale(1, 0.16);
-      putAt(f, wheel, 0, 0, { a: t / 1500, sx: 2.1 * s * open, o: 0.85 * (1 - off) });
+      putAt(f, wheel, 0, 0, { a: t / 1500, sx: 2.1 * s * open, o: 0.8 * (1 - off) });
       f.restore();
-      const up = easeBack(span(t, NEAR + 120, NEAR + 850));
+      // The great flake opens behind her as the light catches.
+      const up = easeBack(span(t, 2900, 3520));
       if (up > 0)
-        putAt(f, wheel, x, chest - H * 0.03 * s, {
-          a: -t / 1300 - turn * 1.2,
-          sx: s * up * (1 + off * 1.1),
-          o: 0.8 * (1 - off),
+        putAt(f, wheel, mid, chest, {
+          a: -t / 1300 - turn * 1.4,
+          sx: s * up * 1.08 * (1 - 0.12 * tight + off * 1.1),
+          o: 0.62 * (1 - off),
         });
-      putAt(f, shine, x, chest, { sx: 6 * s * grow, o: 0.3 * held });
+      if (grow) putAt(f, shine, X, Y, { sx: 5 * s * grow, o: 0.32 * held });
     });
 
-    // Ice flowers open on both sides of her, the far ones first.
+    // Ice flowers open where she points, and then all round her.
     const beds = get("clusters");
-    flowers.forEach(([X, Y, l, n], i) => {
-      const at = COME + 260 + Math.abs(X) * 520,
-        u = span(t, at, at + 420);
+    flowers.forEach(([fx, fy, l, n]) => {
+      const from = 2310 + Math.abs(fx) * 330 + (fx < 0 ? 130 : 0),
+        u = span(t, from, from + 460);
       if (!u) return;
-      const spot = [x + X * W * s * 1.3, feet + Y * H * s * 3],
-        size = { sx: l * s * (i % 2 ? -1 : 1) * lerp(0.5, 1, u), sy: l * s * easeBack(u) };
-      putAt(f, beds[n], ...spot, size);
+      const p = [mid + fx * W * s * 1.15, feet - H * 0.035 + fy * H * s * 2.2],
+        size = { sx: 1.5 * l * s * (n % 2 ? -1 : 1) * lerp(0.5, 1, u), sy: 1.5 * l * s * easeBack(u) };
+      putAt(f, beds[n], ...p, size);
       if (u < 1) {
-        lit(f, () => putAt(f, beds[n], ...spot, { ...size, o: 1 - u }));
-        if (Math.random() < dt / 40)
-          dust.add(spot[0], spot[1] - l * H * 0.4 * s * u, { v: 0.14, s: 1.2, up: 0.06 });
+        lit(f, () => putAt(f, beds[n], ...p, { ...size, o: 1 - u }));
+        if (Math.random() < dt / 26)
+          dust.add(p[0], p[1] - l * H * 0.4 * s * u, { v: 0.14, s: 1.2, up: 0.06 });
       }
     });
-    // The whirl she comes out of: two bands of light winding up round her.
-    const wound = easeInOut(span(t, COME - 260, COME + 620)),
-      unwound = smooth(span(t, COME + 120, NEAR + 150)) * 0.999,
-      tallNow = LARGE * s,
+    // The whirl she unfolds in: two bands of light winding up round her.
+    const wound = easeInOut(span(t, COME - 210, COME + 560)),
+      unwound = smooth(span(t, COME + 480, 1980)) * 0.999,
       coil = (m) => (q) => {
-        const a = m * (q * TAU * 2.6 - t / 420) + (m > 0 ? 0 : Math.PI),
-          r = tallNow * (0.42 - 0.24 * q);
+        const a = m * (q * TAU * 2.1 - t / 400) + (m > 0 ? 0 : Math.PI),
+          r = tallNow * (0.62 - 0.2 * q);
         return [
-          x + Math.cos(a) * r,
-          feet - tallNow * 1.08 * q + Math.sin(a) * r * 0.24,
-          Math.sin(a) > 0 ? 1 : 0,
+          mid + Math.cos(a) * r,
+          feet - tallNow * 1.12 * q + Math.sin(a) * r * 0.24,
+          Math.sin(a) > 0 && q < 0.6 ? 1 : 0,
         ];
       },
       coils = (side) => {
-        if (t < NEAR + 200)
+        if (t < 2030)
           for (const m of [1, -1])
-            ribbonOfLight(f, coil(m), unwound, wound, tallNow * 0.05, t, { side });
+            ribbonOfLight(f, coil(m), unwound, wound, tallNow * 0.042, t, { side, o: side ? 0.8 : 1 });
       };
     coils(0);
-    // Splinters of ice going round her, faster and faster, and away with the light.
-    const spin = t / 900 + 5.5 * span(t, NEAR, THROW) ** 2.2,
+    const orbiting = t / 900 + 5.5 * span(t, 2960, THROW) ** 2.2,
       away = easeInOut(span(t, THROW - 20, THROW + 340)),
       splinters = (side) => {
         for (const p of orbit) {
-          const a = p.a + spin * p.v,
+          const a = p.a + orbiting * p.v,
             far = Math.sin(a);
           if (far > 0 !== side) continue;
-          const u = span(t, NEAR + p.a * 60, NEAR + 480 + p.a * 60);
+          const u = span(t, 2900 + p.a * 60, 3260 + p.a * 60);
           if (!u) continue;
-          const r = p.r * H * 0.5 * s * lerp(1.7, 1, easeOut(u));
-          putAt(
-            f,
-            shard,
-            x + Math.cos(a) * r + away * W * (0.9 + p.s * 0.5),
-            chest + (p.y + far * 0.2) * H * 0.62 * s - away * H * 0.1,
-            {
-              a: lerp(Math.cos(a) * 0.5 + 0.2, Math.PI / 2, away),
-              sx: p.s * s * (1 + far * 0.35),
-              o: u * (side ? 1 : 0.6),
-            },
-          );
+          const r = p.r * H * 0.56 * s * lerp(1.7, 1, easeOut(u));
+          putAt(f, shard, mid + Math.cos(a) * r + away * W * (0.9 + p.s * 0.5), chest + (p.y + far * 0.2) * H * 0.62 * s - away * H * 0.1, {
+            a: lerp(Math.cos(a) * 0.5 + 0.2, Math.PI / 2, away),
+            sx: p.s * s * (1 + far * 0.35),
+            o: u * (side ? 0.9 : 0.6),
+          });
         }
       };
     splinters(false);
-    f.save();
-    f.translate(x, feet);
-    f.scale(s, s);
-    // She turns on her toes out of the light, comes to rest, and gathers it in her hands.
-    const round = (1 - easeOut(span(t, COME, COME + 820))) * TAU * 1.5;
-    let own;
-    faded(f, smooth(here), (f) => {
-      own = her.draw(f, 0, 0, {
-        ...(t < NEAR + 260
-          ? { from: "twirl", to: "gather", q: pose, sx: round ? Math.cos(round) || 0.02 : 1 }
-          : { from: "gather", to: "shoot", q: turn }),
-        t: real,
-        wind: t < THROW ? 0.7 + wind + grow * 0.5 + 1.2 * (1 - easeOut(span(t, COME, NEAR))) : 2.3,
-        lift: 0.02 * Math.sin(t / 60) * span(t, THROW, THROW + 200),
-        nod: turn > 0.5 ? 0 : 0.04 * Math.sin(t / 260),
-        lean: -0.04 * wind - 0.04 * kick,
+    // As she rises, frost sweeps round her from the raised hand under her to the other one.
+    const loop = (m) => (q) => {
+        const a = -1.66 - q * 4.5 - m * 0.25,
+          z = 1 + m * 0.24;
+        return [
+          mid + Math.cos(a) * 400 * z * unit,
+          feet - (400 + Math.sin(a) * -1 * 330 * z - m * 20) * unit,
+          Math.sin(a) > 0.25 ? 1 : 0,
+        ];
+      },
+      loops = (side) => {
+        for (const m of [0, 1]) {
+          const go = easeOut(span(t, 3730 + m * 90, 4120 + m * 120)),
+            gone = 0.999 * smooth(span(t, 4120 + m * 60, FLY + 160 + m * 120));
+          ribbonOfLight(f, loop(m), gone, go, H * (0.046 - m * 0.014), t, { side, o: m ? 0.75 : 1 });
+        }
+      };
+    loops(0);
+
+    const still = smooth(span(t, 2920, 3080)) * (1 - span(t, 3260, 3340)),
+      cv = lumiAt(t, {
+        real,
+        wind: 0.55 + 0.35 * still + 0.9 * span(t, THROW, THROW + 160) * (1 - 0.5 * span(t, THROW + 200, FLY)),
+        breath: 0.007 * Math.sin((t - 3000) / 110) * still,
+        fit: unit * Math.hypot(f.getTransform().a, f.getTransform().b),
       });
-    });
-    own ??= { palm: [0, 0], hands: [0, 0] };
-    const onStage = ([X, Y]) => [x + X * s, feet + Y * s],
-      hands = onStage(own.hands);
-    f.restore();
-    hand = onStage(own.palm);
-    coils(1);
+    const stamp = (o) => {
+      if (!cv) return;
+      f.save();
+      f.globalAlpha *= o;
+      f.translate(x, feet);
+      f.scale(unit, unit);
+      f.drawImage(cv, -FOOT[0], -FOOT[1], 1500, 960);
+      f.restore();
+    };
+    if (here) stamp(smooth(here));
+    // Her cape and dress catch the light.
+    if (here === 1)
+      lit(f, () => {
+        f.fillStyle = "#f2fbff";
+        for (const p of glints) {
+          const u = ((t + p.at) % 900) / 900,
+            z = Math.sin(Math.PI * Math.min(1, u * 2.4)) * p.z * (t < THROW ? 1 : 0.8);
+          if (z <= 0.02) continue;
+          const [a, b, c, w] = [
+              [bones.sa, bones.c1, bones.t1, 46],
+              [bones.sb, bones.c2, bones.t2, 46],
+              [bones.neck, bones.hip, [(bones.ka[0] + bones.kb[0]) / 2, bones.ka[1]], 26],
+            ][p.s],
+            v = p.u * 2,
+            [m, n, q] = v < 1 ? [a, b, v] : [b, c, v - 1],
+            X = x + (lerp(m[0], n[0], q) + p.v * w * p.u - FOOT[0]) * unit,
+            Y = feet + (lerp(m[1], n[1], q) + p.v * 9 - FOOT[1]) * unit,
+            r = 17 * z * unit,
+            e = r * 0.1;
+          f.globalAlpha = 0.95;
+          poly(f, [[X, Y - r], [X + e, Y - e], [X + r, Y], [X + e, Y + e], [X, Y + r], [X - e, Y + e], [X - r, Y], [X - e, Y - e]]);
+          f.fill();
+        }
+      });
     // She is still all light when she comes.
-    const flare = Math.sin(Math.PI * span(t, COME - 200, COME + 760));
+    const pale = here * (1 - smooth(span(t, COME + 40, COME + 330)));
+    if (pale > 0) lit(f, () => stamp(pale));
+    coils(1);
+    loops(1);
+    const flare = Math.sin(Math.PI * span(t, COME - 240, COME + 420));
     if (flare > 0)
       lit(f, () => {
-        putAt(f, shine, x, feet - tallNow * 0.5, { sx: 4.6 * s * 3 * flare * 0.5, sy: 4 * flare, o: flare });
-        putAt(f, burst, x, feet - tallNow * 0.52, { a: t / 700, sx: 0.75 * flare, o: 0.55 * flare });
+        putAt(f, shine, mid, feet - tallNow * 0.4, { sx: 5 * s * flare, sy: 3.4 * flare, o: flare * 0.9 });
+        putAt(f, burst, mid, feet - tallNow * 0.42, { a: t / 700, sx: 0.8 * flare, o: 0.6 * flare });
       });
-    if (here && here < 1)
-      for (let i = 0; i < 3; i++)
-        dust.add(x + rnd(-0.12, 0.12) * tallNow, feet - rnd(0, 1) * tallNow, { v: 0.35, s: 1.5, c: pick(["#ffffff", "#9fe2ff", "#b7a8ff"]) });
+    if (here && t < COME + 620)
+      for (let i = 0; i < 2; i++)
+        dust.add(mid + rnd(-0.16, 0.16) * tallNow, feet - rnd(0, 1) * tallNow, { v: 0.3, s: 1.5, c: pick(["#ffffff", "#9fe2ff", "#b7a8ff"]) });
 
-    if (held > 0) {
-      const X = lerp(hands[0], hand[0], turn),
-        Y = lerp(hands[1], hand[1], turn),
-        size = grow * (1 + 0.05 * Math.sin(t / 45) + wind * 0.2) * s;
-      lit(f, () => putAt(f, ball, X, Y, { sx: size * 1.5, o: 0.3 * held }));
+    // From her fingertip to the ice.
+    const tip = [x + (bones.fb[0] + 14 - FOOT[0]) * unit, feet + (bones.fb[1] - FOOT[1]) * unit],
+      far = [x + (1330 - FOOT[0]) * unit, feet - 0.03 * H],
+      trace = easeOut(span(t, 2250, 2410)),
+      gone1 = smooth(span(t, 2390, 2650)) * 0.999;
+    if (t > 2250 && t < 2650)
+      ribbonOfLight(
+        f,
+        (q) => [...curve(q, tip, [tip[0] + 90 * unit, tip[1] + 20 * unit], [far[0] - 60 * unit, far[1] - 160 * unit], far), 1],
+        gone1,
+        trace,
+        H * 0.03 * (s / 0.5),
+        t,
+        {},
+      );
+
+    // The way of the ball as she swings it forward.
+    if (t > 3670 && t < THROW + 170)
+      ribbonOfLight(
+        f,
+        (q) => {
+          const [a, b] = spot(lerp(3620, THROW, q));
+          return [x + a * unit, feet + b * unit - Math.sin(Math.PI * q) * H * 0.02, 1];
+        },
+        0.999 * smooth(span(t, 3780, THROW + 170)),
+        span(t, 3620, THROW),
+        H * 0.05,
+        t,
+        { o: 0.9 },
+      );
+    if (grow > 0 && held > 0) {
+      const size = grow * (1 - 0.34 * tight) * (1 + 0.05 * Math.sin(t / 45)) * s * 1.02;
+      lit(f, () => putAt(f, ball, X, Y, { sx: size * 1.6, o: (0.3 + 0.4 * tight) * held }));
       putAt(f, ball, X, Y, { sx: size, a: t / 900, o: Math.min(1, held * 2) });
-      // Snow drawn in from the whole picture.
+      if (tight) lit(f, () => putAt(f, burst, X, Y, { a: t / 300, sx: 0.32 * tight * s, o: 0.75 * tight * held }));
+    }
+    // Snow drawn in from the whole picture, streaming between her hands.
+    const pull = smooth(span(t, 2610, 2900)) * (1 - span(t, 3360, 3590));
+    if (pull > 0)
       lit(f, () => {
         for (let i = 0; i < 60; i++) {
           f.fillStyle = ["#e8fbff", "#9fe2ff", "#c3b7ff"][i % 3];
           const u = (t / 640 + i * 0.137) % 1,
-            r = (1 - u) ** 1.5 * H * 0.8 + ballR * 0.6 * s,
+            r = (1 - u) ** 1.5 * H * 0.8 + ballR * 0.5 * s,
             a = i * 2.4 + u * 4.6;
           for (let j = 0; j < 5; j++) {
             const e = a - j * 0.045,
               R = r * (1 + j * 0.03);
-            f.globalAlpha =
-              Math.sin(Math.PI * u) * (0.9 - j * 0.17) * span(t, NEAR, NEAR + 400) * held;
+            f.globalAlpha = Math.sin(Math.PI * u) * (0.9 - j * 0.17) * pull;
             f.beginPath();
-            f.arc(
-              X + Math.cos(e) * R,
-              Y + Math.sin(e) * R * 0.72,
-              H * (0.0044 - j * 0.0007),
-              0,
-              TAU,
-            );
+            f.arc(X + Math.cos(e) * R, Y + Math.sin(e) * R * 0.72, H * (0.0044 - j * 0.0007), 0, TAU);
             f.fill();
           }
         }
       });
-    }
     splinters(true);
+
     if (t > THROW) {
+      hand = [X, Y];
       if (!thrown) {
         thrown = true;
         for (let i = 0; i < 110; i++)
-          dust.add(...hand, {
-            v: 1.1,
-            s: 2.1,
-            vx: H * 0.3,
-            c: pick(["#ffffff", "#9fe2ff", "#b7a8ff"]),
-          });
+          dust.add(...hand, { v: 1.1, s: 1.5, vx: H * 0.3, c: pick(["#ffffff", "#9fe2ff", "#b7a8ff"]) });
       }
       const u = span(t, THROW, THROW + 170),
         out = easeOut(span(t, THROW, THROW + 230));
-      lit(f, () => putAt(f, shine, ...hand, { sx: 6.5 * out, o: 0.45 }));
-      ribbonOfLight(f, past, 0, out, H * 0.085, t, {});
+      lit(f, () => putAt(f, shine, ...hand, { sx: 5.5 * out, o: 0.45 }));
+      ribbonOfLight(f, past, 0, out, H * 0.13, t, {});
       putAt(f, burst, ...hand, {
         a: t / 900 + (1 - easeOut(u)) * 1.2,
-        sx: easeBack(u) * (1.05 + 0.05 * Math.sin(t / 40)),
+        sx: easeBack(u) * (1.2 + 0.05 * Math.sin(t / 40)) * (1 + 0.12 * span(t, THROW, FLY)),
       });
-      for (const [d, w] of [[0, 0.022], [110, 0.012], [230, 0.008]]) {
+      for (const [d, w] of [[0, 0.007], [120, 0.005], [250, 0.004]]) {
         const q = span(t, THROW + d, THROW + d + 400);
-        if (q > 0 && q < 1)
-          ring(f, ...hand, H * 0.85 * easeOut(q), H * w * (1 - q) + 1, 1 - q);
+        if (q > 0 && q < 1) ring(f, ...hand, H * 0.62 * easeOut(q), H * w * (1 - q) + 1, 1 - q);
       }
       if (Math.random() < dt / 7) {
         const p = past(rnd(0, 0.8));
@@ -723,20 +823,35 @@ export async function scene(c) {
     [STAR + 720, 0.24, -0.9, 0.12],
     [STAR + 960, -0.5, -0.78, 0.14],
     [STAR + 1080, 0.52, -0.8, 0.15],
+    [STAR + 40, -0.31, -0.84, 0.18],
+    [STAR + 70, 0.32, -0.82, 0.18],
+    [STAR + 300, -0.45, -0.88, 0.17],
+    [STAR + 330, 0.46, -0.9, 0.17],
+    [STAR + 560, -0.38, -0.62, 0.15],
+    [STAR + 590, 0.4, -0.6, 0.15],
   ];
   let fireworks, whole;
   const wide = (g, f, t, dt) => {
     const s =
         t < GO_IN[0]
           ? lerp(1.6 - 0.06 * span(t, FALL, HIT), FAR, easeInOut(span(t, HIT + 160, BUILT - 40))) *
-            (1 - 0.02 * span(t, BUILT - 40, GO_IN[0]))
+            (1 - 0.02 * span(t, BUILT - 40, GO_IN[0])) *
+            // The picture jumps as the top lights up.
+            (1 + 0.045 * span(t, STAR - 30, STAR + 40) * (1 - easeOut(span(t, STAR + 40, STAR + 620))))
           : lerp(FAR * 0.98, 1, easeInOut(span(t, ...GO_IN))),
-      quake = t > HIT ? Math.exp(-(t - HIT) / 420) + 0.12 * (1 - span(t, HIT, BUILT)) : 0,
+      quake =
+        t > HIT
+          ? 1.3 * Math.exp(-(t - HIT) / 420) +
+            0.16 * (1 - span(t, HIT, BUILT)) +
+            (t > STAR ? 0.7 * Math.exp(-(t - STAR) / 260) : 0)
+          : 0,
       dx = Math.sin(t / 13) * H * 0.012 * quake,
       dy = Math.cos(t / 10) * H * 0.01 * quake,
       base = HOR + (GY - HOR) * s,
       glow = smooth(span(t, STAR, STAR + 420)),
-      built = span(t, HIT - 10, BUILT);
+      built = span(t, HIT - 10, BUILT),
+      // Less of it all as we go in to the number.
+      calm = 1 - 0.45 * smooth(span(t, ...GO_IN));
     const world = (c) => {
       c.save();
       c.translate(CX + dx, base + dy);
@@ -748,7 +863,7 @@ export async function scene(c) {
     // Dark until the flake lights up, and then the whole sky with it.
     g.fillStyle = `rgba(5,10,40,${0.42 * (1 - glow)})`;
     g.fillRect(0, 0, W, H);
-    lights(g, get("sky"), W, H, t, 0.28 * built + 0.85 * glow, 1.02 + 0.1 * glow);
+    lights(g, get("sky"), W, H, t, 0.28 * built + 0.5 * glow, 1.02 + 0.1 * glow);
 
     world(g);
     const open = easeOut(span(t, HIT, HIT + 520));
@@ -766,6 +881,8 @@ export async function scene(c) {
         g.restore();
       });
     }
+    glory.behind(g, t, glow, t - STAR, wheel, calm);
+    glory.rise(g, t - HIT, built, get("clusters"), wheel);
     // Once it is built it no longer moves: it is one picture then, with its light in the ice.
     if (built === 1 && !whole) {
       const w = (PALACE.wide + 80) * Z,
@@ -798,6 +915,9 @@ export async function scene(c) {
     const crowned = span(t, STAR - 60, STAR + 300);
     if (whole) {
       putAt(g, whole, 0, 0);
+      glory.shine(g, whole, glow * calm);
+      glory.shimmer(g, whole, span(t, STAR - 20, STAR + 620));
+      glory.shimmer(g, whole, span(t, STAR + 420, STAR + 1100));
       palace.flake(g, 0, 0, crowned, t);
     } else palace.draw(g, 0, 0, built, { t, star: crowned });
     for (const [x, y] of built > 0 && built < 1 ? palace.tips(built) : [])
@@ -863,6 +983,8 @@ export async function scene(c) {
           grit.add(x, y, { v: 0.2, s: 1.4, c: pick(["#ffffff", "#8fdcff", "#b7a8ff"]) });
         lit(f, () => putAt(f, shine, x, y, { sx: 0.75, o: 1 }));
       }
+    glory.gather(f, t - HIT, built, shard, shine);
+    glory.before(f, t, glow, t - STAR, shine, calm);
     if (t > HIT && !struck) {
       struck = true;
       for (let i = 0; i < 170; i++)
@@ -898,7 +1020,7 @@ export async function scene(c) {
         putAt(f, wheel, 0, -TOP, {
           a: t / 1400,
           sx: easeOut(u) * 1.15,
-          o: 0.75 * (1 - span(t, STAR + 500, STAR + 1300)),
+          o: 0.35 * (1 - span(t, STAR + 300, STAR + 900)),
         });
       });
       for (const d of [0, 160]) {

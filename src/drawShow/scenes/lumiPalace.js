@@ -167,6 +167,15 @@ export function icePalace(z, k) {
       if (lit) flake(g, x, y, lit, t, o);
       castle.draw(g, x, y, front(q), { t, o });
     },
+    /** Where every spire and tower ends, how wide it is, and when it grows. */
+    tops: () =>
+      back.map((p) => ({
+        x: p.x * z,
+        y: -p.h * 0.97 * z,
+        half: p.half * z,
+        at: p.at,
+        dur: p.dur,
+      })),
     /** The tops now growing. */
     tips(q) {
       return [

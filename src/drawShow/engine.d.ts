@@ -5,8 +5,12 @@ export interface DrawAnimationInfo {
 export const ANIMATIONS: readonly DrawAnimationInfo[];
 /** The animations single draws take turns through, as indexes into ANIMATIONS. */
 export const DRAWN: readonly number[];
-/** The one the special prize plays. */
-export const SPECIAL: number;
+/** The scenes made for the special prizes, first to last. */
+export const SPECIALS: readonly number[];
+/** The scene of a special prize, 1–3, as an index into ANIMATIONS. */
+export function specialScene(prize: number): number;
+/** Loads what the scene of a special prize needs, before it is drawn; 0 needs nothing. */
+export function prepareSpecial(prize: number): void;
 export function colorEffectFor(id: string): string;
 export type DrawEnding =
   | "lift"

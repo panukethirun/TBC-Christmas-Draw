@@ -6,7 +6,8 @@ import "./stage-backdrop.css";
 /* The draw screen's backdrop: a starry night. The sky is nearly all of it: the
    Milky Way crosses from the lower left to the upper right (StarSky), a few
    stars twinkle over it, and the guiding star stands on the left, as it does
-   over the standby's stable. Low hills with their woods close it off below.
+   over the standby's stable. Low hills with their woods close it off below, and
+   tall firs stand close by in the two lower corners.
 
    The land is drawn once for each theme (day, night, snow) in the same shapes,
    and the themes only fade between the copies, so nothing is painted again
@@ -102,8 +103,44 @@ const line = (ground: (x: number) => number) =>
     .join("L");
 const farWood = wood("far", 110, 40, 0.4, farGround);
 const midWood = wood("mid", 74, 124, 0.76, midGround);
-const farLand = `M0 720L${line(farGround)}V720Z`;
-const midLand = `M0 720L${line(midGround)}V720Z`;
+/* The rise the viewer stands on, in front of it all. */
+const nearGround = (x: number) =>
+  746 + 12 * Math.cos(((x - 800) / 800) * Math.PI) + 4 * Math.sin(x / 110);
+const farLand = `M0 790L${line(farGround)}V790Z`;
+const midLand = `M0 790L${line(midGround)}V790Z`;
+const nearLand = `M0 790L${line(nearGround)}V790Z`;
+
+/* The firs in the lower corners. Each corner is a picture of its own, held to its
+   side of the screen, so every shape of screen shows them whole. They get lower
+   towards the middle, which stays open. */
+const grove = (seed: string, firs: [x: number, h: number][]) => {
+  let boughs = "";
+  let snow = "";
+  firs.forEach(([x, h], i) => {
+    const fir = { x, base: 318 + x * 0.05, h, w: h * 0.46 };
+    for (const t of firTiers(fir, `${seed}${i}`, h > 150 ? 10 : 7)) {
+      boughs += t.boughs;
+      snow += t.snow;
+    }
+  });
+  return { boughs, snow };
+};
+const groves = {
+  left: grove("left", [
+    [214, 92],
+    [150, 168],
+    [8, 262],
+    [82, 226],
+    [278, 56],
+  ]),
+  right: grove("right", [
+    [236, 74],
+    [66, 284],
+    [176, 134],
+    [-6, 218],
+    [124, 204],
+  ]),
+};
 
 const RIDGE_FAR =
   "M0 398L46 380 92 384 150 346 196 352 238 330 282 356 330 362 384 392 432 388 486 410 548 402 610 430 684 440 760 462 838 458 906 434 958 438 1016 404 1064 398 1112 362 1150 368 1204 328 1246 340 1290 322 1338 352 1392 356 1440 380 1494 372 1548 392 1600 384V720H0Z";
@@ -121,6 +158,7 @@ const tones: Record<
     ridgeNear: Ramp;
     farWood: Ramp;
     midWood: Ramp;
+    near: Ramp;
   }
 > = {
   day: {
@@ -128,24 +166,28 @@ const tones: Record<
     ridgeNear: ["#163f33", "#1b4a3c"],
     farWood: ["#103328", "#143b2f"],
     midWood: ["#0a241c", "#061912"],
+    near: ["#05160f", "#030d09"],
   },
   night: {
     ridgeFar: ["#1a2a50", "#22345c"],
     ridgeNear: ["#142244", "#1a2b50"],
     farWood: ["#0e1934", "#132242"],
     midWood: ["#081124", "#040a18"],
+    near: ["#040916", "#02050d"],
   },
   snow: {
     ridgeFar: ["#2c3e68", "#203259"],
     ridgeNear: ["#22335a", "#1a2a4f"],
     farWood: ["#101c38", "#182848"],
     midWood: ["#0a142a", "#060d1d"],
+    near: ["#060c1b", "#030711"],
   },
 };
 /* Snow on the woods, paler the nearer it is. */
 const snowTones = {
   far: "#50638c",
   mid: "#5f7299",
+  near: "#6e81a8",
 };
 
 function Ramps({ id, ramps }: { id: string; ramps: Record<string, Ramp> }) {
@@ -168,7 +210,7 @@ function Land({ tone }: { tone: Tone }) {
     <div className={`stage-land land-${tone}`}>
       <svg
         className="stage-valley"
-        viewBox="0 0 1600 720"
+        viewBox="0 0 1600 790"
         preserveAspectRatio="xMidYMax slice"
       >
         <Ramps id={id} ramps={ramps} />
@@ -193,7 +235,20 @@ function Land({ tone }: { tone: Tone }) {
           <path d={midWood.snow} fill={snowTones.mid} opacity=".55" />
         )}
         <path d={midLand} fill={`url(#${id}-midWood)`} />
+        <path d={nearLand} fill={`url(#${id}-near)`} />
       </svg>
+      {(["left", "right"] as const).map((side) => (
+        <svg
+          key={side}
+          className={`stage-grove grove-${side}`}
+          viewBox="0 0 340 340"
+        >
+          <path d={groves[side].boughs} fill={ramps.near[0]} />
+          {tone === "snow" && (
+            <path d={groves[side].snow} fill={snowTones.near} opacity=".5" />
+          )}
+        </svg>
+      ))}
     </div>
   );
 }

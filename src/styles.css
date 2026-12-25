@@ -305,7 +305,8 @@ p {
   box-shadow: 0 3px 8px #1c3d2402;
 }
 .draw-card {
-  overflow: hidden;
+  /* Not hidden: that would hold the sticky draw button to the card. */
+  overflow: clip;
 }
 .draw-controls {
   min-inline-size: 0;
@@ -414,28 +415,6 @@ p {
   z-index: 4;
   padding: 3px 20px 23px;
   text-align: center;
-}
-.waiting-quote,
-.presentation-heading h1 {
-  color: #f5e6c7;
-  font-family: "Dancing Script", cursive;
-  font-weight: 600;
-  line-height: 1.12;
-}
-.waiting-quote {
-  font-size: clamp(30px, 6.4cqi, 96px);
-}
-.waiting-quote > span {
-  display: block;
-}
-.tiny-stars {
-  font-size: 12px;
-  color: #b1b282;
-  margin-top: 11px;
-  letter-spacing: 9px;
-}
-.tiny-stars span {
-  font-size: 8px;
 }
 .festive-art {
   position: absolute;
@@ -1074,6 +1053,8 @@ p {
 }
 .presentation-shell {
   min-height: 100vh;
+  /* The scenery is as tall as the screen, even with a message above the stage. */
+  overflow: clip;
   background-color: var(--presentation-bg);
   color: #f4f0df;
   display: flex;
@@ -1090,53 +1071,20 @@ p {
 .icon-button.light:hover {
   background: #d4e5b317;
 }
-.presentation-heading {
-  text-align: center;
-  margin-bottom: clamp(10px, 1.5vh, 16px);
-}
-/* Kept small: the stage under it is what the room looks at. */
-.presentation-heading h1 {
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(14px, 1.6vw, 28px);
-  margin: 0;
-  font-size: clamp(26px, min(3vw, 4.4vh), 48px);
-}
-/* Gold hairlines either side of the title. */
-.presentation-heading h1::before,
-.presentation-heading h1::after {
-  content: "";
-  width: clamp(40px, 9vw, 160px);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #d8bc83aa);
-}
-.presentation-heading h1::after {
-  order: 1;
-  background: linear-gradient(90deg, #d8bc83aa, transparent);
-}
-.presentation-star {
-  display: inline-block;
-  width: clamp(22px, min(2.3vw, 3.4vh), 36px);
-  height: auto;
-  margin-inline-start: -0.18em;
-  filter: drop-shadow(0 0 8px #e5b45555);
-}
 .presentation-shell > main {
   flex: 1;
   width: 100%;
-  /* The bottom padding keeps the stage and the ribbon clear of the corner button. */
-  padding: clamp(8px, 1.1vh, 14px) clamp(16px, 2.2vw, 46px) 54px;
   position: relative;
   display: flex;
   flex-direction: column;
 }
-/* The stage takes the height that is left; the winners ribbon sits under it. */
+/* The stage reaches every edge of the screen; the winners ribbon, when it is on,
+   sits under it. */
 .presentation-layout {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(clamp(340px, 52vh, 640px), 1fr) auto;
-  gap: clamp(14px, 2.2vh, 26px);
 }
 /* Without the ribbon the stage has the whole height. */
 .presentation-layout.no-ribbon {
@@ -1346,20 +1294,25 @@ p {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding: 12px 4vw;
+  padding: clamp(8px, 1vh, 14px);
 }
 /* Winners ribbon on the Presentation: a low bar under the stage with the
    title on the left and the five numbers before the one on the stage, newest
    first. */
 .presentation-history.winners-strip {
   contain: none;
+  /* Over the scenery that runs on below the stage. */
+  position: relative;
+  z-index: 1;
   flex-direction: row;
   align-items: center;
   gap: clamp(14px, 1.4vw, 24px);
   padding: clamp(9px, 1.3vh, 14px) clamp(16px, 1.5vw, 24px);
+  /* Clear of the full-screen button in the corner. */
+  margin: 6px clamp(60px, 4vw, 84px) clamp(10px, 1.6vh, 18px);
   border: 1px solid #d8bc8326;
   border-radius: 14px;
-  background: #0e2c2599;
+  background: #0e2c25d9;
 }
 .winners-strip .presentation-history-head {
   flex: none;
@@ -1421,52 +1374,22 @@ p {
     0 0 0 3px #d8bc83cc;
 }
 /* Two classes so the wide-screen .draw-display min-height cannot shrink it.
-   A framed stage: gold hairline, a dark mat, a second hairline, and gold
-   corner brackets inside (drawn by ::after so no markup is added). */
+   The stage has no frame: its scenery is the whole screen, and runs on behind the
+   ribbon, so the stage itself does not clip (its animation layers do). */
 .draw-display.presentation-display {
   margin: 0;
   min-height: 0;
-  border: 1px solid #d8bc8366;
-  border-radius: 18px;
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 42%, #24544599, transparent 70%),
-    linear-gradient(180deg, #1a4538, #143a30 60%, #10332a);
-  box-shadow:
-    0 0 0 clamp(5px, 0.5vw, 8px) #0d2a23,
-    0 0 0 calc(clamp(5px, 0.5vw, 8px) + 1px) #d8bc8338,
-    0 28px 80px #03120d8c,
-    inset 0 1px 0 #f5e6c71a,
-    inset 0 0 120px #04140f59;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
 }
-.draw-display.presentation-display::after {
-  --corner: #d8bc83c4;
-  --arm: clamp(22px, 2.6vw, 44px);
-  --weight: 2px;
-  content: "";
-  position: absolute;
-  inset: clamp(10px, 1vw, 16px);
-  z-index: 3;
-  pointer-events: none;
-  border: 1px solid #d8bc831f;
-  border-radius: 11px;
-  background:
-    linear-gradient(var(--corner), var(--corner)) top left / var(--arm)
-      var(--weight),
-    linear-gradient(var(--corner), var(--corner)) top left / var(--weight)
-      var(--arm),
-    linear-gradient(var(--corner), var(--corner)) top right / var(--arm)
-      var(--weight),
-    linear-gradient(var(--corner), var(--corner)) top right / var(--weight)
-      var(--arm),
-    linear-gradient(var(--corner), var(--corner)) bottom left / var(--arm)
-      var(--weight),
-    linear-gradient(var(--corner), var(--corner)) bottom left / var(--weight)
-      var(--arm),
-    linear-gradient(var(--corner), var(--corner)) bottom right / var(--arm)
-      var(--weight),
-    linear-gradient(var(--corner), var(--corner)) bottom right / var(--weight)
-      var(--arm);
-  background-repeat: no-repeat;
+.presentation-display :is(.stage-backdrop, .snow-layer.snow-contained) {
+  bottom: auto;
+  height: max(100%, 100vh);
+}
+.presentation-display .snow-layer.snow-contained {
+  --snow-distance: calc(100vh + 100px);
 }
 .presentation-shell .toast {
   left: 50%;
@@ -1701,6 +1624,7 @@ p {
   }
   /* Phones: the ribbon title goes above the row of numbers. */
   .presentation-history.winners-strip {
+    margin: 6px 12px 56px;
     flex-direction: column;
     align-items: stretch;
     gap: 6px;
@@ -2239,16 +2163,33 @@ p {
   grid-template-columns: repeat(5, 1fr);
   margin-bottom: 8px;
 }
-/* The special prize: a line of its own under the numbers. */
+/* The special prizes: a line each under the numbers, with the name of the scene. */
 .mode-selector .special-size {
   grid-column: 1 / -1;
   gap: 6px;
+}
+.draw-size-panel .special-size {
+  justify-content: flex-start;
+  padding-inline: 12px;
+  text-align: left;
+}
+.special-size small {
+  display: block;
+  font-size: 10px;
+  opacity: 0.75;
 }
 .draw-submit-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 8px;
+  /* Within reach under a tall preview, over the settings that scroll beneath it. */
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-bottom: -10px;
+  padding-bottom: 10px;
+  background: var(--admin-surface);
 }
 .draw-timing-toggle {
   min-height: 38px;
@@ -2822,33 +2763,4 @@ p {
 .app-shell .participant-controls .number-input-wrap.is-invalid {
   border-color: var(--admin-danger);
   box-shadow: 0 0 0 1px var(--admin-danger);
-}
-
-/* A light dusting of snow on the presentation title: a white copy of the words,
-   run through the #title-snow filter, leaves only a few small patches of snow
-   on the letter tops. */
-.title-snowy {
-  position: relative;
-  display: inline-block;
-}
-.title-snowy::before {
-  content: attr(data-text);
-  position: absolute;
-  left: 0;
-  top: 0;
-  color: #fff;
-  /* The filter works in pixels, so the snow is made on larger letters and scaled down
-     with them: on the title's own size it would clog the strokes. */
-  font-size: 1.6em;
-  white-space: nowrap;
-  transform: scale(0.625);
-  transform-origin: 0 0;
-  filter: url(#title-snow);
-  pointer-events: none;
-}
-.title-snow-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
 }

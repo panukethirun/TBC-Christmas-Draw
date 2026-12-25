@@ -1,4 +1,4 @@
-// The empty land Lumi builds on (lumi.js): a frozen plain under a clear night, low mountains far
+// The empty land Lumi builds on (lumiGrand.js): a frozen plain under a clear night, low mountains far
 // away at both sides and nothing in the middle.
 import { rnd, TAU } from "../paintKit.js";
 import { lerp, lin, pic, poly, rad } from "./kit.js";

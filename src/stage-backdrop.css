@@ -83,6 +83,19 @@
   width: 100%;
   height: 100%;
 }
+/* The firs in the lower corners; the right one is turned about to face the middle. */
+.stage-grove {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: clamp(150px, 21cqi, 460px);
+  overflow: visible;
+}
+.grove-right {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
 /* The sky and the land draw back while a draw plays and behind its result. */
 .stage-lands {
   position: absolute;

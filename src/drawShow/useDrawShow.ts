@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { awardBand, bandPalette, numberLabel } from "../domain";
+import { awardBand, bandPalette, latestAward, numberLabel } from "../domain";
 import type { Award, DrawState } from "../domain";
 import {
   ANIMATIONS,
   DRAWN,
-  SPECIAL,
   celebrate,
   celebrationFor,
   colorEffectFor,
@@ -13,6 +12,8 @@ import {
   endingFor,
   ownDrawMs,
   playDraw,
+  prepareSpecial,
+  specialScene,
   staysOn,
   stopCelebration,
   stopColor,
@@ -33,14 +34,14 @@ import { REVEALS } from "./scenes/reveals";
 import { ANIMATION_BAG_KEY, animationForAward } from "./sequence";
 import "./drawShow.css";
 
-/** The animation of a single draw: the next of the cycle, or the special prize's own.
+/** The animation of a single draw: the next of the cycle, or a special prize's own.
     off: the ids that are not to play. */
 export const singleAnimationFor = (
   { id, special }: Award,
   off: readonly string[] = [],
 ) =>
   special
-    ? SPECIAL
+    ? specialScene(special)
     : DRAWN[
         animationForAward(
           id,
@@ -59,7 +60,7 @@ export function withOwnLength(s: DrawState): DrawState {
   const { pending } = s;
   if (!pending || pending.group || pending.animation === undefined) return s;
   const own = ownDrawMs(pending.animation);
-  // The special prize is its scene and nothing else, however long single draws are set.
+  // A special prize is its scene and nothing else, however long single draws are set.
   if (pending.award.special && own)
     return {
       ...s,
@@ -73,6 +74,21 @@ export function withOwnLength(s: DrawState): DrawState {
   return {
     ...s,
     pending: { ...pending, revealAt: pending.revealAt + longer },
+  };
+}
+/** How long the way in through the gate takes (WaitingGate.tsx; --opening in its CSS). */
+export const OPENING_MS = 2800;
+/** A draw from the waiting scene (the first, or one after openGate) waits for that before
+    its show starts, and is revealed as much later. */
+export function withOpening(s: DrawState): DrawState {
+  if (!s.pending || (latestAward(s) && !s.atGate) || reducedMotion()) return s;
+  return {
+    ...s,
+    pending: {
+      ...s.pending,
+      startAt: Date.parse(s.pending.award.drawnAt) + OPENING_MS,
+      revealAt: s.pending.revealAt + OPENING_MS,
+    },
   };
 }
 // Shorter draw settings still get a readable animation; the screen reveals slightly later.
@@ -127,8 +143,10 @@ function applyLook(number: HTMLElement, look: NumberLook | null | undefined) {
 }
 
 // The ring of sparks darkens it with the stage (lastLight.js); in the grand scene of Lumi
-// it turns to snow as the land comes up (lumiGrand.js).
-const ON_LAST_ROUND = ["spellring", "lumiGrand"];
+// it turns to snow as the land comes up (lumiGrand.js), and before the
+// grand fireworks the lights go down on it (grandFireworks.js). For the whale of stars it
+// breaks up into the dust the whale is made of (starWhale.js).
+const ON_LAST_ROUND = ["spellring", "lumiGrand", "grandFireworks", "starWhale"];
 /** Whether the draw now under way opens on the last round's result and takes it away
     itself, where every other scene clears the stage first. */
 export function opensOnLastRound({ pending }: DrawState): boolean {
@@ -184,6 +202,12 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
       s && s.award.id === id && s.phase === from ? { ...s, phase } : s,
     );
 
+  // The pictures of a special prize are loaded as soon as it is chosen.
+  useEffect(() => {
+    if (enabled && supportsDrawShow() && !reducedMotion())
+      prepareSpecial(state.special);
+  }, [enabled, state.special]);
+
   // Start a show for each new pending award. It is not cancelled when the award is
   // finalized mid-animation, only by the next award or by leaving the screen.
   useEffect(() => {
@@ -207,11 +231,12 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
       pending.animation !== undefined && pending.animation < ANIMATIONS.length
         ? pending.animation
         : singleAnimationFor(award, state.scenesOff.single);
+    const opensIn = Math.max(0, (pending.startAt ?? 0) - Date.now());
     const durationMs = Math.min(
       ownDrawMs(index) || MAX_DRAW_MS,
-      Math.max(MIN_DRAW_MS, remainingMs),
+      Math.max(MIN_DRAW_MS, remainingMs - opensIn),
     );
-    const startIn = Math.max(0, remainingMs - durationMs);
+    const startIn = Math.max(opensIn, remainingMs - durationMs);
     let cancelled = false;
     clearStage();
     setShow({

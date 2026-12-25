@@ -47,8 +47,10 @@ import { scene as warpScene } from "./scenes/warp.js";
 import { scene as whackScene } from "./scenes/whack.js";
 import { scene as blocksScene } from "./scenes/blocks.js";
 import { scene as tonklaScene } from "./scenes/tonkla.js";
-import { LUMI_MS, scene as lumiScene } from "./scenes/lumi.js";
 import { GRAND_MS, scene as lumiGrandScene } from "./scenes/lumiGrand.js";
+import { load as loadLumi } from "./scenes/lumiSprite.js";
+import { WHALE_MS, scene as starWhaleScene } from "./scenes/starWhale.js";
+import { GRAND_FIRE_MS, scene as grandFireworksScene } from "./scenes/grandFireworks.js";
 import { REVEALS } from "./scenes/reveals.js";
 /* Presentation draw animations: the draw animations, the zoom of the bare number, the card forming in the band colour and
    the celebration. Rules: no casino imagery, number first then colour, each phase <= 2 s. */
@@ -811,24 +813,36 @@ def(
   3400,
 );
 
-/* ===== Lumi builds the castle =====
-   The ice princess of the sheet in mockups/lumi. */
-def(
-  "lumi",
-  "เจ้าหญิง Lumi สร้างปราสาทน้ำแข็ง",
-  "เจ้าหญิงน้ำแข็งรวบแสงไว้ในมือแล้วปล่อยลำแสงออกไป ภาพตัดไปที่ลานน้ำแข็งว่างเปล่า ลำแสงตกลงพื้นแล้ววนขึ้นเป็นปราสาทน้ำแข็งสูงใหญ่ หมายเลขผู้ได้รับรางวัลก่อตัวบนกำแพงทีละหลัก",
-  lumiScene,
-  LUMI_MS,
-);
-
-/* ===== Lumi's grand castle =====
-   The long one, for the special prize alone. */
+/* ===== Lumi's palace of ice =====
+   The ice princess of the sheet in mockups/lumi, for the special prize alone. */
 def(
   "lumiGrand",
-  "เจ้าหญิง Lumi กับพระราชวังน้ำแข็ง (รางวัลพิเศษ)",
-  "ผลรอบก่อนค่อยๆ กลายเป็นเกล็ดหิมะหมุนลงกลางลานน้ำแข็ง Lumi หมุนตัวออกมาจากเกลียวแสง ดอกไม้น้ำแข็งบานสองข้าง กล้องเข้าใกล้ขณะวงเวทเกล็ดหิมะหมุนขึ้นด้านหลัง เธอปล่อยลำแสงพุ่งข้ามทุ่งน้ำแข็ง แล้วตกจากฟ้าลงกลางลาน พื้นแตกเป็นเส้นแสง พระราชวังน้ำแข็งงอกขึ้นเต็มจอ ดาวบนยอดสว่าง แสงเหนือและพลุเกล็ดหิมะเต็มฟ้า แล้วกล้องเข้าหากำแพงที่หมายเลขผู้ได้รับรางวัลก่อตัวทีละหลัก",
+  "เจ้าหญิง Lumi กับพระราชวังน้ำแข็ง",
+  "ผลรอบก่อนค่อยๆ กลายเป็นเกล็ดหิมะหมุนลงกลางลานน้ำแข็ง Lumi กางแขนเปิดตัวในเกลียวแสง ก้าวกวาดแขนให้ดอกไม้น้ำแข็งบาน กล้องเข้าใกล้ขณะเธอรวมแสงหน้าวงเวทเกล็ดหิมะ แล้วซูมถึงครึ่งตัวตอนเธอยกแขนเหนือหัวปล่อยลำแสงพุ่งข้ามทุ่งน้ำแข็ง แล้วตกจากฟ้าลงกลางลาน คลื่นผลึกปะทุออกจากพื้น ชิ้นน้ำแข็งบินเข้ามาต่อกันเป็นพระราชวังเต็มจอ ดาวบนยอดสว่าง ลำแสงพุ่งจากทุกยอดหอ วงเวทเกล็ดหิมะยักษ์กับพลุเกล็ดหิมะเต็มฟ้า แล้วกล้องเข้าหากำแพงที่หมายเลขผู้ได้รับรางวัลก่อตัวทีละหลัก",
   lumiGrandScene,
   GRAND_MS,
+  true,
+);
+
+/* ===== the grand fireworks =====
+   A night over a lake, for the special prize alone. */
+def(
+  "grandFireworks",
+  "มหาพลุเหนือทะเลสาบ",
+  "ผลรอบก่อนค่อยๆ มืดลง ประกายไฟดวงหนึ่งหล่นลงทะเลสาบจุดโคมบนแพทั้งแถว พลุหางวิ่งไขว้ตลอดแนว พลุครึ่งลูกบานบนผิวน้ำจนเงาสะท้อนต่อเป็นลูกเต็ม แล้วพลุชุดใหญ่ขึ้นเต็มฟ้า ทุกอย่างเงียบลงเหลือดวงเดียวที่พุ่งขึ้น กล้องเงยตาม แล้วพลุยักษ์ลูกเดียวบานเต็มจอ ภูเขากับผู้คนริมฝั่งเล็กลงข้างใต้ ประกายที่ค้างบนฟ้าไหลมารวมกันเป็นหมายเลขผู้ได้รับรางวัล",
+  grandFireworksScene,
+  GRAND_FIRE_MS,
+  true,
+);
+
+/* ===== the whale of stars =====
+   A whale made of the night sky over a village, for the special prize alone. */
+def(
+  "starWhale",
+  "วาฬแห่งดวงดาว",
+  "ผลรอบก่อนแตกเป็นละอองดาวลอยขึ้นเหนือหมู่บ้านหิมะที่เด็กสี่คนเงยหน้ามอง ดาวเรียงกันเป็นกลุ่มดาวรูปวาฬ แสงวิ่งจากหัวถึงหางจนวาฬมีชีวิตและว่ายไป มองใกล้ผ่านดวงตาถึงหางที่สะบัดเป็นคลื่นดาว ลูกวาฬกับฝูงปลาว่ายตาม แล้ววาฬพ่นละอองดาวขึ้นไปรวมเป็นหมายเลข",
+  starWhaleScene,
+  WHALE_MS,
   true,
 );
 
@@ -1212,8 +1226,14 @@ export const endingFor = (id) => (REVEALS[id] ? "own" : (ENDING[id] ?? "lift"));
 export const ANIMATIONS = A.map(({ id, name }) => ({ id, name }));
 /** The animations single draws take turns through, as indexes into ANIMATIONS. */
 export const DRAWN = A.flatMap((a, i) => (a.special ? [] : [i]));
-/** The one the special prize plays. */
-export const SPECIAL = A.findIndex((a) => a.special);
+/** The scenes made for the special prizes, first to last. */
+export const SPECIALS = A.flatMap((a, i) => (a.special ? [i] : []));
+/** The scene of a special prize, 1–3, as an index into ANIMATIONS. */
+export const specialScene = (prize) => SPECIALS[prize - 1] ?? SPECIALS[0];
+/** Loads what the scene of a special prize needs, so that it is there when the draw starts. */
+export function prepareSpecial(prize) {
+  if (prize && A[specialScene(prize)].id === "lumiGrand") void loadLumi();
+}
 /** How long a scene runs whatever the draw setting; 0 when it follows the setting. */
 export const ownDrawMs = (index) => A[index]?.ms ?? 0;
 export const colorEffectFor = (id) =>

@@ -38,12 +38,14 @@ import {
   X,
 } from "lucide-react";
 import confetti from "canvas-confetti";
-import presentationStar from "./assets/presentation-christmas-star.png";
 import presentationRecent from "./assets/presentation-recent.png";
 import Snowfall from "./Snowfall";
-import { CardSnow, NightBackdrop, sceneClass } from "./DrawScene";
+import { CardSnow, cardSnowKind } from "./CardSnow";
+import { SpecialCard } from "./SpecialCard";
+import { sceneClass } from "./DrawScene";
 import { CornerBough, StageBackdrop } from "./StageBackdrop";
 import { RoundLabel } from "./RoundLabel";
+import { WaitingGate } from "./WaitingGate";
 import { BrightnessControl } from "./BrightnessControl";
 import { ThemeControl } from "./ThemeControl";
 import {
@@ -90,6 +92,7 @@ import {
   MIN_DRAW_SECONDS,
   modes,
   numberLabel,
+  openGate,
   PERFORMANCE_IDS,
   remaining,
   ribbonAwards,
@@ -120,9 +123,16 @@ import {
   opensOnLastRound,
   singleAnimationFor,
   useDrawShow,
+  withOpening,
   withOwnLength,
 } from "./drawShow/useDrawShow";
-import { ownDrawMs, SPECIAL, supportsDrawShow } from "./drawShow/engine";
+import {
+  ANIMATIONS,
+  ownDrawMs,
+  SPECIALS,
+  specialScene,
+  supportsDrawShow,
+} from "./drawShow/engine";
 import { groupAnimationFor, useGroupShow } from "./drawShow/useGroupShow";
 import { cardSceneImage, preloadCardScenes, withCardScene } from "./cardScenes";
 
@@ -433,14 +443,14 @@ function groupRowLayout(numbers: number[]) {
 }
 /** The last round's result, still standing where it was as a scene that opens on it
     begins (opensOnLastRound). The scene fades it (lastLight.js). */
-function LastRound({ awards }: { awards: Award[] }) {
+function LastRound({ state, awards }: { state: DrawState; awards: Award[] }) {
   const { perLine, fontSize } = groupRowLayout(awards.map((a) => a.number));
   const grouped = awards.length > 1;
   const cards = awards.map((a, i) => (
     <Fragment key={a.id}>
       {grouped && i === perLine && <i className="group-break" />}
       <div
-        className={`result-card ${grouped ? "group-card" : ""}`}
+        className={`result-card ${grouped ? "group-card" : ""} ${a.special ? "is-special" : ""}`}
         style={
           {
             "--digit-scale": Math.min(1, 3 / String(a.number).length),
@@ -455,7 +465,11 @@ function LastRound({ awards }: { awards: Award[] }) {
         >
           {numberLabel(a.number)}
         </div>
-        <CardSnow seed={a.id} />
+        {a.special ? (
+          <SpecialCard award={a} still />
+        ) : (
+          <CardSnow seed={a.id} kind={cardSnowKind(state, a.id)} />
+        )}
       </div>
     </Fragment>
   ));
@@ -483,7 +497,8 @@ function DrawDisplay({
       its made-up winners are never taken for real ones. */
   trialName?: string;
 }) {
-  const winner = latestAward(state);
+  // At the gate the last round is off the stage.
+  const winner = state.atGate ? undefined : latestAward(state);
   const { show, fxRef, cardRef, canvasRef } = useDrawShow(state, true);
   const group = useGroupShow(state);
   const [rolling, setRolling] = useState({ color: "red" as Color, number: 1 });
@@ -550,7 +565,7 @@ function DrawDisplay({
 
   // A group draw: its own show, ending in a row of cards. The latest round stays on
   // the stage as that row until the next draw.
-  const round = latestRound(state);
+  const round = state.atGate ? [] : latestRound(state);
   const groupShowing =
     group.show &&
     (group.show.phase !== "done" ||
@@ -618,13 +633,22 @@ function DrawDisplay({
     !revealed &&
     !groupRevealed &&
     opensOnLastRound(state) ? (
-      <LastRound awards={round} />
+      <LastRound state={state} awards={round} />
     ) : null;
+  // Before the first draw. As it begins the gate gives way to the stage, which stands
+  // empty until the show starts (OPENING_MS).
+  const waiting = !winner && !spinning && !showing && !groupShowing;
+  const opening =
+    !!state.pending?.startAt &&
+    !animating &&
+    !revealed &&
+    !groupAnimating &&
+    !groupRevealed;
   const centre = `display-center ${lastRound ? "last-round" : ""}`;
   if (groupMode) {
     return (
       <div
-        className={`draw-display presentation-display ${groupDrawing ? "is-spinning" : ""} ${groupAnimating ? "is-animating" : ""} ${groupRow.length ? "has-result" : ""} ${sceneClass(state)}`}
+        className={`draw-display presentation-display ${groupDrawing ? "is-spinning" : ""} ${groupAnimating ? "is-animating" : ""} ${groupRow.length && !opening ? "has-result" : ""} ${sceneClass(state)}`}
       >
         {STAGE_DECOR}
         <div ref={fxRef} className="draw-fx" aria-hidden="true" />
@@ -635,6 +659,7 @@ function DrawDisplay({
           className="draw-confetti"
           aria-hidden="true"
         />
+        <WaitingGate waiting={waiting} />
         <RoundLabel
           round={roundCount(state)}
           drawing={groupDrawing}
@@ -651,7 +676,7 @@ function DrawDisplay({
         <div className={centre} aria-busy={groupDrawing}>
           {lastRound ? (
             lastRound
-          ) : groupAnimating ? null : (
+          ) : groupAnimating || opening ? null : (
             <>
               <div
                 ref={group.rowRef}
@@ -675,7 +700,12 @@ function DrawDisplay({
                       >
                         {numberLabel(r.number)}
                       </div>
-                      {r.band && <CardSnow seed={r.key} />}
+                      {r.band && (
+                        <CardSnow
+                          seed={r.key}
+                          kind={cardSnowKind(state, r.key)}
+                        />
+                      )}
                     </div>
                   </Fragment>
                 ))}
@@ -700,7 +730,7 @@ function DrawDisplay({
   }
   return (
     <div
-      className={`draw-display presentation-display ${drawing ? "is-spinning" : ""} ${animating ? "is-animating" : ""} ${result ? "has-result" : ""} ${sceneClass(state)}`}
+      className={`draw-display presentation-display ${drawing ? "is-spinning" : ""} ${animating ? "is-animating" : ""} ${result && !opening ? "has-result" : ""} ${waiting ? "is-waiting" : ""} ${sceneClass(state)}`}
     >
       {STAGE_DECOR}
       <div ref={fxRef} className="draw-fx" aria-hidden="true" />
@@ -711,28 +741,32 @@ function DrawDisplay({
         className="draw-confetti"
         aria-hidden="true"
       />
+      <WaitingGate waiting={waiting} />
       <RoundLabel
         round={roundCount(state) + (winner ? 0 : 1)}
         drawing={drawing}
         trialName={trialName}
       />
       <div className="display-topline">
-        {(drawing || !winner) && (
+        {drawing && (
           <span className="live-label">
             <i />
-            {drawing ? "SHARING A LITTLE CHRISTMAS JOY" : "LET THE JOY BEGIN"}
+            SHARING A LITTLE CHRISTMAS JOY
           </span>
         )}
       </div>
-      <div className={centre} aria-busy={drawing}>
+      <div
+        className={`${centre} ${announced?.special && !lastRound ? "has-special" : ""}`}
+        aria-busy={drawing}
+      >
         {lastRound ? (
           lastRound
-        ) : animating ? null : result ? (
+        ) : animating || opening ? null : result ? (
           <>
             <div
               key={show?.skipped ? "final" : "live"}
               ref={cardRef}
-              className={`result-card ${revealed ? "is-new" : ""} ${bare ? "is-bare" : ""}`}
+              className={`result-card ${revealed ? "is-new" : ""} ${bare ? "is-bare" : ""} ${announced?.special ? "is-special" : ""}`}
               style={
                 {
                   "--digit-scale": Math.min(
@@ -751,19 +785,21 @@ function DrawDisplay({
               >
                 {numberLabel(result.number)}
               </div>
-              {announced && <CardSnow seed={announced.id} />}
+              {/* A special prize has a frame of its own in place of the snow. */}
+              {announced?.special ? (
+                <SpecialCard key={announced.id} award={announced} />
+              ) : (
+                announced && (
+                  <CardSnow
+                    key={announced.id}
+                    seed={announced.id}
+                    kind={cardSnowKind(state, announced.id)}
+                  />
+                )
+              )}
             </div>
           </>
-        ) : (
-          <>
-            <p className="waiting-quote">
-              <span>A season of giving.</span> <span>A moment of joy.</span>
-            </p>
-            <div className="tiny-stars">
-              ✧ <span>✦</span> ✧
-            </div>
-          </>
-        )}
+        ) : null}
       </div>
       <span className="sr-only" role="status">
         {trialName
@@ -1859,14 +1895,16 @@ export default function App() {
     setBusy(true);
     await run(() =>
       transact((s) =>
-        withAnimation(
-          beginDraw({
-            ...(durationMs === savedDurationMs
-              ? s
-              : setDrawDuration(s, groupSize, durationMs)),
-            prize: DEFAULT_PRIZE,
-            allGuestWeight: pendingGuestWeight ?? s.allGuestWeight,
-          }),
+        withOpening(
+          withAnimation(
+            beginDraw({
+              ...(durationMs === savedDurationMs
+                ? s
+                : setDrawDuration(s, groupSize, durationMs)),
+              prize: DEFAULT_PRIZE,
+              allGuestWeight: pendingGuestWeight ?? s.allGuestWeight,
+            }),
+          ),
         ),
       ),
     );
@@ -1896,6 +1934,12 @@ export default function App() {
   const backToDraw = () => {
     performer.stop();
     return run(() => transact((s) => setPerformance(s, null)));
+  };
+  /** From the preview of the standby or a song: the draw, at its waiting scene. */
+  const goToGate = () => {
+    if (setupRequired) return openSetup();
+    performer.stop();
+    void run(() => transact(openGate));
   };
   const trial = useAnimationTrial(state);
   const trialButton = useRef<HTMLButtonElement>(null);
@@ -2033,9 +2077,13 @@ export default function App() {
   const changeGroupSize = (size: number) => {
     void run(() => transact((s) => setGroupSize(s, size)));
   };
-  const pickSpecial = () => void run(() => transact(setSpecial));
+  const changeSpecial = (prize: number) => {
+    void run(() => transact((s) => setSpecial(s, prize)));
+  };
   // What one press draws, as its button says it.
-  const roundSize = state.special ? "รางวัลพิเศษ" : `${groupSize} เบอร์`;
+  const roundSize = state.special
+    ? `รางวัลพิเศษ ${state.special}`
+    : `${groupSize} เบอร์`;
   const pickRound = (pick: () => void) => {
     pick();
     setShowDrawSize(false);
@@ -2130,7 +2178,7 @@ export default function App() {
                 prize: action.award.prize,
                 allGuestWeight: pendingGuestWeight ?? next.allGuestWeight,
                 groupSize: cancelled.length,
-                special: action.award.special === true,
+                special: action.award.special ?? 0,
               },
               Date.now(),
               randomIndex,
@@ -2138,7 +2186,8 @@ export default function App() {
             ),
           );
           return {
-            ...drawn,
+            // Screens standing at the gate go in through it first.
+            ...(next.atGate ? withOpening(drawn) : drawn),
             groupSize: next.groupSize,
             special: next.special,
           };
@@ -2271,79 +2320,12 @@ export default function App() {
       : state;
     return (
       <div className={`presentation-shell ${sceneClass(state)}`}>
-        <NightBackdrop />
-        <Snowfall />
         {!inPreviewFrame && errorBanner}
         <main>
-          <div className="presentation-heading">
-            <h1 lang="en">
-              {/* Snow settled on the tops of the letters: a copy of the title
-                  through the filter below, which keeps only its upward edges. */}
-              <span className="title-snowy" data-text="Happy Christmas">
-                Happy Christmas
-              </span>
-              <svg className="title-snow-defs" aria-hidden="true">
-                <filter
-                  id="title-snow"
-                  x="-5%"
-                  y="-30%"
-                  width="110%"
-                  height="160%"
-                >
-                  <feOffset in="SourceAlpha" dy="2.4" result="down" />
-                  <feComposite
-                    in="SourceAlpha"
-                    in2="down"
-                    operator="out"
-                    result="edge"
-                  />
-                  {/* Keep only scattered patches: a light dusting, not a coat. */}
-                  <feTurbulence
-                    type="fractalNoise"
-                    baseFrequency="0.04"
-                    numOctaves="2"
-                    seed="11"
-                    result="noise"
-                  />
-                  <feComponentTransfer in="noise" result="patches">
-                    <feFuncA
-                      type="discrete"
-                      tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1"
-                    />
-                  </feComponentTransfer>
-                  <feComposite
-                    in="edge"
-                    in2="patches"
-                    operator="in"
-                    result="dusted"
-                  />
-                  <feMorphology
-                    in="dusted"
-                    operator="dilate"
-                    radius="0.6"
-                    result="cap"
-                  />
-                  <feGaussianBlur in="cap" stdDeviation="0.35" result="soft" />
-                  <feFlood floodColor="#ffffff" />
-                  <feComposite in2="soft" operator="in" result="snow" />
-                  <feOffset in="soft" dy="0.9" result="under" />
-                  <feFlood floodColor="#7f9cc0" floodOpacity="0.6" />
-                  <feComposite in2="under" operator="in" result="shade" />
-                  <feMerge>
-                    <feMergeNode in="shade" />
-                    <feMergeNode in="snow" />
-                  </feMerge>
-                </filter>
-              </svg>
-              <img
-                className="presentation-star"
-                src={presentationStar}
-                alt=""
-                width={192}
-                height={192}
-              />
-            </h1>
-          </div>
+          {/* The stage fills the screen; the page's name is for screen readers. */}
+          <h1 className="sr-only" lang="en">
+            Happy Christmas
+          </h1>
           <div
             className={`presentation-layout ${state.showAwards ? "" : "no-ribbon"}`}
           >
@@ -2591,6 +2573,16 @@ export default function App() {
                               player={performer}
                             />
                           )}
+                          <button
+                            className="button button-green preview-draw"
+                            type="button"
+                            title="ไปหน้ารอจับรางวัล"
+                            aria-haspopup={setupRequired ? "dialog" : undefined}
+                            onClick={goToGate}
+                          >
+                            <Gift size={16} aria-hidden="true" />
+                            จับรางวัล
+                          </button>
                         </div>
                         <PerformanceControls
                           id={onStage.id}
@@ -2764,7 +2756,7 @@ export default function App() {
                               : unfinishedShow
                                 ? "แสดงผลทันที"
                                 : state.special
-                                  ? "จับรางวัลพิเศษ"
+                                  ? `จับรางวัลพิเศษ ${state.special}`
                                   : groupSize > 1
                                     ? `จับรางวัล ${groupSize} เบอร์`
                                     : "จับรางวัล"}
@@ -2838,20 +2830,28 @@ export default function App() {
                                   {size} เบอร์
                                 </button>
                               ))}
-                              <button
-                                type="button"
-                                className={`special-size ${state.special ? "selected" : ""}`}
-                                aria-pressed={state.special}
-                                disabled={!!state.pending}
-                                onClick={() => pickRound(pickSpecial)}
-                              >
-                                <Star size={14} aria-hidden="true" />
-                                รางวัลพิเศษ
-                              </button>
+                              {SPECIALS.map((scene, i) => (
+                                <button
+                                  key={scene}
+                                  type="button"
+                                  className={`special-size ${state.special === i + 1 ? "selected" : ""}`}
+                                  aria-pressed={state.special === i + 1}
+                                  disabled={!!state.pending}
+                                  onClick={() =>
+                                    pickRound(() => changeSpecial(i + 1))
+                                  }
+                                >
+                                  <Star size={14} aria-hidden="true" />
+                                  <span>
+                                    รางวัลพิเศษ {i + 1}
+                                    <small>{ANIMATIONS[scene].name}</small>
+                                  </span>
+                                </button>
+                              ))}
                             </div>
                             <p className="field-hint">
                               {state.special
-                                ? `รางวัลพิเศษจับ 1 เบอร์ ใช้ฉากพระราชวังน้ำแข็งของ Lumi ยาว ${ownDrawMs(SPECIAL) / 1000} วินาที`
+                                ? `รางวัลพิเศษจับ 1 เบอร์ แต่ละรางวัลมีฉากของตัวเอง ฉากนี้ยาว ${ownDrawMs(specialScene(state.special)) / 1000} วินาที`
                                 : "มากกว่า 1 เบอร์ใช้แอนิเมชันกลุ่ม แต่ละจำนวนเบอร์ตั้งเวลาแยกกันที่ปุ่มนาฬิกา"}
                             </p>
                           </div>
@@ -2864,7 +2864,7 @@ export default function App() {
                           aria-expanded={showDrawTiming}
                           aria-controls="draw-timing-panel"
                           // The scene of the special prize has a length of its own.
-                          disabled={state.special}
+                          disabled={!!state.special}
                           title={
                             state.special
                               ? "รางวัลพิเศษใช้เวลาตามฉาก"
@@ -2878,7 +2878,7 @@ export default function App() {
                         >
                           <Clock3 size={16} aria-hidden="true" />
                           {(state.special
-                            ? ownDrawMs(SPECIAL)
+                            ? ownDrawMs(specialScene(state.special))
                             : durationValid
                               ? durationMs
                               : savedDurationMs) / 1000}{" "}

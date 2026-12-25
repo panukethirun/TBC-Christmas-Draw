@@ -1,9 +1,9 @@
-// After the grand draw (lumiGrand.js): the figures of ice come to the centre as in the shorter
-// scene. For the colour a great flake of light opens behind them in the band colour, splinters of
+// After the grand draw (lumiGrand.js): the figures of ice come to the centre, shedding
+// frost. For the colour a great flake of light opens behind them in the band colour, splinters of
 // that colour fly in from all over the stage and lock together into the card. The land has stayed
 // behind them in the dark. In the celebration it lights up again: we draw back, the spires make
-// room for the card, Lumi comes, small, and flakes of ice go off under the northern light. That
-// picture stays, quieter, until the next draw.
+// room for the card, and flakes of ice go off under the northern light. Lumi herself is not in it.
+// That picture stays, quieter, until the next draw.
 import {
   clamp,
   easeInOut,
@@ -26,12 +26,40 @@ import {
   pillar,
   scaled,
 } from "./lumiGrand.js";
-import { faded, frostDust, iceFlake, ribbonOfLight } from "./lumiIce.js";
+import { frostDust, iceFigures, iceFlake } from "./lumiIce.js";
 import { PALACE, sigil } from "./lumiPalace.js";
 import { HORIZON } from "./lumiPlain.js";
-import { lumi } from "./lumiPuppet.js";
-import { reveal as shorter } from "./lumiReveal.js";
-import { behindCards, cardPath, field, frames, settle, tone } from "./revealKit.js";
+import {
+  behindCards,
+  cardPath,
+  field,
+  frames,
+  settle,
+  tone,
+  travel,
+} from "./revealKit.js";
+
+/** The figures leave the wall as the ice they are cut from, shedding frost. */
+function carry(o) {
+  const { card, number, finals, ms } = o,
+    rv = finals[0]?.rv,
+    f = field(card, number, { pad: 0.9, front: true }),
+    ice = iceFigures(number, f.k),
+    dust = frostDust(f.em * 3.4);
+  if (rv) rv.go = true;
+  const draw = (o = 1) => putAt(f.g, ice, 0, 0, { o });
+  // The colour step lets go of it.
+  f.cv.ice = { draw, wipe: f.wipe };
+  draw();
+  travel(o, { peak: 1.13, up: 0.07, turn: 1.6 });
+  frames(f.cv, ms, (t, dt) => {
+    f.wipe();
+    draw();
+    if (t < ms * 0.7 && Math.random() < dt / 14)
+      dust.add(rnd(-0.5, 0.5) * f.w, rnd(-0.2, 0.4) * f.em, { v: 0.12, s: 1.5 });
+    dust.step(f.g, dt, 0.35);
+  });
+}
 
 /** A picture in one colour, its light and dark kept. */
 function tinted(p, color) {
@@ -183,20 +211,15 @@ function cheer(o) {
     k = Math.min(devicePixelRatio || 1, 2),
     // The very picture the number came out of, if it is still behind the card.
     props = lastSet(W, H) ?? newSet(W, H, k),
-    { land, palace, Z, root } = props,
+    { land, palace, glory, Z, root } = props,
+    wheel = (props.wheel ??= sigil(H * 0.46, k)),
     goesOn = !!root?.isConnected,
     t0 = goesOn ? props.t : 0,
     sky = (props.sky ??= props.makeSky()),
-    left = Math.min(...cards.map((c) => c.x - c.w / 2)),
     CX = W / 2,
     HOR = H * HORIZON,
     // Drawn back: up to the flake on top, and to the edges of the picture.
     small = Math.min((W * 1.12) / PALACE.wide, (H * 0.93) / PALACE.tall) / Z,
-    tall = Math.min(H * 0.36, Math.max(H * 0.34, left) * 0.9),
-    her = lumi(tall),
-    // Clear of the label of the round in the corner, and of the card.
-    X = Math.max(Math.min(left * 0.5, W * 0.24), W * 0.135 + tall * 0.28),
-    Y = H * 0.968,
     // The card hides the middle: the spires stand clear of it, on both sides.
     clear = Math.max(...cards.map((c) => Math.abs(c.x - CX) + c.w / 2)) / (Z * small) + 45,
     dust = frostDust(H),
@@ -238,16 +261,6 @@ function cheer(o) {
       ph: rnd(0, TAU),
     };
   });
-  // The light winds round her from her feet to her shoulders, never over her face.
-  const way = (s) => {
-    const a = -0.9 + s * TAU * 2.4,
-      r = tall * (0.36 - 0.1 * Math.abs(s - 0.4));
-    return [
-      X + Math.cos(a) * r,
-      Y - tall * (0.05 + s * 0.68) + Math.sin(a) * r * 0.26,
-      Math.sin(a) > 0 ? 1 : 0,
-    ];
-  };
   /** The palace as far drawn back as q (0 to 1) says. */
   const stand = (g, q, T) => {
     const s = lerp(1, small, q),
@@ -289,6 +302,14 @@ function cheer(o) {
       },
       { tint: (i) => cols[1 + (i % (cols.length - 1))] },
     );
+    const place = () => {
+      g.save();
+      g.translate(CX, base);
+      g.scale(s, s);
+    };
+    place();
+    glory.behind(g, T, 1, 1e4, wheel, 0.7);
+    g.restore();
     if (q === 1) {
       if (!still) {
         still = sheet(W, H, k);
@@ -296,10 +317,9 @@ function cheer(o) {
       }
       g.drawImage(still.cv, 0, 0, W, H);
     } else stand(g, q, T);
-    g.save();
-    g.translate(CX, base);
-    g.scale(s, s);
+    place();
     palace.flake(g, 0, 0, 1, T);
+    glory.before(g, T, 1, 1e4, shine, 0.8);
     g.restore();
     g.save();
     g.globalCompositeOperation = "lighter";
@@ -321,31 +341,6 @@ function cheer(o) {
       // They come round again from above.
       if (s.y > H * 1.08) ((s.y = -H * 0.08), (s.x = rnd(0, W)));
       putAt(g, s.s, s.x, s.y, { a: s.a, sx: settled ? 1 : easeOut(span(t, 0, 260)) });
-    }
-
-    const come = settled ? 1 : span(t, 250, 700),
-      // The light goes round her, twice at first and then every few seconds.
-      turnAt = t < 4200 ? t % 2100 : (t - 4200) % 5600,
-      head = easeInOut(span(turnAt, 140, 1250)),
-      tail = smooth(span(turnAt, 750, 2050)) * 0.999,
-      beat = Math.sin((t / (t < LOUD ? 560 : 1100)) * Math.PI);
-    ribbonOfLight(g, way, tail, head, tall * 0.026, T, { side: 0 });
-    if (come)
-      faded(g, clamp(come * 2, 0, 1), (g) =>
-        her.draw(g, X, Y + (1 - easeOut(come)) * H * 0.12 - Math.abs(beat) * H * 0.01, {
-          from: "shoot",
-          to: "twirl",
-          q: easeInOut(come),
-          t: T,
-          wind: lerp(2, 1.25, come),
-          lean: 0.03 * beat,
-          nod: 0.045 * beat,
-        }),
-      );
-    ribbonOfLight(g, way, tail, head, tall * 0.026, T, { side: 1 });
-    if (head > 0 && head < 1 && Math.random() < dt / 9) {
-      const [x, y] = way(head);
-      dust.add(x, y, { v: 0.12, s: 1.2, c: pick(cols) });
     }
     dust.step(g, dt);
     g.restore();
@@ -377,7 +372,7 @@ function cheer(o) {
  * on until the next draw; o.settled starts it as it is later on, for a stage of another size.
  */
 export const reveal = {
-  carry: shorter.carry,
+  carry,
   exit() {},
   color,
   cheer,

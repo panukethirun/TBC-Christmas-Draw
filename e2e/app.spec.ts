@@ -118,6 +118,33 @@ test("a new event starts on standby and the draw asks for setup in a dialog", as
   await expect(members).toHaveValue("0");
 });
 
+test("the button on the standby preview opens the waiting scene, after a draw too", async ({
+  page,
+  context,
+}) => {
+  const toGate = page.locator(".preview-draw");
+  const standbyTab = page.getByRole("tab", { name: /หน้าพัก/ });
+  const drawTab = page.getByRole("tab", { name: "จับรางวัล" });
+  // Nobody registered yet: it asks for setup, as the tab does.
+  await toGate.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await participants(page, 5, 5);
+  await draw(page);
+  await expect(toGate).toHaveCount(0);
+  await standbyTab.click();
+  const screen = await context.newPage();
+  await screen.goto("/presentation");
+  await toGate.click();
+  await expect(drawTab).toHaveAttribute("aria-selected", "true");
+  for (const stage of [preview(page), screen]) {
+    await expect(stage.locator(".draw-display.is-waiting")).toBeVisible();
+    await expect(stage.getByTestId("winning-number")).toHaveCount(0);
+  }
+  await draw(page);
+  await expect(preview(page).locator(".is-waiting")).toHaveCount(0);
+});
+
 test("one theme changes the standby and the draw together", async ({
   page,
   context,
@@ -808,9 +835,17 @@ test("participant form is first and Presentation uses configured colors and live
       page.locator(".draw-card").boundingBox(),
       previewHistory.boundingBox(),
     ]);
-  // Presentation: the winners ribbon runs under the stage, as wide as it.
+  // Presentation: the stage reaches the screen's edges, the winners ribbon under it.
+  expect(stageBox).toMatchObject({
+    x: 0,
+    y: 0,
+    width: screen.viewportSize()!.width,
+  });
   expect(historyBox!.y).toBeGreaterThan(stageBox!.y + stageBox!.height);
-  expect(historyBox!.width).toBeCloseTo(stageBox!.width, 0);
+  expect(historyBox!.width).toBeLessThan(stageBox!.width);
+  // The scenery goes on behind the ribbon, down to the foot of the screen.
+  const scenery = await screen.locator(".stage-backdrop").boundingBox();
+  expect(scenery!.height).toBeCloseTo(screen.viewportSize()!.height, 0);
   expect(previewBox!.height).toBeLessThan(stageBox!.height);
   expect(previewHistoryBox!.x).toBeGreaterThan(drawBox!.x + drawBox!.width);
   // Winners sit under setup and end level with the draw card.
@@ -947,7 +982,7 @@ test("the Admin preview is the Presentation at its window's size", async ({
   await screen.setViewportSize({ width: 1280, height: 800 });
   await screen.goto("/presentation");
   const parts = [
-    ".presentation-heading h1",
+    ".stage-backdrop",
     ".draw-display",
     ".result-card",
     ".round-corner",

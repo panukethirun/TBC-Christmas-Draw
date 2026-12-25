@@ -764,14 +764,45 @@ describe("choosing the scenes", () => {
 
 describe("the special prize", () => {
   it("draws one winner until a number of winners is picked", () => {
-    const s = setSpecial(setGroupSize(populated(4, 3), 3));
-    expect([s.groupSize, s.special]).toEqual([1, true]);
+    const s = setSpecial(setGroupSize(populated(4, 3), 3), 2);
+    expect([s.groupSize, s.special]).toEqual([1, 2]);
     const drawn = beginDraw(s, 1000);
     expect(drawn.pending!.group).toBeUndefined();
-    expect(drawn.pending!.award.special).toBe(true);
+    expect(drawn.pending!.award.special).toBe(2);
     expect(parseState(JSON.stringify(drawn)).pending).toEqual(drawn.pending);
     const back = setGroupSize(s, 1);
-    expect(back.special).toBe(false);
+    expect(back.special).toBe(0);
     expect(beginDraw(back, 1000).pending!.award.special).toBeUndefined();
+  });
+  it("goes from one special prize to another, and takes no other number", () => {
+    const s = setSpecial(setSpecial(populated(4, 3), 1), 2);
+    expect(s.special).toBe(2);
+    expect(setSpecial(s, 2)).toBe(s);
+    for (const prize of [0, 4, 1.5])
+      expect(() => setSpecial(s, prize)).toThrow();
+  });
+  it("opens saves from when there was one special prize, or a number unknown", () => {
+    const saved = (special: unknown) => {
+      const s = beginDraw(setSpecial(populated(4, 3), 1), 1000);
+      const old = { ...s.pending!.award, special };
+      const {
+        special: state,
+        pending,
+        awards,
+      } = parseState(
+        JSON.stringify({ ...s, special, awards: [old], pending: null }),
+      );
+      const open = parseState(
+        JSON.stringify({
+          ...s,
+          special,
+          pending: { ...s.pending, award: old },
+        }),
+      ).pending!.award.special;
+      return [state, awards[0].special, open, pending];
+    };
+    expect(saved(true)).toEqual([1, 1, 1, null]);
+    expect(saved(3)).toEqual([3, 3, 3, null]);
+    expect(saved(9)).toEqual([0, undefined, undefined, null]);
   });
 });

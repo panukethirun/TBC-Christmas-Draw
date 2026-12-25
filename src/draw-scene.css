@@ -2,42 +2,7 @@
    snow come in as layers that fade (opacity), so the change runs on the
    graphics card, over the same 2.8 s as the standby's. */
 
-/* The night sky behind the whole Presentation. */
-.scene-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 60% 45% at 50% 0%, #18224055, transparent 75%),
-    linear-gradient(180deg, #010309, #050a18 50%, #0a1226 85%, #0c1530);
-}
-.scene-backdrop {
-  opacity: 0;
-  visibility: hidden;
-  will-change: opacity;
-  transition:
-    opacity 2.8s ease-in-out,
-    visibility 0s 2.8s;
-}
-.scene-night .scene-backdrop {
-  opacity: 1;
-  visibility: visible;
-  transition:
-    opacity 2.8s ease-in-out,
-    visibility 0s;
-}
-.scene-backdrop > i {
-  position: absolute;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #eef1ff;
-  box-shadow: 0 0 0.4em #dfe6ff;
-  animation: scene-twinkle 4s ease-in-out var(--delay) infinite;
-}
-.scene-backdrop > i {
-  width: calc(var(--s) * 0.22vmin);
-}
+/* The twinkle of the stage's stars (stage-backdrop.css). */
 @keyframes scene-twinkle {
   0%,
   100% {
@@ -50,24 +15,12 @@
   }
 }
 
-/* The stage's dark mat and the ribbon under it turn from green to night. */
-.draw-display.presentation-display {
-  transition: box-shadow 2.8s ease-in-out;
-}
-.scene-night.draw-display.presentation-display {
-  border-color: #d8bc8359;
-  box-shadow:
-    0 0 0 clamp(5px, 0.5vw, 8px) #070d1f,
-    0 0 0 calc(clamp(5px, 0.5vw, 8px) + 1px) #d8bc8338,
-    0 28px 80px #01030a8c,
-    inset 0 1px 0 #f5e6c71a,
-    inset 0 0 120px #01030a59;
-}
+/* The ribbon turns from green to night. */
 .presentation-history.winners-strip {
   transition: background-color 2.8s ease-in-out;
 }
 .scene-night .presentation-history.winners-strip {
-  background: #0a132899;
+  background: #0a1328d9;
 }
 .scene-night .winners-strip li:first-child .presentation-history-number {
   box-shadow:
@@ -76,71 +29,23 @@
 }
 
 /* Falling snow: fainter after dark, thick and white under snow. */
-.presentation-shell > .snow-layer,
 .draw-display .snow-layer.snow-contained {
   transition:
     opacity 2.4s ease-in-out,
     color 2.4s ease-in-out;
 }
-.presentation-shell.scene-night > .snow-layer,
 .scene-night.draw-display .snow-layer.snow-contained {
   opacity: 0.4;
 }
-.presentation-shell.scene-snow > .snow-layer,
 .scene-snow.draw-display .snow-layer.snow-contained {
   opacity: 0.95;
   color: #f2f6ff;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene-backdrop,
-  .scene-backdrop *,
-  .draw-display.presentation-display,
   .presentation-history.winners-strip,
-  .presentation-shell > .snow-layer,
   .draw-display .snow-layer.snow-contained {
     animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* Snow on the drawn card, under the snowy theme only. It settles after the
-   falling snow has begun, and melts away when the theme changes back. */
-.card-snow {
-  position: absolute;
-  left: 0;
-  top: -14%;
-  z-index: 2;
-  width: 100%;
-  height: 40%;
-  overflow: visible;
-  pointer-events: none;
-  transform-origin: 50% 35%;
-  opacity: 0;
-  scale: 1 0.3;
-  visibility: hidden;
-  transition:
-    opacity 1.2s ease-in-out,
-    scale 1.2s ease-in-out,
-    visibility 0s 1.2s;
-}
-.scene-snow .card-snow {
-  opacity: 1;
-  scale: 1 1;
-  visibility: visible;
-  transition:
-    opacity 1.4s ease-out 0.5s,
-    scale 1.8s ease-out 0.5s,
-    visibility 0s 0.5s;
-}
-@starting-style {
-  .scene-snow .card-snow {
-    opacity: 0;
-    scale: 1 0.3;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .card-snow {
     transition: none !important;
   }
 }

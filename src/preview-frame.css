@@ -1,22 +1,15 @@
 /* The Admin's preview (PreviewFrame.tsx): the Presentation in a frame, scaled down.
-   The box has a fixed size, so nothing on the page moves while a draw plays or when a
-   Presentation of another shape opens. It spans the card up to a height that keeps the
-   draw button on screen. */
+   It spans the card, in the shape of the Presentation's window. Only a window too low
+   for that makes it narrower: the height left under the card's header, less the draw
+   button, which stays at the foot of the window (.draw-submit-row). */
 .admin-preview {
   display: grid;
-  place-items: center;
-  width: calc(100% - 22px);
-  aspect-ratio: 16 / 9;
-  max-height: max(
-    clamp(200px, 100vh - 400px, 440px),
-    min(100vh - 460px, 640px)
-  );
+  justify-items: center;
   margin-inline: 11px;
-  container-type: size;
 }
 .preview-screen {
   position: relative;
-  width: min(100cqw, 100cqh * var(--screen-ratio));
+  width: min(100%, max(200px, 100vh - 235px) * var(--screen-ratio));
   aspect-ratio: var(--screen-ratio);
   overflow: hidden;
   border-radius: 7px;

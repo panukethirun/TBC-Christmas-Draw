@@ -15,8 +15,9 @@ import { reveal as globe } from "./globeReveal.js";
 import { reveal as ink } from "./inkReveal.js";
 import { reveal as jackbox } from "./jackboxReveal.js";
 import { reveal as jar } from "./jarReveal.js";
-import { reveal as lumi } from "./lumiReveal.js";
 import { reveal as lumiGrand } from "./lumiGrandReveal.js";
+import { reveal as starWhale } from "./starWhaleReveal.js";
+import { reveal as grandFireworks } from "./grandFireworksReveal.js";
 import { reveal as polaroid } from "./polaroidReveal.js";
 import { reveal as popup } from "./popupReveal.js";
 import { reveal as puzzle } from "./puzzleReveal.js";
@@ -52,8 +53,9 @@ export const REVEALS = {
   ink,
   jackbox,
   jar,
-  lumi,
   lumiGrand,
+  starWhale,
+  grandFireworks,
   polaroid,
   popup,
   puzzle,

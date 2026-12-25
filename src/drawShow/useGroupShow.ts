@@ -104,11 +104,12 @@ export function useGroupShow(state: DrawState) {
     const id = pending.award.id;
     const remainingMs = pending.revealAt - Date.now();
     if (remainingMs < -MAX_DRAW_MS) return;
+    const opensIn = Math.max(0, (pending.startAt ?? 0) - Date.now());
     const durationMs = Math.min(
       MAX_DRAW_MS,
-      Math.max(MIN_DRAW_MS, remainingMs),
+      Math.max(MIN_DRAW_MS, remainingMs - opensIn),
     );
-    const startIn = Math.max(0, remainingMs - durationMs);
+    const startIn = Math.max(opensIn, remainingMs - durationMs);
     // Admin picks the animation with the draw, so both screens play the same one.
     const index =
       pending.animation !== undefined &&

@@ -1,0 +1,390 @@
+/* The way in, before the first draw (WaitingGate.tsx). As tall as the screen, like
+   the scenery it stands in, also when the winners ribbon shortens the stage. */
+.waiting-gate {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  height: max(100%, 100vh);
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+  animation: gate-in 1.6s ease-out both;
+}
+@keyframes gate-in {
+  from {
+    opacity: 0;
+  }
+}
+.gate-picture {
+  /* One unit of the picture: all its height, or on a narrow screen its middle. */
+  --u: min(0.1cqw, 0.1111cqh);
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(1600 * var(--u));
+  height: calc(900 * var(--u));
+  margin-left: calc(-800 * var(--u));
+  transform-origin: 50% 77%;
+}
+.gate-picture > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.knoll-top {
+  stop-color: #0c2a20;
+  transition: stop-color 2.8s ease-in-out;
+}
+.knoll-foot {
+  stop-color: #04110c;
+  transition: stop-color 2.8s ease-in-out;
+}
+.scene-night .knoll-top {
+  stop-color: #0b162e;
+}
+.scene-night .knoll-foot {
+  stop-color: #030713;
+}
+.gate-snow {
+  stroke-width: 1.4;
+}
+
+/* Light. Each is a picture of its own that only changes its opacity or place, so
+   nothing is painted again while they move. */
+.gate-picture > i {
+  position: absolute;
+  border-radius: 50%;
+}
+.gate-halo {
+  left: calc(480 * var(--u));
+  top: calc(350 * var(--u));
+  width: calc(640 * var(--u));
+  height: calc(560 * var(--u));
+  background: radial-gradient(
+    closest-side,
+    #f3dfae5c,
+    #e2cb9330 38%,
+    #d8bc8310 70%,
+    transparent
+  );
+  animation: gate-breathe 5s ease-in-out infinite alternate;
+}
+@keyframes gate-breathe {
+  from {
+    opacity: 0.65;
+  }
+}
+.gate-bulb {
+  left: calc((var(--x) - 9) * var(--u));
+  top: calc((var(--y) - 9) * var(--u));
+  width: calc(18 * var(--u));
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    #fffbea 0 18%,
+    #f6e3b0 28%,
+    #ecd09055 45%,
+    transparent
+  );
+  animation: gate-bulb 3.6s ease-in-out calc(var(--set) * -1.2s) infinite;
+}
+@keyframes gate-bulb {
+  50% {
+    opacity: 0.45;
+  }
+}
+/* The light goes up the path: the nearest pair first, then on to the gate. */
+.gate-lamp {
+  --r: calc(var(--s) * 105 * var(--u));
+  left: calc(var(--x) * var(--u) - var(--r));
+  top: calc(var(--y) * var(--u) - var(--r));
+  width: calc(var(--r) * 2);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    #ffefc48c,
+    #ecd29a3d 35%,
+    #d8bc8312 70%,
+    transparent
+  );
+  animation: gate-lamp 4.8s ease-in-out calc(var(--order) * 0.5s) infinite both;
+}
+@keyframes gate-lamp {
+  0%,
+  60%,
+  100% {
+    opacity: 0.42;
+    scale: 0.9;
+  }
+  18% {
+    opacity: 1;
+    scale: 1.12;
+  }
+}
+.gate-mote {
+  left: calc(800 * var(--u));
+  top: calc(735 * var(--u));
+  width: calc(var(--s) * var(--u));
+  aspect-ratio: 1;
+  background: #fff3cf;
+  box-shadow: 0 0 calc(8 * var(--u)) #f3dfaeaa;
+  animation: gate-mote var(--time) cubic-bezier(0.3, 0.2, 0.6, 1) var(--delay)
+    infinite;
+}
+@keyframes gate-mote {
+  0% {
+    opacity: 0;
+    transform: translate(
+        calc(var(--from) * var(--u)),
+        calc(var(--rise) * var(--u))
+      )
+      scale(1.3);
+  }
+  15%,
+  65% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+}
+
+/* On a squarer screen the nearest pair would stand on the round's plaque. */
+@container (max-aspect-ratio: 3 / 2) {
+  .is-nearest {
+    display: none;
+  }
+}
+
+.gate-words {
+  --u: min(0.1cqw, 0.1111cqh);
+  position: absolute;
+  inset: auto 0 calc(500 * var(--u));
+  text-align: center;
+  text-shadow: 0 0 calc(26 * var(--u)) #04140fcc;
+}
+.gate-words p {
+  margin: 0;
+}
+.gate-title {
+  color: #f5e6c7;
+  font-family: "Dancing Script", cursive;
+  font-size: calc(104 * var(--u));
+  font-weight: 600;
+  line-height: 1.15;
+}
+/* Handwritten Thai, to go with the title; the font has one weight. */
+.gate-line,
+.gate-hint {
+  font-family: Itim, "Noto Sans Thai", cursive;
+  font-weight: 400;
+}
+.gate-line {
+  margin-top: calc(24 * var(--u)) !important;
+  color: #ecdfbd;
+  font-size: calc(42 * var(--u));
+  line-height: 1.5;
+}
+.gate-hint {
+  color: #b9c3a4;
+  margin-top: calc(4 * var(--u)) !important;
+  font-size: calc(28 * var(--u));
+  line-height: 1.5;
+}
+.scene-night .gate-hint {
+  color: #aebbd6;
+}
+
+/* The guiding star stands over the gate, and goes back to its place for the draw. */
+.stage-star {
+  transition:
+    left 2s ease-in-out,
+    top 2s ease-in-out;
+}
+.is-waiting .stage-star {
+  left: 50%;
+  top: 10%;
+}
+
+/* As the draw begins the viewer walks up the path and in through the gate. Its light
+   takes the whole screen, then draws together into the guiding star, and the stage is
+   there. --walk is the way in; the rest of --opening is the light's. */
+.presentation-display {
+  /* OPENING_MS in useDrawShow.ts. */
+  --opening: 2800ms;
+  --walk: calc(var(--opening) * 0.6);
+  /* The gate's light falls off into the colour of the sky around it. */
+  --light-far: #8f8b61;
+  --light-edge: #5d6a4c;
+}
+.presentation-display.scene-night {
+  --light-far: #8c8478;
+  --light-edge: #4c546f;
+}
+.full-far {
+  stop-color: var(--light-far);
+}
+.full-edge {
+  stop-color: var(--light-edge);
+}
+.is-leaving .gate-picture {
+  animation:
+    gate-walk var(--walk) both,
+    gate-passed 1ms var(--walk) forwards;
+  /* Steady steps towards something near: slow far off, quicker the closer it is. */
+  animation-timing-function: linear(
+    0,
+    0.001,
+    0.0029,
+    0.0055,
+    0.0087,
+    0.0126,
+    0.0171,
+    0.0223,
+    0.0282,
+    0.035,
+    0.0427,
+    0.0514,
+    0.0614,
+    0.0729,
+    0.086,
+    0.1012,
+    0.1189,
+    0.1398,
+    0.1647,
+    0.1949,
+    0.2319,
+    0.2786,
+    0.3389,
+    0.4199,
+    0.5342,
+    0.7074,
+    1
+  );
+}
+/* Behind the light the gate is passed. */
+@keyframes gate-passed {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes gate-walk {
+  to {
+    transform: scale(6.6);
+  }
+}
+.is-leaving .gate-words {
+  animation: gate-words-out calc(var(--opening) * 0.2) ease-in both;
+}
+@keyframes gate-words-out {
+  to {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+/* The light in the gate, which hides what is beyond it as the viewer comes near. */
+.gate-full {
+  opacity: 0;
+}
+.is-leaving .gate-full {
+  animation: gate-full calc(var(--walk) * 0.75) ease-in-out
+    calc(var(--walk) * 0.15) both;
+}
+@keyframes gate-full {
+  to {
+    opacity: 1;
+  }
+}
+/* And once inside it, all round. Drawn small and scaled up: it is all blur. */
+.gate-flood {
+  --u: min(0.1cqw, 0.1111cqh);
+  --d: calc((100cqw + 100cqh) * 0.25);
+  position: absolute;
+  left: calc(50% - var(--d) / 2);
+  bottom: calc(207 * var(--u) - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #f6e8c2,
+    #dfce9f 14%,
+    var(--light-far) 36%,
+    var(--light-edge) 52%,
+    color-mix(in srgb, var(--light-edge) 65%, transparent) 68%,
+    color-mix(in srgb, var(--light-edge) 18%, transparent) 86%,
+    transparent
+  );
+  opacity: 0;
+}
+.is-leaving .gate-flood {
+  animation:
+    gate-flood var(--opening) both,
+    gate-flood-light var(--opening) both;
+}
+@keyframes gate-flood {
+  0%,
+  63% {
+    translate: 0 0;
+    scale: 8;
+    animation-timing-function: cubic-bezier(0.25, 0.1, 0.2, 1);
+  }
+  100% {
+    /* The star stands at 21%, 25% (stage-backdrop.css). */
+    translate: -29cqw calc(207 * var(--u) - 75cqh);
+    scale: 0.3;
+  }
+}
+@keyframes gate-flood-light {
+  0%,
+  52% {
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  60%,
+  64% {
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  80% {
+    opacity: 0.5;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* The land comes nearer on the way in, and settles into its place on the other side. */
+.presentation-display:has(.is-leaving) .stage-backdrop {
+  transform-origin: 50% 77%;
+  animation: stage-near var(--opening) both;
+}
+@keyframes stage-near {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.7);
+  }
+  60% {
+    transform: scale(1.16);
+    animation-timing-function: step-end;
+  }
+  61% {
+    transform: scale(1.1);
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.3, 1);
+  }
+  100% {
+    transform: none;
+  }
+}
+.presentation-display:has(.is-leaving) .stage-star {
+  transition:
+    left 0s var(--walk),
+    top 0s var(--walk);
+}
+@media (prefers-reduced-motion: reduce) {
+  .waiting-gate.is-leaving {
+    display: none;
+  }
+}

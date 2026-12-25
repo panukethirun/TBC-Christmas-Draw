@@ -10,15 +10,20 @@ import {
   setDrawDuration,
 } from "./domain";
 import type { DrawState, SceneSet, ScenesOff } from "./domain";
-import { ANIMATIONS, DRAWN, SPECIAL } from "./drawShow/engine";
+import { ANIMATIONS, DRAWN, SPECIALS } from "./drawShow/engine";
 import { GROUP_ANIMATIONS } from "./drawShow/groupEngine";
-import { MAX_DRAW_MS, withOwnLength } from "./drawShow/useDrawShow";
+import { withCardScene } from "./cardScenes";
+import {
+  MAX_DRAW_MS,
+  withOpening,
+  withOwnLength,
+} from "./drawShow/useDrawShow";
 
 /* Choosing the draw animations: a tick at the right of each row says whether real draws
    may play it. Pressing the row itself tries it out: the Admin preview plays the one picked from the list
    with made-up winners. The trial lives in this window only. It is never saved, so the
    Presentation, the awards and the animation cycle do not see it. */
-/** How many winners the round has, or the special prize with its own scene. */
+/** How many winners the round has, or the special prize with its own scenes. */
 export type TrialSize = number | "special";
 export interface Trial {
   index: number;
@@ -33,10 +38,13 @@ const isGroup = (size: TrialSize) => size !== "special" && size > 1;
 const animationsFor = (size: TrialSize) =>
   isGroup(size)
     ? GROUP_ANIMATIONS.map(({ id, name }, index) => ({ id, name, index }))
-    : (size === "special" ? [SPECIAL] : DRAWN).map((index) => ({
-        ...ANIMATIONS[index],
-        index,
-      }));
+    : size === "special"
+      ? SPECIALS.map((index, i) => ({
+          id: ANIMATIONS[index].id,
+          name: `รางวัลพิเศษ ${i + 1} · ${ANIMATIONS[index].name}`,
+          index,
+        }))
+      : DRAWN.map((index) => ({ ...ANIMATIONS[index], index }));
 
 export function useAnimationTrial(state: DrawState) {
   const [open, setOpen] = useState(false);
@@ -66,21 +74,27 @@ export function useAnimationTrial(state: DrawState) {
       mode: "all",
       allSplit: "standard",
       groupSize: size,
-      special,
+      special: special ? SPECIALS.indexOf(index) + 1 : 0,
       performance: null,
+      // Only the first trial goes in through the gate; the next follow on the stage.
+      atGate: state.atGate && !trial,
       awards: [],
     });
     setTrial((last) => ({
       index,
       size: picked,
       name: (size > 1 ? GROUP_ANIMATIONS : ANIMATIONS)[index].name,
-      state: withOwnLength({
-        ...drawn,
-        // Earlier trials count as rounds, so the group colour effects take turns. The
-        // first follows the real round on the stage: some scenes open on its result.
-        awards: last?.state.awards ?? latestRound(state),
-        pending: { ...drawn.pending!, animation: index },
-      }),
+      state: withOpening(
+        withCardScene(
+          withOwnLength({
+            ...drawn,
+            // Earlier trials count as rounds, so the group colour effects take turns. The
+            // first follows the real round on the stage: some scenes open on its result.
+            awards: last?.state.awards ?? latestRound(state),
+            pending: { ...drawn.pending!, animation: index },
+          }),
+        ),
+      ),
     }));
   };
   const close = () => {
@@ -143,7 +157,7 @@ export function AnimationTrialPanel({
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => closeButton.current?.focus({ preventScroll: true }), []);
   const list = animationsFor(size);
-  // The special prize has the one scene, so there is nothing to choose.
+  // Which special prize a real draw is gets picked with the number of winners.
   const set =
     size === "special" ? null : isGroup(size) ? "group" : ("single" as const);
   const all = list.map((a) => a.id);
@@ -217,7 +231,7 @@ export function AnimationTrialPanel({
       <div className="trial-count">
         <span>
           {!set
-            ? "รางวัลพิเศษใช้ฉากนี้ทุกครั้ง"
+            ? "ตอนจับจริง เลือกรางวัลพิเศษที่ปุ่มจำนวนรางวัลต่อรอบ"
             : `${set === "group" ? `กลุ่ม 2–${MAX_GROUP_SIZE} เบอร์` : "แบบเดี่ยว"} · ใช้จับจริง ${ticked.length} จาก ${all.length} แบบ`}
         </span>
         {set && ticked.length < all.length && (

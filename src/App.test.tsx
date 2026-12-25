@@ -8,7 +8,15 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
 import type { Trial } from "./AnimationTrial";
-import { beginDraw, initialState, parseState, STORAGE_KEY } from "./domain";
+import { ANIMATIONS, ownDrawMs } from "./drawShow/engine";
+import { OPENING_MS } from "./drawShow/useDrawShow";
+import {
+  beginDraw,
+  cancelAward,
+  initialState,
+  parseState,
+  STORAGE_KEY,
+} from "./domain";
 import { transact } from "./store";
 
 beforeEach(() => {
@@ -118,6 +126,30 @@ it("keeps a duration of its own for each number of winners", async () => {
   expect(clock).toHaveTextContent("2.5 วิ");
 });
 
+it("picks one of the special prizes, each at the length of its scene", async () => {
+  await transact(() => ({ ...initialState(), counts: { red: 5, blue: 5 } }));
+  render(<App />);
+  const clock = screen.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" });
+  for (const [prize, id] of [
+    [1, "lumiGrand"],
+    [2, "grandFireworks"],
+    [3, "starWhale"],
+  ] as const) {
+    fireEvent.click(screen.getByRole("button", { name: /^จำนวนรางวัลต่อรอบ/ }));
+    const scene = ANIMATIONS.findIndex((a) => a.id === id);
+    const choice = screen.getByRole("button", {
+      name: new RegExp(`^รางวัลพิเศษ ${prize}`),
+    });
+    expect(choice).toHaveTextContent(ANIMATIONS[scene].name);
+    fireEvent.click(choice);
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).special).toBe(prize);
+    screen.getByRole("button", { name: `จับรางวัลพิเศษ ${prize}` });
+    expect(clock).toHaveTextContent(`${ownDrawMs(scene) / 1000} วิ`);
+    expect(clock).toBeDisabled();
+  }
+});
+
 it("ticks scenes off for real draws, always keeping one", async () => {
   await transact(() => ({ ...initialState(), counts: { red: 5, blue: 5 } }));
   render(<App />);
@@ -127,9 +159,7 @@ it("ticks scenes off for real draws, always keeping one", async () => {
     fireEvent.click(box);
     await act(async () => vi.advanceTimersByTimeAsync(0));
   };
-  await tick(
-    screen.getByRole("checkbox", { name: /^ใช้ กล่องของขวัญ ใน/ }),
-  );
+  await tick(screen.getByRole("checkbox", { name: /^ใช้ กล่องของขวัญ ใน/ }));
   expect(saved().scenesOff).toEqual({ single: ["gift"], group: [] });
   fireEvent.click(screen.getByRole("button", { name: "2 เบอร์" }));
   const boxes = screen.getAllByRole("checkbox", { name: /^ใช้ / });
@@ -138,7 +168,7 @@ it("ticks scenes off for real draws, always keeping one", async () => {
   expect(boxes.at(-1)).toBeDisabled();
   await tick(screen.getByRole("button", { name: "เลือกทั้งหมด" }));
   expect(saved().scenesOff).toEqual({ single: ["gift"], group: [] });
-  // The special prize has one scene, with nothing to tick.
+  // The scenes of the special prize are not drawn by lot, so there is nothing to tick.
   fireEvent.click(screen.getByRole("button", { name: "รางวัลพิเศษ" }));
   expect(screen.queryAllByRole("checkbox", { name: /^ใช้ / })).toHaveLength(0);
 });
@@ -156,4 +186,33 @@ it("dims the Admin along with the Presentation", async () => {
   expect(container.querySelector(".app-shell > .screen-dim")).toHaveStyle({
     opacity: "0.4",
   });
+});
+
+it("waits at the gate until the first draw begins, and again once it is cancelled", async () => {
+  const waiting = { ...initialState(), counts: { red: 5, blue: 5 } };
+  await transact(() => waiting);
+  window.history.replaceState(null, "", "/presentation");
+  render(<App />);
+  const words = "ช่วงเวลาจับรางวัลกำลังจะเริ่มขึ้น";
+  expect(screen.getByText(words)).toBeVisible();
+  expect(screen.queryByTestId("winning-number")).toBeNull();
+  const reserved = beginDraw({ ...waiting, mode: "members" });
+  await act(async () => {
+    await transact(() => reserved);
+  });
+  await act(async () => vi.advanceTimersByTimeAsync(OPENING_MS));
+  expect(screen.queryByText(words)).toBeNull();
+  const drawn = {
+    ...reserved,
+    pending: null,
+    awards: [reserved.pending!.award],
+  };
+  await act(async () => {
+    await transact(() => drawn);
+  });
+  expect(screen.queryByText(words)).toBeNull();
+  await act(async () => {
+    await transact((s) => cancelAward(s, drawn.awards[0].id));
+  });
+  expect(screen.getByText(words)).toBeVisible();
 });

@@ -1,5 +1,5 @@
-// What Lumi's magic is made of (lumi.js, lumiReveal.js): the ball of light between her hands, the
-// burst of crystal before her palm, flakes of ice, the ribbon of light, and figures cut in ice.
+// What Lumi's magic is made of (lumiGrand.js, lumiGrandReveal.js): the ball of light between her hands, the
+// burst of crystal before her palm, flakes of ice, and figures cut in ice. The light she throws is in lumiFrost.js.
 import { clamp, rnd, TAU } from "../paintKit.js";
 import { paintFigures } from "./jarReveal.js";
 import { lerp, lin, pic, poly, rad } from "./kit.js";
@@ -161,69 +161,6 @@ export const iceBall = (r, k) => {
     g.fill();
   });
 };
-
-/* ---------- the ribbon of light ---------- */
-
-// Threads of the ribbon: [how far from its middle, phase, width, colour, how bright]
-const THREADS = [
-  [0, 0, 4.8, "70,100,255", 0.045],
-  [0, 0, 3.7, "70,110,255", 0.06],
-  [0, 0, 2.8, "76,130,255", 0.08],
-  [0, 0, 2, "80,160,255", 0.12],
-  [0, 0, 1.3, "80,180,255", 0.16],
-  [0.62, 0, 0.34, "150,130,255", 0.7],
-  [0.55, 2.2, 0.3, "80,205,255", 0.75],
-  [0.44, 4.1, 0.16, "190,240,255", 0.9],
-  [0.3, 5.3, 0.1, "255,255,255", 0.8],
-  [0.08, 1, 0.17, "255,255,255", 1],
-];
-/**
- * Draws the part of a line from tail to head, w wide where it is widest. way(s) gives
- * [x, y, near] for s from 0 to 1; with side given, only what is near (1) or far (0) is drawn.
- * tones: other colours for the threads, as "r,g,b".
- */
-export function ribbonOfLight(g, way, tail, head, w, t, { side, o = 1, tones } = {}) {
-  if (head - tail < 0.002 || o <= 0) return;
-  const n = Math.max(12, Math.ceil((head - tail) * 120)),
-    p = Array.from({ length: n + 1 }, (_, i) => way(lerp(tail, head, i / n)));
-  const norm = p.map((_, i) => {
-    const a = p[Math.max(0, i - 1)],
-      b = p[Math.min(n, i + 1)],
-      l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
-  });
-  // Thin at the tail, full shortly behind the head.
-  const full = (i) => {
-    const u = i / n;
-    return w * Math.min(1, u * 1.7) ** 0.8 * Math.sqrt(Math.min(1, (1 - u) * 5.5));
-  };
-  g.save();
-  g.globalCompositeOperation = "lighter";
-  for (let i0 = 0; i0 < n; ) {
-    // As far as it stays on the same side.
-    const near = p[i0][2] ?? 1;
-    let i1 = i0 + 1;
-    while (i1 < n && (p[i1][2] ?? 1) === near) i1++;
-    if (side === undefined || side === near)
-      THREADS.forEach(([off, ph, wide, rgb, bright], k) => {
-        const L = [],
-          R = [];
-        for (let i = i0; i <= i1; i++) {
-          const f = full(i),
-            d = off * f * Math.sin(i / 7 + ph - t / 130),
-            h = (f * wide) / 2;
-          L.push([p[i][0] + norm[i][0] * (d + h), p[i][1] + norm[i][1] * (d + h)]);
-          R.push([p[i][0] + norm[i][0] * (d - h), p[i][1] + norm[i][1] * (d - h)]);
-        }
-        g.fillStyle = `rgba(${tones?.[k] ?? rgb},${bright})`;
-        g.globalAlpha = o * (near ? 1 : 0.55);
-        poly(g, [...L, ...R.reverse()]);
-        g.fill();
-      });
-    i0 = i1;
-  }
-  g.restore();
-}
 
 /* ---------- figures cut in ice ---------- */
 

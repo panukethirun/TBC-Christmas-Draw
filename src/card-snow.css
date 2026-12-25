@@ -1,0 +1,53 @@
+/* Snow and ice on the drawn card (CardSnow.tsx), under the snowy theme only. It settles
+   after the falling snow has begun, and melts away when the theme changes back. */
+.card-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1.2s ease-in-out,
+    visibility 0s 1.2s;
+}
+/* Snow heaps up from the card's top edge; icicles grow down from its foot. */
+.card-snow-lying,
+.card-snow-hanging {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  scale: 1 0.3;
+  transition: scale 1.2s ease-in-out;
+}
+.card-snow-hanging {
+  transform-origin: 0 100%;
+}
+.scene-snow .card-snow {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 1.4s ease-out 0.5s,
+    visibility 0s 0.5s;
+}
+.scene-snow :is(.card-snow-lying, .card-snow-hanging) {
+  scale: 1 1;
+  transition: scale 1.8s ease-out 0.5s;
+}
+@starting-style {
+  .scene-snow .card-snow {
+    opacity: 0;
+  }
+  .scene-snow :is(.card-snow-lying, .card-snow-hanging) {
+    scale: 1 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-snow,
+  .card-snow-lying,
+  .card-snow-hanging {
+    transition: none !important;
+  }
+}
