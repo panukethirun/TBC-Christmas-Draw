@@ -1200,3 +1200,29 @@ test("refreshing the Admin refreshes the Presentation, which stays in full scree
   await (await page.context().newPage()).goto("/");
   await expect(stage).toHaveAttribute("data-old");
 });
+
+test("the Admin's preview is loaded once and comes back as it was", async ({
+  page,
+}) => {
+  const frame = page.locator(".admin-preview iframe.is-ready");
+  const mark = () =>
+    frame.evaluate((f: HTMLIFrameElement) => f.contentWindow!.name);
+  await participants(page, 5, 5);
+  await expect(frame).toHaveCount(1);
+  await frame.evaluate((f: HTMLIFrameElement) => {
+    f.contentWindow!.name = "first";
+  });
+  const parked = page.locator(".preview-parked.is-resting iframe");
+  for (const name of ["ประวัติผู้ได้รับรางวัล", "Powerpoint"]) {
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(parked).toHaveCount(1);
+    await page.getByRole("link", { name: "จับรางวัล", exact: true }).click();
+    // Leaving the slides puts every screen on standby.
+    if (name === "Powerpoint")
+      await page.getByRole("tab", { name: "จับรางวัล" }).click();
+    await expect(frame).toHaveCount(1);
+    expect(await mark()).toBe("first");
+  }
+  // It has followed what was saved meanwhile, and still plays the draw.
+  await draw(page);
+});

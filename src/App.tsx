@@ -55,6 +55,7 @@ import {
   PresentationPreview,
   reportShow,
   useFrameTrial,
+  usePreviewAhead,
   useShareScreenSize,
 } from "./PreviewFrame";
 import { AnimationTrialPanel, useAnimationTrial } from "./AnimationTrial";
@@ -1648,6 +1649,7 @@ export default function App() {
   const performer = usePerformancePlayer(!presentation);
   useShareScreenSize(presentation && !inPreviewFrame);
   const frameTrial = useFrameTrial();
+  usePreviewAhead(!presentation);
   const onStage = state.performance;
   // Background music pauses for a song, but keeps playing behind the standby screen.
   const adminMusic = useAdminMusic(
@@ -2398,7 +2400,8 @@ export default function App() {
         {toastElement}
       </div>
     );
-  if (presentation && onStage)
+  // The Admin draws the standby itself; its frame has the draw's stage ready behind it.
+  if (presentation && onStage && !inPreviewFrame)
     return (
       <div className="presentation-shell is-performance">
         {errorBanner}
@@ -2426,7 +2429,10 @@ export default function App() {
           theme: state.theme,
           showAwards: state.showAwards,
         }
-      : state;
+      : frameTrial.parked && state.pending
+        ? // Out of sight no show starts: back in sight it is joined where it has got to.
+          { ...state, pending: null }
+        : state;
     return (
       <div className={`presentation-shell ${sceneClass(state)}`}>
         {!inPreviewFrame && errorBanner}

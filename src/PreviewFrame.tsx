@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { DrawState } from "./domain";
 import "./preview-frame.css";
@@ -9,7 +15,10 @@ import "./preview-frame.css";
    the Presentation's full resolution: drawn any smaller, its animations looked soft.
 
    The frame reads the saved state like any other window. Messages carry the rest: a
-   trial goes in (it is never saved), and the show still running comes out. */
+   trial goes in (it is never saved), and the show still running comes out.
+
+   Loading that page takes a second or more, so it is loaded once: while the Admin shows
+   something else the frame is parked out of sight, at rest, and comes back as it was. */
 
 const FRAME_URL = "/presentation?preview";
 /** This page is that frame. */
@@ -25,6 +34,8 @@ type ToFrame = {
   type: "noel-preview-trial";
   trial: FrameTrial | null;
   stageKey: number;
+  /** Out of sight: no show is to start. */
+  parked: boolean;
 };
 type FromFrame =
   | { type: "noel-preview-ready" }
@@ -96,11 +107,12 @@ const tellAdmin = (message: FromFrame) =>
 export const reportShow = (awardId: string | null) =>
   tellAdmin({ type: "noel-preview-show", awardId });
 
-/** Inside the frame: the trial the Admin is playing, if any. */
+/** Inside the frame: the trial the Admin is playing, if any, and whether it is parked. */
 export function useFrameTrial() {
   const [shown, setShown] = useState<Omit<ToFrame, "type">>({
     trial: null,
     stageKey: 0,
+    parked: false,
   });
   useEffect(() => {
     if (!inPreviewFrame) return;
@@ -108,13 +120,146 @@ export function useFrameTrial() {
       if (e.source !== window.parent || e.origin !== window.location.origin)
         return;
       if (e.data?.type === "noel-preview-trial")
-        setShown({ trial: e.data.trial, stageKey: e.data.stageKey });
+        setShown({
+          trial: e.data.trial,
+          stageKey: e.data.stageKey,
+          parked: !!e.data.parked,
+        });
     };
     window.addEventListener("message", receive);
     tellAdmin({ type: "noel-preview-ready" });
     return () => window.removeEventListener("message", receive);
   }, []);
   return shown;
+}
+
+/* The Admin's one frame. An iframe taken out of the page loads again when it is put back;
+   moveBefore() moves it with its page still running (Chrome and Edge 133, Electron 35).
+   A browser without it loads the frame each time. */
+let kept: HTMLIFrameElement | null = null;
+/** How many times the page in the frame has loaded. */
+let loads = 0;
+/** Counts the shows cut off by parking: each gives the stage a new key, so nothing of it
+    is left on the stage. */
+let cutOff = 0;
+/** A show is on its way in the frame. */
+let playing = false;
+/** A stage put up anew comes in over this long. It does so before it rests, not when it
+    is back in sight. */
+const SETTLE_MS = 2500;
+let restTimer = 0;
+let told: ToFrame = {
+  type: "noel-preview-trial",
+  trial: null,
+  stageKey: 0,
+  parked: true,
+};
+const watchers = new Set<() => void>();
+const watchLoads = (fn: () => void) => {
+  watchers.add(fn);
+  return () => {
+    watchers.delete(fn);
+  };
+};
+
+function tellFrame(message: Omit<ToFrame, "type">) {
+  told = { type: "noel-preview-trial", ...message };
+  if (loads) kept?.contentWindow?.postMessage(told, window.location.origin);
+}
+const fromFrame = (e: MessageEvent) =>
+  !!kept &&
+  e.source === kept.contentWindow &&
+  e.origin === window.location.origin;
+function hearReady(e: MessageEvent<FromFrame>) {
+  if (!fromFrame(e)) return;
+  if (e.data?.type === "noel-preview-show") playing = !!e.data.awardId;
+  if (e.data?.type !== "noel-preview-ready") return;
+  loads++;
+  playing = false;
+  kept!.classList.add("is-ready");
+  tellFrame(told);
+  if (told.parked) restIn(SETTLE_MS);
+  watchers.forEach((fn) => fn());
+}
+
+function parkingPlace(): HTMLElement {
+  const place = document.querySelector<HTMLElement>("body > .preview-parked");
+  if (place) return place;
+  const made = document.createElement("div");
+  made.className = "preview-parked";
+  made.setAttribute("aria-hidden", "true");
+  made.inert = true;
+  document.body.append(made);
+  return made;
+}
+/** Still loading, the frame rests once it has loaded (hearReady). */
+function restIn(ms: number) {
+  window.clearTimeout(restTimer);
+  const { classList } = parkingPlace();
+  classList.remove("is-resting");
+  if (!loads) return;
+  if (ms)
+    restTimer = window.setTimeout(() => classList.add("is-resting"), ms);
+  else classList.add("is-resting");
+}
+function sizeFrame({ width, height }: ScreenSize, scale: number) {
+  if (!kept) return;
+  kept.style.width = `${width}px`;
+  kept.style.height = `${height}px`;
+  kept.style.transform = `scale(${scale})`;
+}
+function newFrame(host: HTMLElement) {
+  loads = 0;
+  kept = document.createElement("iframe");
+  kept.className = "preview-frame";
+  kept.title = "ตัวอย่างจอ Presentation";
+  kept.tabIndex = -1;
+  kept.src = FRAME_URL;
+  window.addEventListener("message", hearReady);
+  sizeFrame(readScreenSize(), 1);
+  host.append(kept);
+}
+/** Moves the frame with its page running; false where it cannot be. */
+function moveFrame(host: HTMLElement) {
+  if (!kept?.isConnected || !("moveBefore" in host)) return false;
+  try {
+    host.moveBefore(kept, null);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function bringFrame(host: HTMLElement) {
+  if (moveFrame(host)) return;
+  kept?.remove();
+  newFrame(host);
+}
+function parkFrame() {
+  const cut = playing || !!told.trial;
+  if (cut) cutOff++;
+  tellFrame({
+    trial: null,
+    stageKey: told.stageKey + (cut ? 1 : 0),
+    parked: true,
+  });
+  restIn(cut ? SETTLE_MS : 0);
+  if (moveFrame(parkingPlace())) return;
+  kept?.remove();
+  kept = null;
+  loads = 0;
+  playing = false;
+}
+
+/** On the Admin: loads the frame ahead of its first use, once the page itself is up. */
+export function usePreviewAhead(active: boolean) {
+  useEffect(() => {
+    if (!active || typeof requestIdleCallback === "undefined") return;
+    const idle = requestIdleCallback(() => {
+      const place = parkingPlace();
+      if (!kept && "moveBefore" in place) newFrame(place);
+    });
+    return () => cancelIdleCallback(idle);
+  }, [active]);
 }
 
 /** A frame that has not answered by now does not hold the draw back. */
@@ -140,10 +285,15 @@ export function PresentationPreview({
 }) {
   const screen = useScreenSize();
   const screenRef = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
-  // How many times the page in the frame has loaded.
-  const [ready, setReady] = useState(0);
+  const place = useRef<HTMLDivElement>(null);
+  const ready = useSyncExternalStore(watchLoads, () => loads);
   const [scale, setScale] = useState(0);
+
+  // First of the effects: the rest find the frame in its place.
+  useLayoutEffect(() => {
+    bringFrame(place.current!);
+    return parkFrame;
+  }, []);
 
   useLayoutEffect(() => {
     const el = screenRef.current;
@@ -154,16 +304,11 @@ export function PresentationPreview({
     observer.observe(el);
     return () => observer.disconnect();
   }, [screen.width]);
+  useLayoutEffect(() => sizeFrame(screen, scale), [screen, scale]);
 
   useEffect(() => {
     const receive = (e: MessageEvent<FromFrame>) => {
-      if (
-        !frame.current ||
-        e.source !== frame.current.contentWindow ||
-        e.origin !== window.location.origin
-      )
-        return;
-      if (e.data?.type === "noel-preview-ready") setReady((n) => n + 1);
+      if (!fromFrame(e)) return;
       if (e.data?.type === "noel-preview-show") onShow(e.data.awardId);
     };
     window.addEventListener("message", receive);
@@ -185,15 +330,14 @@ export function PresentationPreview({
 
   const name = trial?.name;
   const state = trial?.state;
-  useEffect(() => {
-    if (!ready) return;
-    const message: ToFrame = {
-      type: "noel-preview-trial",
+  // Before the paint, so that it does not come back with what it was parked with.
+  useLayoutEffect(() => {
+    tellFrame({
       trial: name !== undefined && state ? { name, state } : null,
-      stageKey,
-    };
-    frame.current?.contentWindow?.postMessage(message, window.location.origin);
-  }, [ready, name, state, stageKey]);
+      stageKey: stageKey + cutOff,
+      parked: false,
+    });
+  }, [name, state, stageKey]);
 
   return (
     <div className="admin-preview">
@@ -204,18 +348,7 @@ export function PresentationPreview({
           { "--screen-ratio": screen.width / screen.height } as CSSProperties
         }
       >
-        <iframe
-          ref={frame}
-          className={ready ? "is-ready" : undefined}
-          src={FRAME_URL}
-          title="ตัวอย่างจอ Presentation"
-          tabIndex={-1}
-          style={{
-            width: screen.width,
-            height: screen.height,
-            transform: `scale(${scale})`,
-          }}
-        />
+        <div ref={place} />
         {children}
       </div>
     </div>

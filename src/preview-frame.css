@@ -24,7 +24,7 @@
   border-radius: inherit;
   pointer-events: none;
 }
-.preview-screen > iframe {
+.preview-frame {
   position: absolute;
   left: 0;
   top: 0;
@@ -34,8 +34,23 @@
   /* Shown once its page is up, with no fade: a fading frame is drawn soft. */
   visibility: hidden;
 }
-.preview-screen > iframe.is-ready {
+.preview-screen .preview-frame.is-ready {
   visibility: visible;
+}
+/* Where the frame waits while the Admin shows something else. At rest its page is kept as
+   it was, and neither laid out nor drawn. */
+.preview-parked {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.preview-parked.is-resting {
+  content-visibility: hidden;
 }
 /* Back to the waiting scene, in the corner across from the one the way on to the draw has
    on the standby. The round's plaque keeps the corner itself (RoundLabel.tsx), so it
