@@ -33,6 +33,22 @@ export function withCardScene(s: DrawState): DrawState {
   };
 }
 
+/** The animation of a pending round, as an index into this window's own list. The name of
+    the scene goes before the saved index: a window still open from before the scenes were
+    put in another order counts them differently, and would play another one. */
+export function animationOf({
+  award,
+  group,
+  animation,
+}: NonNullable<DrawState["pending"]>): number | undefined {
+  const list = group ? GROUP_ANIMATIONS : ANIMATIONS;
+  const saved = animation === undefined ? undefined : list[animation];
+  if (saved && (!award.scene || artOfScene(saved.id) === award.scene))
+    return animation;
+  const named = list.findIndex(({ id }) => artOfScene(id) === award.scene);
+  return named >= 0 ? named : saved && animation;
+}
+
 type Drawn = Pick<Award, "id" | "groupId" | "scene" | "special">;
 
 /** The scene whose picture a winner's card has. An award saved without one, or by an older

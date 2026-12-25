@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { cardArt, ORDINARY_IDS, SPECIAL_IDS } from "./cardArt";
 import { INKS } from "./cardArt/special";
 import {
+  animationOf,
   artOfScene,
   cardSceneImage,
   cardSceneOf,
@@ -69,6 +70,31 @@ describe("card scenes", () => {
       "grandFireworks",
     );
     expect(cardSceneOf(a)).toBe("starWhale");
+  });
+
+  it("plays the scene a round names, though its index is from another order", () => {
+    const [whale, fireworks] = ["starWhale", "grandFireworks"].map((id) =>
+      ANIMATIONS.findIndex((a) => a.id === id),
+    );
+    const single = draw({ ...ready(), special: 2 }, whale).pending!;
+    expect(animationOf(single)).toBe(whale);
+    expect(animationOf({ ...single, animation: fireworks })).toBe(whale);
+    expect(animationOf({ ...single, animation: 999 })).toBe(whale);
+    GROUP_ANIMATIONS.forEach((_, i) => {
+      const group = draw(ready(3), i).pending!;
+      expect(animationOf(group)).toBe(i);
+      const other = (i + 1) % GROUP_ANIMATIONS.length;
+      expect(animationOf({ ...group, animation: other })).toBe(i);
+    });
+    // Without a name, or with one this window does not know, the index is all there is.
+    const award = { ...single.award, scene: undefined };
+    expect(animationOf({ ...single, award })).toBe(whale);
+    expect(
+      animationOf({ ...single, award: { ...award, scene: "unknown" } }),
+    ).toBe(whale);
+    expect(
+      animationOf({ ...single, award, animation: undefined }),
+    ).toBeUndefined();
   });
 
   it("keeps the picture through a save", () => {

@@ -8,6 +8,7 @@ import {
   roundCount,
 } from "../domain";
 import type { Award, DrawState } from "../domain";
+import { animationOf } from "../cardScenes";
 import {
   GROUP_ANIMATIONS,
   celebrateGroup,
@@ -112,10 +113,7 @@ export function useGroupShow(state: DrawState) {
     const startIn = Math.max(opensIn, remainingMs - durationMs);
     // Admin picks the animation with the draw, so both screens play the same one.
     const index =
-      pending.animation !== undefined &&
-      pending.animation < GROUP_ANIMATIONS.length
-        ? pending.animation
-        : groupAnimationFor(id, state.scenesOff.group);
+      animationOf(pending) ?? groupAnimationFor(id, state.scenesOff.group);
     // The colour step changes every round and flips between all at once and one by
     // one; both screens count the same rounds, so they play the same one.
     const colorPlan = groupColorPlanFor(roundCount(state), index);
