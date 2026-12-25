@@ -107,6 +107,7 @@ import {
   setPerformance,
   setShowAwards,
   setScenesOn,
+  setMode,
   setSpecial,
   setTheme,
   setBrightness,
@@ -1483,7 +1484,7 @@ function ConfirmDialog({
             {confirmation.redraw
               ? confirmation.round
                 ? ` จากนั้นสุ่มใหม่ ${confirmation.round.length} เบอร์ด้วยโหมดที่เลือกอยู่`
-                : " จากนั้นสุ่มรอบใหม่ด้วยโหมดที่เลือกอยู่ ซึ่งอาจได้หมายเลขเดิมอีกครั้ง"
+                : ` จากนั้นสุ่มรอบใหม่${confirmation.award.special ? "จาก Guests" : "ด้วยโหมดที่เลือกอยู่"} ซึ่งอาจได้หมายเลขเดิมอีกครั้ง`
               : ""}
           </>
         )}
@@ -2135,7 +2136,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setupView, confirmation]);
   const changeMode = (mode: Mode) => {
-    void run(() => transact((s) => ({ ...s, mode })));
+    void run(() => transact((s) => setMode(s, mode)));
   };
   const changeGroupSize = (size: number) => {
     void run(() => transact((s) => setGroupSize(s, size)));
@@ -2239,14 +2240,16 @@ export default function App() {
           const cancelled = action.round ?? [action.award];
           const next = cancelled.reduce((t, a) => cancelAward(t, a.id), s);
           if (!action.redraw) return next;
+          // The same kind of round again, from the group that kind is drawn from.
+          const again = action.award.special
+            ? setSpecial(next, action.award.special)
+            : setGroupSize(next, cancelled.length);
           const drawn = withAnimation(
             beginDraw(
               {
-                ...next,
+                ...again,
                 prize: action.award.prize,
                 allGuestWeight: pendingGuestWeight ?? next.allGuestWeight,
-                groupSize: cancelled.length,
-                special: action.award.special ?? 0,
               },
               Date.now(),
               randomIndex,
@@ -2258,6 +2261,7 @@ export default function App() {
             ...(next.atGate ? withOpening(drawn) : drawn),
             groupSize: next.groupSize,
             special: next.special,
+            mode: next.mode,
           };
         });
       }
@@ -2697,6 +2701,12 @@ export default function App() {
                               className={state.mode === m.id ? "selected" : ""}
                               onClick={() => changeMode(m.id)}
                               aria-pressed={state.mode === m.id}
+                              disabled={!!state.special && m.id !== "guests"}
+                              title={
+                                state.special && m.id !== "guests"
+                                  ? "รางวัลพิเศษจับเฉพาะ Guests"
+                                  : undefined
+                              }
                             >
                               {m.id === "all" ? (
                                 <Users size={15} />
@@ -2808,7 +2818,9 @@ export default function App() {
                         {effectiveMode !== "all" && (
                           <p className="mode-description">
                             <CheckCircle2 size={13} />
-                            {currentMode.description}
+                            {state.special
+                              ? "รางวัลพิเศษจับเฉพาะ Guests เลือก 1–5 เบอร์เพื่อกลับไป All"
+                              : currentMode.description}
                           </p>
                         )}
                       </div>

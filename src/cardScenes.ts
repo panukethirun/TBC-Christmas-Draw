@@ -39,11 +39,13 @@ type Drawn = Pick<Award, "id" | "groupId" | "scene" | "special">;
     version, which counted its pictures, gets one from its round's id, so every screen
     still agrees. */
 export function cardSceneOf(award: Drawn): string {
+  const { scene } = award;
   if (award.special) {
+    // The scene it was drawn with, whichever prize that scene belongs to by now.
+    if (typeof scene === "string" && SPECIAL_IDS.includes(scene)) return scene;
     const { id } = ANIMATIONS[specialScene(award.special)];
     if (SPECIAL_IDS.includes(id)) return id;
   }
-  const { scene } = award;
   if (typeof scene === "string" && ORDINARY_IDS.includes(scene)) return scene;
   let hash = 0;
   for (const c of award.groupId ?? award.id)

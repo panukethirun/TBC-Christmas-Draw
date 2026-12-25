@@ -23,6 +23,7 @@ import {
   setDrawDuration,
   setGroupSize,
   setScenesOn,
+  setMode,
   setSpecial,
   setCounts,
   setPerformance,
@@ -776,6 +777,27 @@ describe("the special prize", () => {
     const back = setGroupSize(s, 1);
     expect(back.special).toBe(0);
     expect(beginDraw(back, 1000).pending!.award.special).toBeUndefined();
+  });
+  it("is drawn from the guests alone, and gives way to everyone after", () => {
+    const members = setMode(populated(4, 3), "members");
+    let s = setSpecial(members, 1);
+    expect(s.mode).toBe("guests");
+    expect(() => setMode(s, "all")).toThrow();
+    expect(setSpecial(s, 3).mode).toBe("guests");
+    for (let i = 0; i < 3; i++) {
+      s = beginDraw(s, 1000);
+      expect(s.pending!.award.color).toBe("blue");
+      s = finishDraw(s, s.pending!.revealAt);
+    }
+    expect(() => beginDraw(s, 1000)).toThrow();
+    expect(setGroupSize(s, 1).mode).toBe("all");
+    expect(setGroupSize(s, 3).mode).toBe("all");
+    // Another number of winners alone leaves the group as it was picked.
+    expect(setGroupSize(members, 3).mode).toBe("members");
+    // Saved before the special prizes were for guests.
+    expect(parseState(JSON.stringify({ ...s, mode: "all" })).mode).toBe(
+      "guests",
+    );
   });
   it("goes from one special prize to another, and takes no other number", () => {
     const s = setSpecial(setSpecial(populated(4, 3), 1), 2);

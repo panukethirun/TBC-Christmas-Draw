@@ -72,8 +72,8 @@ export interface DrawState {
   awards: Award[];
   // How many winners one press of the draw button picks: 1, or a group of 2–5.
   groupSize: number;
-  // Rounds are this special prize, 1–2, or 0 for none: one winner, with a scene of its own
-  // that no other draw plays (SPECIALS in src/drawShow/engine.js).
+  // Rounds are this special prize, 1–3, or 0 for none: one winner, always a guest, with a
+  // scene of its own that no other draw plays (SPECIALS in src/drawShow/engine.js).
   special: number;
   // The draw scenes ticked off in the Admin, by id: real draws leave them out. Kept as the
   // ones left out, so a new scene starts ticked.
@@ -282,9 +282,14 @@ export const isGroupSize = (value: unknown): value is number =>
 export function setGroupSize(s: DrawState, groupSize: number): DrawState {
   if (!isGroupSize(groupSize))
     throw new Error(`จำนวนรางวัลต่อรอบต้องเป็น 1–${MAX_GROUP_SIZE}`);
-  return s.groupSize === groupSize && !s.special
-    ? s
-    : { ...s, groupSize, special: 0 };
+  if (s.special) return { ...s, groupSize, special: 0, mode: "all" };
+  return s.groupSize === groupSize ? s : { ...s, groupSize };
+}
+/** Which group is drawn from. The special prizes are for guests alone. */
+export function setMode(s: DrawState, mode: Mode): DrawState {
+  if (s.special && mode !== "guests")
+    throw new Error("รางวัลพิเศษจับเฉพาะ Guests");
+  return s.mode === mode ? s : { ...s, mode };
 }
 /** Ticks scenes on or off for real draws. all: every scene of the set, one of which stays on. */
 export function setScenesOn(
@@ -302,11 +307,14 @@ export function setScenesOn(
 }
 /** How many special prizes there are, each with its own scene. */
 export const SPECIAL_PRIZES = 3;
-/** A special prize instead of 1–5 winners a round, until a number is picked again. */
+/** A special prize instead of 1–5 winners a round, drawn from the guests alone, until a
+    number is picked again: that goes back to drawing from everyone. */
 export function setSpecial(s: DrawState, special: number): DrawState {
   if (!savedSpecial(special))
     throw new Error(`รางวัลพิเศษต้องเป็น 1–${SPECIAL_PRIZES}`);
-  return s.special === special ? s : { ...s, groupSize: 1, special };
+  return s.special === special && s.mode === "guests"
+    ? s
+    : { ...s, groupSize: 1, special, mode: "guests" };
 }
 // Saves from when there was only one say true.
 const savedSpecial = (value: unknown): number =>
@@ -649,9 +657,11 @@ export function parseState(raw: string): DrawState {
       group.forEach((a) => validate(a, true));
     } else validate(s.pending.award, true);
   }
+  const special = s.groupSize === 1 ? savedSpecial(s.special) : 0;
   // Fill in settings missing from older saves without changing a reserved draw.
   return {
     ...s,
+    mode: special ? "guests" : s.mode,
     bandColors:
       isBandColor(s.bandColors?.red) &&
       isBandColor(s.bandColors?.blue) &&
@@ -679,7 +689,7 @@ export function parseState(raw: string): DrawState {
     brightness: isBrightness(s.brightness) ? s.brightness : 100,
     showAwards: s.showAwards === true,
     groupSize: isGroupSize(s.groupSize) ? s.groupSize : 1,
-    special: s.groupSize === 1 ? savedSpecial(s.special) : 0,
+    special,
     awards: s.awards.map(withSavedSpecial),
     scenesOff: {
       single: idList(s.scenesOff?.single),

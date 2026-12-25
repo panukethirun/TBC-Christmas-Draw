@@ -63,6 +63,14 @@ describe("card scenes", () => {
     });
   });
 
+  it("keeps a special prize the scene it was drawn with, whatever its number is now", () => {
+    const a = { id: "a", special: 2 };
+    expect(cardSceneOf({ ...a, scene: "grandFireworks" })).toBe(
+      "grandFireworks",
+    );
+    expect(cardSceneOf(a)).toBe("starWhale");
+  });
+
   it("keeps the picture through a save", () => {
     const s = draw(ready(5), 4);
     const { scene } = s.pending!.award;

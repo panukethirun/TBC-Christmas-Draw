@@ -129,11 +129,13 @@ it("keeps a duration of its own for each number of winners", async () => {
 it("picks one of the special prizes, each at the length of its scene", async () => {
   await transact(() => ({ ...initialState(), counts: { red: 5, blue: 5 } }));
   render(<App />);
+  const group = (name: string) =>
+    screen.getByRole("button", { name: new RegExp(`^${name} \\(`) });
   const clock = screen.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" });
   for (const [prize, id] of [
     [1, "lumiGrand"],
-    [2, "grandFireworks"],
-    [3, "starWhale"],
+    [2, "starWhale"],
+    [3, "grandFireworks"],
   ] as const) {
     fireEvent.click(screen.getByRole("button", { name: /^จำนวนรางวัลต่อรอบ/ }));
     const scene = ANIMATIONS.findIndex((a) => a.id === id);
@@ -147,7 +149,16 @@ it("picks one of the special prizes, each at the length of its scene", async () 
     screen.getByRole("button", { name: `จับรางวัลพิเศษ ${prize}` });
     expect(clock).toHaveTextContent(`${ownDrawMs(scene) / 1000} วิ`);
     expect(clock).toBeDisabled();
+    // Guests alone, with the other groups out of reach.
+    expect(group("Guests")).toHaveAttribute("aria-pressed", "true");
+    expect(group("All")).toBeDisabled();
+    expect(group("Members")).toBeDisabled();
   }
+  fireEvent.click(screen.getByRole("button", { name: /^จำนวนรางวัลต่อรอบ/ }));
+  fireEvent.click(screen.getByRole("button", { name: "1 เบอร์" }));
+  await act(async () => vi.advanceTimersByTimeAsync(0));
+  expect(group("All")).toHaveAttribute("aria-pressed", "true");
+  expect(group("Members")).toBeEnabled();
 });
 
 it("ticks scenes off for real draws, always keeping one", async () => {

@@ -9,8 +9,8 @@ import type { Frame, Ink, SpecialArt } from "./specialKit";
 
 export const SPECIAL_CARDS: Record<string, SpecialArt> = {
   lumiGrand: penguinChick,
-  grandFireworks: bearCub,
   starWhale: whale,
+  grandFireworks: bearCub,
 };
 
 /** Every wristband colour (bandPalette in domain.ts) as light on the dark plate. */
