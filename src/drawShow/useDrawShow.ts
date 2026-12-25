@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { awardBand, bandPalette, latestAward, numberLabel } from "../domain";
 import type { Award, DrawState } from "../domain";
+import { animationOf } from "../cardScenes";
 import {
   ANIMATIONS,
   DRAWN,
@@ -150,10 +151,11 @@ const ON_LAST_ROUND = ["spellring", "lumiGrand", "grandFireworks", "starWhale"];
 /** Whether the draw now under way opens on the last round's result and takes it away
     itself, where every other scene clears the stage first. */
 export function opensOnLastRound({ pending }: DrawState): boolean {
-  if (pending?.animation === undefined) return false;
+  const index = pending ? animationOf(pending) : undefined;
+  if (!pending || index === undefined) return false;
   const list = pending.group ? GROUP_ANIMATIONS : ANIMATIONS;
   return (
-    ON_LAST_ROUND.includes(list[pending.animation]?.id) &&
+    ON_LAST_ROUND.includes(list[index].id) &&
     supportsDrawShow() &&
     !reducedMotion()
   );
@@ -228,9 +230,7 @@ export function useDrawShow(state: DrawState, enabled: boolean) {
     // Admin picks the animation when the draw starts, so the preview and the
     // Presentation play the same one; an older save without it picks its own.
     const index =
-      pending.animation !== undefined && pending.animation < ANIMATIONS.length
-        ? pending.animation
-        : singleAnimationFor(award, state.scenesOff.single);
+      animationOf(pending) ?? singleAnimationFor(award, state.scenesOff.single);
     const opensIn = Math.max(0, (pending.startAt ?? 0) - Date.now());
     const durationMs = Math.min(
       ownDrawMs(index) || MAX_DRAW_MS,
