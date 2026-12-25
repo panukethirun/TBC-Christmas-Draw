@@ -51,12 +51,12 @@ def one(i):
     A=est[...,3]; t=np.clip((A-.45)/.2,0,1); t=t*t*(3-2*t); est=est/np.maximum(A,.02)[...,None]*t[...,None]
     body=np.where(hole[...,None],est,o)
     # Seen from near and all but still: no gap where the arms were cut from her.
-    if i in (20,21): body=np.where((hole&(both<.98)&mor(~hole&(al>.5),13,1))[...,None],o,body)
+    if i in (23,24): body=np.where((hole&(both<.98)&mor(~hole&(al>.5),13,1))[...,None],o,body)
     # exact again where nothing of the arms was
     return [(v*255).clip(0,255).astype('uint8') for v in (body,o*parts[0][...,None],o*parts[1][...,None])]
 if __name__=='__main__':
     with Pool(5) as p: R=p.map(one,range(len(F)),1)
-    np.savez_compressed('ly.npz',l=np.array(R)); bg=np.array([30,44,110]); ids=[i for i in range(len(R)) if i!=14]
+    np.savez_compressed('ly.npz',l=np.array(R)); bg=np.array([30,44,110]); ids=[i for i in range(len(R)) if i!=17]
     for t in range(2):
         S=Image.new('RGB',(4*495,3*620))
         for n,i in enumerate(ids[t*11:t*11+11]):

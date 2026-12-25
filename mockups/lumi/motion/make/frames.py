@@ -5,11 +5,10 @@ from PIL import Image,ImageFilter
 from cut import cut,blur
 CW,CH,GX,GY=1500,960,640,900
 SHEETS=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../frames/')
-NAMES=dict(fA='1-appear',fB='2-bloom',fC='3-gather',fE='4-windup',fH='5-release',fJ='0-open')
+NAMES=dict(fB='2-bloom',fC='3-gather',fE='4-windup',fH='5-release',fJ='0-open',fK='1-turn')
 # time, sheet, cols, rows, cell, scale, lift, flat background
-# The first two lie far before the scene and are no longer seen: she is not in the celebration.
-L=[(-10.0,'fA',3,2,3),(-9.8,'fB',3,2,0),(0.95,'fJ',2,2,0),(1.3,'fJ',2,2,1),(1.7,'fJ',2,2,2),(2.0,'fB',3,2,1),(2.09,'fB',3,2,2),(2.18,'fB',3,2,3),(2.28,'fB',3,2,4),(2.48,'fB',3,2,5),(2.62,'fC',2,2,0),(2.74,'fC',2,2,1),(2.85,'fC',2,2,2),(3.0,'fC',2,2,3),(3.28,'fC',2,2,3),(3.4,'fE',2,2,2),(3.5,'fE',2,2,0),(3.62,'fE',2,2,1),(3.75,'fH',2,2,0),(3.86,'fH',2,2,1),(3.96,'fH',2,2,2),(4.64,'fH',2,2,3)]
-SC={'fA':720/422,'fB':720/422,'fC':720/577,'fE':720/577,'fH':1.26,'fJ':1.33,'gather2':720/416,'windup':720/412,'release':720/412}
+L=[(0.95,'fJ',2,2,0),(1.3,'fJ',2,2,1),(1.45,'fJ',2,2,2),(1.57,'fK',3,2,0),(1.67,'fK',3,2,1),(1.765,'fK',3,2,2),(1.845,'fK',3,2,3),(1.905,'fK',3,2,4),(1.955,'fB',3,2,1),(2.06,'fB',3,2,2),(2.17,'fB',3,2,3),(2.28,'fB',3,2,4),(2.48,'fB',3,2,5),(2.62,'fC',2,2,0),(2.74,'fC',2,2,1),(2.85,'fC',2,2,2),(3.0,'fC',2,2,3),(3.28,'fC',2,2,3),(3.4,'fE',2,2,2),(3.5,'fE',2,2,0),(3.62,'fE',2,2,1),(3.75,'fH',2,2,0),(3.86,'fH',2,2,1),(3.96,'fH',2,2,2),(4.64,'fH',2,2,3)]
+SC={'fB':720/422,'fC':720/577,'fE':720/577,'fH':1.26,'fJ':1.33,'fK':1.34,'gather2':720/416,'windup':720/412,'release':720/412}
 def cut2(a,right=None):
     """The same over a painted sky and plain: the background of every row is taken from its two ends."""
     h,w=a.shape[:2]; a=a.copy(); n=26
@@ -45,8 +44,8 @@ def fit(i):
     """The drawing, its scale and where its corner goes on the canvas."""
     t,d,c,r,n=L[i]; p=get(i); s=SC[d]; m=p[...,3]>150; ys=np.nonzero(m.sum(1)>3)[0]; y1=ys[-1]
     band=m[y1-int(20*1.7/s):y1+1].any(0); xs=np.nonzero(band)[0]
-    cl=np.split(xs,np.nonzero(np.diff(xs)>8)[0]+1); cl=[q for q in cl if len(q)>8]; ax=(cl[0][0]+cl[0][-1])/2; lift={0:26}.get(i,0)
-    return p.clip(0,255),s,int(round(GX-120-ax*s)),int(round(GY-y1*s-lift))
+    cl=np.split(xs,np.nonzero(np.diff(xs)>8)[0]+1); cl=[q for q in cl if len(q)>8]; ax=(cl[0][0]+cl[0][-1])/2
+    return p.clip(0,255),s,int(round(GX-120-ax*s)),int(round(GY-y1*s))
 def placed(i,K=1,sharp=lambda im:im.filter(ImageFilter.UnsharpMask(1.6,70,1))):
     """On the canvas, K times as large. The drawings are enlarged: sharp makes their lines crisp again."""
     p,s,x,y=fit(i); w2,h2=int(int(p.shape[1]*s)*K),int(int(p.shape[0]*s)*K)

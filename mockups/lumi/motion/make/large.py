@@ -5,7 +5,7 @@ from PIL import Image,ImageFilter
 from gblur import blur
 from frames import placed
 from bake_to import O
-K=1.8; NEAR=range(10,22)
+K=1.8; NEAR=range(13,25)
 def crisp(im):
     """Pulls the soft edges of an enlarged drawing together towards their middle."""
     a=np.asarray(im).astype('float32'); h,w=a.shape[:2]; Y,X=np.mgrid[0:h,0:w].astype('float32')
