@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>The dark cards with the present frames round them</title>
+<!-- ?p=penguin | bear | ice | fire | whale. Needs the dev server, for the .ts files. -->
+<style>
+  @font-face { font-family: Manrope; font-weight: 800; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-800-normal.woff2); }
+  body { margin: 0; background: #14161c; }
+  #sheet { width: 2400px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; box-sizing: border-box; }
+  svg { display: block; width: 100%; border-radius: 6px; }
+</style>
+<div id="sheet"></div>
+<script type="module">
+  import { whaleCard } from "./whale.ts";
+  import { iceCard } from "./ice.ts";
+  import { fireCard } from "./fire.ts";
+  import { penguinCard, bearCard } from "./cute.ts";
+  const [draw, scene] = { penguin: [penguinCard, "lumiGrand"], bear: [bearCard, "grandFireworks"], ice: [iceCard, "lumiGrand"], fire: [fireCard, "grandFireworks"], whale: [whaleCard, "starWhale"] }[new URLSearchParams(location.search).get("p") ?? "whale"];
+  const bands = [
+    [{ hi: "#ffb65a", main: "#ff8a1c", deep: "#ee6400" }, "372", "members"],
+    [{ hi: "#fff08c", main: "#ffd928", deep: "#fbb900" }, "085", "guests"],
+  ];
+  sheet.innerHTML = ["0 0 1600 900", "330 230 940 480"]
+    .flatMap((view, v) => bands.map(([c, n, who], i) => `<svg viewBox="${view}"><image href="${scene}-${who}.jpg" width="1600" height="900"/><g transform="translate(800 467) scale(1.28)">${draw(`w${v}${i}`, c, n, i === 1)}</g></svg>`))
+    .join("");
+</script>

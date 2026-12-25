@@ -1,0 +1,210 @@
+{
+ "look": "Lumi is a petite ice princess with a softly rounded peach face, rosy cheeks, small tapered chin, large luminous violet-blue almond eyes, dark upper lashes, delicate arched brows, tiny nose and rose lips. Her light platinum silver-white hair parts centrally into soft swept cheek-framing waves, with fine crown braids, silver-blue snowflake clips at the temples and one single thick tapered braid from the nape over her left shoulder. She has graceful slender limbs, sloping shoulders and a defined waist. She wears a jeweled high silver collar, turquoise fitted bodice with open shoulders, draped silver upper-arm chains, translucent ice-blue arm sleeves leaving fingers bare, silver filigree belt with a descending violet crystal pendant, layered pointed aqua petal skirt short in front and long behind with deep teal lining, a split translucent frost-embroidered cape and silver calf-high heeled boots with pointed crystal cuffs.",
+ "style": "Polished flat vector character animation for a wide 2:1 stage, clean curved silhouettes, tapered internal lines, restrained two-tone shading and fine silver facets. Ice blue, teal, violet, silver and white on a deep blue frozen landscape. Preserve facial contrast and negative space between fingers, reserve peak white for tiny magical accents. No lettering or warm light. Anatomical left and right refer to Lumi unless marked screen. Cast toward screen right. Celebration uses local loop time.",
+ "spells": [
+  {
+   "id": "appear",
+   "name": "Whirl of snow and light",
+   "time": [
+    0.95,
+    1.68
+   ],
+   "frames": [
+    {
+     "t": 0.95,
+     "label": "Seed",
+     "pose": "Both knees tucked, right toe just above ice, left foot behind, hips low, spine curled toward screen left, shoulders folded. Right forearm over left across chest, both hands softly closed. Chin tucked, eyes shut, serene. Braid hangs straight, cape wraps calves, skirt folds inward.",
+     "effect": "A faint pool of silver dust under her toes, silhouette barely visible."
+    },
+    {
+     "t": 1.12,
+     "label": "Lift",
+     "pose": "Right toe brushes down, left knee crosses forward, pelvis rises, spine unwinds, left shoulder recedes. Right wrist lifting past cheek since 1.06, fingertips unfurl, left elbow opens low with palm down. Head tilts up, lashes part toward screen right, small smile. Braid trails the turn, cape hem still wrapped, skirt begins to fan.",
+     "effect": "First white spiral catches at the right toe."
+    },
+    {
+     "t": 1.39,
+     "label": "Crest",
+     "pose": "Press off right toes, both feet pointed airborne, left leg crossing in front, hips turning front, back arched, right shoulder high. Right elbow rounds above crown, fingers spread, left arm arcs out low to screen right, palm open. Face turns front, eyes bright to screen right, delighted. Braid streams screen left, cape balloons, skirt petals flare.",
+     "effect": "Two luminous teal and violet loops pass behind head and in front of waist, clear of face."
+    },
+    {
+     "t": 1.68,
+     "label": "Touchdown",
+     "pose": "Right forefoot takes weight, left toe crossed lightly in front toward screen left, hips front, spine tall in a reverse C, right shoulder lifted. Right hand floats above crown on a bent arm, fingers loose, left arm extended low screen right, palm down. Chin tipped rightward, gaze down-right, gentle smile. Braid still floating left, cape high behind, skirt settling.",
+     "effect": "Last coil rises past crown into sparse stars."
+    }
+   ]
+  },
+  {
+   "id": "bloom",
+   "name": "Sweep the ice garden",
+   "time": [
+    1.68,
+    2.18
+   ],
+   "frames": [
+    {
+     "t": 1.68,
+     "label": "Touchdown",
+     "pose": "Right forefoot takes weight, left toe crossed lightly in front toward screen left, hips front, spine tall in a reverse C, right shoulder lifted. Right hand floats above crown on a bent arm, fingers loose, left arm extended low screen right, palm down. Chin tipped rightward, gaze down-right, gentle smile. Braid still floating left, cape high behind, skirt settling.",
+     "effect": "Last coil rises past crown into sparse stars."
+    },
+    {
+     "t": 1.81,
+     "label": "Uncross",
+     "pose": "Sink onto right sole, left foot lifts clear and travels screen right, hips stay back, spine bows, right shoulder rolls forward. Left elbow bends in, hand drawn up before the chest ready to sweep, right arm comes down on screen left for balance. Head dips, eyes track the landing spot, intent smile. Braid lifts away from neck, cape spreads, skirt swings left.",
+     "effect": "A few residual stars overhead, clear ground."
+    },
+    {
+     "t": 1.94,
+     "label": "Point",
+     "pose": "Left heel lands wide screen right, weight moving onto it, hips drop, spine leans over left thigh, shoulders diagonal. Left arm sweeps down and out, index points down-right, other fingers flick open, right arm open behind at screen left, palm out. Chin follows fingertip, eyes narrowed playfully. Braid whips left, cape fans left, skirt kicks away from planted knee.",
+     "effect": "A thin silver trace at fingertip, ice still flat."
+    },
+    {
+     "t": 2.18,
+     "label": "Rebound",
+     "pose": "Both soles wide and planted, weight returning to center, hips square, spine rising, shoulders relax. Right elbow folds back toward right waist palm up, left arm rounds forward palm inward, fingers cupped apart. Face front, eyes lifting from flowers to hands, smile softens. Braid swings back, cape edges drift outward, skirt rebounds right.",
+     "effect": "From 2.02 crystal buds open beside boots, outer petals still climbing along both sides."
+    }
+   ]
+  },
+  {
+   "id": "gather",
+   "name": "Draw snow into the orb",
+   "time": [
+    2.18,
+    3.08
+   ],
+   "frames": [
+    {
+     "t": 2.18,
+     "label": "Rebound",
+     "pose": "Both soles wide and planted, weight returning to center, hips square, spine rising, shoulders relax. Right elbow folds back toward right waist palm up, left arm rounds forward palm inward, fingers cupped apart. Face front, eyes lifting from flowers to hands, smile softens. Braid swings back, cape edges drift outward, skirt rebounds right.",
+     "effect": "From 2.02 crystal buds open beside boots, outer petals still climbing along both sides."
+    },
+    {
+     "t": 2.44,
+     "label": "Scoop",
+     "pose": "Feet fixed wide, knees soft, weight even, pelvis back, upper spine curved forward, shoulders rounded. Hands closing since 2.37, right palm scoops under navel, left floats above, elbows low and unequal, fingers curved. Head bowed, eyes converge between palms, lips parted. Braid slips behind shoulder, cape still wide, skirt drops.",
+     "effect": "First two fine streams of snow curl inward from flowers."
+    },
+    {
+     "t": 2.79,
+     "label": "Catch",
+     "pose": "Push through both heels, hips centered, spine lengthens, shoulders open with right slightly lower. Right palm supports sphere at sternum, left cups top edge, thumbs apart, fingertips stop short of touching. Chin lifts slightly, eyes fixed on core, delighted smile. Braid settles down back, cape closes behind elbows, skirt petals overlap.",
+     "effect": "Palm-sized indigo glass orb catches a six-point white flake, fine silver halo behind shoulders."
+    },
+    {
+     "t": 3.08,
+     "label": "Float",
+     "pose": "Wide soles grounded, weight drifting to right leg on screen left, hips shift leftward, chest lifted, shoulders easy. Right hand rides under rising orb, left wrist bends over it, fingers breathe outward, elbows below wrists. Head nearly upright, gaze over orb, quiet smile. Braid vertical, cape tips drifting inward, skirt still, temple curls lift.",
+     "effect": "Orb gently expands at upper chest, final grains orbit, halo turns."
+    }
+   ]
+  },
+  {
+   "id": "windup",
+   "name": "Coil before the throw",
+   "time": [
+    3.08,
+    3.46
+   ],
+   "frames": [
+    {
+     "t": 3.08,
+     "label": "Float",
+     "pose": "Wide soles grounded, weight drifting to right leg on screen left, hips shift leftward, chest lifted, shoulders easy. Right hand rides under rising orb, left wrist bends over it, fingers breathe outward, elbows below wrists. Head nearly upright, gaze over orb, quiet smile. Braid vertical, cape tips drifting inward, skirt still, temple curls lift.",
+     "effect": "Orb gently expands at upper chest, final grains orbit, halo turns."
+    },
+    {
+     "t": 3.22,
+     "label": "Sight",
+     "pose": "Right knee bends over planted right foot, left leg lengthens screen right, hips shift screen left, spine curves back, right shoulder retracts. Right elbow pulls toward ribs, palm cradles orb, left forearm reaches across to cover it, fingers tightening. Head still near front, eyes snap screen right, brows lower in concentration. Braid drifts right, cape follows, skirt twists at belt.",
+     "effect": "Orb moves screen left with hands, halo keeps rotating."
+    },
+    {
+     "t": 3.34,
+     "label": "Compress",
+     "pose": "Weight deep on right heel, left sole anchored, hips low, spine wound toward screen left, right shoulder back and down. Right elbow tight to ribs, left elbow forward, both sets of fingers squeeze inward from 3.30. Chin turns screen right, gaze level and determined, lips closed. Braid and cape overshoot right, skirt pleats bunch above right knee.",
+     "effect": "Core contracts to a sharp white star inside violet shell at her right ribs."
+    },
+    {
+     "t": 3.46,
+     "label": "Lead with hips",
+     "pose": "Push from right sole toward planted left foot, hips turn screen right ahead of rib cage, spine springs diagonally up, right shoulder starts forward. Right elbow leads across torso, wrist cocked behind orb, left palm peels away fingers separating. Head three-quarter screen right, eyes on distant target, smile starting. Braid suspended right, cape reverses at shoulders, skirt opens over left thigh.",
+     "effect": "Condensed sphere rides right palm at mid-chest, halo breaks into arcs."
+    }
+   ]
+  },
+  {
+   "id": "release",
+   "name": "Cast across the ice",
+   "time": [
+    3.46,
+    4.16
+   ],
+   "frames": [
+    {
+     "t": 3.46,
+     "label": "Lead with hips",
+     "pose": "Push from right sole toward planted left foot, hips turn screen right ahead of rib cage, spine springs diagonally up, right shoulder starts forward. Right elbow leads across torso, wrist cocked behind orb, left palm peels away fingers separating. Head three-quarter screen right, eyes on distant target, smile starting. Braid suspended right, cape reverses at shoulders, skirt opens over left thigh.",
+     "effect": "Condensed sphere rides right palm at mid-chest, halo breaks into arcs."
+    },
+    {
+     "t": 3.6,
+     "label": "Open",
+     "pose": "Weight lands on bent left leg screen right, right heel lifts behind, hips forward, spine long diagonal, right shoulder reaches past chest. Right arm nearly straight up-right, wrist snaps forward, fingers fan wide, left arm extends behind screen left fingers spread. Chin lifted toward target, eyes wide, open smile. Braid lashes left, cape streams behind, skirt flares off rear leg.",
+     "effect": "White star just beyond right fingertips slightly above shoulder, no beam yet."
+    },
+    {
+     "t": 3.78,
+     "label": "Carry",
+     "pose": "Left sole bears weight, right toes brace, hips glide forward, chest follows hand, right shoulder fully extended. Right elbow softens, palm presses outward, index longest, left arm floats back and down palm open. Head follows ray screen right, eyes bright, joyous smile. Braid reaches farthest left, cape billows, skirt hem curls upward.",
+     "effect": "Beam started at 3.63, braided cyan, white and violet strands run off screen right, two expanding rings and radial shards."
+    },
+    {
+     "t": 4.16,
+     "label": "Cut boundary",
+     "pose": "Left knee straightens slightly, right heel lowers, hips ease back, spine returns toward vertical, shoulders drop. Right arm still reaching screen right, wrist dips, fingers relax in sequence, left elbow bends toward hip palm down. Head stays turned right, gaze beyond frame, soft satisfied smile. Braid falling left, cape still inflated at hem, skirt settling.",
+     "effect": "Outgoing pose immediately before cut only. Last threads exit right, rings dissolve. At 4.16 cut to flight without Lumi."
+    }
+   ]
+  },
+  {
+   "id": "celebrate",
+   "name": "Toss a snowflake beside the card",
+   "time": [
+    0,
+    1.6
+   ],
+   "frames": [
+    {
+     "t": 0,
+     "label": "Ready",
+     "pose": "Small figure left of card, both feet together flat, hips centered, spine tall, shoulders loose. Right palm up at waist, left hand open underneath, elbows rounded, fingertips relaxed. Chin down, eyes on palm, closed smile. Braid hangs behind, cape drapes evenly, skirt at rest.",
+     "effect": "Clear air beside card."
+    },
+    {
+     "t": 0.36,
+     "label": "Dip",
+     "pose": "Both knees bend, soles flat, weight toward heels, hips back, spine scoops forward, right shoulder low. Right hand dips to hip fingers curling, left arm opens low screen left fingers apart. Head dips with hand, eyes start upward to screen right, expectant grin. Braid floats up, cape lags high, skirt gathers around knees.",
+     "effect": "A tiny icy glint nestled in palm."
+    },
+    {
+     "t": 0.72,
+     "label": "Toss",
+     "pose": "Rise on both toes, hips lifted, spine arched up-right, right shoulder high. Right arm sweeps overhead slightly screen right, fingertips flicked at 0.67, left arm extended low screen left palm open. Head tilted back, gaze above fingers, delighted smile. Braid trails down, cape lifts at edges, skirt stretches then fans.",
+     "effect": "One sapphire six-point flake lifts clear of fingers, staying left of card. It breaks into silver pinpoints on descent as heels lower and hands return."
+    },
+    {
+     "t": 1.6,
+     "label": "Return",
+     "pose": "Small figure left of card, both feet together flat, hips centered, spine tall, shoulders loose. Right palm up at waist, left hand open underneath, elbows rounded, fingertips relaxed. Chin down, eyes on palm, closed smile. Braid hangs behind, cape drapes evenly, skirt at rest.",
+     "effect": "Clear air beside card."
+    }
+   ]
+  }
+ ]
+}
