@@ -198,7 +198,7 @@ const Thumb = memo(function Thumb({
   current,
   live,
   near,
-  arranging,
+  editing,
   mark,
   pictures,
   theme,
@@ -211,7 +211,8 @@ const Thumb = memo(function Thumb({
   live: boolean;
   /** In view, or about to be: only these are drawn. */
   near: boolean;
-  arranging: boolean;
+  /** Pressing it picks it for editing, not for the Presentation. */
+  editing: boolean;
   /** Where a page being dragged would land. */
   mark: "before" | "after" | "";
   pictures: SlidePictures | null;
@@ -231,8 +232,8 @@ const Thumb = memo(function Thumb({
       className={`slide-thumb ${page.hidden ? "is-hidden" : ""} ${mark && `drop-${mark}`}`}
       type="button"
       data-id={page.id}
-      draggable={arranging}
-      aria-label={`${arranging ? "เลือกหน้า" : "ไปหน้า"} ${at + 1}${page.hidden ? " (ซ่อนอยู่)" : ""}`}
+      draggable
+      aria-label={`${editing ? "เลือกหน้า" : "ไปหน้า"} ${at + 1}${page.hidden ? " (ซ่อนอยู่)" : ""}`}
       aria-current={current ? "true" : undefined}
       onClick={() => onPick(at)}
     >
@@ -247,14 +248,15 @@ const Thumb = memo(function Thumb({
   );
 });
 
-/** Every page in small, down the left as in PowerPoint: scroll to one and press it. While
-    the slides are being arranged, drag one to move it. */
+/** Every page in small, down the left as in PowerPoint: scroll to one and press it, or drag
+    it to another place. */
 function SlideThumbs({
   deck,
   page,
   live,
   theme,
   pictures,
+  editing,
   onPick,
   onMove,
 }: {
@@ -264,8 +266,8 @@ function SlideThumbs({
   theme: SceneTheme;
   pictures: SlidePictures | null;
   onPick: (at: number) => void;
-  /** Given while the slides are being arranged. */
-  onMove?: (id: string, to: number) => void;
+  editing: boolean;
+  onMove: (id: string, to: number) => void;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState<ReadonlySet<string>>(new Set());
@@ -344,7 +346,7 @@ function SlideThumbs({
       }
       onDragStart={(e) => {
         const thumb = (e.target as Element).closest<HTMLElement>("[data-id]");
-        if (!onMove || !thumb) return;
+        if (!thumb) return;
         dragged.current = thumb.dataset.id!;
         e.dataTransfer.effectAllowed = "move";
         e.dataTransfer.setData("text/plain", "");
@@ -362,7 +364,7 @@ function SlideThumbs({
         const from = deck.findIndex((p) => p.id === id);
         const to = dropAt(e.clientY);
         endDrag();
-        onMove?.(id, to > from ? to - 1 : to);
+        onMove(id, to > from ? to - 1 : to);
       }}
       onDragEnd={endDrag}
     >
@@ -374,7 +376,7 @@ function SlideThumbs({
           current={at === page}
           live={at === live}
           near={near.has(p.id)}
-          arranging={!!onMove}
+          editing={editing}
           mark={
             drop === at
               ? "before"
@@ -487,11 +489,8 @@ export function SlidesPage({
           theme={theme}
           pictures={pictures}
           onPick={(to) => (editing === null ? onTurn(to) : work(saved[to].id))}
-          onMove={
-            editing === null
-              ? undefined
-              : (id, to) => void onEdit({ type: "move", id, to })
-          }
+          editing={editing !== null}
+          onMove={(id, to) => void onEdit({ type: "move", id, to })}
         />
         <div className="slides-view">
           <div className={`slides-screen ${full ? "is-full" : ""}`}>

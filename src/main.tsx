@@ -11,11 +11,20 @@ import "@fontsource/noto-sans-thai/400.css";
 import "@fontsource/noto-sans-thai/500.css";
 import "@fontsource/noto-sans-thai/600.css";
 import App from "./App";
+import { shareRefresh } from "./refresh";
 import "./styles.css";
 import "./history.css";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const root = ReactDOM.createRoot(document.getElementById("root")!);
+let start = 0;
+const render = () =>
+  root.render(
+    <React.StrictMode>
+      <App key={start} />
+    </React.StrictMode>,
+  );
+render();
+shareRefresh(() => {
+  start++;
+  render();
+});

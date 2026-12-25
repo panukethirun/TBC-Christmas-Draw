@@ -29,6 +29,7 @@ npm run dist:win:zip   # แพ็กเกจ Windows → release/
 ```text
 src/
   main.tsx, App.tsx        จุดเริ่ม และทุกหน้าของ Admin + Presentation + dialogs (ไฟล์ใหญ่ ค้นด้วยชื่อ function)
+  refresh.ts               รีเฟรช Admin แล้ว Presentation รีเฟรชตาม (BroadcastChannel) ถ้าเต็มจอผ่านเบราว์เซอร์จะสร้างหน้าใหม่โดยไม่โหลดซ้ำ เพื่อไม่ให้หลุดจากเต็มจอ
   domain.ts                กติกาทั้งหมด: DrawState, การสุ่ม, สิทธิ์, สี wristband, parseState, CSV (ฟังก์ชันล้วน ไม่มี UI)
   cardScenes.ts            เลือกภาพบนการ์ดผลตามฉากที่จับในรอบนั้น
   cardArt/                 ภาพบนการ์ดผล วาดด้วยโค้ด ฉากละคู่ (Members / Guests): toys.ts, desk.ts, night.ts รางวัลพิเศษอยู่ใน special*.ts เครื่องมือวาดอยู่ใน kit.ts
@@ -49,7 +50,7 @@ src/
   Music.tsx                เพลงพื้นหลัง Jingle Bell Rock
   Snowfall.tsx             หิมะตกในพื้นหลัง
 
-  Slides.tsx               แท็บ Powerpoint: หน้าควบคุม, SlideThumbs (แถบภาพย่อทุกหน้าทางซ้าย กดเพื่อกระโดดหน้า วาดเฉพาะภาพที่ใกล้จะเห็น), SlideStage (สไลด์บน Admin และ Presentation), ปุ่มลูกศร, useSlidesLayer (เฟดระหว่างการจับรางวัลกับสไลด์บน Presentation) + slides.css
+  Slides.tsx               แท็บ Powerpoint: หน้าควบคุม, SlideThumbs (แถบภาพย่อทุกหน้าทางซ้าย กดเพื่อกระโดดหน้า ลากเพื่อสลับลำดับได้ทุกเมื่อ วาดเฉพาะภาพที่ใกล้จะเห็น), SlideStage (สไลด์บน Admin และ Presentation), ปุ่มลูกศร, useSlidesLayer (เฟดระหว่างการจับรางวัลกับสไลด์บน Presentation) + slides.css
   SlideEditor.tsx          แผงแก้ไขสไลด์: ข้อความ เพิ่ม ทำสำเนา เลื่อน ซ่อน ลบ และคืนค่าเดิม
   slideDeck.ts             ลำดับหน้าและสิ่งที่แก้ในแอป (`DeckPage`, `changeDeck`, `stepFrom`, `SLIDE_COUNT`, `SLIDES_VERSION`) ฟังก์ชันล้วน
   slideText.ts             อ่านและเขียนข้อความใน XML ของสไลด์ บรรทัดที่ไม่ได้แก้คง XML เดิม

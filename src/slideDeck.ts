@@ -4,8 +4,8 @@
 /** How many slides src/assets/christmas-slides.pptx shows, and which file it is: the start
     of its sha256. slideShow.test.ts checks both. Changes made to another file's slides are
     dropped, as they would land on the wrong pages. */
-export const SLIDE_COUNT = 40;
-export const SLIDES_VERSION = "10888892";
+export const SLIDE_COUNT = 37;
+export const SLIDES_VERSION = "4a35296f";
 /** A page added blank borrows page 5: one box in the middle of the slide. */
 export const BLANK_FROM = 4;
 

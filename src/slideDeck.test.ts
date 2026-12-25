@@ -59,7 +59,7 @@ describe("arranging the slides", () => {
   });
   it("survives a save, and is dropped where it is broken or of another file", () => {
     const t = editSlides(
-      editSlides(s, { type: "add", id: "a", after: "file-40", copy: false }),
+      editSlides(s, { type: "add", id: "a", after: "file-37", copy: false }),
       { type: "write", id: "a", text: ["ขอบคุณ"] },
     );
     const on41 = turnSlide(t, "last");

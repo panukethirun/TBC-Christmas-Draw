@@ -1027,7 +1027,7 @@ test("the PowerPoint page jumps to a slide picked from the list, on every screen
   const screen = await page.context().newPage();
   await screen.goto("/presentation");
   const list = page.getByRole("group", { name: "ภาพย่อทุกหน้า" });
-  await expect(list.getByRole("button")).toHaveCount(40);
+  await expect(list.getByRole("button")).toHaveCount(37);
   await list.getByRole("button", { name: "ไปหน้า 27", exact: true }).click();
   for (const shown of [page, screen])
     await expect(shown.getByRole("img", { name: /^สไลด์ 27 / })).toBeVisible();
@@ -1046,13 +1046,13 @@ test("slides are rearranged, hidden, added and rewritten without turning the Pre
   const screen = await page.context().newPage();
   await screen.goto("/presentation");
   const onScreen = (name: RegExp) => screen.getByRole("img", { name });
-  await expect(onScreen(/^สไลด์ 1 จาก 40$/)).toBeVisible();
+  await expect(onScreen(/^สไลด์ 1 จาก 37$/)).toBeVisible();
   await page.getByRole("button", { name: "แก้ไขสไลด์" }).click();
   const thumb = (n: number) =>
     page.getByRole("button", { name: `เลือกหน้า ${n}`, exact: true });
   await thumb(3).click();
   await page.getByRole("button", { name: "เพิ่มหน้าใหม่" }).click();
-  await expect(onScreen(/^สไลด์ 1 จาก 41$/)).toBeVisible();
+  await expect(onScreen(/^สไลด์ 1 จาก 38$/)).toBeVisible();
   const words = page.getByRole("textbox", { name: "ข้อความ" });
   await expect(words).toBeFocused();
   // The arrow keys belong to the text here.
@@ -1063,14 +1063,14 @@ test("slides are rearranged, hidden, added and rewritten without turning the Pre
   await thumb(3).click();
   await page.getByRole("button", { name: "ซ่อนหน้านี้" }).click();
   await page.getByRole("button", { name: "แก้ไขเสร็จแล้ว" }).click();
-  await expect(onScreen(/^สไลด์ 1 จาก 41$/)).toBeVisible();
+  await expect(onScreen(/^สไลด์ 1 จาก 38$/)).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(onScreen(/^สไลด์ 2 /)).toBeVisible();
   await expect(screen.locator(".slide-layer.is-shown")).toContainText("ขอบคุณ");
   await page.keyboard.press("ArrowRight");
   await expect(onScreen(/^สไลด์ 4 /)).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("4 / 41");
+  await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("4 / 38");
 });
 
 test("the Presentation fades between the draw and the slides in the same window", async ({
@@ -1096,7 +1096,7 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
   await screen.goto("/presentation");
   const count = page.getByLabel("หน้าที่แสดง");
   await page.keyboard.press("ArrowRight");
-  await expect(count).toHaveText("2 / 40");
+  await expect(count).toHaveText("2 / 37");
   const chooser = page.getByLabel("ไฟล์ PowerPoint", { exact: true });
   await chooser.setInputFiles({
     name: "ผิด.pptx",
@@ -1104,14 +1104,14 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
     buffer: Buffer.from("not a slide show"),
   });
   await expect(page.getByRole("alert")).toContainText("เปิดไฟล์นี้ไม่ได้");
-  await expect(count).toHaveText("2 / 40");
+  await expect(count).toHaveText("2 / 37");
   await chooser.setInputFiles({
     name: "งานใหม่.pptx",
     mimeType: "application/octet-stream",
     buffer: readFileSync("src/assets/christmas-slides.pptx"),
   });
   await expect(page.getByTitle("งานใหม่.pptx")).toBeVisible();
-  await expect(count).toHaveText("1 / 40");
+  await expect(count).toHaveText("1 / 37");
   await screen.reload();
   await expect(screen.locator(".slide-layer.is-shown")).toContainText(
     "คริสตจักรธนบุรี",
@@ -1121,5 +1121,52 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
   await page.getByRole("button", { name: "เอาไฟล์ที่อัปโหลดออก" }).click();
   await page.getByRole("button", { name: /^กดอีกครั้ง/ }).click();
   await expect(page.getByTitle("งานใหม่.pptx")).toHaveCount(0);
-  await expect(count).toHaveText("1 / 40");
+  await expect(count).toHaveText("1 / 37");
+});
+
+test("a slide is dragged to another place while the show goes on", async ({
+  page,
+}) => {
+  await page.goto("/#powerpoint");
+  const screen = await page.context().newPage();
+  await screen.goto("/presentation");
+  const shown = screen.locator(".slide-layer.is-shown");
+  await expect(shown).toContainText("คริสตจักรธนบุรี");
+  const thumb = (n: number) =>
+    page.getByRole("button", { name: `ไปหน้า ${n}`, exact: true });
+  await thumb(1).dragTo(thumb(3), { targetPosition: { x: 80, y: 80 } });
+  // The page on the screen stays, wherever it goes.
+  await expect(
+    screen.getByRole("img", { name: /^สไลด์ 3 จาก 37$/ }),
+  ).toBeVisible();
+  await expect(shown).toContainText("คริสตจักรธนบุรี");
+  await page.keyboard.press("Home");
+  await expect(shown).toContainText("อธิษฐานเปิด");
+});
+
+test("refreshing the Admin refreshes the Presentation, which stays in full screen", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const screen = await page.context().newPage();
+  await screen.goto("/presentation");
+  const stage = screen.locator(".presentation-shell");
+  // Gone once the page is built anew.
+  const mark = () => stage.evaluate((el) => el.setAttribute("data-old", ""));
+  await mark();
+  await page.reload();
+  await expect(stage).toBeVisible();
+  await expect(stage).not.toHaveAttribute("data-old");
+  await screen.getByRole("button", { name: "ขยายเต็มจอ" }).click();
+  const full = () => screen.evaluate(() => !!document.fullscreenElement);
+  await expect.poll(full).toBe(true);
+  await mark();
+  await page.reload();
+  await expect(stage).not.toHaveAttribute("data-old");
+  expect(await full()).toBe(true);
+  // Opening the Admin anew is not a refresh.
+  await mark();
+  await page.goto("/#powerpoint");
+  await (await page.context().newPage()).goto("/");
+  await expect(stage).toHaveAttribute("data-old");
 });

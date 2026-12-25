@@ -18,15 +18,15 @@ describe("the words of a slide", () => {
     expect(readText(slide(16))).toEqual(["จับฉลากของขวัญ"]);
   });
   it("reads back what was written, on every slide of the file", () => {
-    for (let n = 1; n <= 40; n++) {
-      const text = readText(slide(n));
-      expect(readText(writeText(slide(n), text))).toEqual(text);
+    for (const xml of file.slides.values()) {
+      const text = readText(xml);
+      expect(readText(writeText(xml, text))).toEqual(text);
       const longer = text.map((box) => `${box}\nบรรทัด <ใหม่> & "ท้าย"`);
-      expect(readText(writeText(slide(n), longer))).toEqual(longer);
+      expect(readText(writeText(xml, longer))).toEqual(longer);
       const first = text.map((box) => `แรก\n${box}`);
-      expect(readText(writeText(slide(n), first))).toEqual(first);
+      expect(readText(writeText(xml, first))).toEqual(first);
       const shorter = text.map((box) => box.split("\n")[0] || "ก");
-      expect(readText(writeText(slide(n), shorter))).toEqual(shorter);
+      expect(readText(writeText(xml, shorter))).toEqual(shorter);
     }
   });
   it("keeps the size, the breaks and the runs of lines left alone", () => {
