@@ -1,4 +1,5 @@
 import {
+  BUNDLED_DECK,
   changeDeck,
   fileDeck,
   savedDeck,
@@ -6,6 +7,7 @@ import {
   SLIDE_COUNT,
   SLIDES_VERSION,
   stepFrom,
+  withSongs,
 } from "./slideDeck";
 import type { Deck, DeckChange, DeckStep, SlidesUpload } from "./slideDeck";
 
@@ -95,8 +97,7 @@ export interface DrawState {
   // The award (a group's first) whose show was cut short: every screen goes straight to
   // its final card. Kept until another one is.
   skippedShow: string | null;
-  // A stage performance: the Presentation shows only its backdrop while the Admin
-  // window plays the song. Null while the screens show the draw.
+  // The standby screen is up. Null while the screens show the draw.
   performance: StagePerformance | null;
   // The stage is back at the waiting scene though winners have been drawn: the last round
   // is off it until the next draw, which opens through the gate as the first one does.
@@ -113,9 +114,10 @@ export interface DrawState {
 // 1–4 are songs; 5 is the standby screen shown between parts of the evening.
 export const PERFORMANCE_IDS = [1, 2, 3, 4, 5] as const;
 export type PerformanceId = (typeof PERFORMANCE_IDS)[number];
-export const STANDBY_ID: PerformanceId = 5;
+export const STANDBY_ID = 5;
+/** What is up in place of the draw: the standby screen. The songs are pages of the slides. */
 export interface StagePerformance {
-  id: PerformanceId;
+  id: typeof STANDBY_ID;
   startedAt: number;
 }
 export const isPerformanceId = (value: unknown): value is PerformanceId =>
@@ -143,25 +145,27 @@ export interface SlidesOnShow {
   upload: SlidesUpload | null;
 }
 /** The pages of the show, hidden ones too. */
-export const deckOf = ({ deck, upload }: SlidesOnShow): Deck =>
-  deck ?? fileDeck(upload?.count ?? SLIDE_COUNT);
+export const deckOf = ({
+  deck,
+  upload,
+}: Pick<SlidesOnShow, "deck" | "upload">): Deck =>
+  deck ?? (upload ? fileDeck(upload.count) : BUNDLED_DECK);
 const savedSlides = (value: unknown): SlidesOnShow => {
   const saved = (value ?? {}) as Partial<SlidesOnShow>;
   const { page, open } = saved;
   const upload = savedUpload(saved.upload);
-  const count = upload?.count ?? SLIDE_COUNT;
   // An uploaded file never changes under its id, but the bundled one may with the app.
-  const deck =
-    upload || saved.version === SLIDES_VERSION
-      ? savedDeck(saved.deck, count)
-      : null;
+  let deck: Deck | null = null;
+  if (upload) deck = savedDeck(saved.deck, upload.count);
+  else if (saved.version === SLIDES_VERSION) {
+    deck = savedDeck(saved.deck, SLIDE_COUNT);
+    // Arranged before the songs had pages of their own.
+    if (deck) deck = withSongs(deck);
+  }
+  const { length } = deckOf({ deck, upload });
   return {
     page:
-      Number.isSafeInteger(page) &&
-      page! >= 0 &&
-      page! < (deck?.length ?? count)
-        ? page!
-        : 0,
+      Number.isSafeInteger(page) && page! >= 0 && page! < length ? page! : 0,
     open: open === true,
     deck,
     version: SLIDES_VERSION,
@@ -207,7 +211,7 @@ export function editSlides(
   const { upload } = s.slides;
   const next =
     change === "restore"
-      ? fileDeck(upload?.count ?? SLIDE_COUNT)
+      ? deckOf({ deck: null, upload })
       : changeDeck(deck, change, upload ? upload.blank : undefined);
   if (next === deck) return s;
   const { id } = deck[s.slides.page];
@@ -260,17 +264,17 @@ export function setBrightness(s: DrawState, brightness: number): DrawState {
 export function setShowAwards(s: DrawState, showAwards: boolean): DrawState {
   return s.showAwards === showAwards ? s : { ...s, showAwards };
 }
-/** Switch both screens to a performance backdrop, or back to the draw with null. */
+/** Switch both screens to the standby screen, or back to the draw with null. */
 export function setPerformance(
   s: DrawState,
-  id: PerformanceId | null,
+  id: typeof STANDBY_ID | null,
   now = Date.now(),
 ): DrawState {
   if (id === null) return s.performance ? { ...s, performance: null } : s;
-  if (s.pending) throw new Error("กรุณารอให้การสุ่มเสร็จก่อนเริ่มการแสดง");
+  if (s.pending) throw new Error("กรุณารอให้การสุ่มเสร็จก่อนเปิดหน้าพัก");
   return { ...s, performance: { id, startedAt: now }, atGate: false };
 }
-/** Switch both screens from a performance to the draw's waiting scene. */
+/** Switch both screens from the standby screen to the draw's waiting scene. */
 export function openGate(s: DrawState): DrawState {
   if (s.pending) throw new Error("กรุณารอให้การสุ่มเสร็จก่อน");
   return { ...s, performance: null, atGate: true };
@@ -718,7 +722,10 @@ export function parseState(raw: string): DrawState {
       : DEFAULT_ALL_GUEST_WEIGHT,
     allSplit: isAllSplit(s.allSplit) ? s.allSplit : "ratio",
     skippedShow: typeof s.skippedShow === "string" ? s.skippedShow : null,
-    performance: isStagePerformance(s.performance) ? s.performance : null,
+    // Saved when the songs were still beside the draw: standby in their place.
+    performance: isStagePerformance(s.performance)
+      ? { ...s.performance, id: STANDBY_ID }
+      : null,
     atGate: s.atGate === true,
     slides: savedSlides(s.slides),
     theme: savedTheme(s.theme, (s as { standby?: unknown }).standby),

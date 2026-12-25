@@ -1,18 +1,33 @@
 /* The order of the slides, and what was changed about them in the app. The PowerPoint file
    itself is never written: DrawState keeps this list beside it. Pure functions, no UI. */
 
+import type { PerformanceId } from "./domain";
+
 /** How many slides src/assets/christmas-slides.pptx shows, and which file it is: the start
     of its sha256. slideShow.test.ts checks both. Changes made to another file's slides are
     dropped, as they would land on the wrong pages. */
 export const SLIDE_COUNT = 41;
-export const SLIDES_VERSION = "db4c8479";
+export const SLIDES_VERSION = "d0aad336";
 /** A page added blank borrows page 5: one box in the middle of the slide. */
 export const BLANK_FROM = 4;
+/** The pages that announce the draw or a song, by their place in the bundled file, from 0.
+    On these the Admin has a button to it, and a song's own page comes right after its
+    announcement. slideShow.test.ts checks what they say. */
+export const PAGE_LINKS: Readonly<Record<number, PerformanceId | "draw">> = {
+  13: 1,
+  14: "draw",
+  30: 2,
+  31: 3,
+  32: 4,
+  33: "draw",
+};
 
 export interface DeckPage {
   id: string;
   /** The slide of the file it is drawn from, from 0. */
   from: number;
+  /** Shows this performance instead of the slide, which is the one that announces it. */
+  song?: PerformanceId;
   /** What its text boxes say, a line of the slide to a line, once changed. */
   text?: string[];
   /** Skipped when the pages are turned. */
@@ -35,6 +50,21 @@ export function fileDeck(count: number): Deck {
   }
   return deck;
 }
+
+/** The bundled file's pages with each song's page after the one that announces it. Songs
+    already in the deck stay where they are. */
+export const withSongs = (deck: Deck): Deck =>
+  deck.flatMap((page) => {
+    const song = PAGE_LINKS[page.from];
+    const id = `song-${song}`;
+    return typeof song === "number" &&
+      page.id === `file-${page.from + 1}` &&
+      !deck.some((other) => other.id === id)
+      ? [page, { id, from: page.from, song }]
+      : page;
+  });
+/** The bundled file's deck as it comes. */
+export const BUNDLED_DECK = withSongs(fileDeck(SLIDE_COUNT));
 
 /** A PowerPoint file uploaded in the app (slideStore.ts), shown in place of the bundled one. */
 export interface SlidesUpload {
@@ -141,6 +171,8 @@ export function savedDeck(value: unknown, count: number): Deck | null {
       !Number.isSafeInteger(page.from) ||
       page.from! < 0 ||
       page.from! >= count ||
+      (page.song !== undefined &&
+        !Object.values(PAGE_LINKS).includes(page.song)) ||
       (page.text !== undefined &&
         !(
           Array.isArray(page.text) &&

@@ -9,7 +9,7 @@ import {
   turnSlide,
 } from "./domain";
 import type { DrawState } from "./domain";
-import { SLIDE_COUNT } from "./slideDeck";
+import { BUNDLED_DECK, SLIDE_COUNT } from "./slideDeck";
 
 const s = initialState();
 const ids = (state: DrawState) => deckOf(state.slides).map(({ id }) => id);
@@ -23,7 +23,29 @@ describe("arranging the slides", () => {
     expect(ids(moved).slice(0, 3)).toEqual(["file-1", "file-2", "file-4"]);
     const other = editSlides(on3, { type: "move", id: "file-10", to: 0 });
     expect(other.slides.page).toBe(3);
-    expect(ids(other)).toHaveLength(SLIDE_COUNT);
+    expect(ids(other)).toHaveLength(BUNDLED_DECK.length);
+  });
+  it("has each song right after the page that announces it", () => {
+    const songs = deckOf(s.slides).flatMap(({ song }, at) =>
+      song ? [[song, ids(s)[at - 1]]] : [],
+    );
+    expect(songs).toEqual([
+      [1, "file-14"],
+      [2, "file-31"],
+      [3, "file-32"],
+      [4, "file-33"],
+    ]);
+    // Like the file's own pages, a song's can be moved and hidden, not deleted.
+    const moved = editSlides(s, { type: "move", id: "song-2", to: 0 });
+    expect(saved(moved).slides).toEqual(moved.slides);
+    expect(editSlides(s, { type: "remove", id: "song-2" })).toBe(s);
+    // A deck saved before the songs were in it keeps its changes, and gets them.
+    const deck = deckOf(moved.slides).filter(({ song }) => !song);
+    const older = { ...s, slides: { ...s.slides, deck: deck.slice(1) } };
+    expect(ids(saved(older))).toEqual(ids(s).slice(1));
+    const wrong = [{ id: "a", from: 0, song: 5 }];
+    const broken = { ...s, slides: { ...s.slides, deck: wrong } };
+    expect(saved(broken as unknown as DrawState).slides.deck).toBeNull();
   });
   it("skips hidden pages when turning, and keeps at least one to show", () => {
     let t = editSlides(s, { type: "hide", id: "file-2", hidden: true });
@@ -45,7 +67,7 @@ describe("arranging the slides", () => {
     expect(deckOf(t.slides)[1]).toMatchObject({ id: "a", text: [""] });
     t = editSlides(t, { ...change, id: "b", copy: true });
     expect(deckOf(t.slides)[1]).toEqual({ id: "b", from: 0, added: true });
-    expect(ids(t)).toHaveLength(SLIDE_COUNT + 2);
+    expect(ids(t)).toHaveLength(BUNDLED_DECK.length + 2);
     expect(editSlides(t, { type: "remove", id: "file-1" }).slides).toEqual(
       t.slides,
     );
@@ -77,7 +99,7 @@ describe("arranging the slides", () => {
     expect(saved(broken).slides.deck).toBeNull();
     expect(editSlides(on41, "restore").slides).toEqual({
       ...s.slides,
-      page: SLIDE_COUNT - 1,
+      page: BUNDLED_DECK.length - 1,
     });
   });
   it("leaves a draw under way alone", () => {
@@ -102,6 +124,6 @@ describe("arranging the slides", () => {
     const plain = swapSlidesFile(s, { ...upload, blank: null });
     const add = { type: "add", id: "a", after: "file-1", copy: false } as const;
     expect(editSlides(plain, add)).toBe(plain);
-    expect(ids(swapSlidesFile(t, null))).toHaveLength(SLIDE_COUNT);
+    expect(ids(swapSlidesFile(t, null))).toHaveLength(BUNDLED_DECK.length);
   });
 });

@@ -1,5 +1,6 @@
 import type { PresentationData, SlideHandle } from "@aiden0z/pptx-renderer";
 import slidesUrl from "./assets/christmas-slides.pptx?url";
+import type { PerformanceId } from "./domain";
 import { stepFrom } from "./slideDeck";
 import type { Deck, DeckPage, SlidesUpload } from "./slideDeck";
 import { readUpload, saveUpload } from "./slideStore";
@@ -100,8 +101,12 @@ const loadAll = (id: SlidesId) =>
   ]);
 
 /** The same for two pages that look alike, so nothing is drawn again when pages only move. */
-export const pageKey = ({ from, text }: DeckPage) =>
-  text ? `${from} ${JSON.stringify(text)}` : String(from);
+export const pageKey = ({ from, text, song }: DeckPage) =>
+  song
+    ? `song ${song}`
+    : text
+      ? `${from} ${JSON.stringify(text)}`
+      : String(from);
 
 /** Draws a page into an element at the slide's own size (.slide-layer scales it). */
 function drawPage(
@@ -217,6 +222,8 @@ interface DrawnPage {
   inScene: boolean;
 }
 export interface SlideLook {
+  /** The page is this performance, not a slide. */
+  song?: PerformanceId;
   /** The page now shown stands in the scene (SlideBackdrop.tsx). */
   inScene: boolean;
   /** Its words run off the slide. */
@@ -320,14 +327,20 @@ export class SlideShow {
     const page = deck[at];
     if (!page || this.closed) return;
     const key = pageKey(page);
-    this.beside = (["next", "previous"] as const).map(
-      (step) => deck[stepFrom(deck, at, step)],
-    );
+    this.beside = (["next", "previous"] as const)
+      .map((step) => deck[stepFrom(deck, at, step)])
+      .filter(({ song }) => !song);
     if (key === this.wanted) {
       if (key === this.shown) this.prepare();
       return;
     }
     this.wanted = key;
+    if (page.song) {
+      this.hide(this.pages.get(this.shown));
+      this.shown = key;
+      this.onLook({ song: page.song, inScene: false, spills: false });
+      return this.prepare();
+    }
     const next = this.draw(page);
     await Promise.race([
       next.ready,
@@ -343,11 +356,13 @@ export class SlideShow {
       video.currentTime = 0;
       void video.play().catch(() => undefined);
     }
-    if (last && last !== next) {
-      last.layer.classList.remove("is-shown");
-      last.videos.forEach((video) => video.pause());
-    }
+    if (last !== next) this.hide(last);
     this.prepare();
+  }
+
+  private hide(page: DrawnPage | undefined) {
+    page?.layer.classList.remove("is-shown");
+    page?.videos.forEach((video) => video.pause());
   }
 
   close() {

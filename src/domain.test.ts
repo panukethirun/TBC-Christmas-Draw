@@ -37,7 +37,7 @@ import {
   STANDBY_ID,
   turnSlide,
 } from "./domain";
-import { SLIDE_COUNT } from "./slideDeck";
+import { BUNDLED_DECK } from "./slideDeck";
 import type { Award, DrawState, Mode } from "./domain";
 
 const populated = (red = 4, blue = 3): DrawState =>
@@ -508,28 +508,26 @@ describe("ribbonAwards", () => {
   });
 });
 
-describe("stage performances", () => {
-  it("switches the screens to a performance and back", () => {
-    const on = setPerformance(populated(), 2, 5000);
-    expect(on.performance).toEqual({ id: 2, startedAt: 5000 });
+describe("the standby screen", () => {
+  it("takes the screens from the draw and gives them back", () => {
+    const on = setPerformance(populated(), STANDBY_ID, 5000);
+    expect(on.performance).toEqual({ id: STANDBY_ID, startedAt: 5000 });
     expect(setPerformance(on, null).performance).toBeNull();
   });
-  it("waits for a running draw before a performance starts", () => {
+  it("waits for a running draw", () => {
     const drawing = beginDraw(populated(), 1000, () => 0);
-    expect(() => setPerformance(drawing, 1)).toThrow();
+    expect(() => setPerformance(drawing, STANDBY_ID)).toThrow();
   });
-  it("does not draw while a performance is on stage", () =>
-    expect(() => beginDraw(setPerformance(populated(), 3))).toThrow());
-  it("keeps a saved performance and drops a broken one", () => {
-    const on = setPerformance(populated(), 1, 7000);
-    expect(parseState(JSON.stringify(on)).performance).toEqual(on.performance);
-    for (const performance of [{ id: 6, startedAt: 1 }, { id: 1 }, "1"])
-      expect(
-        parseState(JSON.stringify({ ...on, performance })).performance,
-      ).toBeNull();
-    const { performance: _omit, ...old } = on;
-    void _omit;
-    expect(parseState(JSON.stringify(old)).performance).toBeNull();
+  it("does not draw while it is up", () =>
+    expect(() => beginDraw(setPerformance(populated(), STANDBY_ID))).toThrow());
+  it("is kept when saved, stands in for a song saved there, and is dropped if broken", () => {
+    const on = setPerformance(populated(), STANDBY_ID, 7000);
+    const saved = (performance: unknown) =>
+      parseState(JSON.stringify({ ...on, performance })).performance;
+    expect(saved(on.performance)).toEqual(on.performance);
+    expect(saved({ id: 1, startedAt: 7000 })).toEqual(on.performance);
+    for (const broken of [{ id: 6, startedAt: 1 }, { id: 1 }, "1", undefined])
+      expect(saved(broken)).toBeNull();
   });
 });
 
@@ -836,18 +834,19 @@ describe("the special prize", () => {
 
 describe("PowerPoint slides", () => {
   const s = initialState();
+  const PAGES = BUNDLED_DECK.length;
   it("turns pages and stops at either end", () => {
     expect(turnSlide(s, "previous")).toBe(s);
     expect(turnSlide(s, "next").slides.page).toBe(1);
     const last = turnSlide(s, "last");
-    expect(last.slides.page).toBe(SLIDE_COUNT - 1);
+    expect(last.slides.page).toBe(PAGES - 1);
     expect(turnSlide(last, "next")).toBe(last);
     expect(turnSlide(last, "first").slides.page).toBe(0);
   });
   it("jumps to a page", () => {
     expect(turnSlide(s, 26).slides.page).toBe(26);
     expect(turnSlide(s, 0)).toBe(s);
-    expect(turnSlide(s, SLIDE_COUNT).slides.page).toBe(SLIDE_COUNT - 1);
+    expect(turnSlide(s, PAGES).slides.page).toBe(PAGES - 1);
   });
   it("waits for a draw under way before taking the screen", () => {
     const pending = beginDraw({ ...s, counts: { red: 5, blue: 5 } });
@@ -855,12 +854,7 @@ describe("PowerPoint slides", () => {
     expect(openSlides(s, true).slides.open).toBe(true);
   });
   it("leaves the standby screen behind, whatever was up before", () => {
-    for (const before of [
-      s,
-      setPerformance(s, 2),
-      setPerformance(s, STANDBY_ID),
-      openGate(s),
-    ]) {
+    for (const before of [s, setPerformance(s, STANDBY_ID), openGate(s)]) {
       const after = openSlides(openSlides(before, true), false);
       expect(after.slides.open).toBe(false);
       expect(after.performance?.id).toBe(STANDBY_ID);
@@ -881,8 +875,7 @@ describe("PowerPoint slides", () => {
     const { slides: _, ...older } = s;
     expect(parseState(JSON.stringify(older)).slides).toMatchObject(start);
     expect(
-      parseState(JSON.stringify({ ...s, slides: { page: SLIDE_COUNT } }))
-        .slides,
+      parseState(JSON.stringify({ ...s, slides: { page: PAGES } })).slides,
     ).toMatchObject(start);
   });
 });

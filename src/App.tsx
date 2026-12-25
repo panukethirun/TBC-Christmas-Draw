@@ -24,7 +24,6 @@ import {
   Maximize2,
   Minimize2,
   Monitor,
-  Music as MusicIcon,
   Pause,
   Play,
   Presentation as PresentationIcon,
@@ -76,6 +75,7 @@ import {
   bandPalette,
   beginDraw,
   cancelAward,
+  deckOf,
   DEFAULT_PRIZE,
   DRAW_SECONDS_STEP,
   exportCSV,
@@ -102,7 +102,6 @@ import {
   openSlides,
   STANDBY_ID,
   swapSlidesFile,
-  PERFORMANCE_IDS,
   remaining,
   ribbonAwards,
   roundCount,
@@ -1651,11 +1650,6 @@ export default function App() {
   const frameTrial = useFrameTrial();
   usePreviewAhead(!presentation);
   const onStage = state.performance;
-  // Background music pauses for a song, but keeps playing behind the standby screen.
-  const adminMusic = useAdminMusic(
-    !presentation,
-    !!onStage && hasTrack(onStage.id),
-  );
   const setupRequired =
     state.counts.red === 0 &&
     state.counts.blue === 0 &&
@@ -1664,6 +1658,13 @@ export default function App() {
   // Slides can be shown before anyone is registered.
   const page =
     setupRequired && requestedPage !== "powerpoint" ? "draw" : requestedPage;
+  // The PowerPoint page is on a song's own page.
+  const slideSong =
+    !presentation && page === "powerpoint" && !state.pending
+      ? deckOf(state.slides)[state.slides.page].song
+      : undefined;
+  // Background music pauses for a song, but keeps playing behind the standby screen.
+  const adminMusic = useAdminMusic(!presentation, !!slideSong);
   const [resetCount, setResetCount] = useState(0);
   // Setup taken full screen when the draw is asked for before anyone is registered.
   const [setupView, setSetupView] = useState<"closed" | "open" | "closing">(
@@ -1804,13 +1805,13 @@ export default function App() {
     setDrawSeconds(String(savedDurationMs / 1000));
   }, [savedDurationMs, groupSize]);
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
-  // Another window or a reset ended the performance: let its song go too.
+  // The slides went on from the song's page, or were left: its song goes too.
   const { stop: stopSong, current: songId } = performer;
   const songRef = useRef(songId);
   songRef.current = songId;
   useEffect(() => {
-    if (songRef.current !== null && songRef.current !== onStage?.id) stopSong();
-  }, [onStage?.id, stopSong]);
+    if (songRef.current !== null && songRef.current !== slideSong) stopSong();
+  }, [slideSong, stopSong]);
   const announce = (text: string, error = false) => {
     window.clearTimeout(toastTimer.current);
     setToast({ text, error });
@@ -1941,13 +1942,6 @@ export default function App() {
     );
     setBusy(false);
   };
-  const startPerformance = (id: PerformanceId) => {
-    if (state.pending) return;
-    // The song waits for the Admin to press Play; only one that is already
-    // playing for another performance stops.
-    performer.stop();
-    void run(() => transact((s) => setPerformance(s, id)));
-  };
   const changeBrightness = (brightness: number) =>
     void run(() => transact((s) => setBrightness(s, brightness)));
   // Presentation and Admin dim together, to the same level.
@@ -1962,14 +1956,12 @@ export default function App() {
     void run(() => transact((s) => setTheme(s, theme)));
   const changeShowAwards = (show: boolean) =>
     void run(() => transact((s) => setShowAwards(s, show)));
-  const backToDraw = () => {
-    performer.stop();
-    return run(() => transact((s) => setPerformance(s, null)));
-  };
-  /** From the preview of the standby, a song or a result: the draw, at its waiting scene. */
+  const showStandby = () =>
+    void run(() => transact((s) => setPerformance(s, STANDBY_ID)));
+  const backToDraw = () => run(() => transact((s) => setPerformance(s, null)));
+  /** From the preview of the standby or a result: the draw, at its waiting scene. */
   const goToGate = () => {
     if (setupRequired) return openSetup();
-    performer.stop();
     void run(() => transact(openGate));
   };
   // The PowerPoint page works like PowerPoint itself: while it is open, its slides are
@@ -1980,7 +1972,6 @@ export default function App() {
     presentation && !inPreviewFrame && slides.open && !state.pending;
   useEffect(() => {
     if (presentation || storageError) return;
-    if (slidesPage) performer.stop();
     if (slides.open !== slidesPage)
       void run(() => transact((s) => openSlides(s, slidesPage)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2032,6 +2023,15 @@ export default function App() {
     setSlidesFull(full);
     if (full !== isFullscreen) fullscreen();
   };
+  /** From a slide that announces the draw: every screen goes to its waiting scene. */
+  const leaveForDraw = () =>
+    void run(async () => {
+      if (setupRequired) announce("กรุณาตั้งจำนวนผู้เข้าร่วมก่อนจับรางวัล");
+      // Before the page changes, which would put the screens on standby.
+      else await transact((s) => openGate(openSlides(s, false)));
+      if (slidesFull) changeSlidesFull(false);
+      window.location.hash = "draw";
+    });
   const trial = useAnimationTrial(state);
   const trialButton = useRef<HTMLButtonElement>(null);
   const closeTrial = () => {
@@ -2304,39 +2304,6 @@ export default function App() {
     setBusy(false);
   };
 
-  /** A Presentation tab for a performance or the standby screen. */
-  const stageTab = (id: PerformanceId) => (
-    <button
-      key={id}
-      role="tab"
-      type="button"
-      aria-selected={onStage?.id === id}
-      className={onStage?.id === id ? "selected" : ""}
-      disabled={!!state.pending}
-      onClick={() => {
-        if (onStage?.id !== id) startPerformance(id);
-      }}
-    >
-      {hasTrack(id) ? (
-        <>
-          <MusicIcon size={15} aria-hidden="true" />
-          การแสดง {id}{" "}
-          <span className="mode-count" lang="en">
-            {performances[id].song}
-          </span>
-        </>
-      ) : (
-        <>
-          <Sparkles size={15} aria-hidden="true" />
-          หน้าพัก{" "}
-          <span className="mode-count" lang="en">
-            Standby
-          </span>
-        </>
-      )}
-    </button>
-  );
-
   const errorBanner = storageError && (
     <div className="storage-error" role="alert">
       <strong>{storageError}</strong>
@@ -2405,10 +2372,7 @@ export default function App() {
     return (
       <div className="presentation-shell is-performance">
         {errorBanner}
-        <h1 className="sr-only">
-          {hasTrack(onStage.id) ? `การแสดงที่ ${onStage.id}` : "หน้าพัก"} ·{" "}
-          {performances[onStage.id].song}
-        </h1>
+        <h1 className="sr-only">หน้าพัก · {performances[onStage.id].song}</h1>
         <Snowfall />
         <PerformanceStage
           id={onStage.id}
@@ -2652,6 +2616,17 @@ export default function App() {
                 onEdit={changeSlides}
                 onFile={changeSlidesFile}
                 onFileError={onSlidesError}
+                onDraw={leaveForDraw}
+                songCover={
+                  slideSong && (
+                    <PerformancePlay id={slideSong} player={performer} />
+                  )
+                }
+                songControls={
+                  slideSong && (
+                    <PerformanceControls id={slideSong} player={performer} />
+                  )
+                }
               />
             )}
             {page === "draw" && (
@@ -2682,9 +2657,22 @@ export default function App() {
                       aria-label="สิ่งที่แสดงบน Presentation"
                     >
                       {/* The standby screen comes first: it is up before anything else. */}
-                      {PERFORMANCE_IDS.filter((id) => !hasTrack(id)).map(
-                        stageTab,
-                      )}
+                      <button
+                        role="tab"
+                        type="button"
+                        aria-selected={!!onStage}
+                        className={onStage ? "selected" : ""}
+                        disabled={!!state.pending}
+                        onClick={() => {
+                          if (!onStage) showStandby();
+                        }}
+                      >
+                        <Sparkles size={15} aria-hidden="true" />
+                        หน้าพัก{" "}
+                        <span className="mode-count" lang="en">
+                          Standby
+                        </span>
+                      </button>
                       <button
                         role="tab"
                         type="button"
@@ -2699,7 +2687,6 @@ export default function App() {
                         <Gift size={15} aria-hidden="true" />
                         จับรางวัล
                       </button>
-                      {PERFORMANCE_IDS.filter(hasTrack).map(stageTab)}
                     </div>
                     {onStage ? (
                       <>
@@ -2710,12 +2697,6 @@ export default function App() {
                             sceneTheme={state.theme}
                             preview
                           />
-                          {hasTrack(onStage.id) && (
-                            <PerformancePlay
-                              id={onStage.id}
-                              player={performer}
-                            />
-                          )}
                           <button
                             className="button button-green preview-draw"
                             type="button"

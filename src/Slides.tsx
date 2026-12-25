@@ -4,18 +4,21 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Gift,
   Maximize2,
   Minimize2,
+  Music as MusicIcon,
   Pencil,
   Presentation,
   Upload,
 } from "lucide-react";
 import { deckOf } from "./domain";
 import type { SceneTheme, SlidesOnShow, SlideTurn } from "./domain";
-import { stepFrom } from "./slideDeck";
+import { PAGE_LINKS, stepFrom } from "./slideDeck";
 import type { Deck, DeckChange, DeckPage } from "./slideDeck";
 import { SlideEditor, SureButton } from "./SlideEditor";
 import { openPictures, pageKey, SlideShow } from "./slideShow";
+import { performances, PerformanceStage } from "./Performance";
 import type { SlideLook, SlidePictures, SlidesId } from "./slideShow";
 import { SlideBackdrop } from "./SlideBackdrop";
 import "./slides.css";
@@ -81,7 +84,7 @@ export function SlideStage({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState<SlideShow | null>(null);
-  const [inScene, setInScene] = useState(false);
+  const [{ inScene, song }, setLook] = useState<Partial<SlideLook>>({});
   const tell = useRef(onLook);
   tell.current = onLook;
   useEffect(() => {
@@ -91,7 +94,7 @@ export function SlideStage({
       host.current!,
       sound,
       (look) => {
-        setInScene(look.inScene);
+        setLook(look);
         tell.current?.(look);
       },
       file,
@@ -122,6 +125,7 @@ export function SlideStage({
       {/* Stays up from page to page, so only the words change. */}
       {inScene && <SlideBackdrop theme={theme} />}
       <div ref={host} className="slide-pages" />
+      {song && <PerformanceStage key={song} id={song} startedAt={0} preview />}
     </div>
   );
 }
@@ -161,8 +165,10 @@ export function useSlidesLayer({
   useEffect(() => {
     if (phase === "off") drawn.current = false;
     if (phase !== "fading in" && phase !== "fading out") return;
+    // Turned round just as a fade ends, the new fade stands: the slides would stay up.
     const timer = window.setTimeout(
-      () => setPhase(phase === "fading in" ? "on" : "off"),
+      () =>
+        setPhase((p) => (p !== phase ? p : p === "fading in" ? "on" : "off")),
       FADE_MS,
     );
     return () => window.clearTimeout(timer);
@@ -220,7 +226,7 @@ const Thumb = memo(function Thumb({
   onPick: (at: number) => void;
 }) {
   const host = useRef<HTMLSpanElement>(null);
-  const drawn = near && pictures;
+  const drawn = near && !page.song && pictures;
   const key = pageKey(page);
   useEffect(
     () => (drawn ? drawn.draw(host.current!, page) : undefined),
@@ -241,6 +247,13 @@ const Thumb = memo(function Thumb({
       <span className="slide-thumb-picture" aria-hidden="true">
         {drawn && drawn.inScene(page) && <SlideBackdrop theme={theme} />}
         <span ref={host} className="slide-pages" />
+        {page.song && (
+          <span className="slide-thumb-song">
+            <MusicIcon size={18} />
+            การแสดง {page.song}
+            <b lang="en">{performances[page.song].song}</b>
+          </span>
+        )}
         {live && <span className="slide-thumb-tag">บนจอ</span>}
         {page.hidden && <span className="slide-thumb-tag">ซ่อน</span>}
       </span>
@@ -404,6 +417,9 @@ export function SlidesPage({
   onEdit,
   onFile,
   onFileError,
+  onDraw,
+  songCover,
+  songControls,
 }: {
   slides: SlidesOnShow;
   theme: SceneTheme;
@@ -416,6 +432,11 @@ export function SlidesPage({
   /** Show this PowerPoint file, or null for the bundled one. */
   onFile: (picked: File | null) => Promise<void>;
   onFileError: (error: unknown) => void;
+  /** Go on to the draw, from the pages that announce it. */
+  onDraw: () => void;
+  /** The Play button over a song's page, and the player under it, while one is on show. */
+  songCover: ReactNode;
+  songControls: ReactNode;
 }) {
   const saved = deckOf(slides);
   const file = slides.upload?.id;
@@ -460,6 +481,10 @@ export function SlidesPage({
         : saved,
     [saved, draft],
   );
+  const { from, song } = deck[at];
+  const link =
+    editing === null && !slides.upload && !song ? PAGE_LINKS[from] : undefined;
+  const songAt = deck.findIndex((p) => p.song && p.song === link);
   const work = (id: string | null) => {
     setDraft(null);
     setEditing(id);
@@ -500,9 +525,30 @@ export function SlidesPage({
               page={at}
               theme={theme}
               sound
-              onTurn={editing === null ? onTurn : undefined}
+              // A stray press must not end a song.
+              onTurn={editing === null && !song ? onTurn : undefined}
               onLook={(look) => setSpills(look.spills)}
             />
+            {editing === null && songCover}
+            {link && (link === "draw" || songAt >= 0) && (
+              <button
+                className="button button-green slides-link"
+                type="button"
+                title={
+                  link === "draw"
+                    ? "พาทุกจอไปหน้ารอจับรางวัล"
+                    : `ไปหน้า ${songAt + 1} การแสดง ${link}`
+                }
+                onClick={() => (link === "draw" ? onDraw() : onTurn(songAt))}
+              >
+                {link === "draw" ? (
+                  <Gift size={18} aria-hidden="true" />
+                ) : (
+                  <MusicIcon size={18} aria-hidden="true" />
+                )}
+                {link === "draw" ? "ไปหน้าจับรางวัล" : "ไปหน้าการแสดง"}
+              </button>
+            )}
             {full && (
               <button
                 className="icon-button light slides-leave"
@@ -523,7 +569,7 @@ export function SlidesPage({
             at={at}
             count={saved.length}
             live={slides.page}
-            inFile={pictures.textInFile(saved[at].from)}
+            inFile={song ? [] : pictures.textInFile(from)}
             spills={spills}
             changed={!!slides.deck}
             canAdd={slides.upload?.blank !== null}
@@ -546,6 +592,7 @@ export function SlidesPage({
           />
         )}
       </div>
+      {songControls && <div className="slides-song">{songControls}</div>}
       <div
         className={`slides-controls ${editing === null ? "is-showing" : ""}`}
       >

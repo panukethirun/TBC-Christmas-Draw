@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /** The Admin's preview: the Presentation page itself, in a frame. */
 const preview = (page: import("@playwright/test").Page) =>
@@ -70,19 +70,18 @@ test("a new event starts on standby and the draw asks for setup in a dialog", as
   const history = page.getByRole("link", { name: "ประวัติผู้ได้รับรางวัล" });
   const standbyTab = page.getByRole("tab", { name: /หน้าพัก/ });
   const drawTab = page.getByRole("tab", { name: "จับรางวัล" });
-  const songTab = page.getByRole("tab", { name: /การแสดง 1/ });
   const setup = page.getByRole("dialog", {
     name: "ตั้งค่าผู้เข้าร่วมก่อนเริ่มจับรางวัล",
   });
-  // First open: standby is on, and it and the performances can be used.
+  // First open: standby is on.
   await expect(standbyTab).toHaveAttribute("aria-selected", "true");
   await expect(presentation).toBeEnabled();
   await expect(history).toBeDisabled();
   await expect(page.getByText("บันทึกผู้เข้าร่วมอย่างน้อย 1 คน")).toHaveCount(0);
-  await songTab.click();
-  await expect(songTab).toHaveAttribute("aria-selected", "true");
-  await standbyTab.click();
-  await expect(standbyTab).toHaveAttribute("aria-selected", "true");
+  // Only these two: the songs are pages of the slides.
+  await expect(
+    page.getByRole("tablist", { name: "สิ่งที่แสดงบน Presentation" }).getByRole("tab"),
+  ).toHaveText([/หน้าพัก/, "จับรางวัล"]);
   await page.goto("/#history");
   await expect(page).toHaveURL(/#draw$/);
   // The draw asks for setup first, in a dialog; Escape puts it back.
@@ -1036,7 +1035,7 @@ test("the PowerPoint page jumps to a slide picked from the list, on every screen
   const screen = await page.context().newPage();
   await screen.goto("/presentation");
   const list = page.getByRole("group", { name: "ภาพย่อทุกหน้า" });
-  await expect(list.getByRole("button")).toHaveCount(41);
+  await expect(list.getByRole("button")).toHaveCount(45);
   await list.getByRole("button", { name: "ไปหน้า 27", exact: true }).click();
   for (const shown of [page, screen])
     await expect(shown.getByRole("img", { name: /^สไลด์ 27 / })).toBeVisible();
@@ -1055,7 +1054,7 @@ test("slides are rearranged, hidden, added and rewritten without turning the Pre
   const screen = await page.context().newPage();
   await screen.goto("/presentation");
   const onScreen = (name: RegExp) => screen.getByRole("img", { name });
-  await expect(onScreen(/^สไลด์ 1 จาก 41$/)).toBeVisible();
+  await expect(onScreen(/^สไลด์ 1 จาก 45$/)).toBeVisible();
   await page.getByRole("button", { name: "แก้ไขสไลด์" }).click();
   const thumb = (n: number) =>
     page.getByRole("button", { name: `เลือกหน้า ${n}`, exact: true });
@@ -1097,16 +1096,15 @@ test("the Presentation fades between the draw and the slides in the same window"
   await expect(layer).toHaveCount(0);
 });
 
-test("leaving the slides puts every screen on standby, whichever song was up before", async ({
+test("leaving the slides puts every screen on standby, from a result too", async ({
   page,
 }) => {
   await page.goto("/");
+  await participants(page, 5, 5);
+  await draw(page);
   const screen = await page.context().newPage();
   await screen.goto("/presentation");
-  await page.getByRole("tab", { name: /การแสดง 2/ }).click();
-  await expect(
-    screen.getByRole("heading", { name: /^การแสดงที่ 2/ }),
-  ).toBeAttached();
+  await expect(screen.getByTestId("winning-number")).toBeVisible();
   await page.getByRole("link", { name: "Powerpoint" }).click();
   await expect(screen.locator(".slides-layer")).toHaveCSS("opacity", "1");
   await page.getByRole("link", { name: "จับรางวัล", exact: true }).click();
@@ -1118,6 +1116,89 @@ test("leaving the slides puts every screen on standby, whichever song was up bef
   await expect(screen.getByRole("heading", { name: /^หน้าพัก/ })).toBeAttached();
 });
 
+test("the gift slides have a button to the draw's waiting scene, on the Admin alone", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await participants(page, 5, 5);
+  await draw(page);
+  const screen = await page.context().newPage();
+  await screen.goto("/presentation");
+  await page.getByRole("link", { name: "Powerpoint" }).click();
+  const toDraw = page.getByRole("button", { name: "ไปหน้าจับรางวัล" });
+  for (const [n, there] of [
+    [15, 0],
+    [16, 1],
+    [38, 1],
+  ]) {
+    await page
+      .getByRole("button", { name: `ไปหน้า ${n}`, exact: true })
+      .click();
+    await expect(
+      screen.getByRole("img", { name: new RegExp(`^สไลด์ ${n} `) }),
+    ).toBeVisible();
+    await expect(toDraw).toHaveCount(there);
+    await expect(
+      screen.getByRole("button", { name: "ไปหน้าจับรางวัล" }),
+    ).toHaveCount(0);
+  }
+  await toDraw.click();
+  await expect(page).toHaveURL(/#draw$/);
+  await expect(screen.locator(".slides-layer")).toHaveCount(0);
+  for (const stage of [preview(page), screen]) {
+    await expect(stage.locator(".draw-display.is-waiting")).toBeVisible();
+    await expect(stage.getByTestId("winning-number")).toHaveCount(0);
+  }
+});
+
+test("each song has the page after its slide, played from the Admin", async ({
+  page,
+}) => {
+  await page.goto("/#powerpoint");
+  const screen = await page.context().newPage();
+  await screen.goto("/presentation");
+  const count = page.getByLabel("หน้าที่แสดง");
+  const stage = (on: Page) =>
+    on.locator(".slide-stage").getByTestId("performance-stage");
+  const song = page.getByLabel("เพลงการแสดง");
+  for (const [slide, name] of [
+    [14, "I am a C"],
+    [32, "Lift Up Your Voice"],
+    [34, "Sleigh Ride"],
+    [36, "Celebration"],
+  ] as const) {
+    await page
+      .getByRole("button", { name: `ไปหน้า ${slide}`, exact: true })
+      .click();
+    await expect(stage(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "ไปหน้าการแสดง" }).click();
+    await expect(count).toHaveText(`${slide + 1} / 45`);
+    for (const on of [page, screen])
+      await expect(stage(on)).toHaveAttribute("aria-label", new RegExp(name, "i"));
+    // Nothing is heard until Play, and the Presentation has no controls.
+    await expect(song).toHaveJSProperty("paused", true);
+    await expect(screen.getByRole("button", { name: /เริ่มเพลง/ })).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: /เริ่มเพลง/ }).click();
+  await expect(song).toHaveJSProperty("paused", false);
+  await expect(stage(screen)).not.toHaveAttribute("data-audio", "idle");
+  // A press on the picture does not end the song; turning the page does.
+  await page.locator(".slide-stage").click({ position: { x: 30, y: 30 } });
+  await expect(count).toHaveText("37 / 45");
+  await expect(song).toHaveJSProperty("paused", false);
+  await page.keyboard.press("ArrowRight");
+  await expect(count).toHaveText("38 / 45");
+  await expect(song).toHaveJSProperty("paused", true);
+  await expect(stage(screen)).toHaveCount(0);
+  await expect(screen.locator(".slide-layer.is-shown")).toHaveCount(1);
+  // Off to the draw: standby, as from any other page.
+  await page.keyboard.press("ArrowLeft");
+  await page.getByRole("button", { name: /เริ่มเพลง/ }).click();
+  await page.getByRole("link", { name: "จับรางวัล", exact: true }).click();
+  await expect(song).toHaveJSProperty("paused", true);
+  await expect(screen.getByRole("heading", { name: /^หน้าพัก/ })).toBeAttached();
+});
+
 test("an uploaded PowerPoint file takes the place of the bundled one on every screen", async ({
   page,
 }) => {
@@ -1126,7 +1207,7 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
   await screen.goto("/presentation");
   const count = page.getByLabel("หน้าที่แสดง");
   await page.keyboard.press("ArrowRight");
-  await expect(count).toHaveText("2 / 41");
+  await expect(count).toHaveText("2 / 45");
   const chooser = page.getByLabel("ไฟล์ PowerPoint", { exact: true });
   await chooser.setInputFiles({
     name: "ผิด.pptx",
@@ -1134,14 +1215,14 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
     buffer: Buffer.from("not a slide show"),
   });
   await expect(page.getByRole("alert")).toContainText("เปิดไฟล์นี้ไม่ได้");
-  await expect(count).toHaveText("2 / 41");
+  await expect(count).toHaveText("2 / 45");
   await chooser.setInputFiles({
     name: "งานใหม่.pptx",
     mimeType: "application/octet-stream",
     buffer: readFileSync("src/assets/christmas-slides.pptx"),
   });
   await expect(page.getByTitle("งานใหม่.pptx")).toBeVisible();
-  await expect(count).toHaveText("1 / 41");
+  await expect(count).toHaveText("1 / 45");
   await screen.reload();
   await expect(screen.locator(".slide-layer.is-shown")).toContainText(
     "คริสตจักรธนบุรี",
@@ -1151,7 +1232,7 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
   await page.getByRole("button", { name: "เอาไฟล์ที่อัปโหลดออก" }).click();
   await page.getByRole("button", { name: /^กดอีกครั้ง/ }).click();
   await expect(page.getByTitle("งานใหม่.pptx")).toHaveCount(0);
-  await expect(count).toHaveText("1 / 41");
+  await expect(count).toHaveText("1 / 45");
 });
 
 test("a slide is dragged to another place while the show goes on", async ({
@@ -1167,7 +1248,7 @@ test("a slide is dragged to another place while the show goes on", async ({
   await thumb(1).dragTo(thumb(3), { targetPosition: { x: 80, y: 80 } });
   // The page on the screen stays, wherever it goes.
   await expect(
-    screen.getByRole("img", { name: /^สไลด์ 3 จาก 41$/ }),
+    screen.getByRole("img", { name: /^สไลด์ 3 จาก 45$/ }),
   ).toBeVisible();
   await expect(shown).toContainText("คริสตจักรธนบุรี");
   await page.keyboard.press("Home");

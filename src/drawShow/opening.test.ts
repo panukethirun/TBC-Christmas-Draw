@@ -8,6 +8,7 @@ import {
   parseState,
   ribbonAwards,
   setPerformance,
+  STANDBY_ID,
 } from "../domain";
 import { OPENING_MS, withOpening } from "./useDrawShow";
 
@@ -53,6 +54,6 @@ it("opens through the gate again once the stage was sent back to it", () => {
   const done = finishDraw(next, next.pending!.revealAt);
   expect(done.atGate).toBe(false);
   expect(done.awards).toHaveLength(2);
-  // A performance takes the stage from the gate.
-  expect(setPerformance(gate, 1).atGate).toBe(false);
+  // The standby screen takes the stage from the gate.
+  expect(setPerformance(gate, STANDBY_ID).atGate).toBe(false);
 });

@@ -233,6 +233,68 @@
 .main-shell:has(.slides-screen.is-full) {
   z-index: 60;
 }
+/* On the pages that announce the draw or a song: under their words, on the Admin alone. */
+.slides-link {
+  position: absolute;
+  top: 68%;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 3px 14px #0008;
+}
+/* A song's page: the performance fills the slide, with its player under it. */
+.slide-stage > .performance-stage.is-preview {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+.slides-screen > .performance-play {
+  inset: 0;
+  border-radius: 0;
+}
+.slides-song {
+  height: 52px;
+  border-bottom: 1px solid #fff1;
+}
+.slides-page:has(> .slides-song) .slides-desk {
+  height: calc(100vh - 224px);
+}
+.slides-song .performance-controls {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 100%;
+  padding: 0 22px;
+}
+.slides-song .performance-now {
+  flex: none;
+}
+.slides-song .performance-progress {
+  flex: 1;
+}
+.slides-song .performance-buttons {
+  order: -1;
+}
+.slides-song .performance-hint {
+  display: none;
+}
+.slide-thumb-song {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1px;
+  background: linear-gradient(#0d2f3a, #14463a);
+  color: #e8cd8e;
+  font-size: 11px;
+}
+.slide-thumb-song b {
+  color: #f5e6c7;
+  font-size: 12px;
+}
 .slides-leave {
   position: absolute;
   right: 12px;
@@ -362,6 +424,16 @@
     height: auto;
     min-height: 0;
     aspect-ratio: 2.1;
+  }
+  .slides-page:has(> .slides-song) .slides-desk {
+    height: auto;
+  }
+  .slides-song {
+    height: auto;
+    padding: 10px 0;
+  }
+  .slides-song .performance-controls {
+    flex-wrap: wrap;
   }
   .slides-controls.is-showing {
     display: flex;

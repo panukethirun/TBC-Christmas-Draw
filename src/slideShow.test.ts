@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { buildPresentation, parseZip } from "@aiden0z/pptx-renderer";
 import { expect, it } from "vitest";
-import { SLIDE_COUNT, SLIDES_VERSION } from "./slideDeck";
+import { PAGE_LINKS, SLIDE_COUNT, SLIDES_VERSION } from "./slideDeck";
+import { readText } from "./slideText";
 import { themeSlides } from "./slideTheme";
 
 it("knows the bundled file and how many slides it shows, all of them in the scene", async () => {
@@ -13,4 +14,12 @@ it("knows the bundled file and how many slides it shows, all of them in the scen
   expect(themeSlides(files).size).toBe(SLIDE_COUNT);
   const { slides } = buildPresentation(files);
   expect(slides.filter((slide) => !slide.hidden)).toHaveLength(SLIDE_COUNT);
+  // The pages with a button say what it leads to.
+  const says = { 1: /I’m a C/, 2: /Lift up your voice/, 3: /Sleigh Ride/ };
+  for (const [at, to] of Object.entries(PAGE_LINKS)) {
+    const words = readText(files.slides.get(slides[+at].slidePath)!).join();
+    expect(words).toMatch(
+      { ...says, 4: /Celebration/, 5: /-/, draw: /TBC Christmas Gift/ }[to],
+    );
+  }
 });
