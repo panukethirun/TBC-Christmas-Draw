@@ -1,12 +1,16 @@
-import type { Award, Color, DrawState } from "./domain";
-import { cardArt, cardFrame, ORDINARY_IDS, SPECIAL_IDS } from "./cardArt";
+import type { CSSProperties } from "react";
+import { awardBand } from "./domain";
+import type { Award, DrawState } from "./domain";
+import { cardArt, ORDINARY_IDS, SPECIAL_IDS } from "./cardArt";
+import { INKS, specialFrameOf, specialPlate } from "./cardArt/special";
 import { ANIMATIONS, specialScene } from "./drawShow/engine";
 import { GROUP_ANIMATIONS } from "./drawShow/groupEngine";
 
 /* The pictures on the result cards. A card shows what its round was drawn with: every draw
    scene has a pair, one for Members and one for Guests, so the two groups never look alike
    within a round. They are white alone on a clear ground, so they go with any wristband
-   colour. The special prizes have cards of another kind (cardArt/special.ts). */
+   colour. The special prizes have cards of another kind: a dark plate with a ring and a
+   number in the wristband colour (cardArt/special.ts). */
 
 /** Group scenes that go by another name than the single one they belong to. */
 const SAME_AS: Record<string, string> = { gifts: "gift" };
@@ -47,35 +51,56 @@ export function cardSceneOf(award: Drawn): string {
   return ORDINARY_IDS[hash % ORDINARY_IDS.length];
 }
 
+type Coloured = Drawn & Pick<Award, "color" | "bandColor">;
+
 const sources = new Map<string, string>();
-function sourceOf(award: Drawn & { color: Color }): string {
+function sourceOf(award: Coloured): string {
   const id = cardSceneOf(award);
-  const key = `${id} ${award.color}`;
+  const guests = award.color === "blue";
+  const band = SPECIAL_IDS.includes(id) ? awardBand(award) : "";
+  const key = `${id} ${guests} ${band}`;
   let src = sources.get(key);
   if (!src) {
-    src = `data:image/svg+xml,${encodeURIComponent(cardArt(id, award.color === "blue"))}`;
+    const svg = band
+      ? specialPlate(id, guests, INKS[band])
+      : cardArt(id, guests);
+    src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
     sources.set(key, src);
   }
   return src;
 }
 
 /** The CSS picture for a winner's card. */
-export const cardSceneImage = (award: Drawn & Pick<Award, "color">) =>
-  `url("${sourceOf(award)}")`;
+export const cardSceneImage = (award: Coloured) => `url("${sourceOf(award)}")`;
 
-/** The frame round a special prize's card, for one `h` high and with corners `r`, both in
-    the drawing's units. */
+/** The card's picture as styles; a special prize's number and ring have a
+    brighter colour of their own, too. */
+export function cardSceneStyle(award: Coloured): CSSProperties {
+  const { hi, main, deep } = INKS[awardBand(award)];
+  return {
+    "--card-scene": cardSceneImage(award),
+    ...(award.special && {
+      "--card-main": main,
+      "--card-ink": `linear-gradient(${hi} 14%, ${main} 46%, ${deep} 88%)`,
+    }),
+  } as CSSProperties;
+}
+
+/** What stands round a special prize's card. name: for the paints in it. */
 export const specialFrame = (
   award: Pick<Award, "special" | "color">,
-  id: string,
-  h: number,
-  r: number,
-) => cardFrame(cardSceneOf({ ...award, id }))(id, h, r, award.color === "blue");
+  name: string,
+) =>
+  specialFrameOf(
+    cardSceneOf({ ...award, id: name }),
+    award.color === "blue",
+    name,
+  );
 
 const ready = new Map<string, HTMLImageElement>();
 /** Decodes a round's pictures ahead of its colour step, so they are there from its first
     frame. */
-export function preloadCardScenes(awards: (Drawn & Pick<Award, "color">)[]) {
+export function preloadCardScenes(awards: Coloured[]) {
   for (const award of awards) {
     const src = sourceOf(award);
     if (ready.has(src)) continue;

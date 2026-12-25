@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { cardArt, ORDINARY_IDS, SPECIAL_IDS } from "./cardArt";
+import { INKS } from "./cardArt/special";
 import {
   artOfScene,
   cardSceneImage,
@@ -8,13 +9,14 @@ import {
   withCardScene,
 } from "./cardScenes";
 import {
+  bandPalette,
   beginDraw,
   finishDraw,
   initialState,
   parseState,
   pendingAwards,
 } from "./domain";
-import type { DrawState } from "./domain";
+import type { BandColor, DrawState } from "./domain";
 import { ANIMATIONS, DRAWN, SPECIALS } from "./drawShow/engine";
 import { GROUP_ANIMATIONS } from "./drawShow/groupEngine";
 import { clearShowStyles } from "./drawShow/useGroupShow";
@@ -98,17 +100,34 @@ describe("card scenes", () => {
     );
   });
 
-  it("frames each special prize in its own way, at any height of the card", () => {
+  it("gives each special prize a plate in the band colour and a frame of its own", () => {
     const seen = new Set<string>();
     for (const special of [1, 2, 3])
-      for (const color of ["red", "blue"] as const)
-        for (const h of [314, 236]) {
-          const { back, front } = specialFrame({ special, color }, "x", h, 26);
-          const svg = `<svg xmlns="http://www.w3.org/2000/svg">${back}${front}</svg>`;
-          expect(parsed(svg).querySelector("parsererror")).toBeNull();
+      for (const color of ["red", "blue"] as const) {
+        const award = { id: "a", special, color };
+        const plate = (bandColor: BandColor) =>
+          decodeURIComponent(cardSceneImage({ ...award, bandColor }));
+        for (const band of Object.keys(bandPalette) as BandColor[])
+          for (const [other, ink] of Object.entries(INKS))
+            expect(plate(band).includes(ink.main), `${band} ${other}`).toBe(
+              band === other,
+            );
+        const { back, front, glints } = specialFrame(award, "x");
+        const frame = `<svg xmlns="http://www.w3.org/2000/svg">${back}${front}</svg>`;
+        const orange = plate("orange");
+        const face = orange.slice(orange.indexOf("<svg"), -2);
+        for (const svg of [face, frame]) {
+          const drawn = parsed(svg);
+          expect(drawn.querySelector("parsererror")).toBeNull();
           expect(svg).not.toMatch(/NaN|undefined|Infinity/);
+          // Every paint it uses is there.
+          for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g))
+            expect(drawn.getElementById(id), id).not.toBeNull();
           seen.add(svg);
         }
+        // Guests see it from the other side.
+        expect(Math.sign(glints[1][0])).toBe(color === "blue" ? -1 : 1);
+      }
     expect(seen.size).toBe(12);
   });
 

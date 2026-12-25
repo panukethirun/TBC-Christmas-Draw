@@ -7,7 +7,7 @@
 import { clamp, easeOut, pick, rnd, TAU } from "../paintKit.js";
 import { lerp, smooth, span } from "./kit.js";
 import { frostDust } from "./lumiIce.js";
-import { behindCards, cardPath, field, frames, settle, tone, travel } from "./revealKit.js";
+import { behindCards, cardPath, field, frames, plateFace, plateInk, plateOf, settle, stepBack, tone, travel } from "./revealKit.js";
 import { QUIET, starFigures } from "./starWhale.js";
 import { spark } from "./starWhaleArt.js";
 import { ASIDE, lastShow, MID, newShow } from "./starWhaleShow.js";
@@ -54,19 +54,23 @@ function light(hex) {
 
 const SWIM = [120, 1060], // the calf crosses the card
   END = 1300;
-async function color({ card, number, layer, band }) {
+async function color({ card, number, layer, band: hex }) {
   layer.style.opacity = 0;
-  const old = [...card.querySelectorAll("canvas.cx")].find((e) => e.stars),
+  const band = plateInk(card, hex),
+    old = [...card.querySelectorAll("canvas.cx")].find((e) => e.stars),
     f = field(card, number, { pad: 1.7 }),
     top = field(card, number, { pad: 1.7, front: true }),
-    { g, w, h, em, corner } = f,
+    { g, em } = f,
+    { w, h, r: corner } = plateOf(f),
+    face = await plateFace(card, f.w, f.k, band),
     dust = frostDust(em * 3.4),
     calf = showOn(card)?.calf(),
-    z = (w * 0.6) / 1480,
+    z = (f.w * 0.5) / 1480,
     glow = light(band);
   if (old) old.stars.taken = true;
   // The dust along the edge of the wave: [where on it, how far behind, size, colour].
   const foam = Array.from({ length: 190 }, () => [rnd(-0.5, 0.5), rnd(0, 1) ** 2, rnd(0.006, 0.017) * em, pick(["255,255,255", glow, glow]), rnd(0, TAU)]);
+  stepBack(number, old, 360, 600);
   let shown;
   await frames(f.cv, END, (t, dt) => {
     f.wipe();
@@ -81,23 +85,12 @@ async function color({ card, number, layer, band }) {
       dive = Math.sin(e * Math.PI * 1.6 + 0.3) * h * 0.13;
     if (q > 0) {
       g.save();
-      if (calm > 0) {
-        g.shadowColor = `rgba(3,10,50,${0.45 * calm})`;
-        g.shadowBlur = em * 0.16 * f.k;
-        g.shadowOffsetY = em * 0.06 * f.k;
-        cardPath(g, w, h, corner);
-        g.fillStyle = band;
-        g.globalAlpha = calm;
-        g.fill();
-        g.globalAlpha = 1;
-        g.shadowColor = "transparent";
-      }
       cardPath(g, w, h, corner);
       g.clip();
-      // Three waves, one after the other, the last one the colour itself.
-      for (const [d, c, o] of [[-0.1, tone(band, 0.55), 0.35], [-0.045, tone(band, 0.28), 0.75], [0, band, 1]]) {
+      // Three waves, one after the other, the last one the colour itself. Behind it is the
+      // night of the plate, and what stays of the colour is the ring.
+      for (const [d, c, o] of [[-0.1, tone(band, 0.55), 0.35], [-0.045, tone(band, 0.28), 0.75], [0, band, 1], [0.24, null, 1]]) {
         g.globalAlpha = o;
-        g.fillStyle = c;
         g.beginPath();
         g.moveTo(w, -h);
         for (let i = 0; i <= 26; i++) {
@@ -106,10 +99,22 @@ async function color({ card, number, layer, band }) {
         }
         g.lineTo(w, h);
         g.closePath();
-        g.fill();
+        if (c) {
+          g.fillStyle = c;
+          g.fill();
+        } else {
+          g.clip();
+          face(g);
+        }
       }
-      g.globalAlpha = 1;
       g.restore();
+      // Whole now, with its shadow.
+      if (calm > 0) {
+        g.save();
+        g.globalAlpha = calm;
+        face(g);
+        g.restore();
+      }
       // Star dust on the crest.
       g.save();
       g.globalCompositeOperation = "lighter";
@@ -225,7 +230,7 @@ function cheer(o) {
     });
     g.clearRect(0, 0, W, H);
     g.save();
-    behindCards(g, W, H, cards);
+    behindCards(g, W, H, cards.map(plateOf));
     g.drawImage(show.cv, 0, 0, W, H);
     bits = bits.filter((b) => (b.age += dt) < b.life);
     for (const b of bits) {

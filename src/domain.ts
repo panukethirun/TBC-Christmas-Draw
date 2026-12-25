@@ -327,8 +327,9 @@ export const initialState = (): DrawState => ({
 export const identity = (p: Pick<Award, "color" | "number">) =>
   `${p.color}:${p.number}`;
 export const numberLabel = (n: number) => String(n).padStart(3, "0");
-export const awardBand = (award: Award): BandColor =>
-  isBandColor(award.bandColor) ? award.bandColor : award.color;
+export const awardBand = (
+  award: Pick<Award, "color" | "bandColor">,
+): BandColor => (isBandColor(award.bandColor) ? award.bandColor : award.color);
 
 export function setBandColors(s: DrawState, bandColors: BandColors): DrawState {
   if (

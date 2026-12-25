@@ -34,7 +34,11 @@ import {
   cardPath,
   field,
   frames,
+  plateFace,
+  plateInk,
+  plateOf,
   settle,
+  stepBack,
   tone,
   travel,
 } from "./revealKit.js";
@@ -74,22 +78,29 @@ function tinted(p, color) {
   return p;
 }
 
+const NIGHT = ["#17409a", "#123382", "#0f2a70", "#0b1f5e", "#2a57b4"];
 const FLY = [60, 900], // the splinters come in
   FLAT = [960, 1240], // and close into a smooth card
   END = 1380;
-async function color({ card, number, layer, band }) {
+async function color({ card, number, layer, band: hex }) {
   layer.style.opacity = 0;
-  const old = [...card.querySelectorAll("canvas.cx")].find((e) => e.ice),
+  const band = plateInk(card, hex),
+    old = [...card.querySelectorAll("canvas.cx")].find((e) => e.ice),
     f = field(card, number, { pad: 3 }),
     top = field(card, number, { pad: 1.3, front: true }),
-    { g, w, h, em, corner } = f,
+    { g, em } = f,
+    { w, h, r: corner } = plateOf(f),
+    face = await plateFace(card, f.w, f.k, band),
+    // How far a spot is inside the plate's edge.
+    inside = (x, y) => corner - Math.hypot(Math.max(0, Math.abs(x) - (w / 2 - corner)), y),
     dust = frostDust(em * 3.4),
     R = Math.max(w * 0.62, h * 0.95),
     wheel = tinted(sigil(R, f.k), tone(band, 0.35)),
     shine = paintGlow(R, "255,255,255", 1);
-  // The card in pieces: a bent net of triangles, each its own shade.
-  const nx = 10,
-    ny = 5,
+  // The plate in pieces: a bent net of triangles, each its own shade. Those at the edge are
+  // the ring, in the band colour; the others are the night inside it.
+  const nx = 14,
+    ny = 7,
     knot = Array.from({ length: ny + 1 }, (_, j) =>
       Array.from({ length: nx + 1 }, (_, i) => [
         (i / nx - 0.5) * w + (i > 0 && i < nx ? rnd(-0.32, 0.32) * (w / nx) : 0),
@@ -103,6 +114,8 @@ async function color({ card, number, layer, band }) {
       for (const p of (i + j) % 2 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]]) {
         const x = (p[0][0] + p[1][0] + p[2][0]) / 3,
           y = (p[0][1] + p[1][1] + p[2][1]) / 3;
+        if (!p.some(([X, Y]) => inside(X, Y) > 0)) continue;
+        const ring = inside(x, y) < h * 0.16;
         bits.push({
           p: p.map(([X, Y]) => [X - x, Y - y]),
           x,
@@ -110,17 +123,18 @@ async function color({ card, number, layer, band }) {
           a: Math.atan2(y * 1.6, x) + rnd(-0.3, 0.3),
           far: rnd(2.2, 3.4) * em + Math.hypot(x, y),
           spin: rnd(-1, 1) * 5,
-          col: tone(band, rnd(-0.2, 0.34)),
+          col: ring ? tone(band, rnd(-0.12, 0.36)) : pick(NIGHT),
           // The middle first, then outwards.
           at: lerp(...FLY, 0.5 * (Math.hypot(x / w, (y / h) * 0.7) / 0.62) + rnd(0, 0.12)),
         });
       }
     }
+  stepBack(number, old, 520, 560);
   let shown;
   await frames(f.cv, END, (t, dt) => {
     f.wipe();
     top.wipe();
-    // All in place: from here on it has the round corners of the card.
+    // All in place: from here on it is one smooth plate.
     const flat = smooth(span(t, ...FLAT)),
       open = easeBack(span(t, 0, 420)),
       out = 1 - span(t, FLAT[0] - 60, FLAT[1]);
@@ -129,53 +143,55 @@ async function color({ card, number, layer, band }) {
     putAt(g, wheel, 0, 0, { a: t / 700, sx: open * (1 + 0.25 * (1 - out)), o: out });
     putAt(g, wheel, 0, 0, { a: -t / 900, sx: open * 0.72, o: 0.6 * out });
     g.restore();
-    g.save();
-    if (flat) {
+    // Those that have landed are cut to the plate; those in the air fly over it.
+    const paintBits = (landed) => {
+      for (const b of bits) {
+        const u = span(t, b.at, b.at + 420);
+        if (!u || (u >= 1) !== landed) continue;
+        const q = 1 - easeInOut(u),
+          // In on a curve, the way the flake turns.
+          a = b.a - q * 1.5,
+          r = b.far * q,
+          z = lerp(0.65, 1.04, 1 - q),
+          c = Math.cos(b.spin * q) * z,
+          s = Math.sin(b.spin * q) * z,
+          X = b.x * (1 - q) + Math.cos(a) * r,
+          Y = b.y * (1 - q) + Math.sin(a) * r * 0.8;
+        const path = () => poly(g, b.p.map(([x, y]) => [X + x * c - y * s, Y + x * s + y * c]));
+        g.globalAlpha = Math.min(1, u * 4);
+        path();
+        g.fillStyle = b.col;
+        g.fill();
+        const glint = u < 1 ? 0.25 : 0.8 * (1 - span(t, b.at + 420, b.at + 620));
+        if (glint > 0) {
+          g.fillStyle = `rgba(255,255,255,${glint})`;
+          g.fill();
+        }
+        if (flat < 1) {
+          g.strokeStyle = `rgba(255,255,255,${0.45 * (1 - flat)})`;
+          g.lineWidth = em * 0.009;
+          g.stroke();
+        }
+        if (u >= 1 && !b.hit) {
+          b.hit = true;
+          dust.add(b.x, b.y, { v: 0.4, s: 1.7 });
+        }
+      }
+    };
+    if (flat < 1) {
+      g.save();
       cardPath(g, w, h, corner);
       g.clip();
+      paintBits(true);
+      g.restore();
+      g.save();
+      paintBits(false);
+      g.restore();
     }
-    for (const b of bits) {
-      const u = span(t, b.at, b.at + 420);
-      if (!u) continue;
-      const q = 1 - easeInOut(u),
-        // In on a curve, the way the flake turns.
-        a = b.a - q * 1.5,
-        r = b.far * q,
-        z = lerp(0.65, 1.04, 1 - q),
-        c = Math.cos(b.spin * q) * z,
-        s = Math.sin(b.spin * q) * z,
-        X = b.x * (1 - q) + Math.cos(a) * r,
-        Y = b.y * (1 - q) + Math.sin(a) * r * 0.8;
-      const path = () => poly(g, b.p.map(([x, y]) => [X + x * c - y * s, Y + x * s + y * c]));
-      g.globalAlpha = Math.min(1, u * 4);
-      path();
-      g.fillStyle = b.col;
-      g.fill();
-      const glint = u < 1 ? 0.25 : 0.8 * (1 - span(t, b.at + 420, b.at + 620));
-      if (glint > 0) {
-        g.fillStyle = `rgba(255,255,255,${glint})`;
-        g.fill();
-      }
-      if (flat < 1) {
-        g.strokeStyle = `rgba(255,255,255,${0.45 * (1 - flat)})`;
-        g.lineWidth = em * 0.009;
-        g.stroke();
-      }
-      if (u >= 1 && !b.hit) {
-        b.hit = true;
-        dust.add(b.x, b.y, { v: 0.4, s: 1.7 });
-      }
-    }
-    g.restore();
     if (flat) {
       g.save();
       g.globalAlpha = flat;
-      g.shadowColor = "rgba(6,31,26,.42)";
-      g.shadowBlur = em * 0.16 * f.k;
-      g.shadowOffsetY = em * 0.06 * f.k;
-      cardPath(g, w, h, corner);
-      g.fillStyle = band;
-      g.fill();
+      face(g);
       g.restore();
     }
     // One flash as the last ones lock, inside the card.
@@ -285,7 +301,7 @@ function cheer(o) {
       q = settled ? 1 : easeInOut(span(t, ...MOVE)),
       lz = 1.07;
     g.save();
-    behindCards(g, W, H, cards);
+    behindCards(g, W, H, cards.map(plateOf));
     putAt(g, land, CX - W * 0.5 * lz, HOR - HOR * lz, { sx: lz });
     lights(g, sky, W, H, T, 1.05 + 0.1 * Math.sin(t / 1700), 1.12);
     const s = lerp(1, small, q),

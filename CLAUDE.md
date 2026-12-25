@@ -31,8 +31,8 @@ src/
   main.tsx, App.tsx        จุดเริ่ม และทุกหน้าของ Admin + Presentation + dialogs (ไฟล์ใหญ่ ค้นด้วยชื่อ function)
   domain.ts                กติกาทั้งหมด: DrawState, การสุ่ม, สิทธิ์, สี wristband, parseState, CSV (ฟังก์ชันล้วน ไม่มี UI)
   cardScenes.ts            เลือกภาพบนการ์ดผลตามฉากที่จับในรอบนั้น
-  cardArt/                 ภาพบนการ์ดผล วาดด้วยโค้ด ฉากละคู่ (Members / Guests): toys.ts, desk.ts, night.ts รางวัลพิเศษอยู่ใน special.ts เครื่องมือวาดอยู่ใน kit.ts
-  SpecialCard.tsx          กรอบการ์ดของรางวัลพิเศษ 1–3 ที่ล้นออกนอกการ์ด                + special-card.css
+  cardArt/                 ภาพบนการ์ดผล วาดด้วยโค้ด ฉากละคู่ (Members / Guests): toys.ts, desk.ts, night.ts รางวัลพิเศษอยู่ใน special*.ts เครื่องมือวาดอยู่ใน kit.ts
+  SpecialCard.tsx          ของรอบการ์ดรางวัลพิเศษ 1–3: เพนกวิน หมี วาฬ หิมะ และละอองดาว   + special-card.css
   store.ts                 LocalStorage + ซิงก์ระหว่างแท็บ + Web Locks (transact / useDrawState)
   styles.css               ธีมและ layout หลัก
   history.css              หน้าประวัติผู้ได้รับรางวัล (AwardHistory ใน App.tsx)
@@ -164,8 +164,8 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 - **ธีมรวม:** `DrawState.theme` (`day`, `night`, `snow`) ค่าเดียวใช้ทั้งหน้าพักและหน้าจับรางวัล เลือกที่หัวการ์ดใน Admin (`ThemeControl.tsx`) ถ้าเพิ่มธีมให้แก้ `SCENE_THEMES` ใน `domain.ts`, `ThemeControl.tsx`, `Standby.tsx` + `standby.css`, `sceneClass` ใน `DrawScene.tsx` และ `tones` ใน `StageBackdrop.tsx` ข้อมูลเก่าที่บันทึกเป็น `standby: "stableSnow"` ฯลฯ ถูกแปลงใน `savedTheme`
 - **เพิ่มเพลงการแสดง:** `PERFORMANCE_IDS` ใน `domain.ts` และ `performances` ใน `Performance.tsx`
 - **ภาพบนการ์ดผล:** ลายตรงกับฉากที่จับ ฉากละคู่ (Members / Guests) อยู่ใน `src/cardArt/` คีย์คือ id ของฉาก (`gifts` แบบกลุ่มใช้ของ `gift`) บันทึกไว้ใน `Award.scene` ทุกจอจึงเห็นเหมือนกัน ข้อมูลเก่าที่เป็นตัวเลขหรือฉากที่ลบไปแล้วจะได้ภาพหนึ่งในชุดธรรมดาแบบคงที่ ภาพผูกกับกลุ่ม ไม่ใช่สี เป็นสีขาวล้วนไล่ความโปร่งใสให้เห็นสี wristband วางชิดริมการ์ด เล็กและจาง (ของแต่ละชิ้นผ่าน `quiet()` ทึบไม่เกินราว 66%) ไม่ให้แย่งความเด่นจากเลข (เลขอยู่ราว x 96–520, y 70–246 ของ 620×314) ชั้นสี `.cl` ใช้ `--card-scene` ตัวเดียวกับการ์ดจริง ภาพจึงไม่กระโดดตอนจบขั้นสี
-- **การ์ดรางวัลพิเศษ:** `cardArt/special.ts` แต่ละใบมีภาพหน้าการ์ด และกรอบสองชั้น (หลังการ์ด / ทับขอบ) ที่ใช้สีของตัวเองได้: 1 ผลึกน้ำแข็ง 2 ขอบทองบางกับพลุดอกเล็กสองมุม (ผู้ใช้ขอให้น้อยๆ ไม่อลังการ และไม่ชอบแบบแฉกเส้นกับจุดไข่ปลา) 3 จันทร์เสี้ยว วงโคจร และลูกวาฬ กรอบไม่ใช้หิมะของ `CardSnow` และต้องอยู่เหนือ canvas ฉลอง (`.has-special`)
-- **เปลี่ยนสี wristband:** `bandPalette` ใน `domain.ts` สีตัวเลขบนการ์ด (`CARD_INK`) ต้องตรงกับ `inkFor` ใน `engine.js`
+- **การ์ดรางวัลพิเศษ:** ผู้ใช้เลือกแล้ว: แผ่นแคปซูลสีน้ำเงินเข้ม วงแหวนและตัวเลขเป็นสีกลุ่ม มีเพื่อนตัวเล็กข้างการ์ด 1 ลูกเพนกวิน (`specialPenguin.ts`) 2 ลูกหมีกับจรวด (`specialBear.ts`) 3 ลูกวาฬกับพระจันทร์ (`specialWhale.ts`) รวมไว้ใน `cardArt/special.ts` เครื่องมือวาดและขนาดแผ่น (`PLATE`) อยู่ใน `specialKit.ts` Guests เห็นภาพกลับด้าน สีกลุ่มบนแผ่นเข้มใช้ชุดที่สว่างกว่าการ์ดธรรมดา (`INKS`) เลขบนแผ่นเล็กกว่าเลขเปล่า (`.special-number` ย่อ 0.729 ใน `special-card.css` ต้องตรงกับ `stepBack` ใน `revealKit.js`) ขั้นสีของทั้ง 3 ฉากวาดแผ่นด้วยภาพเดียวกับการ์ดจริง (`plateFace`) จึงไม่กระโดดตอนจบ ไม่ใช้หิมะของ `CardSnow` และต้องอยู่เหนือ canvas ฉลอง (`.has-special`) ห้ามทำการ์ดทรงใหญ่หลายเฉดสีหรือกรอบอลังการ ผู้ใช้ไม่เอา แบบที่เคยลองอยู่ใน `mockups/special-cards/`
+- **เปลี่ยนสี wristband:** `bandPalette` ใน `domain.ts` สีตัวเลขบนการ์ด (`CARD_INK`) ต้องตรงกับ `inkFor` ใน `engine.js` และเพิ่มสีของการ์ดรางวัลพิเศษใน `INKS` (`cardArt/special.ts`)
 
 ## ข้อควรระวัง
 

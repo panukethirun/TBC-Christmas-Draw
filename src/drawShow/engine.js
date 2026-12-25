@@ -889,6 +889,13 @@ async function colorize(card, text, band, kind) {
     const l = document.createElement("div");
     l.className = "cl";
     l.textContent = text;
+    // On a special prize's card the number is in a box of its own (CardNumber in App.tsx).
+    if (card.classList.contains("is-special")) {
+      const n = document.createElement("span");
+      n.className = "special-number";
+      n.textContent = text;
+      l.replaceChildren(n);
+    }
     return add(l);
   };
   const cx = (cls) => {

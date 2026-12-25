@@ -1,8 +1,45 @@
-/* The frame of a special prize's card (SpecialCard.tsx). Its back layer stands behind the
-   card and its front layer over the edge, so the card holds them together. */
+/* The card of a special prize is a dark plate with a ring in the band colour, smaller than
+   the number's box and in the middle of it. The plate (--card-scene, 680 to the box's 620
+   units) is behind the number both on the card and in the layer the colour step ends with
+   (.cl), so that it ends without a jump. */
 .result-card.is-special {
   isolation: isolate;
 }
+.result-card.is-special :is(.winning-number[data-band], .cl) {
+  isolation: isolate;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+}
+.result-card.is-special .winning-number[data-band] {
+  position: relative;
+}
+.result-card.is-special :is(.winning-number[data-band], .cl)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  /* The box inside the number's border is 2px less wide than the number. */
+  width: calc((100% + 2px) * 680 / 620);
+  aspect-ratio: 680 / 380;
+  translate: -50% -50%;
+  background: var(--card-scene) center / 100% 100% no-repeat;
+}
+/* The number comes to the centre in its full size, and steps back as the plate forms round
+   it (stepBack in drawShow/scenes/revealKit.js). */
+.special-number {
+  display: inline-block;
+}
+.result-card.is-special :is(.winning-number[data-band], .cl) .special-number {
+  scale: 0.729;
+  background: var(--card-ink);
+  background-clip: text;
+  color: transparent;
+}
+/* What stands round the plate (SpecialCard.tsx). Its back layer is behind the plate and its
+   front layer over the edge, so the plate holds them together. */
 .special-frame {
   position: absolute;
   inset: 0;
@@ -18,8 +55,6 @@
 /* No z-index on the frame itself, so each layer finds its own place in the card. */
 .special-back {
   z-index: -1;
-  /* Lifts it off the celebration, which is made of the same ice, sparks and stars. */
-  filter: drop-shadow(0 3px 9px #06123c99);
   animation: special-out 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
 .special-front {

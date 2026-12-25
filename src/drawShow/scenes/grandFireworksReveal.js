@@ -6,7 +6,7 @@
 import { clamp, easeOut, pick, rnd, TAU } from "../paintKit.js";
 import { lerp, smooth, span } from "./kit.js";
 import { frostDust } from "./lumiIce.js";
-import { behindCards, cardPath, field, frames, settle, tone, travel } from "./revealKit.js";
+import { behindCards, cardPath, field, frames, plateFace, plateInk, plateOf, settle, stepBack, tone, travel } from "./revealKit.js";
 import { FAR, fireFigures, giant, lamps, lastShow, newShow, QUIET } from "./grandFireworks.js";
 import { block, climb, crackle, fan, LIGHT, lightOf, shell, thousand } from "./grandFireworksShells.js";
 
@@ -44,17 +44,21 @@ function bright(hex) {
 }
 
 const OPEN = 300, // the shell opens
-  FULL = 820, // the card is full
-  END = 1200;
-async function color({ card, number, layer, band }) {
+  FULL = 820, // it has reached the edge
+  AFTER = 210, // and as long behind it comes the night of the plate
+  END = 1260;
+async function color({ card, number, layer, band: hex }) {
   layer.style.opacity = 0;
-  const old = [...card.querySelectorAll("canvas.cx")].find((e) => e.fire),
+  const band = plateInk(card, hex),
+    old = [...card.querySelectorAll("canvas.cx")].find((e) => e.fire),
     f = field(card, number, { pad: 1.4 }),
     top = field(card, number, { pad: 1.4, front: true }),
-    { g, w, h, em, corner } = f,
+    { g, em } = f,
+    { w, h, r: corner } = plateOf(f),
+    face = await plateFace(card, f.w, f.k, band),
     dust = frostDust(em * 3.4),
     far = Math.hypot(w, h) / 2,
-    col = bright(band);
+    col = bright(hex);
   if (old) old.fire.taken = true;
   // In the sky behind.
   const stage = card.closest(".draw-display")?.querySelector(".fx-run"),
@@ -75,32 +79,32 @@ async function color({ card, number, layer, band }) {
     c: [tone(band, 0.5), tone(band, 0.25), tone(band, -0.18), "rgba(255,255,255,1)"][i % 4],
     w: rnd(0.008, 0.024) * em,
   }));
+  stepBack(number, old, OPEN + 120, 560);
   let shown, burst;
   await frames(f.cv, END, (t, dt) => {
     f.wipe();
     top.wipe();
     const q = easeOut(span(t, OPEN, FULL)),
       R = far * 1.08 * q,
-      calm = smooth(span(t, FULL - 140, FULL + 200));
+      night = far * 1.08 * easeOut(span(t, OPEN + AFTER, FULL + AFTER)),
+      calm = smooth(span(t, FULL - 100, FULL + AFTER));
     if (q > 0) {
       g.save();
-      if (calm > 0) {
-        g.shadowColor = `rgba(6,31,26,${0.42 * calm})`;
-        g.shadowBlur = em * 0.16 * f.k;
-        g.shadowOffsetY = em * 0.06 * f.k;
-        cardPath(g, w, h, corner);
-        g.fillStyle = band;
-        g.globalAlpha = calm;
-        g.fill();
-        g.globalAlpha = 1;
-        g.shadowColor = "transparent";
-      }
+      // The colour runs ahead, and what is left of it at the edge is the ring.
       cardPath(g, w, h, corner);
       g.clip();
       g.fillStyle = band;
       g.beginPath();
       g.arc(0, 0, R, 0, TAU);
       g.fill();
+      if (night > 0) {
+        g.save();
+        g.beginPath();
+        g.arc(0, 0, night, 0, TAU);
+        g.clip();
+        face(g);
+        g.restore();
+      }
       // The sparks that carry it outwards, and what they leave behind.
       g.lineCap = "round";
       for (const r of rays) {
@@ -128,6 +132,12 @@ async function color({ card, number, layer, band }) {
         g.fillRect(-w / 2, -h / 2, w, h);
       }
       g.restore();
+      // Whole now, with its shadow.
+      if (calm > 0) {
+        g.globalAlpha = calm;
+        face(g);
+        g.globalAlpha = 1;
+      }
       // Its edge lights up where they arrive.
       const edge = Math.sin(Math.PI * span(t, FULL - 330, END - 60));
       if (edge > 0) {
@@ -143,12 +153,12 @@ async function color({ card, number, layer, band }) {
     if (!burst && t > FULL - 260) {
       burst = true;
       for (let i = 0; i < 130; i++) {
-        const u = rnd(0, 2 * (w + h)),
-          [x, y, vx, vy] =
-            u < w ? [u - w / 2, -h / 2, 0, -1]
-            : u < 2 * w ? [u - 1.5 * w, h / 2, 0, 1]
-            : u < 2 * w + h ? [-w / 2, u - 2 * w - h / 2, -1, 0]
-            : [w / 2, u - 2 * w - 1.5 * h, 1, 0];
+        // On its round ends or along its sides, and outwards from there.
+        const a = rnd(0, TAU),
+          vx = Math.cos(a),
+          vy = Math.sin(a),
+          x = vx * corner + Math.sign(vx) * rnd(0, 1) * (w / 2 - corner),
+          y = vy * corner;
         dust.add(x, y, { v: 0.16, s: 1.5, vx: vx * em * rnd(0.4, 1.6), vy: vy * em * rnd(0.4, 1.6), c: pick(["#ffffff", tone(band, 0.5), tone(band, 0.2)]) });
       }
     }
@@ -157,7 +167,7 @@ async function color({ card, number, layer, band }) {
       old.fire.draw(1 - smooth(span(t, FULL - 60, END - 60)));
     }
     dust.step(top.g, dt, 0.3);
-    if (!shown && t > FULL + 80) shown = settle(layer, 220);
+    if (!shown && t > FULL + AFTER) shown = settle(layer, 200);
   });
   f.cv.remove();
   top.cv.remove();
@@ -287,7 +297,7 @@ function cheer(o) {
     step();
     g.clearRect(0, 0, W, H);
     g.save();
-    behindCards(g, W, H, cards);
+    behindCards(g, W, H, cards.map(plateOf));
     g.drawImage(show.cv, 0, 0, W, H);
     g.restore();
     if (!opened) {

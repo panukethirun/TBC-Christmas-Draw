@@ -139,7 +139,12 @@ import {
   supportsDrawShow,
 } from "./drawShow/engine";
 import { groupAnimationFor, useGroupShow } from "./drawShow/useGroupShow";
-import { cardSceneImage, preloadCardScenes, withCardScene } from "./cardScenes";
+import {
+  cardSceneImage,
+  cardSceneStyle,
+  preloadCardScenes,
+  withCardScene,
+} from "./cardScenes";
 
 // Pick the draw animation and the card pictures once, with the draw, so every screen
 // shows the same ones. A group draw picks from the group animations.
@@ -448,6 +453,14 @@ function groupRowLayout(numbers: number[]) {
     fontSize: `calc(min(${perLine < size ? 12 : 16}cqi, ${(88 / (perLine * (digits * 0.62 + 0.72) + (perLine - 1) * 0.3)).toFixed(3)}cqi))`,
   };
 }
+/** The number on a result card. A special prize's is set smaller on its plate, so it is in
+    a box of its own (special-card.css). */
+const CardNumber = ({ award, number }: { award?: Award; number: number }) =>
+  award?.special ? (
+    <span className="special-number">{numberLabel(number)}</span>
+  ) : (
+    numberLabel(number)
+  );
 /** The last round's result, still standing where it was as a scene that opens on it
     begins (opensOnLastRound). The scene fades it (lastLight.js). */
 function LastRound({ state, awards }: { state: DrawState; awards: Award[] }) {
@@ -461,7 +474,7 @@ function LastRound({ state, awards }: { state: DrawState; awards: Award[] }) {
         style={
           {
             "--digit-scale": Math.min(1, 3 / String(a.number).length),
-            "--card-scene": cardSceneImage(a),
+            ...cardSceneStyle(a),
           } as CSSProperties
         }
       >
@@ -470,7 +483,7 @@ function LastRound({ state, awards }: { state: DrawState; awards: Award[] }) {
           data-band={awardBand(a)}
           style={bandStyle(awardBand(a))}
         >
-          {numberLabel(a.number)}
+          <CardNumber award={a} number={a.number} />
         </div>
         {a.special ? (
           <SpecialCard award={a} still />
@@ -773,14 +786,14 @@ function DrawDisplay({
             <div
               key={show?.skipped ? "final" : "live"}
               ref={cardRef}
-              className={`result-card ${revealed ? "is-new" : ""} ${bare ? "is-bare" : ""} ${announced?.special ? "is-special" : ""}`}
+              className={`result-card ${revealed ? "is-new" : ""} ${bare ? "is-bare" : ""} ${pictured?.special ? "is-special" : ""}`}
               style={
                 {
                   "--digit-scale": Math.min(
                     1,
                     3 / String(result.number).length,
                   ),
-                  "--card-scene": pictured && cardSceneImage(pictured),
+                  ...(pictured && cardSceneStyle(pictured)),
                 } as CSSProperties
               }
             >
@@ -790,7 +803,7 @@ function DrawDisplay({
                 data-band={showNumberColor ? resultBand : undefined}
                 style={showNumberColor ? bandStyle(resultBand) : undefined}
               >
-                {numberLabel(result.number)}
+                <CardNumber award={pictured} number={result.number} />
               </div>
               {/* A special prize has a frame of its own in place of the snow. */}
               {announced?.special ? (
@@ -2191,7 +2204,10 @@ export default function App() {
       if (confirmation.type === "reset") {
         // Which scenes play is a choice for the show, not data of the round just run.
         const freshState = setPerformance(
-          { ...initialState(), scenesOff: state.scenesOff },
+          {
+            ...initialState(),
+            scenesOff: state.scenesOff,
+          },
           STANDBY_ID,
         );
         await transact(() => freshState, true);

@@ -17,6 +17,7 @@
 //   gap        ms between one card's colour and the next in a group; 0 for all at once.
 //
 // Everything a reveal puts in the card has the class cx: it is taken away with the show.
+import { PLATE } from "../../cardArt/specialKit";
 import { clamp, sheet } from "../paintKit.js";
 
 /**
@@ -58,6 +59,60 @@ export function cardPath(g, w, h, corner, grow = 0) {
     h + grow * 2,
     Math.max(0, corner + grow),
   );
+}
+
+/* ---------- the plate of a special prize's card (cardArt/special.ts) ---------- */
+
+/** The plate in a number's box w wide with its middle at x, y: a card like those of cheer(). */
+export const plateOf = ({ x = 0, y = 0, w }) => ({
+  x,
+  y,
+  w: w * PLATE.w,
+  h: w * PLATE.h,
+  r: (w * PLATE.h) / 2,
+});
+/**
+ * The finished plate, ring and all, as a picture: draw(g) paints it round 0, 0. w is the width
+ * of the number's box. It is the card's own picture, so the step can end on it without a jump.
+ */
+export async function plateFace(card, w, k, band) {
+  const W = (w * 680) / 620,
+    H = (w * 380) / 620,
+    { cv, g } = sheet(W, H, k),
+    url = /url\("(.*)"\)/.exec(
+      card.style.getPropertyValue("--card-scene"),
+    )?.[1],
+    img = new Image();
+  try {
+    img.src = url;
+    await img.decode();
+    g.drawImage(img, 0, 0, W, H);
+  } catch {
+    const p = plateOf({ w });
+    g.translate(W / 2, H / 2);
+    cardPath(g, p.w, p.h, p.r, -w * 0.01);
+    g.fillStyle = "#0d1650";
+    g.fill();
+    g.strokeStyle = band;
+    g.lineWidth = w * 0.024;
+    g.stroke();
+  }
+  return (g) => g.drawImage(cv, -W / 2, -H / 2, W, H);
+}
+/** The band colour as it is on the plate: brighter than on the other cards. */
+export const plateInk = (card, band) =>
+  card.style.getPropertyValue("--card-main").trim() || band;
+/** The bare number, and what the scene still has on it (a canvas), step back to the size they
+    have on the plate. */
+export function stepBack(number, old, delay, ms) {
+  const to = {
+    duration: ms,
+    delay,
+    fill: "forwards",
+    easing: "cubic-bezier(.5,0,.2,1)",
+  };
+  for (const e of [number.querySelector(".special-number"), old])
+    e?.animate([{ scale: 1 }, { scale: 0.729 }], to);
 }
 
 /** Runs step(t, dt, sec) for ms, as long as el is on the page. */
