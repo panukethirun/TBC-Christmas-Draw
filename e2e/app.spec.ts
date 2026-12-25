@@ -1037,3 +1037,52 @@ test("the PowerPoint page jumps to a slide picked from the list, on every screen
     list.getByRole("button", { name: "ไปหน้า 28", exact: true }),
   ).toBeInViewport();
 });
+
+test("slides are rearranged, hidden, added and rewritten without turning the Presentation", async ({
+  page,
+}) => {
+  await page.goto("/#powerpoint");
+  const screen = await page.context().newPage();
+  await screen.goto("/presentation");
+  const onScreen = (name: RegExp) => screen.getByRole("img", { name });
+  await expect(onScreen(/^สไลด์ 1 จาก 40$/)).toBeVisible();
+  await page.getByRole("button", { name: "แก้ไขสไลด์" }).click();
+  const thumb = (n: number) =>
+    page.getByRole("button", { name: `เลือกหน้า ${n}`, exact: true });
+  await thumb(3).click();
+  await page.getByRole("button", { name: "เพิ่มหน้าใหม่" }).click();
+  await expect(onScreen(/^สไลด์ 1 จาก 41$/)).toBeVisible();
+  const words = page.getByRole("textbox", { name: "ข้อความ" });
+  await expect(words).toBeFocused();
+  // The arrow keys belong to the text here.
+  await page.keyboard.type("ขอบคุณ");
+  await page.keyboard.press("ArrowRight");
+  await thumb(4).dragTo(thumb(2), { targetPosition: { x: 80, y: 8 } });
+  await expect(page.getByRole("heading", { name: "หน้า 2" })).toBeVisible();
+  await thumb(3).click();
+  await page.getByRole("button", { name: "ซ่อนหน้านี้" }).click();
+  await page.getByRole("button", { name: "แก้ไขเสร็จแล้ว" }).click();
+  await expect(onScreen(/^สไลด์ 1 จาก 41$/)).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(onScreen(/^สไลด์ 2 /)).toBeVisible();
+  await expect(screen.locator(".slide-layer.is-shown")).toContainText("ขอบคุณ");
+  await page.keyboard.press("ArrowRight");
+  await expect(onScreen(/^สไลด์ 4 /)).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("4 / 41");
+});
+
+test("the Presentation fades between the draw and the slides in the same window", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const screen = await page.context().newPage();
+  await screen.goto("/presentation");
+  const layer = screen.locator(".slides-layer");
+  await expect(layer).toHaveCount(0);
+  await page.getByRole("link", { name: "Powerpoint" }).click();
+  await expect(layer).toHaveCSS("opacity", "1");
+  await page.getByRole("link", { name: "จับรางวัล", exact: true }).click();
+  await expect(layer).not.toHaveClass(/is-up/);
+  await expect(layer).toHaveCount(0);
+});

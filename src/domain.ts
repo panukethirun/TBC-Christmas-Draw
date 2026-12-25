@@ -1,3 +1,12 @@
+import {
+  changeDeck,
+  FILE_DECK,
+  savedDeck,
+  SLIDES_VERSION,
+  stepFrom,
+} from "./slideDeck";
+import type { Deck, DeckChange, DeckStep } from "./slideDeck";
+
 export type Color = "red" | "blue";
 export type Mode = "all" | "members" | "guests";
 export type Counts = Record<Color, number>;
@@ -117,23 +126,33 @@ function isStagePerformance(value: unknown): value is StagePerformance {
     Number.isFinite(p.startedAt)
   );
 }
-/** How many slides src/assets/christmas-slides.pptx shows (slideShow.test.ts checks it). */
-export const SLIDE_COUNT = 40;
 export interface SlidesOnShow {
-  // From 0.
+  // From 0, in the deck.
   page: number;
   // On the Presentation now, over whatever else it shows: while the Admin's PowerPoint
   // page is open.
   open: boolean;
+  // The pages as arranged in the app, or null for the file's own.
+  deck: Deck | null;
+  // The file the deck was arranged from.
+  version: string;
 }
+/** The pages of the show, hidden ones too. */
+export const deckOf = (slides: SlidesOnShow): Deck => slides.deck ?? FILE_DECK;
 const savedSlides = (value: unknown): SlidesOnShow => {
-  const { page, open } = (value ?? {}) as Partial<SlidesOnShow>;
+  const saved = (value ?? {}) as Partial<SlidesOnShow>;
+  const { page, open } = saved;
+  const deck = saved.version === SLIDES_VERSION ? savedDeck(saved.deck) : null;
   return {
     page:
-      Number.isSafeInteger(page) && page! >= 0 && page! < SLIDE_COUNT
+      Number.isSafeInteger(page) &&
+      page! >= 0 &&
+      page! < (deck ?? FILE_DECK).length
         ? page!
         : 0,
     open: open === true,
+    deck,
+    version: SLIDES_VERSION,
   };
 };
 /** Put the slides on the Presentation, or take them off. A draw under way stays on. */
@@ -141,22 +160,36 @@ export function openSlides(s: DrawState, open: boolean): DrawState {
   if (s.slides.open === open || (open && s.pending)) return s;
   return { ...s, slides: { ...s.slides, open } };
 }
-/** Where to turn: a step, an end, or a page by its number, from 0. */
-export type SlideTurn = "next" | "previous" | "first" | "last" | number;
+/** Where to turn: a step past the hidden pages, or a page by its number, from 0. */
+export type SlideTurn = DeckStep | number;
 /** Turn the page, stopping at either end. */
 export function turnSlide(s: DrawState, to: SlideTurn): DrawState {
   const { page } = s.slides;
-  const wanted =
+  const deck = deckOf(s.slides);
+  const next =
     typeof to === "number"
-      ? to
-      : {
-          next: page + 1,
-          previous: page - 1,
-          first: 0,
-          last: SLIDE_COUNT - 1,
-        }[to];
-  const next = Math.min(Math.max(wanted, 0), SLIDE_COUNT - 1);
+      ? Math.min(Math.max(to, 0), deck.length - 1)
+      : stepFrom(deck, page, to);
   return next === page ? s : { ...s, slides: { ...s.slides, page: next } };
+}
+/** Arrange the pages, or change their words. The page on show stays on, wherever it goes. */
+export function editSlides(
+  s: DrawState,
+  change: DeckChange | "restore",
+): DrawState {
+  const deck = deckOf(s.slides);
+  const next = change === "restore" ? FILE_DECK : changeDeck(deck, change);
+  if (next === deck) return s;
+  const { id } = deck[s.slides.page];
+  const at = next.findIndex((page) => page.id === id);
+  return {
+    ...s,
+    slides: {
+      ...s.slides,
+      deck: change === "restore" ? null : next,
+      page: at < 0 ? Math.min(s.slides.page, next.length - 1) : at,
+    },
+  };
 }
 // The show's theme: by day, after dark, or under snow.
 export const SCENE_THEMES = ["day", "night", "snow"] as const;
@@ -318,7 +351,7 @@ export const initialState = (): DrawState => ({
   pending: null,
   skippedShow: null,
   performance: null,
-  slides: { page: 0, open: false },
+  slides: { page: 0, open: false, deck: null, version: SLIDES_VERSION },
   atGate: false,
   theme: "day",
   brightness: 100,

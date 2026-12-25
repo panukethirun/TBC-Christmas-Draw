@@ -55,6 +55,26 @@
 .presentation-shell.is-slides {
   background: #000;
 }
+/* The slides over the Presentation: above all of the stage, under the dimming veil. The
+   time is FADE_MS in Slides.tsx. */
+.slides-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.9s ease-in-out;
+}
+.slides-layer.is-up {
+  opacity: 1;
+}
+.presentation-shell:has(> .slides-layer) > .presentation-footer {
+  z-index: 101;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slides-layer {
+    transition: none;
+  }
+}
 
 .main-content:has(> .workspace-body > .slides-page) {
   padding-top: 14px;
@@ -70,6 +90,10 @@
   height: calc(100vh - 172px);
   min-height: 260px;
   padding-left: calc(var(--thumb) * 1px + 60px);
+}
+.is-editing .slides-desk {
+  --panel: clamp(230px, 24vw, 330px);
+  padding-right: var(--panel);
 }
 .slide-thumbs {
   position: absolute;
@@ -128,6 +152,43 @@
 .slide-thumb[aria-current] .slide-thumb-picture {
   outline: 3px solid #e0bd72;
 }
+.slide-thumb.is-hidden .slide-thumb-picture > :not(.slide-thumb-tag) {
+  opacity: 0.3;
+}
+.slide-thumb.is-hidden .slide-thumb-number {
+  text-decoration: line-through;
+}
+.slide-thumb-tag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #e0bd72;
+  color: #1b2a22;
+  font-size: 11px;
+  font-weight: 600;
+}
+.slide-thumb-tag + .slide-thumb-tag {
+  left: auto;
+  right: 4px;
+}
+/* Where the page being dragged would land. */
+.slide-thumb[draggable="true"] {
+  position: relative;
+  cursor: grab;
+}
+.slide-thumb:is(.drop-before, .drop-after)::after {
+  content: "";
+  position: absolute;
+  inset: -2px 18px auto 34px;
+  height: 4px;
+  border-radius: 2px;
+  background: #e0bd72;
+}
+.slide-thumb.drop-after::after {
+  inset: auto 18px -2px 34px;
+}
 /* Still pictures: nothing moves in the list. */
 .slide-thumb :is(.slide-backdrop, .slide-backdrop *) {
   animation: none !important;
@@ -177,6 +238,88 @@
 .slides-leave:is(:hover, :focus-visible) {
   opacity: 1;
 }
+/* The page being edited, right of the slide. */
+.slide-editor {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4d6d60 transparent;
+  background: #0002;
+}
+.slide-editor > * {
+  flex: none;
+}
+.slide-editor h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.slide-editor h3 span {
+  color: #e0bd72;
+  font-weight: 500;
+}
+.slide-editor label {
+  display: grid;
+  gap: 6px;
+  color: #9db3a6;
+  font-size: 13px;
+}
+.slide-editor textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #4d6d60;
+  border-radius: 8px;
+  background: #0f1f1a;
+  color: #f4f0df;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.slide-editor textarea:focus-visible {
+  outline: 2px solid #e0bd72;
+  outline-offset: 1px;
+}
+.slide-editor-warning {
+  display: flex;
+  gap: 7px;
+  margin: 0;
+  color: #f3d690;
+  font-size: 13px;
+}
+.slide-editor-warning svg {
+  flex: none;
+  margin-top: 3px;
+}
+.slide-editor .button {
+  justify-content: center;
+}
+.slide-editor-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+.slide-editor-foot {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.slide-editor-foot p,
+.slides-hint {
+  margin: 0;
+  color: #9db3a6;
+  font-size: 13px;
+}
+.slides-edit {
+  position: absolute;
+  left: 22px;
+}
 .slides-controls {
   position: relative;
   display: flex;
@@ -203,8 +346,24 @@
     min-height: 0;
     aspect-ratio: 2.1;
   }
-  .slides-full {
+  .slides-full,
+  .slides-edit {
     position: static;
+  }
+  .slides-controls {
+    flex-wrap: wrap;
+  }
+  .is-editing .slides-desk {
+    aspect-ratio: auto;
+    padding-right: 0;
+  }
+  .is-editing .slides-view {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .slide-editor {
+    position: static;
+    width: auto;
   }
 }
 

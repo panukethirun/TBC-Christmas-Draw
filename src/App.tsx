@@ -58,7 +58,7 @@ import {
 } from "./PreviewFrame";
 import { AnimationTrialPanel, useAnimationTrial } from "./AnimationTrial";
 import { useAdminMusic } from "./Music";
-import { SlidesPage, SlideStage, useSlideKeys } from "./Slides";
+import { SlidesPage, useSlideKeys, useSlidesLayer } from "./Slides";
 import {
   hasTrack,
   performanceClock,
@@ -92,6 +92,7 @@ import {
   setDrawDuration,
   MAX_PARTICIPANTS,
   MIN_DRAW_SECONDS,
+  editSlides,
   modes,
   numberLabel,
   openGate,
@@ -123,6 +124,7 @@ import type {
   SceneTheme,
   SlideTurn,
 } from "./domain";
+import type { DeckChange } from "./slideDeck";
 import { transact, useDrawState } from "./store";
 import {
   opensOnLastRound,
@@ -1978,7 +1980,18 @@ export default function App() {
   }, [presentation, storageError, slidesPage, !!state.pending]);
   const turnSlides = (to: SlideTurn) =>
     void run(() => transact((s) => turnSlide(s, to)));
-  useSlideKeys(slidesUp || slidesPage, turnSlides);
+  const changeSlides = (change: DeckChange | "restore") =>
+    run(() => transact((s) => editSlides(s, change)));
+  // The Admin's page listens for its own, so that they rest while it edits.
+  useSlideKeys(slidesUp, turnSlides);
+  // The one Presentation window is shared with the draw: it fades from one to the other.
+  const slidesLayer = useSlidesLayer({
+    up: slidesUp,
+    cut: !presentation || !!state.pending,
+    slides,
+    theme: state.theme,
+    onTurn: turnSlides,
+  });
   // The slide over the whole Admin window, for running the slides from this screen.
   const [slidesFull, setSlidesFull] = useState(false);
   useEffect(() => {
@@ -2202,11 +2215,13 @@ export default function App() {
     setBusy(true);
     try {
       if (confirmation.type === "reset") {
-        // Which scenes play is a choice for the show, not data of the round just run.
+        // Which scenes play is a choice for the show, not data of the round just run, and so
+        // is what was changed about the slides.
         const freshState = setPerformance(
           {
             ...initialState(),
             scenesOff: state.scenesOff,
+            slides: { ...initialState().slides, deck: state.slides.deck },
           },
           STANDBY_ID,
         );
@@ -2344,15 +2359,11 @@ export default function App() {
       {isFullscreen ? <Minimize2 size={21} /> : <Maximize2 size={21} />}
     </button>
   );
-  if (slidesUp)
+  if (slidesLayer.covering)
     return (
       <div className="presentation-shell is-slides">
         <h1 className="sr-only">สไลด์</h1>
-        <SlideStage
-          page={slides.page}
-          theme={state.theme}
-          onTurn={turnSlides}
-        />
+        {slidesLayer.layer}
         <footer className="presentation-footer">{fullscreenButton}</footer>
         {dimElement}
         {toastElement}
@@ -2372,6 +2383,7 @@ export default function App() {
           startedAt={onStage.startedAt}
           sceneTheme={state.theme}
         />
+        {slidesLayer.layer}
         <footer className="presentation-footer">{fullscreenButton}</footer>
         {dimElement}
         {toastElement}
@@ -2416,6 +2428,7 @@ export default function App() {
             {toastElement}
           </>
         )}
+        {slidesLayer.layer}
       </div>
     );
   }
@@ -2506,14 +2519,14 @@ export default function App() {
                 label: "จับรางวัล",
               },
               {
-                id: "history",
-                icon: History,
-                label: "ประวัติผู้ได้รับรางวัล",
-              },
-              {
                 id: "powerpoint",
                 icon: PresentationIcon,
                 label: "Powerpoint",
+              },
+              {
+                id: "history",
+                icon: History,
+                label: "ประวัติผู้ได้รับรางวัล",
               },
             ] as const
           ).map((item) => {
@@ -2568,7 +2581,7 @@ export default function App() {
           <div className="workspace-body">
             {slidesPage && (
               <SlidesPage
-                page={slides.page}
+                slides={slides}
                 theme={state.theme}
                 full={slidesFull}
                 actions={
@@ -2579,6 +2592,7 @@ export default function App() {
                 }
                 onTurn={turnSlides}
                 onFull={changeSlidesFull}
+                onEdit={changeSlides}
               />
             )}
             {page === "draw" && (

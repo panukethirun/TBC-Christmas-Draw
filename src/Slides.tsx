@@ -1,16 +1,21 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Maximize2,
   Minimize2,
+  Pencil,
   Presentation,
 } from "lucide-react";
-import { SLIDE_COUNT } from "./domain";
-import type { SceneTheme, SlideTurn } from "./domain";
-import { openPictures, SlideShow } from "./slideShow";
-import type { SlidePictures } from "./slideShow";
+import { deckOf } from "./domain";
+import type { SceneTheme, SlidesOnShow, SlideTurn } from "./domain";
+import { stepFrom } from "./slideDeck";
+import type { Deck, DeckChange, DeckPage } from "./slideDeck";
+import { SlideEditor } from "./SlideEditor";
+import { openPictures, pageKey, SlideShow } from "./slideShow";
+import type { SlideLook, SlidePictures } from "./slideShow";
 import { SlideBackdrop } from "./SlideBackdrop";
 import "./slides.css";
 
@@ -52,25 +57,36 @@ export function useSlideKeys(active: boolean, onTurn: (to: SlideTurn) => void) {
 
 /** The current slide, as large as its box allows. */
 export function SlideStage({
+  deck,
   page,
   theme,
   sound = false,
   onTurn,
+  onLook,
 }: {
+  deck: Deck;
   page: number;
   /** The show's theme, for the scene behind slides that have no background. */
   theme: SceneTheme;
   /** Videos are heard from one window only: the Admin's, like the songs. */
   sound?: boolean;
-  onTurn: (to: SlideTurn) => void;
+  /** Without it, pressing the slide does nothing. */
+  onTurn?: (to: SlideTurn) => void;
+  /** Told of each page once it is up. */
+  onLook?: (look: SlideLook) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState<SlideShow | null>(null);
   const [inScene, setInScene] = useState(false);
+  const tell = useRef(onLook);
+  tell.current = onLook;
   useEffect(() => {
     let closed = false;
     let opened: SlideShow | undefined;
-    SlideShow.open(host.current!, sound, setInScene).then(
+    SlideShow.open(host.current!, sound, (look) => {
+      setInScene(look.inScene);
+      tell.current?.(look);
+    }).then(
       (made) => {
         if (closed) return made.close();
         opened = made;
@@ -85,14 +101,14 @@ export function SlideStage({
     };
   }, [sound]);
   useEffect(() => {
-    void show?.show(page);
-  }, [show, page]);
+    void show?.show(deck, page);
+  }, [show, deck, page]);
   return (
     <div
       className="slide-stage"
       role="img"
-      aria-label={`สไลด์ ${page + 1} จาก ${SLIDE_COUNT}`}
-      onClick={() => onTurn("next")}
+      aria-label={`สไลด์ ${page + 1} จาก ${deck.length}`}
+      onClick={() => onTurn?.("next")}
     >
       {/* Stays up from page to page, so only the words change. */}
       {inScene && <SlideBackdrop theme={theme} />}
@@ -101,81 +117,161 @@ export function SlideStage({
   );
 }
 
+/** How long the Presentation takes from what it showed to the slides, and back (slides.css). */
+const FADE_MS = 900;
+/** The slides over the Presentation. They fade in over whatever is on it once the first page
+    is drawn, and fade out to show it again; a draw under way takes the screen at once.
+    covering: nothing else needs to be drawn. */
+export function useSlidesLayer({
+  up,
+  cut,
+  slides,
+  theme,
+  onTurn,
+}: {
+  up: boolean;
+  cut: boolean;
+  slides: SlidesOnShow;
+  theme: SceneTheme;
+  onTurn: (to: SlideTurn) => void;
+}) {
+  const [phase, setPhase] = useState<
+    "off" | "drawing" | "fading in" | "on" | "fading out"
+  >(up ? "on" : "off");
+  const drawn = useRef(false);
+  const now = cut ? "off" : phase;
+  useEffect(() => {
+    if (cut) setPhase("off");
+    else if (up)
+      setPhase((p) =>
+        p === "off" ? "drawing" : p === "fading out" ? "fading in" : p,
+      );
+    else
+      setPhase((p) => (p === "off" || p === "drawing" ? "off" : "fading out"));
+  }, [up, cut]);
+  useEffect(() => {
+    if (phase === "off") drawn.current = false;
+    if (phase !== "fading in" && phase !== "fading out") return;
+    const timer = window.setTimeout(
+      () => setPhase(phase === "fading in" ? "on" : "off"),
+      FADE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+  return {
+    covering: now === "on",
+    layer: now !== "off" && (
+      <div
+        key="slides"
+        className={`slides-layer ${now === "on" || now === "fading in" ? "is-up" : ""}`}
+        inert={!up}
+      >
+        <SlideStage
+          deck={deckOf(slides)}
+          page={slides.page}
+          theme={theme}
+          onTurn={onTurn}
+          onLook={() => {
+            if (drawn.current) return;
+            drawn.current = true;
+            setPhase((p) => (p === "drawing" ? "fading in" : p));
+          }}
+        />
+      </div>
+    ),
+  };
+}
+
 const Thumb = memo(function Thumb({
   page,
+  at,
   current,
+  live,
   near,
+  arranging,
+  mark,
   pictures,
   theme,
   onPick,
 }: {
-  page: number;
+  page: DeckPage;
+  at: number;
   current: boolean;
+  /** On the Presentation, while another page is being edited. */
+  live: boolean;
   /** In view, or about to be: only these are drawn. */
   near: boolean;
+  arranging: boolean;
+  /** Where a page being dragged would land. */
+  mark: "before" | "after" | "";
   pictures: SlidePictures | null;
   theme: SceneTheme;
-  onPick: (page: number) => void;
+  onPick: (at: number) => void;
 }) {
   const host = useRef<HTMLSpanElement>(null);
   const drawn = near && pictures;
+  const key = pageKey(page);
   useEffect(
     () => (drawn ? drawn.draw(host.current!, page) : undefined),
-    [drawn, page],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [drawn, key],
   );
   return (
     <button
-      className="slide-thumb"
+      className={`slide-thumb ${page.hidden ? "is-hidden" : ""} ${mark && `drop-${mark}`}`}
       type="button"
-      data-page={page}
-      aria-label={`ไปหน้า ${page + 1}`}
+      data-id={page.id}
+      draggable={arranging}
+      aria-label={`${arranging ? "เลือกหน้า" : "ไปหน้า"} ${at + 1}${page.hidden ? " (ซ่อนอยู่)" : ""}`}
       aria-current={current ? "true" : undefined}
-      onClick={() => onPick(page)}
+      onClick={() => onPick(at)}
     >
-      <span className="slide-thumb-number">{page + 1}</span>
+      <span className="slide-thumb-number">{at + 1}</span>
       <span className="slide-thumb-picture" aria-hidden="true">
         {drawn && drawn.inScene(page) && <SlideBackdrop theme={theme} />}
         <span ref={host} className="slide-pages" />
+        {live && <span className="slide-thumb-tag">บนจอ</span>}
+        {page.hidden && <span className="slide-thumb-tag">ซ่อน</span>}
       </span>
     </button>
   );
 });
 
-/** Every page in small, down the left as in PowerPoint: scroll to one and press it. */
+/** Every page in small, down the left as in PowerPoint: scroll to one and press it. While
+    the slides are being arranged, drag one to move it. */
 function SlideThumbs({
+  deck,
   page,
+  live,
   theme,
-  onTurn,
+  pictures,
+  onPick,
+  onMove,
 }: {
+  deck: Deck;
   page: number;
+  live: number | null;
   theme: SceneTheme;
-  onTurn: (to: SlideTurn) => void;
+  pictures: SlidePictures | null;
+  onPick: (at: number) => void;
+  /** Given while the slides are being arranged. */
+  onMove?: (id: string, to: number) => void;
 }) {
   const list = useRef<HTMLDivElement>(null);
-  const [pictures, setPictures] = useState<SlidePictures | null>(null);
-  const [near, setNear] = useState<ReadonlySet<number>>(new Set());
-  const turn = useRef(onTurn);
-  turn.current = onTurn;
-  const [pick] = useState(() => (to: number) => turn.current(to));
-  useEffect(() => {
-    let closed = false;
-    openPictures().then(
-      (made) => !closed && setPictures(made),
-      (error) => console.error(error),
-    );
-    return () => {
-      closed = true;
-    };
-  }, []);
+  const [near, setNear] = useState<ReadonlySet<string>>(new Set());
+  const pickNow = useRef(onPick);
+  pickNow.current = onPick;
+  const [pick] = useState(() => (at: number) => pickNow.current(at));
+  const order = deck.map(({ id }) => id).join();
   useEffect(() => {
     const seen = new IntersectionObserver(
       (entries) =>
         setNear((last) => {
           const next = new Set(last);
           for (const { target, isIntersecting } of entries) {
-            const at = Number((target as HTMLElement).dataset.page);
-            if (isIntersecting) next.add(at);
-            else next.delete(at);
+            const id = (target as HTMLElement).dataset.id!;
+            if (isIntersecting) next.add(id);
+            else next.delete(id);
           }
           return next;
         }),
@@ -183,7 +279,7 @@ function SlideThumbs({
     );
     for (const thumb of list.current!.children) seen.observe(thumb);
     return () => seen.disconnect();
-  }, []);
+  }, [order]);
   // The current page stays in view, with one more beyond it, in a window of any height.
   const placed = useRef(false);
   useEffect(() => {
@@ -206,7 +302,22 @@ function SlideThumbs({
     const resized = new ResizeObserver(keepInView);
     resized.observe(box);
     return () => resized.disconnect();
-  }, [page]);
+  }, [page, order]);
+
+  const dragged = useRef<string | null>(null);
+  /** The page would land before this one. */
+  const [drop, setDrop] = useState<number | null>(null);
+  const endDrag = () => {
+    dragged.current = null;
+    setDrop(null);
+  };
+  const dropAt = (y: number) => {
+    const after = [...list.current!.children].findIndex((thumb) => {
+      const { top, height } = thumb.getBoundingClientRect();
+      return y < top + height / 2;
+    });
+    return after < 0 ? deck.length : after;
+  };
   return (
     <div
       ref={list}
@@ -221,13 +332,46 @@ function SlideThumbs({
             } as CSSProperties)
           : undefined
       }
+      onDragStart={(e) => {
+        const thumb = (e.target as Element).closest<HTMLElement>("[data-id]");
+        if (!onMove || !thumb) return;
+        dragged.current = thumb.dataset.id!;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", "");
+      }}
+      onDragOver={(e) => {
+        if (!dragged.current) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        setDrop(dropAt(e.clientY));
+      }}
+      onDrop={(e) => {
+        const id = dragged.current;
+        if (!id) return;
+        e.preventDefault();
+        const from = deck.findIndex((p) => p.id === id);
+        const to = dropAt(e.clientY);
+        endDrag();
+        onMove?.(id, to > from ? to - 1 : to);
+      }}
+      onDragEnd={endDrag}
     >
-      {Array.from({ length: SLIDE_COUNT }, (_, i) => (
+      {deck.map((p, at) => (
         <Thumb
-          key={i}
-          page={i}
-          current={i === page}
-          near={near.has(i)}
+          key={p.id}
+          page={p}
+          at={at}
+          current={at === page}
+          live={at === live}
+          near={near.has(p.id)}
+          arranging={!!onMove}
+          mark={
+            drop === at
+              ? "before"
+              : drop === deck.length && at === deck.length - 1
+                ? "after"
+                : ""
+          }
           pictures={pictures}
           theme={theme}
           onPick={pick}
@@ -239,23 +383,62 @@ function SlideThumbs({
 
 /** The Admin's PowerPoint page. */
 export function SlidesPage({
-  page,
+  slides,
   theme,
   full,
   actions,
   onTurn,
   onFull,
+  onEdit,
 }: {
-  page: number;
+  slides: SlidesOnShow;
   theme: SceneTheme;
   full: boolean;
   /** Buttons shared with the Live Draw header. */
   actions: ReactNode;
   onTurn: (to: SlideTurn) => void;
   onFull: (full: boolean) => void;
+  onEdit: (change: DeckChange | "restore") => Promise<void>;
 }) {
+  const saved = deckOf(slides);
+  // While the slides are being edited, this is the page being worked on. The Presentation
+  // stays on its own page, and the keys and presses here do not turn it.
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState<{ id: string; text: string[] } | null>(
+    null,
+  );
+  const [spills, setSpills] = useState(false);
+  const [pictures, setPictures] = useState<SlidePictures | null>(null);
+  useEffect(() => {
+    let closed = false;
+    openPictures().then(
+      (made) => !closed && setPictures(made),
+      (error) => console.error(error),
+    );
+    return () => {
+      closed = true;
+    };
+  }, []);
+  useSlideKeys(editing === null, onTurn);
+  const found = saved.findIndex(({ id }) => id === editing);
+  const at = found < 0 ? slides.page : found;
+  // Shows what is being typed before it is saved.
+  const deck = useMemo(
+    () =>
+      draft
+        ? saved.map((p) => (p.id === draft.id ? { ...p, text: draft.text } : p))
+        : saved,
+    [saved, draft],
+  );
+  const work = (id: string | null) => {
+    setDraft(null);
+    setEditing(id);
+  };
   return (
-    <section className="slides-page card" aria-labelledby="slides-title">
+    <section
+      className={`slides-page card ${editing === null ? "" : "is-editing"}`}
+      aria-labelledby="slides-title"
+    >
       <div className="draw-card-header">
         <h2 className="draw-card-label" id="slides-title">
           <Presentation size={15} aria-hidden="true" />
@@ -264,10 +447,29 @@ export function SlidesPage({
         <div className="live-draw-actions">{actions}</div>
       </div>
       <div className="slides-desk">
-        <SlideThumbs page={page} theme={theme} onTurn={onTurn} />
+        <SlideThumbs
+          deck={deck}
+          page={at}
+          live={editing === null ? null : slides.page}
+          theme={theme}
+          pictures={pictures}
+          onPick={(to) => (editing === null ? onTurn(to) : work(saved[to].id))}
+          onMove={
+            editing === null
+              ? undefined
+              : (id, to) => void onEdit({ type: "move", id, to })
+          }
+        />
         <div className="slides-view">
           <div className={`slides-screen ${full ? "is-full" : ""}`}>
-            <SlideStage page={page} theme={theme} sound onTurn={onTurn} />
+            <SlideStage
+              deck={deck}
+              page={at}
+              theme={theme}
+              sound
+              onTurn={editing === null ? onTurn : undefined}
+              onLook={(look) => setSpills(look.spills)}
+            />
             {full && (
               <button
                 className="icon-button light slides-leave"
@@ -281,37 +483,83 @@ export function SlidesPage({
             )}
           </div>
         </div>
+        {editing !== null && pictures && (
+          <SlideEditor
+            key={saved[at].id}
+            page={saved[at]}
+            at={at}
+            count={saved.length}
+            live={slides.page}
+            inFile={pictures.textInFile(saved[at].from)}
+            spills={spills}
+            changed={!!slides.deck}
+            onDraft={(text) => setDraft({ id: saved[at].id, text })}
+            onPick={work}
+            onEdit={onEdit}
+            onRemove={() => {
+              const { id } = saved[at];
+              work((saved[at - 1] ?? saved[at + 1]).id);
+              void onEdit({ type: "remove", id });
+            }}
+          />
+        )}
       </div>
       <div className="slides-controls">
-        <button
-          className="button button-outline"
-          type="button"
-          disabled={page === 0}
-          onClick={() => onTurn("previous")}
-        >
-          <ChevronLeft size={16} aria-hidden="true" />
-          ก่อนหน้า
-        </button>
-        <output className="slides-count" aria-label="หน้าที่แสดง">
-          {page + 1} / {SLIDE_COUNT}
-        </output>
-        <button
-          className="button button-green"
-          type="button"
-          disabled={page === SLIDE_COUNT - 1}
-          onClick={() => onTurn("next")}
-        >
-          ถัดไป
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-        <button
-          className="button button-outline slides-full"
-          type="button"
-          onClick={() => onFull(true)}
-        >
-          <Maximize2 size={16} aria-hidden="true" />
-          เต็มจอนี้
-        </button>
+        {editing === null ? (
+          <>
+            <button
+              className="button button-outline slides-edit"
+              type="button"
+              onClick={() => work(saved[slides.page].id)}
+            >
+              <Pencil size={15} aria-hidden="true" />
+              แก้ไขสไลด์
+            </button>
+            <button
+              className="button button-outline"
+              type="button"
+              disabled={stepFrom(saved, at, "previous") === at}
+              onClick={() => onTurn("previous")}
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+              ก่อนหน้า
+            </button>
+            <output className="slides-count" aria-label="หน้าที่แสดง">
+              {at + 1} / {saved.length}
+            </output>
+            <button
+              className="button button-green"
+              type="button"
+              disabled={stepFrom(saved, at, "next") === at}
+              onClick={() => onTurn("next")}
+            >
+              ถัดไป
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+            <button
+              className="button button-outline slides-full"
+              type="button"
+              onClick={() => onFull(true)}
+            >
+              <Maximize2 size={16} aria-hidden="true" />
+              เต็มจอนี้
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="slides-hint">
+              ลากภาพย่อเพื่อสลับลำดับ · จอ Presentation ยังอยู่หน้า {slides.page + 1}
+            </p>
+            <button
+              className="button button-green"
+              type="button"
+              onClick={() => work(null)}
+            >
+              <Check size={16} aria-hidden="true" />
+              แก้ไขเสร็จแล้ว
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

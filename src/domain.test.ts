@@ -32,9 +32,9 @@ import {
   skipShow,
   SCENE_THEMES,
   openSlides,
-  SLIDE_COUNT,
   turnSlide,
 } from "./domain";
+import { SLIDE_COUNT } from "./slideDeck";
 import type { Award, DrawState, Mode } from "./domain";
 
 const populated = (red = 4, blue = 3): DrawState =>
@@ -835,10 +835,10 @@ describe("PowerPoint slides", () => {
     expect(parseState(JSON.stringify(shown)).slides).toEqual(shown.slides);
     const start = { page: 0, open: false };
     const { slides: _, ...older } = s;
-    expect(parseState(JSON.stringify(older)).slides).toEqual(start);
+    expect(parseState(JSON.stringify(older)).slides).toMatchObject(start);
     expect(
       parseState(JSON.stringify({ ...s, slides: { page: SLIDE_COUNT } }))
         .slides,
-    ).toEqual(start);
+    ).toMatchObject(start);
   });
 });

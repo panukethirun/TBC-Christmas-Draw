@@ -1,17 +1,21 @@
 import type { PresentationData, SlideHandle } from "@aiden0z/pptx-renderer";
 import slidesUrl from "./assets/christmas-slides.pptx?url";
+import { stepFrom } from "./slideDeck";
+import type { Deck, DeckPage } from "./slideDeck";
+import { readText, writeText } from "./slideText";
 import { loadSlideFonts, setLines, themeSlides } from "./slideTheme";
 
 /* The PowerPoint file that comes with the app (src/assets/christmas-slides.pptx), drawn as
-   HTML by pptx-renderer. DrawState holds only the page it is on. To change the slides, put
-   the new file in its place and set SLIDE_COUNT in domain.ts.
+   HTML by pptx-renderer. DrawState holds the page it is on, and what was changed about
+   the slides in the app (slideDeck.ts). To change the file, put the new one in its place and
+   set SLIDE_COUNT and SLIDES_VERSION in slideDeck.ts.
 
    The renderer is loaded when the slides are first shown. It draws text, pictures, tables,
    charts and videos, but plays no PowerPoint animations or transitions. */
 
 const loadRenderer = () => import("@aiden0z/pptx-renderer");
 
-interface Deck {
+interface SlideFile {
   presentation: PresentationData;
   /** Slide XML by path. */
   xml: Map<string, string>;
@@ -20,7 +24,7 @@ interface Deck {
   /** The slides shown, in order: those hidden in PowerPoint are left out. */
   slides: PresentationData["slides"];
 }
-async function readDeck(): Promise<Deck> {
+async function readFile(): Promise<SlideFile> {
   const [{ parseZipLazyMedia, buildPresentation }, response] =
     await Promise.all([loadRenderer(), fetch(slidesUrl)]);
   if (!response.ok) throw new Error("Unable to load the bundled slides");
@@ -35,11 +39,11 @@ async function readDeck(): Promise<Deck> {
   };
 }
 
-let deck: Promise<Deck> | undefined;
+let file: Promise<SlideFile> | undefined;
 /** The file is read once, for the slide and the pictures of all pages beside it. */
-const loadDeck = () =>
-  (deck ??= readDeck().catch((error) => {
-    deck = undefined;
+const loadFile = () =>
+  (file ??= readFile().catch((error) => {
+    file = undefined;
     throw error;
   }));
 
@@ -47,19 +51,35 @@ type Render = Awaited<ReturnType<typeof loadRenderer>>["renderSlide"];
 /** All that drawing a page takes. The words are laid out in their fonts from the start. */
 const loadAll = () =>
   Promise.all([
-    loadDeck(),
+    loadFile(),
     loadRenderer().then(({ renderSlide }) => renderSlide as Render),
     loadSlideFonts(),
   ]);
 
+/** The same for two pages that look alike, so nothing is drawn again when pages only move. */
+export const pageKey = ({ from, text }: DeckPage) =>
+  text ? `${from} ${JSON.stringify(text)}` : String(from);
+
 /** Draws a page into an element at the slide's own size (.slide-layer scales it). */
 function drawPage(
   host: HTMLElement,
-  { presentation, themed }: Deck,
-  slide: Deck["slides"][number],
+  { presentation, slides, xml, themed }: SlideFile,
+  { from, text }: DeckPage,
   render: Render,
   mediaUrlCache: Map<string, string>,
 ) {
+  const inFile = slides[from];
+  const { slidePath } = inFile;
+  const slide = text
+    ? {
+        ...inFile,
+        // Read afresh from the XML with the new words in it.
+        nodes: [],
+        sourceXml: writeText(xml.get(slidePath) ?? "", text),
+        nodesMaterialized: false,
+        placeholderInheritanceResolved: false,
+      }
+    : inFile;
   const handle = render(presentation, slide, {
     mediaUrlCache,
     // Nothing may wait on the internet during the show.
@@ -70,7 +90,7 @@ function drawPage(
   layer.className = "slide-layer";
   layer.style.width = `${presentation.width}px`;
   layer.style.height = `${presentation.height}px`;
-  const inScene = themed.has(slide.slidePath);
+  const inScene = themed.has(slidePath);
   if (inScene) {
     layer.classList.add("is-themed");
     handle.element.style.background = "none";
@@ -78,30 +98,58 @@ function drawPage(
   }
   layer.append(handle.element);
   host.append(layer);
-  return { layer, handle, themed: inScene };
+  const loop = /repeatCount="indefinite"/.test(xml.get(slidePath) ?? "");
+  return { layer, handle, inScene, loop };
 }
 
-/** Draws still pictures of the pages, for the list beside the slide. */
+/** Whether words of a page run off the slide. */
+function spillsOver(layer: HTMLElement) {
+  const box = layer.getBoundingClientRect();
+  const words = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (words.nextNode()) {
+    // The renderer holds empty lines open with zero-width spaces.
+    if (!words.currentNode.nodeValue?.replace(/[\s\u200b]/g, "")) continue;
+    range.selectNodeContents(words.currentNode);
+    for (const line of range.getClientRects()) {
+      // A line's box is taller than its letters.
+      const spare = line.height * 0.14;
+      if (
+        line.top + spare < box.top ||
+        line.bottom - spare > box.bottom ||
+        line.left < box.left - 1 ||
+        line.right > box.right + 1
+      )
+        return true;
+    }
+  }
+  return false;
+}
+
+/** Draws still pictures of the pages, for the list beside the slide, and knows what the
+    pages say. */
 export interface SlidePictures {
   /** The slide's width over its height, and its width in the units it is drawn in. */
   shape: number;
   width: number;
-  inScene: (page: number) => boolean;
+  inScene: (page: DeckPage) => boolean;
+  /** What the text boxes of a slide say in the file. */
+  textInFile: (from: number) => string[];
   /** Draws a page into an element, and returns how to take it away. */
-  draw: (host: HTMLElement, page: number) => () => void;
+  draw: (host: HTMLElement, page: DeckPage) => () => void;
 }
 export async function openPictures(): Promise<SlidePictures> {
-  const [deck, render] = await loadAll();
-  const { width, height } = deck.presentation;
+  const [file, render] = await loadAll();
+  const { width, height } = file.presentation;
   return {
     shape: width / height,
     width,
-    inScene: (page) => deck.themed.has(deck.slides[page]?.slidePath ?? ""),
+    inScene: ({ from }) => file.themed.has(file.slides[from].slidePath),
+    textInFile: (from) =>
+      readText(file.xml.get(file.slides[from].slidePath) ?? ""),
     draw(host, page) {
-      const slide = deck.slides[page];
-      if (!slide) return () => undefined;
       const mediaUrls = new Map<string, string>();
-      const { layer, handle } = drawPage(host, deck, slide, render, mediaUrls);
+      const { layer, handle } = drawPage(host, file, page, render, mediaUrls);
       layer.classList.add("is-shown");
       return () => {
         handle.dispose();
@@ -120,26 +168,33 @@ interface DrawnPage {
   handle: SlideHandle;
   ready: Promise<unknown>;
   videos: HTMLMediaElement[];
-  themed: boolean;
+  inScene: boolean;
 }
-/** Draws a deck into an element. The pages either side of the one shown are drawn ahead,
-    hidden, so that turning the page is immediate. */
+export interface SlideLook {
+  /** The page now shown stands in the scene (SlideBackdrop.tsx). */
+  inScene: boolean;
+  /** Its words run off the slide. */
+  spills: boolean;
+}
+/** Draws the pages of a deck into an element. The pages either side of the one shown are
+    drawn ahead, hidden, so that turning the page is immediate. */
 export class SlideShow {
-  private pages = new Map<number, DrawnPage>();
+  /** By pageKey. */
+  private pages = new Map<string, DrawnPage>();
   private mediaUrls = new Map<string, string>();
-  private wanted = -1;
-  private shown = -1;
+  private wanted = "";
+  private shown = "";
+  private beside: DeckPage[] = [];
   private resize: ResizeObserver;
   private closed = false;
 
   constructor(
     private host: HTMLElement,
-    private deck: Deck,
+    private file: SlideFile,
     private render: Render,
     /** Whether this window is the one its videos are heard from. */
     private sound: boolean,
-    /** Told whether the page now shown stands in the scene. */
-    private onScene: (inScene: boolean) => void,
+    private onLook: (look: SlideLook) => void,
   ) {
     this.resize = new ResizeObserver(() => this.fit());
     this.resize.observe(host);
@@ -149,38 +204,40 @@ export class SlideShow {
   static async open(
     host: HTMLElement,
     sound: boolean,
-    onScene: (inScene: boolean) => void,
+    onLook: (look: SlideLook) => void,
   ) {
-    const [deck, render] = await loadAll();
-    return new SlideShow(host, deck, render, sound, onScene);
+    const [file, render] = await loadAll();
+    return new SlideShow(host, file, render, sound, onLook);
   }
 
   private fit() {
-    const { width, height } = this.deck.presentation;
+    const { width, height } = this.file.presentation;
     const { clientWidth, clientHeight } = this.host;
     const scale = Math.min(clientWidth / width, clientHeight / height);
     this.host.style.setProperty("--slide-scale", String(scale));
   }
 
-  private draw(page: number): DrawnPage | undefined {
-    const drawn = this.pages.get(page);
-    const slide = this.deck.slides[page];
-    if (drawn || !slide) return drawn;
-    const picture = drawPage(
+  private draw(page: DeckPage): DrawnPage {
+    const key = pageKey(page);
+    const drawn = this.pages.get(key);
+    if (drawn) return drawn;
+    const { layer, handle, inScene, loop } = drawPage(
       this.host,
-      this.deck,
-      slide,
+      this.file,
+      page,
       this.render,
       this.mediaUrls,
     );
-    const { layer, handle } = picture;
-    const made: DrawnPage = { ...picture, videos: [], ready: handle.ready };
+    const made: DrawnPage = {
+      layer,
+      handle,
+      inScene,
+      videos: [],
+      ready: handle.ready,
+    };
     made.ready = handle.ready
       .catch(() => undefined)
       .then(() => {
-        const loop = /repeatCount="indefinite"/.test(
-          this.deck.xml.get(slide.slidePath) ?? "",
-        );
         made.videos = [
           ...layer.querySelectorAll<HTMLMediaElement>("video, audio"),
         ];
@@ -196,25 +253,45 @@ export class SlideShow {
           ),
         );
       });
-    this.pages.set(page, made);
+    this.pages.set(key, made);
     return made;
   }
 
-  async show(page: number) {
-    if (page === this.wanted) return;
-    this.wanted = page;
+  /** Keeps the page shown and the ones beside it, and draws those that are missing. */
+  private prepare() {
+    const kept = new Set([this.shown, ...this.beside.map(pageKey)]);
+    for (const [key, drawn] of this.pages)
+      if (!kept.has(key)) {
+        drawn.handle.dispose();
+        drawn.layer.remove();
+        this.pages.delete(key);
+      }
+    this.beside.forEach((page) => this.draw(page));
+  }
+
+  async show(deck: Deck, at: number) {
+    const page = deck[at];
+    if (!page) return;
+    const key = pageKey(page);
+    this.beside = (["next", "previous"] as const).map(
+      (step) => deck[stepFrom(deck, at, step)],
+    );
+    if (key === this.wanted) {
+      if (key === this.shown) this.prepare();
+      return;
+    }
+    this.wanted = key;
     const next = this.draw(page);
-    if (!next) return;
     await Promise.race([
       next.ready,
       new Promise((done) => window.setTimeout(done, READY_LIMIT_MS)),
     ]);
     // Turned again, or closed, while this page was getting ready.
-    if (this.closed || this.wanted !== page) return;
+    if (this.closed || this.wanted !== key) return;
     const last = this.pages.get(this.shown);
-    this.shown = page;
+    this.shown = key;
     next.layer.classList.add("is-shown");
-    this.onScene(next.themed);
+    this.onLook({ inScene: next.inScene, spills: spillsOver(next.layer) });
     for (const video of next.videos) {
       video.currentTime = 0;
       void video.play().catch(() => undefined);
@@ -223,14 +300,7 @@ export class SlideShow {
       last.layer.classList.remove("is-shown");
       last.videos.forEach((video) => video.pause());
     }
-    for (const [at, drawn] of this.pages)
-      if (Math.abs(at - page) > 1) {
-        drawn.handle.dispose();
-        drawn.layer.remove();
-        this.pages.delete(at);
-      }
-    this.draw(page + 1);
-    this.draw(page - 1);
+    this.prepare();
   }
 
   close() {
