@@ -113,6 +113,7 @@ export interface DrawState {
 // 1–4 are songs; 5 is the standby screen shown between parts of the evening.
 export const PERFORMANCE_IDS = [1, 2, 3, 4, 5] as const;
 export type PerformanceId = (typeof PERFORMANCE_IDS)[number];
+export const STANDBY_ID: PerformanceId = 5;
 export interface StagePerformance {
   id: PerformanceId;
   startedAt: number;
@@ -176,10 +177,14 @@ export const swapSlidesFile = (
   ...s,
   slides: { ...s.slides, page: 0, deck: null, upload },
 });
-/** Put the slides on the Presentation, or take them off. A draw under way stays on. */
+/** Put the slides on the Presentation, or take them off, which leaves the standby screen
+    whatever was up before them. A draw under way stays on. */
 export function openSlides(s: DrawState, open: boolean): DrawState {
   if (s.slides.open === open || (open && s.pending)) return s;
-  return { ...s, slides: { ...s.slides, open } };
+  const next = { ...s, slides: { ...s.slides, open } };
+  return open || s.pending || s.performance?.id === STANDBY_ID
+    ? next
+    : setPerformance(next, STANDBY_ID);
 }
 /** Where to turn: a step past the hidden pages, or a page by its number, from 0. */
 export type SlideTurn = DeckStep | number;

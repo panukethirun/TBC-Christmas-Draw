@@ -98,6 +98,7 @@ import {
   numberLabel,
   openGate,
   openSlides,
+  STANDBY_ID,
   swapSlidesFile,
   PERFORMANCE_IDS,
   remaining,
@@ -167,8 +168,6 @@ function withAnimation(s: DrawState): DrawState {
 }
 
 type Page = "draw" | "participants" | "history" | "powerpoint";
-// The standby screen: the one stage entry with no song.
-const STANDBY_ID = PERFORMANCE_IDS.find((id) => !hasTrack(id))!;
 const pageFromHash = (): Page =>
   window.location.hash === "#participants"
     ? "participants"
@@ -1971,7 +1970,7 @@ export default function App() {
     void run(() => transact(openGate));
   };
   // The PowerPoint page works like PowerPoint itself: while it is open, its slides are
-  // what the Presentation shows, and leaving it brings back what was there.
+  // what the Presentation shows, and leaving it puts every screen on standby.
   const slides = state.slides;
   const slidesPage = !presentation && page === "powerpoint";
   const slidesUp =

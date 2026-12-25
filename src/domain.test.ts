@@ -33,6 +33,8 @@ import {
   skipShow,
   SCENE_THEMES,
   openSlides,
+  openGate,
+  STANDBY_ID,
   turnSlide,
 } from "./domain";
 import { SLIDE_COUNT } from "./slideDeck";
@@ -851,6 +853,26 @@ describe("PowerPoint slides", () => {
     const pending = beginDraw({ ...s, counts: { red: 5, blue: 5 } });
     expect(openSlides(pending, true).slides.open).toBe(false);
     expect(openSlides(s, true).slides.open).toBe(true);
+  });
+  it("leaves the standby screen behind, whatever was up before", () => {
+    for (const before of [
+      s,
+      setPerformance(s, 2),
+      setPerformance(s, STANDBY_ID),
+      openGate(s),
+    ]) {
+      const after = openSlides(openSlides(before, true), false);
+      expect(after.slides.open).toBe(false);
+      expect(after.performance?.id).toBe(STANDBY_ID);
+      expect(after.atGate).toBe(false);
+    }
+  });
+  it("keeps a draw under way when the slides come off", () => {
+    const pending = beginDraw({ ...s, counts: { red: 5, blue: 5 } });
+    const shown = { ...pending, slides: { ...pending.slides, open: true } };
+    const after = openSlides(shown, false);
+    expect(after.pending).toBe(pending.pending);
+    expect(after.performance).toBeNull();
   });
   it("survives a save, and older or broken saves start at the first page", () => {
     const shown = openSlides(turnSlide(s, "next"), true);
