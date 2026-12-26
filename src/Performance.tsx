@@ -9,7 +9,9 @@ import { Lyrics, songTime } from "./Lyrics";
 import type { SongClock } from "./Lyrics";
 import { iAmACLyrics } from "./lyrics/iAmAC";
 import { IAmACDecor } from "./IAmACDecor";
+import { PerformanceAurora } from "./PerformanceAurora";
 import { PerformanceFireworks } from "./PerformanceFireworks";
+import { PerformanceStars } from "./PerformanceStars";
 import { Standby } from "./Standby";
 import type { PerformanceId, SceneTheme } from "./domain";
 import "./performance.css";
@@ -486,6 +488,20 @@ function Star() {
   );
 }
 
+// Every candle is a voice of its own: the band its flame follows, and how loud that band
+// is in the quiet and in the loud parts of the song.
+const SINGS = [
+  [3, 0.78, 0.94],
+  [4, 0.76, 0.9],
+  [5, 0.66, 0.84],
+  [6, 0.56, 0.79],
+  [7, 0.43, 0.69],
+  [8, 0.37, 0.61],
+  [9, 0.33, 0.53],
+  [10, 0.32, 0.52],
+  [11, 0.3, 0.5],
+  [12, 0.28, 0.49],
+] as const;
 // Candles stand close together in a group at each side, so the song's name stays clear.
 // x is the middle of the candle from its own side; those at the back come first.
 const candles = [
@@ -500,14 +516,19 @@ const candles = [
   { side: "right", x: 19, h: 27, w: 4.6 },
   { side: "right", x: 15.8, h: 14, w: 4.8 },
   { side: "right", x: 24.8, h: 17, w: 4.4 },
-].map((c, i) => ({ ...c, delay: -i * 0.37 }));
-// Small lights that rise from the candles.
-const sparks = Array.from({ length: 16 }, (_, i) => ({
-  left: `${i % 2 ? 78 + ((i * 7) % 19) : 3 + ((i * 7) % 17)}%`,
-  duration: 7 + ((i * 5) % 7),
-  delay: -((i * 1.9) % 12),
-  drift: (i % 3) - 1,
-}));
+].map((c, i) => ({ ...c, delay: -i * 0.37, sings: SINGS[(i * 3) % 10] }));
+// Small lights that rise from the candles and gather at the star, more of them when the
+// singing is loud. `left` is where one starts, `way` how far it is from there to the star.
+const sparks = Array.from({ length: 32 }, (_, i) => {
+  const left = i % 2 ? 78 + ((i * 7) % 19) : 3 + ((i * 7) % 17);
+  return {
+    left,
+    way: 50 - left + ((i % 5) - 2) * 0.7,
+    duration: 7 + ((i * 5) % 7),
+    delay: -((i * 1.9) % 13),
+    loud: i >= 16,
+  };
+});
 
 /** Falling only in the snow theme. The same on every screen: no Math.random. */
 const flakes = Array.from({ length: 40 }, (_, i) => {
@@ -609,6 +630,9 @@ export function PerformanceStage({
       role="img"
     >
       <div className="perf-sky" />
+      {["sleigh", "candles", "fireworks"].includes(info.theme) && (
+        <PerformanceStars />
+      )}
       <div className="perf-glow" />
       {!standby && (
         <div className="perf-flakes">
@@ -639,28 +663,39 @@ export function PerformanceStage({
       )}
       {info.theme === "fireworks" && (
         <div className="perf-theme">
+          <PerformanceAurora />
           <PerformanceFireworks />
         </div>
       )}
       {info.theme === "candles" && (
         <div className="perf-theme">
           <div className="perf-rays" />
+          <div className="perf-star-light" />
           <div className="perf-star">
             <Star />
           </div>
-          {sparks.map((p, i) => (
-            <span
-              key={i}
-              className="perf-spark"
-              style={
-                {
-                  left: p.left,
-                  "--duration": `${p.duration}s`,
-                  "--delay": `${p.delay}s`,
-                  "--drift": p.drift,
-                } as CSSProperties
-              }
-            />
+          {[false, true].map((loud) => (
+            <div
+              key={String(loud)}
+              className={`perf-sparks ${loud ? "is-loud" : ""}`}
+            >
+              {sparks
+                .filter((p) => p.loud === loud)
+                .map((p, i) => (
+                  <span
+                    key={i}
+                    className="perf-spark"
+                    style={
+                      {
+                        left: `${p.left}%`,
+                        "--way": p.way,
+                        "--duration": `${p.duration}s`,
+                        "--delay": `${p.delay}s`,
+                      } as CSSProperties
+                    }
+                  />
+                ))}
+            </div>
           ))}
           <div className="perf-candles">
             {candles.map((c, i) => (
@@ -673,6 +708,9 @@ export function PerformanceStage({
                     "--h": `calc(${c.h} * var(--u))`,
                     "--w": `calc(${c.w} * var(--u))`,
                     "--delay": `${c.delay}s`,
+                    "--band": `var(--b${c.sings[0]}, 0)`,
+                    "--from": c.sings[1],
+                    "--to": c.sings[2],
                   } as CSSProperties
                 }
               >
@@ -692,25 +730,28 @@ export function PerformanceStage({
         />
       )}
       {standby && <Standby theme={sceneTheme} />}
-      <div className="perf-notes" hidden={standby}>
-        {notes.map((n, i) => (
-          <span
-            key={i}
-            className="perf-note"
-            style={
-              {
-                left: n.left,
-                "--size": n.size,
-                "--duration": `${n.duration}s`,
-                "--delay": `${n.delay}s`,
-                "--drift": n.drift,
-              } as CSSProperties
-            }
-          >
-            <Note kind={n.kind} />
-          </span>
-        ))}
-      </div>
+      {/* "Celebration" has its fireworks alone. */}
+      {!standby && info.theme !== "fireworks" && (
+        <div className="perf-notes">
+          {notes.map((n, i) => (
+            <span
+              key={i}
+              className="perf-note"
+              style={
+                {
+                  left: n.left,
+                  "--size": n.size,
+                  "--duration": `${n.duration}s`,
+                  "--delay": `${n.delay}s`,
+                  "--drift": n.drift,
+                } as CSSProperties
+              }
+            >
+              <Note kind={n.kind} />
+            </span>
+          ))}
+        </div>
+      )}
       <div className="perf-eq" aria-hidden="true" hidden={standby}>
         {Array.from({ length: BANDS * 2 }, (_, i) => {
           // Low notes in the middle, high notes towards both edges.

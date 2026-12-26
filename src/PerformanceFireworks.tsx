@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 
 /* The fireworks of "Celebration": plain sparks, a dash with a dot at its end, in gold and
    cream. A light climbs, opens into a full flower and sinks as it fades. They open round
-   the song's name, never over it, and come faster and wider when the music is loud. */
+   the song's name, never over it, and come faster and wider when the music is loud. Small
+   ones open far away behind them, so the sky is not empty in between. */
 
 type Kind = "flower" | "crown" | "willow";
 // x across the stage; y and r in stage heights. Taken in turn, so the two sides alternate.
@@ -48,6 +49,8 @@ type Shell = {
   from: number;
   /** Seconds since it left the ground. */
   t: number;
+  /** Far away: small and faint. */
+  far?: boolean;
   sparks: { cos: number; sin: number; reach: number }[];
 };
 
@@ -74,6 +77,28 @@ function makeShell(n: number, level: number): Shell {
     r: place.r * Math.min(1.08, 0.86 + level * 0.4),
     from: place.x + (place.x < 0.5 ? 0.03 : -0.03),
     t: 0,
+  };
+}
+
+/** One far away. They are spread evenly over the sky, and keep off the song's name. */
+function makeFar(n: number): Shell {
+  const x = 0.04 + ((n * 0.618) % 1) * 0.92;
+  const beside = Math.abs(x - 0.5) > 0.36;
+  const y = 0.08 + ((n * 0.382 + 0.2) % 1) * (beside ? 0.52 : 0.2);
+  const turn = Math.random();
+  return {
+    kind: "crown",
+    hue: hues[(n + 1) % hues.length],
+    x,
+    y,
+    r: 0.04 + ((n * 0.27) % 1) * 0.035,
+    from: x,
+    t: CLIMB,
+    far: true,
+    sparks: Array.from({ length: 14 }, (_, i) => {
+      const a = turn + (i / 14) * Math.PI * 2;
+      return { cos: Math.cos(a), sin: Math.sin(a), reach: 1 };
+    }),
   };
 }
 
@@ -132,7 +157,8 @@ function drawShell(
   const t = s.t - CLIMB;
   const life = LIFE[s.kind];
   const willow = s.kind === "willow";
-  const fade = Math.min(1, (life - t) / (life * 0.5));
+  const fade = Math.min(1, (life - t) / (life * 0.5)) * (s.far ? 0.6 : 1);
+  const thin = s.far ? 0.5 : 1;
   // The flash as it opens, and the light it leaves on the sky.
   const flash = Math.max(0, 1 - t / 0.9) ** 2;
   if (flash > 0) {
@@ -151,7 +177,7 @@ function drawShell(
   // Each dash is brightest at its head; the willow's are long and hang in a curve.
   const parts = willow ? 10 : 6;
   g.lineCap = "butt"; // the pieces of a dash must not overlap
-  g.lineWidth = H * (willow ? 0.003 : 0.0038);
+  g.lineWidth = H * (willow ? 0.003 : 0.0038) * thin;
   for (let i = 0; i < parts; i++) {
     g.globalAlpha = fade * ((i + 1) / parts) ** 1.7;
     g.beginPath();
@@ -162,7 +188,7 @@ function drawShell(
     }
     g.stroke();
   }
-  const dot = H * 0.0047;
+  const dot = H * 0.0047 * thin;
   g.globalAlpha = fade * 0.55;
   for (const p of s.sparks) {
     const [x, y] = spot(p);
@@ -216,6 +242,8 @@ export function PerformanceFireworks() {
     let last = performance.now();
     let count = 0;
     let wait = 0;
+    let farCount = 0;
+    let farWait = 0.4;
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -225,6 +253,12 @@ export function PerformanceFireworks() {
       if (wait <= 0) {
         shells.push(makeShell(count++, level));
         wait = Math.max(0.5, 1.15 - level * 1.1);
+      }
+      farWait -= dt;
+      if (farWait <= 0) {
+        // Drawn first, behind the near ones.
+        shells.unshift(makeFar(farCount++));
+        farWait = 0.35 + Math.random() * 0.4;
       }
       for (const s of shells) s.t += dt;
       shells = shells.filter((s) => s.t < CLIMB + LIFE[s.kind]);

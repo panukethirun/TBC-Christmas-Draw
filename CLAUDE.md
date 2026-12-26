@@ -77,7 +77,9 @@ src/
   SlideFir.tsx             ต้นคริสต์มาสสองข้างของสไลด์
 
   Performance.tsx          การแสดง 4 เพลง + หน้าพัก: ตาราง performances, เครื่องเล่น, ฉาก  + performance.css
-  PerformanceFireworks.tsx พลุของเพลง Celebration
+  PerformanceFireworks.tsx พลุของเพลง Celebration (เพลงนี้ไม่มีโน้ตดนตรีลอย มีแค่พลุ ผู้ใช้สั่ง)
+  PerformanceAurora.tsx    แสงเหนือหลังพลุของเพลง Celebration ทั้ง 3 ธีม (สี --aurora-*) แบ่งเป็นช่วงๆ ขอบล่างฟุ้ง ไม่งั้นดูเป็นเงาภูเขา + performance-aurora.css
+  PerformanceStars.tsx     ดาวบนฟ้าของ Sleigh Ride, Lift Up Your Voice และ Celebration เฉพาะธีมยามค่ำกับหิมะ (ผู้ใช้สั่ง) + performance-stars.css
   Lyrics.tsx, lyrics/      เนื้อเพลง "I am a C" ตามเวลา                     + lyrics.css
   IAmACDecor.tsx, fallingNotes.ts   เปียโนและโน้ตที่ตกลงมาช่วง intro           + i-am-a-c.css
 

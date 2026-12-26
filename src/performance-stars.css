@@ -1,0 +1,38 @@
+/* Stars behind three of the performances (PerformanceStars.tsx): none by day, and fading in
+   with the sky's own change of colour. */
+.perf-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.8s ease-in-out;
+  pointer-events: none;
+}
+.performance-stage:is([data-scene="night"], [data-scene="snow"]) > .perf-stars {
+  opacity: 1;
+}
+.perf-stars svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #f3f1e6;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.perf-stars .is-bright {
+  fill: #fff6dc;
+  stroke: none;
+}
+.perf-stars .is-twinkling {
+  opacity: 1;
+  animation: perf-star-twinkle 4.8s ease-in-out var(--late) infinite paused;
+}
+.performance-stage:is([data-scene="night"], [data-scene="snow"]) .is-twinkling {
+  animation-play-state: running;
+}
+@keyframes perf-star-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
