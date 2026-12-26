@@ -3,9 +3,9 @@ import { dice, n1 } from "./SlideScene";
 import { RAYS } from "./SlideNightSky";
 import "./performance-stars.css";
 
-/* The stars over "Sleigh Ride", "Lift Up Your Voice" and "Celebration", at night and in the
-   snow. By day the sky is plain. They stand behind everything else, thickest at the top, and thin out
-   towards the light at the foot of the stage. */
+/* The stars over the four songs, at night and in the snow. By day the sky is plain. They
+   stand behind everything else, thickest at the top, and thin out towards the light at the
+   foot of the stage. */
 
 /** Stars as dots of one line, so that a whole group is a single shape. */
 const dots = (seed: number, count: number) => {

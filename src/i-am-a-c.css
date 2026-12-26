@@ -21,85 +21,138 @@
 @property --lacquer-dark {
   syntax: "<color>";
   inherits: true;
-  initial-value: #071510;
+  initial-value: #2a1a10;
 }
 @property --lacquer {
   syntax: "<color>";
   inherits: true;
-  initial-value: #122a23;
+  initial-value: #553923;
 }
 @property --lacquer-light {
   syntax: "<color>";
   inherits: true;
-  initial-value: #1d3a31;
+  initial-value: #8a6240;
 }
-@property --lacquer-edge {
+@property --ivory {
   syntax: "<color>";
   inherits: true;
-  initial-value: #355146;
+  initial-value: #f7eed9;
 }
-@property --key-back {
+@property --ivory-back {
   syntax: "<color>";
   inherits: true;
-  initial-value: #1d3028;
+  initial-value: #c9b98f;
 }
-/* ---- The keyboard along the bottom: ivory in low light and dark green lacquer,
-   lying in the same tilt as the lanes the notes come down in. The middle catches
-   the stage's light and the ends go off into the dark. Each key goes down and
-   lights up as loud as its part of the music (--p, 0 to 1). ---- */
-.iac-keys {
-  --lacquer-dark: #071510;
-  --lacquer: #122a23;
-  --lacquer-light: #1d3a31;
-  --lacquer-edge: #355146;
-  --key-back: #1d3028;
+@property --ivory-edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b59f73;
+}
+@property --ebony-dark {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #101a15;
+}
+@property --ebony {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1d2d25;
+}
+@property --ebony-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #41594c;
+}
+/* ---- The piano along the bottom: ivory keys with a thin line of gold over them and a
+   garland on its front. By day, which is how the slides are shown, the case is old walnut
+   against the green of the stage; at night and in the snow it is blue lacquer. The keys lie in the same tilt as the lanes the
+   notes come down in, and the case runs off the stage at both sides. Each key goes
+   down and lights up as loud as its part of the music (--p, 0 to 1). ---- */
+.iac-piano {
+  --lacquer-dark: #2a1a10;
+  --lacquer: #553923;
+  --lacquer-light: #8a6240;
+  --ivory: #f7eed9;
+  --ivory-back: #c9b98f;
+  --ivory-edge: #b59f73;
+  --ebony-dark: #101a15;
+  --ebony: #1d2d25;
+  --ebony-light: #41594c;
   position: absolute;
-  left: 5cqw;
-  right: 5cqw;
-  bottom: -1cqh;
-  height: 15cqh;
+  inset: 0;
+  z-index: 1; /* the small notes float up from behind it */
+}
+[data-scene="night"] .iac-piano,
+[data-scene="snow"] .iac-piano {
+  --lacquer-dark: #0a1024;
+  --lacquer: #182648;
+  --lacquer-light: #34497c;
+  --ivory: #f6f1e6;
+  --ivory-back: #b3b2c0;
+  --ivory-edge: #8f93b0;
+  --ebony-dark: #0a1024;
+  --ebony: #182648;
+  --ebony-light: #34497c;
+}
+/* The upright front over the keys. */
+.iac-front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16.4cqh;
+  height: 6.4cqh;
+  background: linear-gradient(
+    var(--lacquer-light),
+    var(--lacquer) 16%,
+    var(--lacquer) 70%,
+    var(--lacquer-dark)
+  );
+  box-shadow: 0 -1.4cqh 3cqh #0005;
+}
+/* Gold inlay, just over the keys. */
+.iac-front::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.7cqh;
+  height: 0.32cqh;
+  background: linear-gradient(
+    90deg,
+    #b98f45,
+    #f3dfae 30%,
+    #d9b465 50%,
+    #f3dfae 70%,
+    #b98f45
+  );
+}
+.iac-keys {
+  position: absolute;
+  left: 7cqw;
+  right: 7cqw;
+  bottom: -1.4cqh;
+  height: 17.8cqh;
   /* The angle at which the keys carry on the lines of the lanes. */
   transform: perspective(90cqh) rotateX(26deg);
   transform-origin: 50% 0;
-  background: linear-gradient(var(--lacquer-dark), var(--lacquer));
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 30%,
-    #000 70%,
-    transparent
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 30%,
-    #000 70%,
-    transparent
-  );
 }
-[data-scene="night"] .iac-keys,
-[data-scene="snow"] .iac-keys {
-  --lacquer-dark: #080d1c;
-  --lacquer: #14203d;
-  --lacquer-light: #223358;
-  --lacquer-edge: #3d5180;
-  --key-back: #1c2744;
-}
-/* The edge the keys come out from under: a thin line of light. */
-.iac-keys::after {
+/* The case: under the keys, along their front, and out to both sides. */
+.iac-keys::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 0.3cqh;
-  z-index: 3;
-  background: linear-gradient(90deg, #e8cd8e00, #f3dfae 50%, #e8cd8e00);
-  opacity: 0.75;
+  inset: 0 -12cqw -2cqh;
+  background: linear-gradient(
+    var(--lacquer-dark),
+    var(--lacquer) 78%,
+    var(--lacquer-light) 84%,
+    var(--lacquer) 88%,
+    var(--lacquer-dark)
+  );
 }
 .iac-whites {
   position: absolute;
-  inset: 0 0 2.4cqh;
+  inset: 0 0 3.6cqh;
   display: flex;
-  gap: 0.14cqw;
+  gap: 0.12cqw;
+  background: var(--lacquer-dark);
 }
 .iac-key {
   --p: 0;
@@ -107,13 +160,13 @@
   flex: 1;
   border-radius: 0 0 0.55cqh 0.55cqh;
   background: linear-gradient(
-    var(--key-back),
-    #6b6a4f 36%,
-    #978d68 88%,
-    #b0a378
+    var(--ivory-back),
+    var(--ivory) 42%,
+    var(--ivory) 92%,
+    #fffaf0
   );
   /* The front of the key, below its edge. */
-  box-shadow: 0 0.8cqh 0 #4b4c38;
+  box-shadow: 0 0.9cqh 0 var(--ivory-edge);
   translate: 0 calc(var(--p) * 0.6cqh);
   animation: iac-press 5s ease-out infinite;
   animation-delay: calc(var(--k) * 0.1s - 5s);
@@ -124,48 +177,47 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(#e3b95a66, #f3d690);
-  box-shadow: 0 0 2.4cqh #f3d69066;
-  /* Soft, so the keys never draw the eye from the stage. */
-  opacity: calc(var(--p) * 0.6);
+  background: linear-gradient(#f0b94a99, #ffcf62);
+  box-shadow: 0 0 2.6cqh #ffd37a;
+  opacity: calc(var(--p) * 0.9);
 }
-/* The shadow of the edge on a key that has gone down. */
+/* The shadow of the front on a key that has gone down. */
 .iac-key::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
   height: 3cqh;
   z-index: 1;
-  background: linear-gradient(#04140fb0, transparent);
-  opacity: var(--p);
+  background: linear-gradient(#0a1420a0, transparent);
+  opacity: calc(0.45 + var(--p) * 0.55);
 }
 .iac-key.is-black {
   position: absolute;
   top: 0;
   width: calc(100% / 35 * 0.56);
-  height: 58%;
+  height: 52%;
   margin-left: calc(100% / 35 * -0.28);
   z-index: 2;
   border-radius: 0 0 0.45cqh 0.45cqh;
   /* The front slope, then the rounded top. */
   background:
     linear-gradient(
-      #0000 86%,
-      color-mix(in srgb, var(--lacquer-edge) 53%, #0000) 87%,
-      var(--lacquer) 100%
+      #0000 84%,
+      color-mix(in srgb, var(--ebony-light) 80%, #0000) 86%,
+      var(--ebony) 100%
     ),
     linear-gradient(
       90deg,
-      var(--lacquer-dark),
-      var(--lacquer-light) 22%,
-      var(--lacquer) 75%,
-      var(--lacquer-dark)
+      var(--ebony-dark),
+      var(--ebony-light) 24%,
+      var(--ebony) 60%,
+      var(--ebony-dark)
     );
-  box-shadow: 0 0.5cqh 0.9cqh #020a08b0;
+  box-shadow: 0.2cqh 0.6cqh 0.9cqh #0a102490;
 }
 .iac-key.is-black::after {
-  background: linear-gradient(#d9a94000 10%, #d9a940 90%, #f3d690);
-  opacity: calc(var(--p) * 0.6);
+  background: linear-gradient(#d9a94066, #e9b548 60%, #ffdf92);
+  opacity: calc(var(--p) * 0.85);
 }
 /* Without music from the Admin window, a scale is played up the keys. */
 @keyframes iac-press {
@@ -206,17 +258,21 @@
 }
 
 /* The music notes float up through the intro, as in the other performances. When
-   it ends they fade, the keyboard sinks away and the level meter the other
-   performances use rises in its place. */
-.iac-keys {
+   it ends they fade, the piano sinks away with most of the sky (i-am-a-c-sky.css),
+   and the level meter the other performances use rises in its place. */
+.iac-piano {
   transition:
     opacity 0.8s ease,
     translate 0.8s ease,
     --lacquer-dark 1.8s ease-in-out,
     --lacquer 1.8s ease-in-out,
     --lacquer-light 1.8s ease-in-out,
-    --lacquer-edge 1.8s ease-in-out,
-    --key-back 1.8s ease-in-out;
+    --ebony-dark 1.8s ease-in-out,
+    --ebony 1.8s ease-in-out,
+    --ebony-light 1.8s ease-in-out,
+    --ivory 1.8s ease-in-out,
+    --ivory-back 1.8s ease-in-out,
+    --ivory-edge 1.8s ease-in-out;
 }
 .theme-lyrics .perf-eq {
   transition: opacity 0.8s ease 0.3s;
@@ -228,9 +284,9 @@
 .performance-stage[data-piano="done"] .perf-notes {
   opacity: 0;
 }
-.performance-stage[data-piano="done"] .iac-keys {
+.performance-stage[data-piano="done"] .iac-piano {
   opacity: 0;
-  translate: 0 6cqh;
+  translate: 0 8cqh;
 }
 
 @media (prefers-reduced-motion: reduce) {

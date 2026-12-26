@@ -630,9 +630,7 @@ export function PerformanceStage({
       role="img"
     >
       <div className="perf-sky" />
-      {["sleigh", "candles", "fireworks"].includes(info.theme) && (
-        <PerformanceStars />
-      )}
+      {!standby && <PerformanceStars />}
       <div className="perf-glow" />
       {!standby && (
         <div className="perf-flakes">

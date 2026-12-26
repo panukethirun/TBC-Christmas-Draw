@@ -1,0 +1,43 @@
+/* The garland on the piano of "I am a C" (PianoGarland.tsx). */
+.iac-lights {
+  animation: iac-lights 2.6s ease-in-out var(--late) infinite;
+}
+@keyframes iac-lights {
+  50% {
+    opacity: 0.45;
+  }
+}
+.iac-lights .is-0 {
+  fill: #ffd98a;
+}
+.iac-lights .is-1 {
+  fill: #fff3d4;
+}
+.iac-lights .is-2 {
+  fill: #d8566a;
+}
+.iac-halo {
+  opacity: 0.2;
+}
+
+.iac-garland {
+  position: absolute;
+  left: 0;
+  top: -1.1cqw;
+  width: 100%;
+  height: 4cqw;
+  overflow: visible;
+}
+.iac-needles {
+  fill: none;
+  stroke: #1f5a40;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.iac-needles.is-light {
+  stroke: #3b8059;
+  stroke-width: 2.4;
+}
+.iac-bow {
+  fill: #b03f55;
+}

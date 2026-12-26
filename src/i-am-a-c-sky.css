@@ -1,0 +1,302 @@
+/* Inside gradients, so they pass into each other only as colours of their own. */
+@property --iac-milky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7fbfa400;
+}
+@property --iac-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e3bd72;
+}
+/* The sky over the piano of "I am a C" (IAmACSky.tsx). The theme is a set of colours, and
+   every colour fades by itself when the theme changes. By day, which is how the slides are
+   shown, it is the green of the stage with a warm light behind sage and cream clouds. */
+.iac-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --iac-milky: #7fbfa400;
+  --iac-glow: #e3bd72;
+  --lit-0: #a9b48c;
+  --bank-0: #3f6d58;
+  --lit-1: #bfc49c;
+  --bank-1: #4b7a63;
+  --lit-2: #d9d5b0;
+  --bank-2: #5c8a70;
+  --cloud: #8fa98a;
+  --figure: #f0d79a;
+}
+[data-scene="night"] .iac-sky {
+  --iac-milky: #a5b4f0;
+  --iac-glow: #6f86d6;
+  --lit-0: #32477f;
+  --bank-0: #1b2c5a;
+  --lit-1: #42588f;
+  --bank-1: #243769;
+  --lit-2: #566da6;
+  --bank-2: #2f447b;
+  --cloud: #3a5088;
+  --figure: #fbeec6;
+}
+[data-scene="snow"] .iac-sky {
+  --iac-milky: #c4d3f7;
+  --iac-glow: #8ea4e6;
+  --lit-0: #6077b0;
+  --bank-0: #26396b;
+  --lit-1: #869bcd;
+  --bank-1: #35497f;
+  --lit-2: #b4c4e8;
+  --bank-2: #485e96;
+  --cloud: #566ca3;
+  --figure: #f3f6ff;
+}
+
+/* ---- Behind the lyrics only a little of it stays: the single clouds, which rise to the
+   top (--rise) as the banks thin out, and a soft light. The words are large and the level meter
+   stands along the bottom, so no cloud is left behind either (the user's wish). ---- */
+.iac-banks {
+  position: absolute;
+  inset: 0;
+}
+.iac-banks,
+.iac-figure {
+  transition:
+    opacity 1.2s ease,
+    translate 1.8s ease-in-out;
+}
+[data-piano="done"] .iac-banks {
+  opacity: 0;
+  translate: 0 -7cqh;
+}
+[data-piano="done"] .iac-figure {
+  opacity: 0;
+}
+[data-piano="done"] .iac-glow {
+  opacity: 0.2;
+}
+[data-piano="done"] .iac-milky {
+  opacity: 0.1;
+}
+/* ---- the light behind the clouds ---- */
+.iac-glow {
+  position: absolute;
+  left: -10cqw;
+  right: -10cqw;
+  top: 34cqh;
+  height: 84cqh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--iac-glow), transparent);
+  opacity: 0.4;
+  transition:
+    opacity 1.6s ease,
+    --iac-glow 1.8s ease-in-out;
+}
+
+/* ---- the Milky Way, across from the left up to the right ---- */
+.iac-milky {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 120cqw;
+  height: 44cqh;
+  translate: -50% -50%;
+  rotate: -24deg;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--iac-milky), transparent);
+  opacity: 0.16;
+  transition:
+    opacity 1.6s ease,
+    --iac-milky 1.8s ease-in-out;
+}
+.iac-milky.is-core {
+  width: 92cqw;
+  height: 17cqh;
+  opacity: 0.15;
+}
+
+/* ---- the constellations, in both upper corners on any screen ---- */
+.iac-figure {
+  position: absolute;
+  overflow: visible;
+}
+.iac-figure.is-clef {
+  left: 9cqw;
+  top: 11cqh;
+  height: min(40cqh, 24cqw);
+  rotate: -7deg;
+}
+.iac-figure.is-pair {
+  right: 9cqw;
+  top: 15cqh;
+  height: min(27cqh, 17cqw);
+  rotate: 6deg;
+}
+.iac-figure-line {
+  fill: none;
+  stroke: var(--figure);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  opacity: 0.5;
+  transition: stroke 1.8s ease-in-out;
+}
+.iac-figure-stars {
+  fill: var(--figure);
+  transition: fill 1.8s ease-in-out;
+  animation: iac-twinkle 4.2s ease-in-out var(--late) infinite;
+}
+@keyframes iac-twinkle {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---- the banks of cloud, drifting slowly past each other ---- */
+.iac-bank {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0.55;
+  animation: iac-drift 38s ease-in-out infinite alternate;
+}
+.iac-bank stop {
+  transition: stop-color 1.8s ease-in-out;
+}
+.iac-bank.is-0 .iac-lit {
+  stop-color: var(--lit-0);
+}
+.iac-bank.is-0 .iac-body {
+  stop-color: var(--bank-0);
+}
+.iac-bank.is-1 .iac-lit {
+  stop-color: var(--lit-1);
+}
+.iac-bank.is-1 .iac-body {
+  stop-color: var(--bank-1);
+}
+.iac-bank.is-2 .iac-lit {
+  stop-color: var(--lit-2);
+}
+.iac-bank.is-2 .iac-body {
+  stop-color: var(--bank-2);
+}
+.iac-bank.is-1 {
+  animation-duration: 30s;
+  animation-direction: alternate-reverse;
+}
+.iac-bank.is-2 {
+  animation-duration: 23s;
+}
+@keyframes iac-drift {
+  from {
+    transform: translateX(-3%);
+  }
+  to {
+    transform: translateX(3%);
+  }
+}
+
+/* ---- single clouds: --rise is the way of each to its place at the top ---- */
+.iac-cloud {
+  --rise: 0 0;
+  position: absolute;
+  width: 15cqw;
+  fill: var(--cloud);
+  opacity: 0.28;
+  transition:
+    opacity 1.8s ease,
+    translate 2.6s cubic-bezier(0.45, 0, 0.2, 1),
+    fill 1.8s ease-in-out;
+  animation: iac-float 34s ease-in-out infinite alternate;
+}
+.iac-cloud.is-left {
+  --rise: -11cqw -42cqh;
+  left: 17cqw;
+  top: 50cqh;
+}
+.iac-cloud.is-right {
+  --rise: 0 -36cqh;
+  right: 5cqw;
+  top: 48cqh;
+  width: 17cqw;
+  animation-duration: 42s;
+}
+.iac-cloud.is-high {
+  --rise: 0 -8cqh;
+  right: 25cqw;
+  top: 13cqh;
+  width: 10cqw;
+  opacity: 0.2;
+  animation-duration: 28s;
+}
+/* These two come up out of the banks. */
+.iac-cloud.is-rising,
+.iac-cloud.is-rising-late {
+  top: 68cqh;
+  opacity: 0;
+}
+.iac-cloud.is-rising {
+  --rise: -4cqw -53cqh;
+  left: 28cqw;
+  width: 11cqw;
+  animation-duration: 38s;
+}
+.iac-cloud.is-rising-late {
+  --rise: -3cqw -65cqh;
+  left: 36cqw;
+  width: 8cqw;
+  animation-duration: 30s;
+}
+.performance-stage[data-piano="done"] .iac-cloud {
+  opacity: 0.34;
+  translate: var(--rise);
+}
+@keyframes iac-float {
+  from {
+    transform: translateX(-16%);
+  }
+  to {
+    transform: translateX(16%);
+  }
+}
+
+/* ---- a shooting star, now and then ---- */
+.iac-falling {
+  position: absolute;
+  left: 74cqw;
+  top: 5cqh;
+  width: 9cqw;
+  height: 0.35cqh;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #fffdf2, #fff3cf99 30%, transparent);
+  opacity: 0;
+  rotate: -24deg;
+  animation: iac-falling 9s linear 2s infinite;
+}
+.iac-falling.is-late {
+  left: 40cqw;
+  top: 4cqh;
+  animation-delay: 6.5s;
+}
+@keyframes iac-falling {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.3);
+  }
+  3% {
+    opacity: 0.9;
+  }
+  10%,
+  100% {
+    opacity: 0;
+    transform: translateX(-190%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iac-sky * {
+    animation: none !important;
+  }
+}

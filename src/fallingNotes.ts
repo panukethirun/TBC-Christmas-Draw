@@ -4,7 +4,7 @@ import type { IntroNote } from "./lyrics/iAmACIntro";
    note is a bar in the lane of its own key, as long as the note is held, and it
    reaches the key at the moment the song plays it. The lanes run away from the
    viewer, closer together at the top, and only the lower part of them is seen.
-   Kept faint, behind the song's name. */
+   They go in behind the front of the piano, and are faint behind the song's name. */
 
 /** Seconds a note is on its way from the top of the stage to its key. */
 const LEAD = 4.5;
@@ -15,14 +15,15 @@ const SIGHT = 0.4;
 const NEAR = 0.74;
 /** Notes from here up are the right hand. */
 const MIDDLE = 60;
-const LEFT = "222, 178, 92";
-const RIGHT = "255, 226, 158";
+const LEFT = "240, 184, 84";
+const RIGHT = "255, 224, 146";
 
 const DEPTH = 1 / FAR - 1;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 export function fallingNotes(
   canvas: HTMLCanvasElement,
+  front: HTMLElement,
   board: HTMLElement,
   keys: Map<number, HTMLElement>,
   notes: readonly IntroNote[],
@@ -33,7 +34,7 @@ export function fallingNotes(
   let H = 0;
   // The middle and half the width of each key, taken from the keys themselves.
   const lanes = new Map<number, { x: number; half: number }>();
-  // Where the keys begin, and where the lanes would meet, down the stage.
+  // Where the front of the piano begins, and where the lanes would meet, down the stage.
   let rail = 1;
   let horizon = 0;
   let empty = true;
@@ -61,15 +62,17 @@ export function fallingNotes(
     const ratio = Math.min(window.devicePixelRatio || 1, 1920 / wide, 2);
     W = canvas.width = Math.round(wide * ratio);
     H = canvas.height = Math.round(tall * ratio);
-    rail = place(board).top / tall;
+    rail = place(front).top / tall;
     horizon = -(rail * FAR) / (1 - FAR);
+    // The keys begin a little lower, where the lanes are already wider apart.
+    const narrow = (rail - horizon) / (place(board).top / tall - horizon);
     empty = true;
     for (const [, midi] of notes) {
       const el = keys.get(midi);
       if (!el) continue;
       const key = place(el);
       lanes.set(midi, {
-        x: ((key.left + key.width / 2) / wide) * W,
+        x: W / 2 + ((key.left + key.width / 2) / wide - 0.5) * W * narrow,
         half: (key.width / 2 / wide) * W * 0.8,
       });
     }
@@ -126,20 +129,20 @@ export function fallingNotes(
       const color = midi < MIDDLE ? LEFT : RIGHT;
       const ringing = from <= 0;
       ctx.fillStyle = `rgb(${color})`;
-      for (const grow of [0.012, 0.008, 0.004]) bar(H * grow, enter * 0.028);
+      for (const grow of [0.012, 0.008, 0.004]) bar(H * grow, enter * 0.05);
       // Brightest at the end that meets the key.
       const body = ctx.createLinearGradient(0, y0, 0, y1);
       body.addColorStop(0, `rgb(${color})`);
       body.addColorStop(1, `rgba(${color}, 0.4)`);
       ctx.fillStyle = body;
-      bar(0, enter * (ringing ? 0.42 : 0.28));
+      bar(0, enter * (ringing ? 0.85 : 0.6));
       if (!ringing) continue;
       // The key answers with a small light where the bar runs into it.
       const r = H * 0.075;
       const y = rail * H;
       const light = ctx.createRadialGradient(lane.x, y, 0, lane.x, y, r);
-      light.addColorStop(0, `rgba(${color}, 0.34)`);
-      light.addColorStop(0.4, `rgba(${color}, 0.1)`);
+      light.addColorStop(0, `rgba(${color}, 0.6)`);
+      light.addColorStop(0.4, `rgba(${color}, 0.2)`);
       light.addColorStop(1, `rgba(${color}, 0)`);
       ctx.globalAlpha = enter * clamp(to / 0.12);
       ctx.fillStyle = light;

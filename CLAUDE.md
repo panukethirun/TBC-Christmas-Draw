@@ -79,9 +79,10 @@ src/
   Performance.tsx          การแสดง 4 เพลง + หน้าพัก: ตาราง performances, เครื่องเล่น, ฉาก  + performance.css
   PerformanceFireworks.tsx พลุของเพลง Celebration (เพลงนี้ไม่มีโน้ตดนตรีลอย มีแค่พลุ ผู้ใช้สั่ง)
   PerformanceAurora.tsx    แสงเหนือหลังพลุของเพลง Celebration ทั้ง 3 ธีม (สี --aurora-*) แบ่งเป็นช่วงๆ ขอบล่างฟุ้ง ไม่งั้นดูเป็นเงาภูเขา + performance-aurora.css
-  PerformanceStars.tsx     ดาวบนฟ้าของ Sleigh Ride, Lift Up Your Voice และ Celebration เฉพาะธีมยามค่ำกับหิมะ (ผู้ใช้สั่ง) + performance-stars.css
+  PerformanceStars.tsx     ดาวบนฟ้าของทั้ง 4 เพลง เฉพาะธีมยามค่ำกับหิมะ (ผู้ใช้สั่ง) + performance-stars.css
   Lyrics.tsx, lyrics/      เนื้อเพลง "I am a C" ตามเวลา                     + lyrics.css
-  IAmACDecor.tsx, fallingNotes.ts   เปียโนและโน้ตที่ตกลงมาช่วง intro           + i-am-a-c.css
+  IAmACDecor.tsx, fallingNotes.ts   เปียโนและโน้ตที่ตกลงมาช่วง intro (กลางวันตัวเปียโนเป็นไม้วอลนัต ธีมอื่นเป็นแล็กเกอร์น้ำเงิน) + i-am-a-c.css พวงใบสนบนเปียโนอยู่ใน PianoGarland.tsx + piano-garland.css
+  IAmACSky.tsx             ท้องฟ้าช่วง intro: หมู่เมฆ กลุ่มดาวรูปกุญแจซอลกับโน้ตคู่ มีแค่ท้องฟ้ากับเปียโน ห้ามใส่หมู่บ้านหรือต้นไม้ (ผู้ใช้สั่ง) ยึดธีมกลางวันเป็นหลัก หลังวินาที 18 หมู่เมฆหายไป เหลือเมฆก้อนเล็กลอยขึ้นไปอยู่ด้านบน (`--rise`) กับแสงอ่อน ห้ามใส่เยอะ และห้ามมีเมฆบังแถบเสียง (ผู้ใช้สั่ง) + i-am-a-c-sky.css
 
   Standby.tsx              หน้าพัก: จัดวางฉาก ท้องฟ้า และหิมะตก            + standby.css
   StandbyStable.tsx        คอกพระกุมาร พร้อมสัตว์ในคอก ไก่บนกำแพง และก้อนฟางข้างขวา + standby-stable.css

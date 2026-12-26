@@ -1,4 +1,4 @@
-/* Stars behind three of the performances (PerformanceStars.tsx): none by day, and fading in
+/* Stars behind the performances (PerformanceStars.tsx): none by day, and fading in
    with the sky's own change of colour. */
 .perf-stars {
   position: absolute;

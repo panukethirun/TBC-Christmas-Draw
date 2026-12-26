@@ -4,12 +4,14 @@ import { fallingNotes } from "./fallingNotes";
 import { songTime } from "./Lyrics";
 import type { SongClock } from "./Lyrics";
 import { iAmACIntro, pianoIntroEnd } from "./lyrics/iAmACIntro";
+import { IAmACSky } from "./IAmACSky";
+import { PianoGarland } from "./PianoGarland";
 import "./i-am-a-c.css";
 
-/* Decoration for "I am a C": a piano keyboard along the bottom, clear of the
-   lyrics. Through the intro its keys play the notes heard in the song, which come
-   down to them from the top of the stage; then the keyboard gives way to the
-   stage's level meter. */
+/* Decoration for "I am a C": a piano along the bottom, dressed with a garland, under a
+   sky of its own. Through the intro its keys play the notes heard in the song, which come
+   down into it from the top of the stage; then the piano gives way to the lyrics and
+   the stage's level meter, with a little of the sky left behind them. */
 
 const BANDS = 16;
 
@@ -28,18 +30,25 @@ const blacks = whites.filter(
 export function IAmACDecor({ clock }: { clock: RefObject<SongClock> }) {
   const keyboard = useRef<HTMLDivElement>(null);
   const fall = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLDivElement>(null);
 
   // Follow the song: press the intro's notes, then hand over to the level meter.
   useEffect(() => {
     const board = keyboard.current;
     const stage = board?.closest<HTMLElement>(".performance-stage");
-    if (!board || !stage || !fall.current) return;
+    if (!board || !stage || !fall.current || !front.current) return;
     const keys = new Map<number, HTMLElement>();
     board
       .querySelectorAll<HTMLElement>("[data-midi]")
       .forEach((el) => keys.set(Number(el.dataset.midi), el));
     const down = new Set<number>();
-    const falling = fallingNotes(fall.current, board, keys, iAmACIntro);
+    const falling = fallingNotes(
+      fall.current,
+      front.current,
+      board,
+      keys,
+      iAmACIntro,
+    );
     // The song's place comes in small uneven steps; the notes glide over them.
     let glide = 0;
     let last = performance.now();
@@ -79,38 +88,44 @@ export function IAmACDecor({ clock }: { clock: RefObject<SongClock> }) {
 
   return (
     <div className="iac-decor" aria-hidden="true">
+      <IAmACSky />
       <canvas className="iac-fall" ref={fall} />
-      <div className="iac-keys" ref={keyboard}>
-        <div className="iac-whites">
-          {whites.map((k) => (
+      <div className="iac-piano">
+        <div className="iac-keys" ref={keyboard}>
+          <div className="iac-whites">
+            {whites.map((k) => (
+              <span
+                key={k}
+                className="iac-key"
+                data-midi={midiOf(k)}
+                style={
+                  {
+                    "--b": `var(--b${band(k)}, 0)`,
+                    "--k": k,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </div>
+          {/* The black keys lie over the white ones, so each row can move freely. */}
+          {blacks.map((k) => (
             <span
               key={k}
-              className="iac-key"
-              data-midi={midiOf(k)}
+              className="iac-key is-black"
+              data-midi={midiOf(k) + 1}
               style={
                 {
+                  left: `${((k + 1) * 100) / WHITE}%`,
                   "--b": `var(--b${band(k)}, 0)`,
-                  "--k": k,
+                  "--k": k + 0.5,
                 } as CSSProperties
               }
             />
           ))}
         </div>
-        {/* The black keys lie over the white ones, so each row can move freely. */}
-        {blacks.map((k) => (
-          <span
-            key={k}
-            className="iac-key is-black"
-            data-midi={midiOf(k) + 1}
-            style={
-              {
-                left: `${((k + 1) * 100) / WHITE}%`,
-                "--b": `var(--b${band(k)}, 0)`,
-                "--k": k + 0.5,
-              } as CSSProperties
-            }
-          />
-        ))}
+        <div className="iac-front" ref={front}>
+          <PianoGarland />
+        </div>
       </div>
     </div>
   );
