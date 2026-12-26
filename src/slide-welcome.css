@@ -111,25 +111,20 @@
     transform: rotate(-8deg);
   }
 }
-.wl-hop {
-  animation: wl-hop 2.8s ease-in-out infinite;
+/* The ornaments over the words, each swinging in its own time. */
+.wl-hang {
+  animation: wl-hang 6.5s ease-in-out var(--at) infinite;
 }
-@keyframes wl-hop {
+.wl-hang:nth-child(even) {
+  animation-duration: 5.4s;
+}
+@keyframes wl-hang {
   0%,
-  44%,
   100% {
-    transform: none;
+    transform: rotate(-2.4deg);
   }
-  6%,
-  28% {
-    transform: scale(1.03, 0.95);
-  }
-  15%,
-  36% {
-    transform: translateY(-9%) scale(0.98, 1.03);
-  }
-  22% {
-    transform: none;
+  50% {
+    transform: rotate(2.4deg);
   }
 }
 .wl-glint {

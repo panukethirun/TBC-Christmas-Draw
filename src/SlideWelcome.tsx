@@ -24,6 +24,7 @@ import {
   WINE,
   WOOL,
 } from "./SlideFriends";
+import { Mobiles } from "./SlideMobiles";
 import { dice, n1, Part, place, SlideScene, SnowField } from "./SlideScene";
 import type { Spot } from "./SlideScene";
 import "./slide-welcome.css";
@@ -32,7 +33,8 @@ import "./slide-welcome.css";
    comes up, with a carpet out to the audience and the animals beside it, waving everyone
    in. All of it but the ground and the two trees is drawn larger and made smaller together
    (`wl-small`), so that the lit cross stays clear of the words, which stand a little higher
-   here than in the file (`liftOf` in slideDeck.ts). */
+   here than in the file (`liftOf` in slideDeck.ts). A few ornaments hang above the words
+   (SlideMobiles.tsx). */
 
 /* ----- the church ----- */
 
@@ -414,31 +416,42 @@ const Penguin = () => (
 
 const HEDGEHOG: Spot = { x: 540, y: 885, s: 0.84 };
 const Hedgehog = () => (
-  <Part on={HEDGEHOG} box={[-85, -155, 170, 175]} className="wl-hop">
-    <HedgehogBody
-      eyes={
-        <Joy
-          at={[
-            [-18, -61],
-            [20, -61],
-          ]}
-          w={6.5}
-        />
-      }
-    />
-    <path
-      d="M-35-34C-54-42-64-60-66-80M35-34C54-42 64-60 66-80"
-      fill="none"
-      stroke="#e2c79f"
-      strokeWidth="13"
-      strokeLinecap="round"
-    />
-    <Beanie />
-    <g fill="#c9a985">
-      <ellipse cx="-19" cy="3" rx="16" ry="8" />
-      <ellipse cx="19" cy="3" rx="16" ry="8" />
-    </g>
-  </Part>
+  <>
+    <Part on={HEDGEHOG} box={[-85, -155, 170, 175]} className="sc-breath">
+      <HedgehogBody
+        eyes={
+          <Joy
+            at={[
+              [-18, -61],
+              [20, -61],
+            ]}
+            w={6.5}
+          />
+        }
+      />
+      <path
+        d="M-35-38C-47-33-50-20-41-11"
+        fill="none"
+        stroke="#e2c79f"
+        strokeWidth="13"
+        strokeLinecap="round"
+      />
+      <Beanie />
+      <g fill="#c9a985">
+        <ellipse cx="-19" cy="3" rx="16" ry="8" />
+        <ellipse cx="19" cy="3" rx="16" ry="8" />
+      </g>
+    </Part>
+    <Wave on={HEDGEHOG} box={[20, -110, 80, 95]} pin={[35, -34]}>
+      <path
+        d="M35-34C54-42 64-60 66-80"
+        fill="none"
+        stroke="#e2c79f"
+        strokeWidth="13"
+        strokeLinecap="round"
+      />
+    </Wave>
+  </>
 );
 
 const RABBIT: Spot = { x: 1062, y: 888, s: 0.9 };
@@ -717,7 +730,12 @@ export const SlideWelcome = memo(function SlideWelcome({
   shown: boolean;
 }) {
   return (
-    <SlideScene className="slide-welcome" theme={theme} shown={shown}>
+    <SlideScene
+      className="slide-welcome"
+      theme={theme}
+      shown={shown}
+      top={<Mobiles />}
+    >
       <Scene />
     </SlideScene>
   );
