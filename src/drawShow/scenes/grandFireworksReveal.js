@@ -7,7 +7,7 @@ import { clamp, easeOut, pick, rnd, TAU } from "../paintKit.js";
 import { lerp, smooth, span } from "./kit.js";
 import { frostDust } from "./lumiIce.js";
 import { behindCards, cardPath, field, frames, plateFace, plateInk, plateOf, settle, stepBack, tone, travel } from "./revealKit.js";
-import { FAR, fireFigures, giant, lamps, lastShow, newShow, QUIET } from "./grandFireworks.js";
+import { FAR, fireFigures, giant, lamps, lastShow, newShow, QUIET, skyScale } from "./grandFireworks.js";
 import { block, climb, crackle, fan, LIGHT, lightOf, shell, thousand } from "./grandFireworksShells.js";
 
 function carry(o) {
@@ -181,12 +181,11 @@ const LOUD = 8, // seconds in which everything goes up
   CALM_MS = 32; // after that every other frame will do
 function cheer(o) {
   const { g, W, H, cards, bands, alive, settled } = o,
-    k = Math.min(devicePixelRatio || 1, Math.max(1, 1920 / W)),
     // The very lake the number came out of, if it is still behind the card.
     // Otherwise it starts with an empty sky, not with what is left of an earlier draw.
     left = lastShow(W, H),
     goesOn = !!left?.root?.isConnected,
-    show = goesOn ? left : newShow(W, H, k),
+    show = goesOn ? left : newShow(W, H, skyScale(W)),
     root = show.root,
     t0 = goesOn ? show.t : 0,
     first = { ...show.view },

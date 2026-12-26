@@ -359,21 +359,55 @@ export function fireFigures(num, k) {
 export const FIRE_INK =
   "color:#f6fbf6;text-shadow:0 0 .06em #e2fff8cc,0 0 .18em #78ebd68c";
 
+/** Pixels of the sky to one of the page: thin sparks need all a fine screen has, up to 2560 across. */
+export const skyScale = (W) => Math.min(devicePixelRatio || 1, Math.max(1, 2560 / W));
+
+/**
+ * Fewer pixels for a computer that cannot keep up, a little at a time: size(q) sets them, and
+ * the answer is told how long each frame took. A single hitch does not count, and where fewer
+ * pixels did not help (the computer is busy with something else) the picture gets them back.
+ */
+function easeOff(size) {
+  const steps = [1, 0.82, 0.68];
+  let at = 0,
+    before = 0,
+    took = [],
+    skip = 0,
+    done = false;
+  return (dt) => {
+    // The frame in which the size changes is slow by itself.
+    if (done || skip-- > 0) return;
+    took.push(dt);
+    if (took.length < 24) return;
+    const mid = took.sort((a, b) => a - b)[12];
+    took = [];
+    skip = 3;
+    if (at && mid > before * 0.9) {
+      size(steps[at - 1]);
+      done = true;
+    } else if (mid > 25 && at < steps.length - 1) {
+      before = mid;
+      size(steps[++at]);
+    } else done = true;
+  };
+}
+
 export async function scene(c) {
   const { W, H, D, text } = c;
   const font = "800 90px Manrope";
   if (!document.fonts.check(font, text))
     await Promise.race([document.fonts.load(font, text), c.wait(250)]);
-  const { root, k, live } = layer(c),
+  const { root, k, still } = layer(c),
+    fine = skyScale(W),
     pace = D / GRAND_FIRE_MS,
-    show = newShow(W, H, k),
+    show = newShow(W, H, fine),
     F = Math.min((W * 0.56) / (text.length * 0.66 + 0.72), H * 0.4, 260), // no larger than on the card
     NX = W * 0.5,
     NY = H * 0.43;
   show.cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;opacity:0`;
   root.append(show.cv);
   const num = number(c, root, NX, NY, F, `padding:0;line-height:1.1;letter-spacing:0;${FIRE_INK};opacity:0`),
-    front = live(),
+    front = still(), // the number is in it: it keeps its sharpness on any computer
     dust = frostDust(H),
     flare = paintGlow(F * 0.75, "214,255,246", 1),
     rv = (num.rv = { go: false });
@@ -459,9 +493,8 @@ export async function scene(c) {
         putAt(g, flare, NX + d.x, NY, { sx: 0.7 + on[i] * 0.5, o: Math.sin(Math.PI * on[i]) * 0.75 });
     });
   };
-  let gone = 0,
-    slow = 0,
-    seen = 0;
+  let gone = 0;
+  const ease = easeOff((q) => show.sky.size(W * fine * q, H * fine * q));
   const last = root.closest(".draw-display")?.querySelectorAll(".last-round > *") ?? [];
 
   await play(
@@ -472,11 +505,7 @@ export async function scene(c) {
       show.cv.style.opacity = smooth(span(t, 60, 900));
       for (const e of last) e.style.opacity = 1 - smooth(span(t, 120, 900));
       if (!figures && t > GATHER[0] - 60) gather();
-      // Slow in its first second: fewer pixels do.
-      if (t > 1100 && seen < 24) {
-        slow += dt;
-        if (++seen === 24 && slow > 24 * 25) show.sky.size(W * k * 0.66, H * k * 0.66);
-      }
+      if (t > 1100) ease(dt);
       const shake = t > GIANT ? Math.exp(-(t - GIANT) / 260) : 0,
         cam = camera(t);
       show.draw(t / 1000, {
@@ -488,7 +517,8 @@ export async function scene(c) {
         quietAt: [0.5, 0.43],
       });
       const g = front.g;
-      front.begin(real, dt);
+      g.setTransform(k, 0, 0, k, 0, 0);
+      g.clearRect(0, 0, W + 4, H + 4);
       if (figures && !rv.go) {
         // The figures come out of the sparks from left to right.
         num.style.opacity = t > FIGURES[1] + 220 ? 1 : 0;

@@ -112,15 +112,17 @@ precision highp float;
 in vec2 uv;
 uniform sampler2D uTex;
 uniform vec2 uStep;
-uniform float uLod;
+uniform float uLod, uCap;
 out vec4 o;
 void main() {
   vec3 c = vec3(0.);
   float sum = 0.;
   for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) {
     float w = exp(-float(i*i + j*j) * .36);
-    // Never without end: one such pixel would leave a black square.
-    c += min(textureLod(uTex, uv + vec2(i, j)*uStep, uLod).rgb, 60.) * w;
+    // Never without end: one such pixel would leave a black square, and a shell just opening,
+    // brighter than all the rest, would show the square this looks at instead of a glow.
+    vec3 f = min(textureLod(uTex, uv + vec2(i, j)*uStep, uLod).rgb, 60.);
+    c += f * min(1., uCap / max(max(f.r, f.g), max(f.b, 1e-4))) * w;
     sum += w;
   }
   o = vec4(c / sum, 1.);
@@ -167,7 +169,8 @@ vec3 scene(vec2 p, float soft) {
   float m = smoke(w);
   float d = length(w - uFlashAt);
   vec3 flash = uFlash * (.05 + exp(-d*1.9));
-  col += (L*.75 + flash*.14) * (.12 + 1.5*smoothstep(.35, .8, m));
+  // Only a breath of smoke: a bright sky would swallow the sparks.
+  col += (L*.3 + flash*.075) * (.12 + 1.5*smoothstep(.35, .8, m));
   // The far mountains hardly come nearer.
   float a1 = mix(1., z, .5);
   vec2 q = vec2((p.x + uCam.x*.0) / (a1*2.75) + .5, p.y / (a1*.36));
@@ -189,7 +192,7 @@ vec3 scene(vec2 p, float soft) {
   }
   vec2 in_ = step(vec2(0.), s) * step(s, vec2(1.));
   col += min(textureLod(uFire, s, soft).rgb, 60.) * in_.x*in_.y * 1.25;
-  col += texture(uNear, s).rgb * .55 + L * .34;
+  col += texture(uNear, s).rgb * .5 + L * .13;
   return col;
 }
 void main() {
@@ -354,7 +357,8 @@ function onCard() {
     for (const t of targets) (gl.deleteFramebuffer(t.fb), gl.deleteTexture(t.tex));
     targets = [
       target(w, h, gl.LINEAR_MIPMAP_LINEAR),
-      target(Math.ceil(w / 6), Math.ceil(h / 6)),
+      target(Math.ceil(w / 6), Math.ceil(h / 6), gl.LINEAR_MIPMAP_LINEAR),
+      target(Math.ceil(w / 30), Math.ceil(h / 30)),
       target(Math.ceil(w / 30), Math.ceil(h / 30)),
     ];
   };
@@ -385,7 +389,7 @@ function onCard() {
       gl.bufferSubData(gl.ARRAY_BUFFER, b.first * STRIDE * 4, b.data, 0, n * STRIDE);
     },
     draw(f, blocks) {
-      const [fire, near, wide] = targets,
+      const [fire, near, wide, half] = targets,
         cam = [f.x, f.hor, f.zoom, f.asp],
         tick = f.t % 61;
       into(fire);
@@ -416,10 +420,21 @@ function onCard() {
       into(near);
       gl.uniform2f(blur.u.uStep, 1 / near.w, 1 / near.h);
       gl.uniform1f(blur.u.uLod, 2.4);
+      gl.uniform1f(blur.u.uCap, 14);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // The widest from the near one, where nothing is too bright any more, and in two goes: in
+      // one, with its steps so far apart, they would show as a grid.
+      use(0, near.tex);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      into(half);
+      gl.uniform2f(blur.u.uStep, 1 / wide.w, 1 / wide.h);
+      gl.uniform1f(blur.u.uLod, 2.3);
+      gl.uniform1f(blur.u.uCap, 8);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       into(wide);
-      gl.uniform2f(blur.u.uStep, 1.9 / wide.w, 1.9 / wide.h);
-      gl.uniform1f(blur.u.uLod, 5);
+      use(0, half.tex);
+      gl.uniform2f(blur.u.uStep, 1.7 / wide.w, 1.7 / wide.h);
+      gl.uniform1f(blur.u.uLod, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       into(null);
