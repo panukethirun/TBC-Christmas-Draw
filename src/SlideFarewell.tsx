@@ -21,6 +21,7 @@ import "./slide-farewell.css";
 
 /** The middle of each one's head, and how tall it is. */
 const HEADS: Record<Who, readonly [number, number]> = {
+  cub: [-295, 190],
   penguin: [-150, 120],
   rabbit: [-156, 104],
   fox: [-165, 122],

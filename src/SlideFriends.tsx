@@ -68,7 +68,8 @@ export const BearBody = () => (
     ))}
   </>
 );
-export const BearHead = ({ eyes }: Faced) => (
+/** `cub`: a child, without the glasses. */
+export const BearHead = ({ eyes, cub }: Faced & { cub?: boolean }) => (
   <>
     <g fill="#e2dacd">
       <circle cx="-72" cy="-358" r="27" />
@@ -104,11 +105,13 @@ export const BearHead = ({ eyes }: Faced) => (
       <circle cx="66" cy="-252" r="14" />
     </g>
     {eyes}
-    <g fill="none" stroke="#a9813f" strokeWidth="4.500">
-      <circle cx="-40" cy="-284" r="25" />
-      <circle cx="45" cy="-284" r="25" />
-      <path d="M-15-287Q3-297 20-287M-65-287-94-296M70-287 95-296" />
-    </g>
+    {!cub && (
+      <g fill="none" stroke="#a9813f" strokeWidth="4.500">
+        <circle cx="-40" cy="-284" r="25" />
+        <circle cx="45" cy="-284" r="25" />
+        <path d="M-15-287Q3-297 20-287M-65-287-94-296M70-287 95-296" />
+      </g>
+    )}
     <path
       d="M-92-226C-54-194 54-194 92-226 102-214 102-198 92-188 46-160-46-160-92-188-102-198-102-214-92-226Z"
       fill={WINE}

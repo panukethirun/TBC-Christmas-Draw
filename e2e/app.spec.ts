@@ -1235,6 +1235,18 @@ test("leaving the slides puts every screen on standby, from a result too", async
   );
   await expect(screen.locator(".slides-layer")).toHaveCount(0);
   await expect(screen.getByRole("heading", { name: /^หน้าพัก/ })).toBeAttached();
+  // From there the draw opens at its waiting scene, not on the last result.
+  await page.getByRole("tab", { name: "จับรางวัล" }).click();
+  for (const stage of [preview(page), screen]) {
+    await expect(stage.locator(".draw-display.is-waiting")).toBeVisible();
+    await expect(stage.getByTestId("winning-number")).toHaveCount(0);
+  }
+  // Within the draw page, the standby tab and back is the last result.
+  await page.getByRole("tab", { name: /หน้าพัก/ }).click();
+  await expect(screen.getByRole("heading", { name: /^หน้าพัก/ })).toBeAttached();
+  await page.getByRole("tab", { name: "จับรางวัล" }).click();
+  for (const stage of [preview(page), screen])
+    await expect(stage.getByTestId("winning-number")).toBeVisible();
 });
 
 test("a window left on the slides does not cover a result drawn from another", async ({

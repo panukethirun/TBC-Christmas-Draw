@@ -43,6 +43,16 @@ export const bandAt = (rise = 1) => [WIN.x + ELBOW[0] * WIN.s, WIN.y - RISE * ri
 export const CLOSE_WIDE = 760;
 /** How far someone comes up who stands up. */
 const RISE = 66;
+/** The groups of people the camera goes to while the spotlights search: from when to when it is
+    there, the middle of its view, and how near it is. The first is the whole hall, and the last
+    the winner, whom it stays with. */
+export const SHOTS = [
+  { till: 3550, x: 800, y: 450, z: 1 },
+  { at: 4150, till: 4650, x: 300, y: 675, z: 2.45 },
+  { at: 5130, till: 5480, x: 560, y: 535, z: 2.6 },
+  { at: 6200, till: 6600, x: 1300, y: 675, z: 2.5 },
+  { at: 7250, x: 965, y: 610, z: 1.42 },
+];
 /** Where the host stands: on the floor before the stage, in the middle. */
 export const HOST_AT = { x: 800, y: 856, s: 1.05 };
 
@@ -61,7 +71,8 @@ function makeShow(W, H, k) {
     everyone = [];
   let K = k,
     view = { x: PW / 2, y: MIDDLE, z: 1 },
-    blurred = null;
+    blurred = null,
+    frame = 0;
   cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px`;
 
   /** Puts a canvas, q as fine as the stage, into the space of the picture. */
@@ -153,19 +164,22 @@ function makeShow(W, H, k) {
       await breath();
       P.hall = paintHall(q);
       P.aisle = paintAisle(q);
-      P.pew = paintPew(q * 1.1);
+      P.pew = paintPew(q * 1.8);
       await breath();
       seats();
       let n = 0;
       for (const e of everyone) {
-        e.p = seat(e.p, Math.min(e.win ? 5 : 2.6, q * e.s * (e.win ? 4 : 1.25)));
+        e.n = n;
+        // Finer are those whom the camera goes near.
+        const close = SHOTS.some(({ x, y, z }) => z > 2 && Math.abs(e.x - x) < PW / 2 / z + 70 && Math.abs(e.y - 40 - y) < PH / 2 / z + 90);
+        e.p = seat(e.p, Math.min(e.win ? 5 : 3.2, q * e.s * (e.win ? 4 : close ? 2.4 : 1.25)));
         if (++n % 12 === 0) await breath();
       }
       // The rows at the back, those with even and with odd places apart, so that they can move.
       P.far = [];
       for (let row = 0; row < FAR_ROWS; row++) {
         const [y, size] = ROWS[row],
-          half = [0, 1].map(() => sheet(PW, 150 * size, q));
+          half = [0, 1].map(() => sheet(PW, 150 * size, q * 1.8));
         everyone.filter((e) => e.row === row).forEach((e, i) => {
           const to = half[i % 2].g;
           to.save();
@@ -283,6 +297,7 @@ function makeShow(W, H, k) {
       start(v);
       const far = view.z > 3.2 && blurred;
       if (!far) {
+        frame++;
         putAt(g, P.hall, 0, 0);
         putAt(g, P.aisle, 0, 0);
         for (let row = 0; row < ROWS.length; row++) {
@@ -418,6 +433,9 @@ function makeShow(W, H, k) {
       up = Math.max(smooth(clamp(cheers * 1.6 - 0.35, 0, 1)), e.p.keen > 0.72 ? smooth(clamp(e.glad * 1.5 - 0.5, 0, 1)) * 0.9 : 0),
       blink = (t * 0.27 + e.ph) % 1 > 0.975 ? 1 : 0,
       hop = Math.abs(Math.sin(t * 4.2 + e.ph)) * 11 * cheers * e.s;
+    // Out of the view, or not their turn to be drawn anew.
+    e.p.waits = (frame + e.n) % (view.z > 1.8 ? 3 : 4) !== 0;
+    if (Math.abs(e.x - view.x) > W / (2 * s * view.z) + 110 * e.s || Math.abs(e.y - view.y) > tall / 2 / view.z + 190 * e.s) return;
     person(g, e.p, e.x, e.y + Math.sin(t * 1.3 + e.ph) * 1.2 * e.s - hop - e.glad * 4 * e.s, e.s, {
       look: e.look,
       mood: joy > 0.4 && e.p.keen > 0.3 ? 2 : e.glad > 0.45 || found > 0.5 ? 1 : 0,

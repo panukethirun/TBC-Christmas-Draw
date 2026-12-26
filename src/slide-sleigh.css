@@ -83,6 +83,12 @@
     transform: translateY(calc(-3 * var(--u))) rotate(-0.9deg);
   }
 }
+.sl-girl {
+  animation: cr-bob var(--bar) ease-in-out infinite;
+}
+.sl-girl.is-other {
+  animation-delay: calc(-0.5 * var(--bar));
+}
 .sl-spray {
   border-radius: 50%;
   background: radial-gradient(closest-side, #f6f9ff, #f6f9ffb0 50%, #f6f9ff00);

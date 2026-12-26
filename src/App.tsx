@@ -695,7 +695,7 @@ function DrawDisplay({
           className="draw-confetti"
           aria-hidden="true"
         />
-        <WaitingGate waiting={waiting} />
+        <WaitingGate waiting={waiting} again={roundCount(state) > 0} />
         <RoundLabel
           round={roundCount(state)}
           drawing={groupDrawing}
@@ -777,7 +777,7 @@ function DrawDisplay({
         className="draw-confetti"
         aria-hidden="true"
       />
-      <WaitingGate waiting={waiting} />
+      <WaitingGate waiting={waiting} again={roundCount(state) > 0} />
       <RoundLabel
         round={roundCount(state) + (winner ? 0 : 1)}
         drawing={drawing}

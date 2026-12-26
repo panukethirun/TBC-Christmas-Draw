@@ -42,6 +42,7 @@ import { SlideBalloons } from "./SlideBalloons";
 import { SlideCarol } from "./SlideCarol";
 import { SlideChoir } from "./SlideChoir";
 import { SlideFarewell } from "./SlideFarewell";
+import { SlideLetters } from "./SlideLetters";
 import { SlideMenu } from "./SlideMenu";
 import { SlideGift } from "./SlideGift";
 import { SlideHymn } from "./SlideHymn";
@@ -206,6 +207,12 @@ export function SlideStage({
       )}
       {inScene && !file && (
         <SlideSharing theme={theme} shown={deck[page]?.from === SHARING_PAGE} />
+      )}
+      {inScene && !file && (
+        <SlideLetters
+          theme={theme}
+          shown={deck[page]?.from === CHILDREN_PAGES.letters}
+        />
       )}
       {inScene && !file && (
         <SlideBalloons
@@ -406,6 +413,9 @@ const Thumb = memo(function Thumb({
         )}
         {drawn && !drawn.id && page.from === SHARING_PAGE && (
           <SlideSharing theme={theme} shown />
+        )}
+        {drawn && !drawn.id && page.from === CHILDREN_PAGES.letters && (
+          <SlideLetters theme={theme} shown />
         )}
         {drawn && !drawn.id && page.from === CHILDREN_PAGES.lift && (
           <SlideBalloons theme={theme} shown />

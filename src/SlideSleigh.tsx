@@ -1,15 +1,17 @@
 import { memo } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { SceneTheme } from "./domain";
-import { Figure, Worn } from "./SlideFigure";
+import { Figure, Lashes, Worn } from "./SlideFigure";
+import type { Who } from "./SlideFigure";
 import { INK, WINE, WOOL } from "./SlideFriends";
 import { Bow } from "./SlidePresent";
 import { dice, n1, Part, place, SlideScene, Wood } from "./SlideScene";
+import { lying, Settled } from "./SlideSnow";
 import { heightOf, hill, Pine, Strip, TILE, Tiled } from "./SlideTrain";
 import "./slide-sleigh.css";
 
 /* The page that announces the girls' song, Sleigh Ride: two reindeer trot through a wood and
-   draw a sleigh with three friends in it, who bring home a Christmas tree. No Santa.
+   draw a sleigh with three girls in it. No Santa.
 
    As on the train's page they keep their place on the screen and the wood goes by, in
    layers with speeds of their own. The words reach down to 515, all of this stays below
@@ -140,6 +142,12 @@ const FUR = "#a6724d";
 const FUR_DARK = "#7d5236";
 const FUR_LIGHT = "#ead3af";
 const HOOF = "#3a2620";
+
+/** On its head and its back, before the blanket. */
+const DEER_SNOW = lying(
+  [80, -190, 28, 25, -46, 34, 9],
+  [-42, -112, 34, 32, -54, 30, 8],
+);
 
 const S = 0.98;
 /** What moves together: its children lie in the picture as if it were not there. */
@@ -273,6 +281,7 @@ const Reindeer = ({ x, half }: { x: number; half?: boolean }) => (
           d="M106-192C118-196 132-188 130-178 128-170 118-169 104-167 96-170 98-186 106-192Z"
           fill={FUR_LIGHT}
         />
+        <Settled d={DEER_SNOW} />
         <ellipse cx="127" cy="-188" rx="8" ry="7" fill="#4b2c26" />
         <path
           d="M110-175Q117-171 124-177"
@@ -325,22 +334,42 @@ const Reindeer = ({ x, half }: { x: number; half?: boolean }) => (
 
 const SEAT = SNOW - 62;
 const SLEIGH = 430;
-/** A ribbon on a girl's ear. */
-const Ribbon = ({
-  x,
-  y,
-  fill,
-  dark,
-}: {
+/** The three in it, all girls: each with a bow, a dress and lashes. */
+const GIRLS: readonly {
+  who: Who;
   x: number;
-  y: number;
-  fill: string;
-  dark: string;
-}) => (
-  <g transform={`translate(${x} ${y})`}>
-    <Bow y={0} s={0.9} fill={fill} dark={dark} />
-  </g>
-);
+  arms: "up" | "down";
+  joy?: boolean;
+  look?: number;
+  late?: boolean;
+  paint: string;
+  bow: readonly [x: number, y: number, s: number, fill: string, dark: string];
+}[] = [
+  {
+    who: "rabbit",
+    x: -74,
+    arms: "up",
+    joy: true,
+    paint: "#b56a68",
+    bow: [0, -194, 1, "#a13a45", "#6d2530"],
+  },
+  {
+    who: "fox",
+    x: 18,
+    arms: "down",
+    late: true,
+    paint: "#3f6470",
+    bow: [-34, -198, 0.9, "#6f9aa5", "#3f6470"],
+  },
+  {
+    who: "penguin",
+    x: 102,
+    arms: "down",
+    look: 1,
+    paint: "#a13a45",
+    bow: [30, -176, 0.95, "#e0a59a", "#b0675f"],
+  },
+];
 const Sleigh = () => (
   <Whole
     className="sl-rock"
@@ -348,12 +377,6 @@ const Sleigh = () => (
       transformOrigin: `calc(${SLEIGH} * var(--u)) calc(${SNOW} * var(--u))`,
     }}
   >
-    {/* the tree they bring home, tied on behind */}
-    <svg viewBox="190 580 260 260" style={place(190, 580, 260, 260)}>
-      <g transform="translate(372 822) rotate(-52)">
-        <Pine x={0} h={222} y={0} />
-      </g>
-    </svg>
     {/* the inside of its back */}
     <Part on={{ x: SLEIGH, y: SNOW, s: 1 }} box={[-180, -190, 380, 190]}>
       <path
@@ -361,30 +384,32 @@ const Sleigh = () => (
         fill="#4e1a23"
       />
     </Part>
-    <Figure
-      who="rabbit"
-      x={SLEIGH - 70}
-      y={SEAT}
-      size={1.06}
-      arms="up"
-      move="cr-bob"
-      joy
-    />
-    <Worn who="rabbit" x={SLEIGH - 70} y={SEAT} size={1.06} move="cr-bob">
-      <Ribbon x={34} y={-184} fill={WINE} dark="#6d2530" />
-    </Worn>
-    <Figure
-      who="fox"
-      x={SLEIGH + 14}
-      y={SEAT}
-      size={1.04}
-      arms="wave"
-      move="cr-bob is-other"
-    />
-    <Worn who="fox" x={SLEIGH + 14} y={SEAT} size={1.04} move="cr-bob is-other">
-      <Ribbon x={-34} y={-196} fill="#5f8d99" dark="#3f6470" />
-    </Worn>
-    <Figure who="penguin" x={SLEIGH + 98} y={SEAT} arms="down" look={1} />
+    {GIRLS.map(({ who, x, bow, ...pose }) => {
+      const at = {
+        who,
+        x: SLEIGH + x,
+        y: SEAT,
+        size: 1.06,
+        age: "child",
+      } as const;
+      return (
+        <Whole key={who} className={pose.late ? "sl-girl is-other" : "sl-girl"}>
+          <Figure
+            {...at}
+            arms={pose.arms}
+            joy={pose.joy}
+            look={pose.look}
+            outfit={{ kind: "dress", paint: pose.paint, trim: WOOL }}
+          />
+          <Worn {...at}>
+            {!pose.joy && <Lashes who={who} />}
+            <g transform={`translate(${bow[0]} ${bow[1]})`}>
+              <Bow y={0} s={bow[2]} fill={bow[3]} dark={bow[4]} />
+            </g>
+          </Worn>
+        </Whole>
+      );
+    })}
     <Part on={{ x: SLEIGH, y: SNOW, s: 1 }} box={[-200, -200, 440, 210]}>
       {/* the runners, curled up in front */}
       <path
@@ -456,7 +481,7 @@ const BEHIND = 890;
 const Reins = () => (
   <svg viewBox="500 640 800 200" style={place(500, 640, 800, 200)}>
     <path
-      d={`M${SLEIGH + 150} ${SNOW - 44}L${BEHIND - 20} ${SNOW - 84}M${BEHIND + 68} ${SNOW - 106}Q${BEHIND + 170} ${SNOW - 72} ${FRONT - 24} ${SNOW - 86}`}
+      d={`M${SLEIGH + 184} ${SNOW - 62}L${BEHIND - 20} ${SNOW - 84}M${BEHIND + 68} ${SNOW - 106}Q${BEHIND + 170} ${SNOW - 72} ${FRONT - 24} ${SNOW - 86}`}
       fill="none"
       stroke="#5b3f2f"
       strokeWidth="6"

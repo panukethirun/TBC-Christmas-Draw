@@ -70,10 +70,13 @@ export const HYMNS = ["joy", "night"] as const;
     shares God's word (SlideSharing.tsx): a scene for each. */
 export const CHOIR_PAGE = 20;
 export const SHARING_PAGE = 21;
-/** The pages that announce the children's songs but the first, with a scene for each: the
-    balloons (SlideBalloons.tsx), the sleigh (SlideSleigh.tsx) and the cake
-    (SlideParty.tsx). */
+/** The pages that announce the children's songs, with a scene for each and friends as old as
+    those who perform it, boys or girls as they are (the user's wish): the letters, for small
+    and older ones together (SlideLetters.tsx), the balloons, for the little ones
+    (SlideBalloons.tsx), the sleigh, for the girls (SlideSleigh.tsx), and the cake, for the
+    boys (SlideParty.tsx). */
 export const CHILDREN_PAGES = {
+  letters: 13,
   lift: 30,
   sleigh: 31,
   celebration: 32,

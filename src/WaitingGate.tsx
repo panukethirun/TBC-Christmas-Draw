@@ -1,7 +1,17 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { randomFrom } from "./DrawScene";
 import { OPENING_MS } from "./drawShow/useDrawShow";
 import { needles } from "./StageBackdrop";
+import {
+  LanternArt,
+  LanternLights,
+  Lanterns,
+  n1,
+  Present,
+  PresentShade,
+  vars,
+} from "./WaitingPieces";
+import { TREE_PICTURE } from "./WaitingTree";
 import "./waiting-gate.css";
 
 /* The stage before the first draw: the way in. A path between lanterns runs from
@@ -11,10 +21,12 @@ import "./waiting-gate.css";
    its light takes the whole screen and goes out, and the show starts on the clear stage
    (OPENING_MS).
 
+   That is the scene of the first draw. Once a round has been drawn the viewer is
+   inside: the waiting scene is then the great tree in the clearing (WaitingTree.tsx).
+
    Everything is placed on a picture 1600 by 900 (--u is one unit of it), standing
    on the foot of the screen. The path runs to (800, 742). */
 
-const n1 = (n: number) => Math.round(n * 10) / 10;
 const HORIZON = 742;
 
 /* The gate: two posts and a round top, as points along its middle line, each with
@@ -117,68 +129,6 @@ const motes = (() => {
   });
 })();
 
-const vars = (v: Record<string, string | number>) => v as CSSProperties;
-
-function Present({
-  x,
-  w,
-  h,
-  box,
-  ribbon,
-}: {
-  x: number;
-  w: number;
-  h: number;
-  box: string;
-  ribbon: string;
-}) {
-  const top = FOOT + 4 - h;
-  const mid = x + w / 2;
-  return (
-    <g>
-      <rect x={x} y={top} width={w} height={h} rx="1.5" fill={box} />
-      <rect
-        x={x}
-        y={top}
-        width={w}
-        height={h}
-        rx="1.5"
-        fill="url(#gate-shade)"
-      />
-      <rect x={mid - 2.4} y={top} width="4.8" height={h} fill={ribbon} />
-      <rect
-        x={x - 2}
-        y={top - 1}
-        width={w + 4}
-        height={h * 0.2}
-        rx="1.5"
-        fill={box}
-      />
-      <rect
-        x={x - 2}
-        y={top - 1}
-        width={w + 4}
-        height="1.4"
-        fill="#fff3d0"
-        opacity=".5"
-      />
-      <rect
-        x={mid - 2.4}
-        y={top - 1}
-        width="4.8"
-        height={h * 0.2}
-        fill={ribbon}
-      />
-      <path
-        d={`M${mid} ${top - 1}c-3-9-14-11-14-5s8 6 14 5c6 1 14 1 14-5s-11-4-14 5Z`}
-        fill="none"
-        stroke={ribbon}
-        strokeWidth="2.6"
-      />
-    </g>
-  );
-}
-
 function Picture() {
   return (
     <>
@@ -233,50 +183,13 @@ function Picture() {
             <stop className="full-far" offset=".72" />
             <stop className="full-edge" offset="1" />
           </radialGradient>
-          <linearGradient id="gate-shade" x2="0" y2="1">
-            <stop stopColor="#140c08" stopOpacity=".05" />
-            <stop offset="1" stopColor="#140c08" stopOpacity=".5" />
-          </linearGradient>
+          <PresentShade />
           <linearGradient id="gate-wood">
             <stop stopColor="#3b2a1d" />
             <stop offset=".45" stopColor="#6d5138" />
             <stop offset="1" stopColor="#2b1e15" />
           </linearGradient>
-          <radialGradient id="gate-glass" cx=".5" cy=".62" r=".6">
-            <stop stopColor="#fffbe8" />
-            <stop offset=".5" stopColor="#f3dfae" />
-            <stop offset="1" stopColor="#b8985c" />
-          </radialGradient>
-          <symbol id="gate-lantern" viewBox="0 0 60 100" overflow="visible">
-            <ellipse
-              cx="30"
-              cy="98"
-              rx="30"
-              ry="4"
-              fill="#010605"
-              opacity=".55"
-            />
-            <path
-              d="M22 17a8 9 0 0 1 16 0"
-              fill="none"
-              stroke="#8d7447"
-              strokeWidth="2.4"
-            />
-            <path d="M27 17h6l3 7h-12Z" fill="#7a6239" />
-            <path d="M24 24h12l14 14H10Z" fill="#2a2418" />
-            <path d="M24 24h5L18 38h-8Z" fill="#8d7447" opacity=".7" />
-            <path d="M13 38h34l-3 50H16Z" fill="url(#gate-glass)" />
-            <path d="M26 88V68q4-3 8 0v20Z" fill="#fdf6df" />
-            <path d="M30 68c-5-5-3-10 0-16 3 6 5 11 0 16Z" fill="#fffdf4" />
-            <path
-              d="M13 38h34l-3 50H16ZM30 38v14M14.500 62h31"
-              fill="none"
-              stroke="#2a2418"
-              strokeWidth="2.6"
-            />
-            <path d="M10 87h40l3 10H7Z" fill="#2a2418" />
-            <path d="M10 87h40l.6 2H9.400Z" fill="#a58a56" />
-          </symbol>
+          <LanternArt />
         </defs>
         <path
           d={`M${800 - R} ${FOOT}V${SPRING}A${R} ${R} 0 0 1 ${800 + R} ${SPRING}V${FOOT}Z`}
@@ -287,9 +200,30 @@ function Picture() {
           d={`M${800 - R} ${FOOT}V${SPRING}A${R} ${R} 0 0 1 ${800 + R} ${SPRING}V${FOOT}Z`}
           fill="url(#gate-full)"
         />
-        <Present x={742} w={42} h={36} box="#6f2a33" ribbon="#d8c391" />
-        <Present x={822} w={34} h={46} box="#2f5a48" ribbon="#e6d9b4" />
-        <Present x={778} w={50} h={27} box="#cdbb8f" ribbon="#6f2a33" />
+        <Present
+          foot={FOOT + 4}
+          x={742}
+          w={42}
+          h={36}
+          box="#6f2a33"
+          ribbon="#d8c391"
+        />
+        <Present
+          foot={FOOT + 4}
+          x={822}
+          w={34}
+          h={46}
+          box="#2f5a48"
+          ribbon="#e6d9b4"
+        />
+        <Present
+          foot={FOOT + 4}
+          x={778}
+          w={50}
+          h={27}
+          box="#cdbb8f"
+          ribbon="#6f2a33"
+        />
         {[-1, 1].map((side) => (
           <g key={side}>
             <rect
@@ -344,17 +278,7 @@ function Picture() {
           />
           <rect x="-7" y="-7" width="14" height="14" rx="5" fill="#9b4751" />
         </g>
-        {lanterns.map((l) => (
-          <use
-            key={`${l.x}`}
-            className={l.order ? undefined : "is-nearest"}
-            href="#gate-lantern"
-            x={l.x - 30 * l.size}
-            y={l.y - 98 * l.size}
-            width={60 * l.size}
-            height={100 * l.size}
-          />
-        ))}
+        <Lanterns list={lanterns} />
       </svg>
       {bulbs.map((b) => (
         <i
@@ -363,18 +287,7 @@ function Picture() {
           style={vars({ "--x": b.x, "--y": b.y, "--set": b.set })}
         />
       ))}
-      {lanterns.map((l) => (
-        <i
-          key={`${l.x}`}
-          className={l.order ? "gate-lamp" : "gate-lamp is-nearest"}
-          style={vars({
-            "--x": l.x,
-            "--y": n1(l.y - 36 * l.size),
-            "--s": l.size,
-            "--order": l.order,
-          })}
-        />
-      ))}
+      <LanternLights list={lanterns} />
       {motes.map((m, i) => (
         <i
           key={i}
@@ -393,8 +306,31 @@ function Picture() {
 }
 const PICTURE = <Picture />;
 
-export function WaitingGate({ waiting }: { waiting: boolean }) {
+const WORDS = {
+  first: {
+    title: "Let the giving begin",
+    line: "ช่วงเวลาจับรางวัลกำลังจะเริ่มขึ้น",
+    hint: "เตรียมหมายเลขบนสายรัดข้อมือของคุณให้พร้อม",
+  },
+  again: {
+    title: "The giving goes on",
+    line: "ของขวัญชิ้นต่อไปกำลังรอผู้ได้รับรางวัล",
+    hint: "เตรียมหมายเลขบนสายรัดข้อมือของคุณไว้ให้พร้อม",
+  },
+};
+
+/** `again`: a round has been drawn already. */
+export function WaitingGate({
+  waiting,
+  again,
+}: {
+  waiting: boolean;
+  again: boolean;
+}) {
   const [shown, setShown] = useState(waiting);
+  const [inside, setInside] = useState(again);
+  // The scene it leaves by is the one it waited in.
+  if (waiting && inside !== again) setInside(again);
   // Back at once when the only award is cancelled; gone once the stage is clear.
   if (waiting && !shown) setShown(true);
   useEffect(() => {
@@ -403,21 +339,22 @@ export function WaitingGate({ waiting }: { waiting: boolean }) {
     return () => window.clearTimeout(timer);
   }, [waiting]);
   if (!shown) return null;
+  const words = inside ? WORDS.again : WORDS.first;
   return (
     <div
-      className={`waiting-gate ${waiting ? "" : "is-leaving"}`}
+      className={`waiting-gate ${inside ? "is-again" : ""} ${waiting ? "" : "is-leaving"}`}
       aria-hidden={!waiting || undefined}
     >
       <div className="gate-picture" aria-hidden="true">
-        {PICTURE}
+        {inside ? TREE_PICTURE : PICTURE}
       </div>
       <i className="gate-flood" />
       <div className="gate-words">
         <p className="gate-title" lang="en">
-          Let the giving begin
+          {words.title}
         </p>
-        <p className="gate-line">ช่วงเวลาจับรางวัลกำลังจะเริ่มขึ้น</p>
-        <p className="gate-hint">เตรียมหมายเลขบนสายรัดข้อมือของคุณให้พร้อม</p>
+        <p className="gate-line">{words.line}</p>
+        <p className="gate-hint">{words.hint}</p>
       </div>
     </div>
   );

@@ -920,7 +920,14 @@ describe("PowerPoint slides", () => {
       const after = openSlides(openSlides(before, true), false);
       expect(after.slides.open).toBe(false);
       expect(after.performance?.id).toBe(STANDBY_ID);
-      expect(after.atGate).toBe(false);
+      // From there the draw tab leads to the waiting scene.
+      expect(setPerformance(after, null)).toMatchObject({
+        performance: null,
+        atGate: true,
+      });
+      // Only the first time: the standby tab and back is the last result, as ever.
+      const again = setPerformance(setPerformance(after, null), STANDBY_ID);
+      expect(setPerformance(again, null).atGate).toBe(false);
     }
   });
   it("keeps a draw under way when the slides come off", () => {

@@ -1,8 +1,9 @@
 // The stage lights, for a special prize: the light goes down on the last result, and in the dark
 // hall of the church one spotlight finds the host before the stage, who announces the prize. The
 // lamps above light up one after the other and turn to us; their light carries us over to the other side,
-// where the whole congregation sits in the dark. Three spotlights search the pews. They pass over
-// the winner once, turn back, and all come together there. The winner stands up and raises an arm,
+// where the whole congregation sits in the dark. Three spotlights search the pews, and we go with
+// them, near to the people in one corner after the other (SHOTS). They pass over the winner once,
+// turn back, and all come together there. The winner stands up and raises an arm,
 // everyone cheers, and we go up to the white band round the wrist until it fills the view. A light
 // runs over it, and there is the number; the light goes from the band, and the number keeps it.
 // What follows is in stageLightsReveal.js. The hall is painted in stageLightsHall.js, the people in
@@ -13,7 +14,7 @@ import { paintFigures } from "./jarReveal.js";
 import { frostDust } from "./lumiIce.js";
 import { BAND, BAND_SHAPE } from "./stageLightsPeople.js";
 import { glare, ready, WARM } from "./stageLightsRig.js";
-import { bandAt, CLOSE_WIDE, HOST_AT, lastShow, newShow, RAIL_LAMPS, WIN } from "./stageLightsShow.js";
+import { bandAt, CLOSE_WIDE, HOST_AT, lastShow, newShow, RAIL_LAMPS, SHOTS, WIN } from "./stageLightsShow.js";
 
 /** How long it takes, and in that time (ms): */
 export const STAGE_MS = 12000;
@@ -40,18 +41,35 @@ const INK = 7.7;
 const SEARCH = [
   {
     from: [250, -260],
-    way: [[3200, 180, 700, 150], [3900, 420, 585, 150], [4200, 430, 580, 150], [5000, 640, 715, 160], [5250, 640, 715, 160], [5900, 300, 640, 150], [6500, 700, 560, 135]],
+    // Over the faces in the left corner, then deeper into the hall.
+    way: [[3200, 620, 560, 140], [3950, 160, 660, 135], [4700, 440, 700, 145], [5150, 430, 560, 120], [5650, 640, 530, 120], [6300, 380, 640, 150], [6800, 700, 600, 140]],
   },
   {
     from: [1350, -260],
-    // This one passes over the winner, stops beyond, and turns back.
-    way: [[3200, 1480, 640, 160], [4050, 1200, 600, 145], [4350, 1190, 604, 145], [5050, 1420, 735, 170], [5350, 1410, 735, 170], [6100, 1010, 640, 150], [6420, 640, 690, 155], [6750, 620, 690, 155]],
+    // Over the right corner; then it passes over the winner, stops beyond, and turns back.
+    way: [[3200, 1480, 640, 160], [4100, 1200, 600, 145], [5000, 1440, 560, 140], [5900, 1230, 720, 140], [6550, 1470, 690, 150], [7000, 850, 690, 155], [7060, 845, 690, 155]],
   },
   {
     from: [800, -300],
-    way: [[3200, 800, 500, 100], [4000, 1000, 505, 105], [4600, 560, 520, 110], [5400, 1130, 560, 125], [5700, 1140, 560, 125], [6500, 1330, 610, 140]],
+    way: [[3200, 900, 500, 100], [3900, 480, 600, 110], [4600, 200, 780, 130], [5150, 700, 480, 105], [5550, 480, 505, 105], [6150, 1480, 590, 120], [6600, 1230, 600, 125]],
   },
 ];
+/** Where the camera is in the hall: [x, y, z]. In each of its shots it still moves on a little. */
+function cameraAt(t) {
+  const inShot = ({ at = 3300, x, y, z }, m) => [x + m * (t - at) * 0.022, y, Math.log(z) + (t - at) * 0.00005];
+  let to = inShot(SHOTS[0], 0);
+  for (let i = 1; i < SHOTS.length; i++) {
+    const a = SHOTS[i - 1],
+      b = SHOTS[i],
+      q = smooth(span(t, a.till, b.at)),
+      next = inShot(b, SHOTS[i + 1] ? Math.sign(SHOTS[i + 1].x - b.x) : 0);
+    if (q <= 0) break;
+    to = to.map((v, j) => lerp(v, next[j], q));
+    // On a long way from one to the other it draws back.
+    if (i > 1) to[2] -= 0.42 * Math.min(1, Math.abs(a.x - b.x) / 700) * Math.sin(Math.PI * q) ** 2;
+  }
+  return [to[0], to[1], Math.exp(to[2])];
+}
 const HOME = [FOUND, WIN.x + 12, WIN.y - 78, 178];
 function beamAt({ way }, t) {
   const all = [...way, HOME],
@@ -331,13 +349,14 @@ export async function scene(c) {
       found = smooth(span(t, FOUND - 120, FOUND + 260)),
       near = span(t, ...NEAR),
       e = near * near * (3 - 2 * near),
-      // First a slow way forward, then up to the band. Where it is in the view runs to the middle.
-      slowly = smooth(span(t, 3300, FOUND)) * 0.05 + smooth(span(t, FOUND, NEAR[0] + 300)) * 0.2,
-      z0 = 1 + slowly,
+      // First from one group to the next, then up to the band. Where it is in the view runs to the middle.
+      [X0, Y0, z0] = cameraAt(t),
       z = Math.exp(lerp(Math.log(z0), Math.log(CLOSE), e)),
       [bx, by] = bandAt(1),
-      x0 = lerp(800, 850, slowly * 4),
-      y0 = lerp(show.middle, show.middle + 24, slowly * 4),
+      // Never past the edge of the picture.
+      [half, high] = [W / (2 * s * z0), H / (2 * s * z0)],
+      x0 = Math.min(1600 - half, Math.max(half, X0)),
+      y0 = z0 < 1.02 ? show.middle : lerp(show.middle, Math.min(900 - high, Math.max(high, Y0)), Math.min(1, (z0 - 1.02) / 0.4)),
       at = 1 - (1 - e) ** 2.4,
       sx = lerp((bx - x0) * z0, 0, at),
       sy = lerp((by - y0) * z0, (NY - H / 2) / s, at),

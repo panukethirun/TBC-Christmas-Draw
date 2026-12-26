@@ -6,7 +6,10 @@
   inset: 0;
   animation: bl-float 11s ease-in-out var(--late) infinite;
 }
-.bl-float > * {
+.sc-picture > .bl-singer {
+  inset: 0;
+}
+:is(.bl-float, .bl-singer) > * {
   position: absolute;
   display: block;
   overflow: visible;

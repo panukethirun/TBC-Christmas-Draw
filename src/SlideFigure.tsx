@@ -38,6 +38,10 @@ export interface Friend {
   s: number;
   /** Behind the body: ears, a tail. */
   back?: ReactNode;
+  /** What is behind it are its ears, which go with the head. */
+  ears?: boolean;
+  /** Where the head meets the body. */
+  neck?: number;
   body: ReactNode;
   head: (eyes: ReactNode) => ReactNode;
   eyes: readonly Pair[];
@@ -143,6 +147,7 @@ export const FoxHead = ({ eyes }: { eyes: ReactNode }) => (
 export const FRIENDS = {
   penguin: {
     s: 0.68,
+    neck: -100,
     body: <PenguinBody />,
     head: (eyes) => <PenguinHead eyes={eyes} />,
     eyes: [
@@ -161,6 +166,8 @@ export const FRIENDS = {
   rabbit: {
     s: 0.6,
     back: <RabbitEars />,
+    ears: true,
+    neck: -112,
     body: <RabbitBody />,
     head: (eyes) => <RabbitFace eyes={eyes} />,
     eyes: [
@@ -179,6 +186,7 @@ export const FRIENDS = {
   fox: {
     s: 0.66,
     back: <FoxTail />,
+    neck: -114,
     body: <FoxBody />,
     head: (eyes) => <FoxHead eyes={eyes} />,
     eyes: [
@@ -196,6 +204,7 @@ export const FRIENDS = {
   },
   fawn: {
     s: 0.6,
+    neck: -134,
     body: <FawnBody />,
     head: (eyes) => <FawnHead eyes={eyes} />,
     eyes: [
@@ -213,6 +222,7 @@ export const FRIENDS = {
   },
   bear: {
     s: 0.4,
+    neck: -205,
     body: <BearBody />,
     head: (eyes) => <BearHead eyes={eyes} />,
     eyes: [
@@ -220,6 +230,25 @@ export const FRIENDS = {
       [45, -286],
     ],
     r: 10,
+    mouth: [3, -235, 13],
+    shoulder: [100, -166],
+    chest: -112,
+    sleeve: "#e2dacd",
+    paw: BEAR_FUR,
+    crease: "#c9bdae",
+    thick: 44,
+  },
+  /** The bear as a child. */
+  cub: {
+    s: 0.36,
+    neck: -205,
+    body: <BearBody />,
+    head: (eyes) => <BearHead eyes={eyes} cub />,
+    eyes: [
+      [-40, -286],
+      [45, -286],
+    ],
+    r: 12,
     mouth: [3, -235, 13],
     shoulder: [100, -166],
     chest: -112,
@@ -417,15 +446,150 @@ const Robe = ({ shoulder: [w, y] }: Friend) => {
   );
 };
 
+/* ----- how old they are, and what they wear ----- */
+
+/** The smaller the child, the larger its head for its body: the head's size, then the
+    body's width and height. Grown up without one. */
+const AGES = {
+  little: [1.24, 0.92, 0.68],
+  child: [1.1, 0.96, 0.86],
+} as const;
+export type Age = keyof typeof AGES;
+const bodyAt = (age?: Age) => age && `scale(${AGES[age][1]} ${AGES[age][2]})`;
+const headAt = (who: Who, age?: Age) => {
+  const { neck }: Friend = FRIENDS[who];
+  if (!age) return undefined;
+  // The hedgehog is all head.
+  if (neck === undefined) return "scale(1.04 .96)";
+  const [head, , high] = AGES[age];
+  return `translate(0 ${n1(neck * high)}) scale(${head}) translate(0 ${-neck})`;
+};
+
+/** A dress, dungarees or a waistcoat, over the body and under the head. */
+export interface Outfit {
+  kind: "dress" | "dungarees" | "waistcoat";
+  paint: string;
+  trim: string;
+}
+const Clothes = ({
+  friend: {
+    shoulder: [w, y],
+  },
+  kind,
+  paint,
+  trim,
+}: { friend: Friend } & Outfit) => {
+  const p = (x: number, down: number) => `${n1(x * w)} ${n1(y * down)}`;
+  if (kind === "dress") {
+    const hem = 6;
+    const edge = Array.from({ length: hem }, (_, i) => {
+      const x = 1.62 - ((i + 1) * 3.24) / hem;
+      return `Q${p(x + 1.62 / hem, -0.02)} ${p(x, 0.16)}`;
+    }).join("");
+    return (
+      <>
+        <path
+          d={`M${p(-0.7, 1.24)}Q${p(-1.24, 1.1)} ${p(-1.12, 0.7)}Q${p(-1.3, 0.4)} ${p(-1.62, 0.16)}L${p(1.62, 0.16)}Q${p(1.3, 0.4)} ${p(1.12, 0.7)}Q${p(1.24, 1.1)} ${p(0.7, 1.24)}Z`}
+          fill={paint}
+        />
+        <path d={`M${p(1.62, 0.16)}${edge}Z`} fill={trim} />
+        <path
+          d={`M${p(0.5, 1.22)}Q${p(1.24, 1.1)} ${p(1.12, 0.7)}Q${p(1.3, 0.4)} ${p(1.62, 0.16)}H${n1(0.8 * w)}Q${p(1, 0.7)} ${p(0.5, 1.22)}Z`}
+          fill="#0c1a1c"
+          opacity=".16"
+        />
+        <path
+          d={`M${p(-1.12, 0.66)}Q${p(0, 0.54)} ${p(1.12, 0.66)}`}
+          fill="none"
+          stroke={trim}
+          strokeWidth={n1(w * 0.18)}
+        />
+      </>
+    );
+  }
+  if (kind === "waistcoat")
+    return (
+      <>
+        {[1, -1].map((way) => (
+          <path
+            key={way}
+            d={`M${p(way * 0.3, 1.32)}Q${p(way * 1.1, 1.3)} ${p(way * 1.24, 0.94)}L${p(way * 1.32, 0.46)}Q${p(way * 0.8, 0.34)} ${p(way * 0.26, 0.42)}Q${p(way * 0.5, 0.9)} ${p(way * 0.3, 1.32)}Z`}
+            fill={paint}
+            stroke={trim}
+            strokeWidth={n1(w * 0.06)}
+          />
+        ))}
+        <path
+          d={`M${p(0.42, 0.76)}h.01M${p(0.38, 0.56)}h.01`}
+          stroke={trim}
+          strokeWidth={n1(w * 0.15)}
+          strokeLinecap="round"
+        />
+      </>
+    );
+  return (
+    <>
+      <path
+        d={`M${p(-0.62, 1.2)}L${p(-0.5, 0.7)}M${p(0.62, 1.2)}L${p(0.5, 0.7)}`}
+        stroke={paint}
+        strokeWidth={n1(w * 0.24)}
+      />
+      <path
+        d={`M${p(-0.62, 0.84)}H${n1(0.62 * w)}V${n1(y * 0.54)}Q${p(1, 0.52)} ${p(1.36, 0.54)}Q${p(1.42, 0.3)} ${p(1.26, 0.07)}Q${p(0.7, 0)} ${p(0.14, 0.05)}L${p(0, 0.24)} ${p(-0.14, 0.05)}Q${p(-0.7, 0)} ${p(-1.26, 0.07)}Q${p(-1.42, 0.3)} ${p(-1.36, 0.54)}Q${p(-1, 0.52)} ${p(-0.62, 0.54)}Z`}
+        fill={paint}
+      />
+      <path
+        d={`M${p(-0.3, 0.68)}H${n1(0.3 * w)}V${n1(y * 0.5)}H${n1(-0.3 * w)}Z`}
+        fill="#0c1a1c"
+        opacity=".18"
+      />
+      <path
+        d={`M${p(-0.5, 0.76)}h.01M${p(0.5, 0.76)}h.01`}
+        stroke={trim}
+        strokeWidth={n1(w * 0.2)}
+        strokeLinecap="round"
+      />
+    </>
+  );
+};
+/** A girl's lashes, at the outer side of each eye; for Worn. */
+export const Lashes = ({ who }: { who: Who }) => {
+  const { eyes, r }: Friend = FRIENDS[who];
+  const [[a], [b]] = eyes;
+  return (
+    <path
+      d={eyes
+        .map(([x, y]) => {
+          const way = x < (a + b) / 2 ? -1 : 1;
+          return [
+            [0.86, -0.5, 0.62, -0.42],
+            [1, 0, 0.66, -0.08],
+          ]
+            .map(
+              ([ox, oy, dx, dy]) =>
+                `M${n1(x + way * r * ox)} ${n1(y + r * oy)}l${n1(way * r * dx)} ${n1(r * dy)}`,
+            )
+            .join("");
+        })
+        .join("")}
+      fill="none"
+      stroke={INK}
+      strokeWidth={n1(r * 0.38)}
+      strokeLinecap="round"
+    />
+  );
+};
+
 const FIGURE_BOX = [-190, -420, 380, 450] as const;
-/** Something one of them wears, drawn over it in its own units and moving as it does: give
-    it the same place, size and move. */
+/** Something one of them wears on its head, drawn over it in its own units and moving as it
+    does: give it the same place, size, age and move. */
 export const Worn = ({
   who,
   x,
   y = 878,
   size = 1,
   move = "",
+  age,
   children,
 }: {
   who: Who;
@@ -433,6 +597,7 @@ export const Worn = ({
   y?: number;
   size?: number;
   move?: string;
+  age?: Age;
   children: ReactNode;
 }) => (
   <Part
@@ -440,7 +605,7 @@ export const Worn = ({
     box={FIGURE_BOX}
     className={move}
   >
-    {children}
+    <g transform={headAt(who, age)}>{children}</g>
   </Part>
 );
 
@@ -456,6 +621,9 @@ export const Figure = ({
   move = "",
   joy,
   robe,
+  outfit,
+  age,
+  carry,
   look = 0,
 }: {
   who: Who;
@@ -471,6 +639,11 @@ export const Figure = ({
   joy?: boolean;
   /** Wears a choir's gown. */
   robe?: boolean;
+  outfit?: Outfit;
+  /** In the paw it waves with, drawn round 0,0 there in units of the picture. */
+  carry?: ReactNode;
+  /** A child, with its larger head; grown up without it. */
+  age?: Age;
   /** Looks to the right, or below 0 to the left: at most 1. */
   look?: number;
 }) => {
@@ -503,10 +676,13 @@ export const Figure = ({
       end,
     );
   });
+  /** Raised arms reach clear of a child's large head. */
+  const reach = long * (age ? (age === "little" ? 0.78 : 0.6) : 0.42);
+  const [, wide, high] = age ? AGES[age] : [1, 1, 1];
   const up = [1, -1].map((way) => {
-    const end = [way * (sx + long * 0.42), sy - long * 0.86] as const;
+    const end = [way * (sx + reach), sy - long * 0.86] as const;
     return arm(
-      `M${way * sx * 0.9} ${sy}Q${n1(way * (sx + long * 0.42))} ${n1(sy - long * 0.2)} ${n1(end[0])} ${n1(end[1])}`,
+      `M${way * sx * 0.9} ${sy}Q${n1(way * (sx + reach))} ${n1(sy - long * 0.2)} ${n1(end[0])} ${n1(end[1])}`,
       `${way}`,
       end,
     );
@@ -527,13 +703,17 @@ export const Figure = ({
   return (
     <>
       <Part on={on} box={top} className={move}>
-        {friend.back}
-        {arms === "up" && up}
-        {friend.body}
-        {robe && <Robe {...friend} />}
-        {arms === "down" && down}
-        {(arms === "bell" || arms === "wave") && down[1]}
-        {friend.head(eyes)}
+        {friend.ears && <g transform={headAt(who, age)}>{friend.back}</g>}
+        <g transform={bodyAt(age)}>
+          {!friend.ears && friend.back}
+          {arms === "up" && up}
+          {friend.body}
+          {robe && <Robe {...friend} />}
+          {outfit && <Clothes friend={friend} {...outfit} />}
+          {arms === "down" && down}
+          {(arms === "bell" || arms === "wave") && down[1]}
+        </g>
+        <g transform={headAt(who, age)}>{friend.head(eyes)}</g>
         {arms === "pray" && (
           <>
             {[1, -1].map((way) => (
@@ -581,25 +761,39 @@ export const Figure = ({
       </Part>
       {move.includes("is-singing") && (
         <Part on={on} box={top} className={`${move} cr-mouth`}>
-          <ellipse
-            cx={mouth[0]}
-            cy={mouth[1]}
-            rx={mouth[2]}
-            ry={mouth[2] * 1.15}
-            fill="#5d2328"
-          />
-          <ellipse
-            cx={mouth[0]}
-            cy={n1(mouth[1] + mouth[2] * 0.6)}
-            rx={n1(mouth[2] * 0.62)}
-            ry={n1(mouth[2] * 0.42)}
-            fill="#cf7b77"
-          />
+          <g transform={headAt(who, age)}>
+            <ellipse
+              cx={mouth[0]}
+              cy={mouth[1]}
+              rx={mouth[2]}
+              ry={mouth[2] * 1.15}
+              fill="#5d2328"
+            />
+            <ellipse
+              cx={mouth[0]}
+              cy={n1(mouth[1] + mouth[2] * 0.6)}
+              rx={n1(mouth[2] * 0.62)}
+              ry={n1(mouth[2] * 0.42)}
+              fill="#cf7b77"
+            />
+          </g>
         </Part>
       )}
       {arms === "wave" && (
-        <Part on={on} box={top} pin={[sx, sy]} className={`${move} cr-ring`}>
-          {up[0]}
+        <Part
+          on={on}
+          box={top}
+          pin={[sx * wide, sy * high]}
+          className={`${move} cr-ring`}
+        >
+          {carry && (
+            <g
+              transform={`translate(${n1((sx + reach) * wide)} ${n1((sy - long * 0.86) * high)}) scale(${1 / on.s})`}
+            >
+              {carry}
+            </g>
+          )}
+          <g transform={bodyAt(age)}>{up[0]}</g>
         </Part>
       )}
       {arms === "bell" && (

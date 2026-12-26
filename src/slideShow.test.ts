@@ -51,6 +51,7 @@ it("knows the bundled file and how many slides it shows, all of them in the scen
   expect(saying(/ไว้พบกันใหม่ปีหน้า.*ขอพระเจ้าอวยพรครับ :\)/s)).toEqual([
     FAREWELL_PAGE,
   ]);
+  expect(saying(/การแสดงของเด็กรวี.*I’m a C/s)).toEqual([CHILDREN_PAGES.letters]);
   expect(saying(/การแสดงของเด็กรวี.*Lift up your voice/s)).toEqual([
     CHILDREN_PAGES.lift,
   ]);

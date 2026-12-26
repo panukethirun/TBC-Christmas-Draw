@@ -1,0 +1,160 @@
+/* The waiting scene from the second round on: the great tree in the clearing
+   (WaitingTree.tsx). It stands on the gate's picture and shares its lanterns, bulbs,
+   motes and light (waiting-gate.css). */
+.presentation-display:has(.is-again) {
+  /* The gate's unit, from outside its container: the gate is as wide and tall as the
+     screen. */
+  --screen-u: min(0.1vw, 0.1111vh);
+  /* The treetop, from the top of the stage: 454 units above the foot of the screen. */
+  --star: calc(100vh - 454 * var(--screen-u));
+}
+/* The star comes down onto the tree, and the words take the sky it leaves. */
+.is-waiting:has(.is-again) .stage-star {
+  top: var(--star);
+}
+.is-again .gate-words {
+  bottom: calc(556 * var(--u));
+}
+.tree-halo {
+  left: calc(440 * var(--u));
+  top: calc(360 * var(--u));
+  width: calc(720 * var(--u));
+  height: calc(560 * var(--u));
+  background: radial-gradient(
+    closest-side,
+    #f3dfae47,
+    #e2cb9328 38%,
+    #d8bc830d 70%,
+    transparent
+  );
+  animation: gate-breathe 5s ease-in-out infinite alternate;
+}
+/* The light climbs from the foot (--climb 0) to the star (1), as it goes up the path
+   to the gate. */
+.tree-bulb {
+  animation: tree-bulb 4.8s ease-in-out calc(var(--climb) * 1.9s) infinite both;
+}
+@keyframes tree-bulb {
+  0%,
+  62%,
+  100% {
+    opacity: 0.5;
+    scale: 0.92;
+  }
+  20% {
+    opacity: 1;
+    scale: 1.3;
+  }
+}
+.tree-mote {
+  top: calc(800 * var(--u));
+  animation-name: tree-mote;
+}
+/* Round the tree, a side at a time, and in to the star. */
+@keyframes tree-mote {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--from) * var(--u)), 0) scale(1.2);
+  }
+  18% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(
+        calc(var(--from) * -0.42 * var(--u)),
+        calc(-150 * var(--u))
+      )
+      scale(1);
+  }
+  78% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, calc(-340 * var(--u))) scale(0.4);
+  }
+}
+
+/* As the draw begins the light runs up the tree, the viewer looks up to the star and
+   comes near, and the star's light takes the whole screen. It goes out where it stands,
+   before the show starts, as the gate's does. */
+.is-again .gate-picture {
+  transform-origin: 50% 49.6%;
+}
+.is-again.is-leaving .gate-picture {
+  animation:
+    tree-near var(--walk) cubic-bezier(0.55, 0, 0.85, 0.5) both,
+    gate-passed 1ms var(--walk) forwards;
+}
+@keyframes tree-near {
+  to {
+    transform: scale(2.7);
+  }
+}
+.tree-climb {
+  left: calc(660 * var(--u));
+  top: calc(680 * var(--u));
+  width: calc(280 * var(--u));
+  height: calc(150 * var(--u));
+  background: radial-gradient(
+    closest-side,
+    #fff6d8d9,
+    #f3dfae8c 35%,
+    #e2cb932e 68%,
+    transparent
+  );
+  opacity: 0;
+}
+.is-leaving .tree-climb {
+  animation: tree-climb calc(var(--walk) * 0.46) cubic-bezier(0.4, 0, 0.7, 0.8)
+    both;
+}
+@keyframes tree-climb {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  25% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-309 * var(--u))) scale(0.25);
+  }
+}
+.is-again .gate-flood {
+  bottom: calc(454 * var(--u) - var(--d) / 2);
+}
+.is-again.is-leaving .gate-flood {
+  animation: tree-flood var(--opening) both;
+}
+@keyframes tree-flood {
+  0%,
+  32% {
+    opacity: 0;
+    scale: 0.05;
+    animation-timing-function: ease-out;
+  }
+  44% {
+    opacity: 1;
+    scale: 0.34;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.6);
+  }
+  88%,
+  89% {
+    opacity: 1;
+    scale: 8;
+    animation-timing-function: ease-out;
+  }
+  98%,
+  100% {
+    opacity: 0;
+    scale: 8;
+  }
+}
+.presentation-display:has(.is-again.is-leaving) .stage-backdrop {
+  transform-origin: 50% var(--star);
+}

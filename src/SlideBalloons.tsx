@@ -1,10 +1,10 @@
 import { memo } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { SceneTheme } from "./domain";
-import { Figure, Notes } from "./SlideFigure";
-import type { Who } from "./SlideFigure";
+import { Figure, Lashes, Notes, Worn } from "./SlideFigure";
+import type { Outfit, Who } from "./SlideFigure";
 import { CAP, WINE, WOOL } from "./SlideFriends";
-import { TEAL } from "./SlidePresent";
+import { Bow, GOLD, TEAL } from "./SlidePresent";
 import { n1, Part, place, SlideScene, SnowField } from "./SlideScene";
 import type { Spot } from "./SlideScene";
 import "./slide-balloons.css";
@@ -151,8 +151,9 @@ const Balloon = ({
     <Figure
       who={who}
       x={on.x}
-      y={on.y - 2 * on.s}
+      y={on.y - 24 * on.s}
       size={0.7 * on.s}
+      age="little"
       arms="wave"
       move="cr-sway is-singing"
     />
@@ -284,14 +285,57 @@ const Song = ({ children }: { children?: ReactNode }) => (
   </>
 );
 
-const SINGERS: readonly (readonly [Who, number, number])[] = [
-  ["fox", 452, 872],
-  ["hedgehog", 568, 882],
-  ["rabbit", 682, 874],
-  ["penguin", 800, 882],
-  ["fawn", 918, 874],
-  ["hedgehog", 1032, 882],
-  ["rabbit", 1148, 872],
+/** A little girl's bow: on the head of each, in its own units. */
+const BOWS: Partial<Record<Who, readonly [number, number, number]>> = {
+  fox: [30, -196, 0.9],
+  rabbit: [0, -194, 0.95],
+  penguin: [32, -172, 0.85],
+  hedgehog: [24, -108, 0.75],
+};
+/** The little ones, girls and boys: who stands where, and what they wear. A bow makes one
+    a girl. */
+const SINGERS: readonly {
+  who: Who;
+  x: number;
+  y: number;
+  bow?: readonly [string, string];
+  outfit?: Outfit;
+}[] = [
+  {
+    who: "fox",
+    x: 452,
+    y: 872,
+    bow: [TEAL, "#36565f"],
+    outfit: { kind: "dress", paint: TEAL, trim: WOOL },
+  },
+  { who: "hedgehog", x: 568, y: 882 },
+  {
+    who: "rabbit",
+    x: 682,
+    y: 874,
+    bow: [WINE, "#6d2530"],
+    outfit: { kind: "dress", paint: "#a13a45", trim: WOOL },
+  },
+  {
+    who: "cub",
+    x: 800,
+    y: 882,
+    outfit: { kind: "waistcoat", paint: CAP, trim: WOOL },
+  },
+  {
+    who: "penguin",
+    x: 918,
+    y: 874,
+    bow: ["#d98f83", "#a8605a"],
+    outfit: { kind: "dress", paint: "#b56a68", trim: WOOL },
+  },
+  {
+    who: "fawn",
+    x: 1032,
+    y: 882,
+    outfit: { kind: "dungarees", paint: "#3f6470", trim: GOLD },
+  },
+  { who: "hedgehog", x: 1148, y: 872, bow: [WINE, "#6d2530"] },
 ];
 
 const Scene = () => (
@@ -316,16 +360,31 @@ const Scene = () => (
       late={4.2}
     />
     <Song />
-    {SINGERS.map(([who, x, y], i) => (
-      <Figure
-        key={x}
-        who={who}
-        x={x}
-        y={y}
-        arms="up"
-        move={`cr-sway is-singing ${i % 2 ? "is-other" : ""}`}
-      />
-    ))}
+    {SINGERS.map(({ who, x, y, bow, outfit }, i) => {
+      const at = {
+        who,
+        x,
+        y,
+        size: 0.94,
+        age: "little",
+        move: `cr-sway is-singing ${i % 2 ? "is-other" : ""}`,
+      } as const;
+      const [bx, by, bs] = BOWS[who] ?? [0, 0, 1];
+      return (
+        <div key={x} className="bl-singer">
+          <Figure {...at} arms="up" outfit={outfit} />
+          {bow && (
+            // Without the class that opens a mouth.
+            <Worn {...at} move={at.move.replace("is-singing", "")}>
+              <Lashes who={who} />
+              <g transform={`translate(${bx} ${by})`}>
+                <Bow y={0} s={bs} fill={bow[0]} dark={bow[1]} />
+              </g>
+            </Worn>
+          )}
+        </div>
+      );
+    })}
     <Notes
       at={[
         [338, 780, 0, 0],

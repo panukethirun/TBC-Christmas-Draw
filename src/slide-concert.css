@@ -1,0 +1,166 @@
+/* What fills the hill while The Blessing Chord plays (SlideConcert.tsx). */
+.slide-backdrop {
+  --peak: #15463a;
+  --peak-near: #18493d;
+  --cap: 0;
+}
+.slide-backdrop.xm-night {
+  --peak: #16264d;
+  --peak-near: #182a54;
+  --cap: 0.16;
+}
+.slide-backdrop.xm-snow {
+  --peak: #1c2e5a;
+  --peak-near: #203463;
+  --cap: 0.5;
+}
+/* Gone, not just unseen, on the other pages: at rest it would still cost work. */
+.ct-sky,
+.ct-friend {
+  inset: 0;
+}
+.xm-picture > .ct-sky {
+  display: none;
+  opacity: 0;
+  transition:
+    opacity 0.9s ease-in-out,
+    display 0.9s allow-discrete;
+}
+.has-band .xm-picture > .ct-sky {
+  display: block;
+  opacity: 1;
+}
+@starting-style {
+  .has-band .xm-picture > .ct-sky {
+    opacity: 0;
+  }
+}
+/* Round the words, which stand in the middle of a screen taller than the picture. */
+.ct-sky > .ct-round {
+  inset: 0;
+  translate: 0 calc(450 * var(--u) - 50cqh);
+}
+.ct-sky > *,
+.ct-round > *,
+.ct-friend > * {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+.ct-sky > .ct-mountains {
+  left: calc(800 * var(--u) - 50cqw);
+  bottom: 0;
+  width: 100cqw;
+  height: calc(300 * var(--u));
+}
+.ct-far {
+  fill: var(--peak);
+}
+.ct-near {
+  fill: var(--peak-near);
+}
+/* Snow on the peaks: none by day, a little at night, more in the snow theme. */
+.ct-cap {
+  fill: #dfe8f9;
+  opacity: var(--cap);
+}
+.xm-land .ct-cap {
+  transition: opacity var(--change);
+}
+.ct-star {
+  fill: #f6e3b0;
+  animation: ct-star 4.8s ease-in-out calc(var(--i) * -1.7s) infinite;
+}
+@keyframes ct-star {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+/* Bright at the sides, faint over the words, gone at both ends. */
+.ct-stave {
+  fill: none;
+  stroke: #f0d699;
+  stroke-width: 1.8;
+  mask-image:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 62%),
+      rgb(0 0 0 / 50%) 10%,
+      rgb(0 0 0 / 15%) 20% 80%,
+      rgb(0 0 0 / 50%) 90%,
+      rgb(0 0 0 / 62%)
+    ),
+    linear-gradient(#000 50%, rgb(0 0 0 / 60%) 60%, transparent 71%);
+  mask-composite: intersect;
+}
+/* One after another from the band on, as the song goes round. */
+.ct-note {
+  color: #f0cf7e;
+  opacity: var(--bright);
+  animation: ct-note 4.8s ease-in-out calc(var(--i) * 0.4s - 4.8s) infinite;
+}
+@keyframes ct-note {
+  0%,
+  40%,
+  100% {
+    opacity: calc(var(--bright) * 0.6);
+    transform: none;
+  }
+  12% {
+    opacity: var(--bright);
+    transform: translateY(calc(-9 * var(--u))) rotate(-6deg) scale(1.14);
+  }
+}
+.ct-glow {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #ffd58a42,
+    #ffcf7a1f 45%,
+    #ffcf7a00
+  );
+}
+.is-middle .ct-glow {
+  opacity: 0;
+}
+.ct-glow {
+  transition: opacity 0.9s ease-in-out;
+}
+
+/* ----- those who listen ----- */
+.xm-picture > .ct-friend {
+  --bar: 1.2s;
+  display: none;
+  transform: translateY(calc(130 * var(--u)));
+  transition:
+    transform 0.45s cubic-bezier(0.5, 0, 0.9, 0.5),
+    display 0.45s allow-discrete;
+}
+.is-side .xm-picture > .ct-friend {
+  display: block;
+  transform: none;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 1.35, 0.4, 1)
+      calc(0.35s + var(--i) * 0.09s),
+    display 0s;
+}
+@starting-style {
+  .is-side .xm-picture > .ct-friend {
+    transform: translateY(calc(130 * var(--u)));
+  }
+}
+/* The houses behind them. */
+.xm-near-houses {
+  transition: opacity 0.6s ease-in-out;
+}
+.is-side .xm-near-houses {
+  opacity: 0;
+}
+.is-side .xm-smoke.is-near {
+  display: none;
+}

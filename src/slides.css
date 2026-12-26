@@ -278,10 +278,11 @@
 .main-shell:has(.slides-screen.is-full) {
   z-index: 60;
 }
-/* On the pages that announce the draw or a song: under their words, on the Admin alone. */
+/* On the pages that announce the draw or a song, on the Admin alone: between their words
+   and the scene's friends. */
 .slides-link {
   position: absolute;
-  top: 68%;
+  top: 58.5%;
   left: 50%;
   transform: translateX(-50%);
   box-shadow: 0 3px 14px #0008;

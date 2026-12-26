@@ -654,12 +654,14 @@ export function person(g, p, x, y, s, { look = [0, 0], mood = 0, blink = 0, lean
 /* What moves in a face or an arm is drawn on a small picture of each person's own, and only when it
    has changed enough to be seen: lines drawn straight on the stage slow down all of it. */
 const fine = (p) => p.headPic.cv.width / p.headPic.w;
+/* When a light passes, everyone turns at once. Drawn anew in the same frame they would make the
+   picture halt, so they take turns: who is to wait for the next frames has p.waits. */
 function faced(p, x, y, mood, blink) {
   const X = Math.round(x * 24) / 24,
     Y = Math.round(y * 16) / 16,
     shut = blink > 0.5,
     key = `${X},${Y},${mood},${shut}`;
-  if (p.faceKey !== key) {
+  if (p.faceKey !== key && !(p.waits && p.facePic)) {
     p.faceKey = key;
     const own = (p.facePic ??= pic(124, 164, 62, 124, fine(p), () => {}));
     own.g.clearRect(-62, -124, 124, 164);
@@ -671,7 +673,7 @@ function faced(p, x, y, mood, blink) {
 /** The right arm, so far up, from the shoulder at 0, 0. */
 function armUp(p, up) {
   const step = Math.round(up * 20);
-  if (p.armStep !== step) {
+  if (p.armStep !== step && !(p.waits && p.armPic)) {
     p.armStep = step;
     const own = (p.armPic ??= pic(100, 210, 46, 134, fine(p), () => {})),
       u = step / 20;

@@ -190,13 +190,16 @@ export const swapSlidesFile = (
   slides: { ...s.slides, page: 0, deck: null, upload },
 });
 /** Put the slides on the Presentation, or take them off, which leaves the standby screen
-    whatever was up before them. A draw under way stays on. */
+    whatever was up before them, and the draw behind it at its waiting scene. A draw under
+    way stays on. */
 export function openSlides(s: DrawState, open: boolean): DrawState {
   if (s.slides.open === open || (open && s.pending)) return s;
   const next = { ...s, slides: { ...s.slides, open } };
-  return open || s.pending || s.performance?.id === STANDBY_ID
-    ? next
-    : setPerformance(next, STANDBY_ID);
+  if (open || s.pending) return next;
+  return {
+    ...(s.performance ? next : setPerformance(next, STANDBY_ID)),
+    atGate: true,
+  };
 }
 /** Where to turn: a step past the hidden pages, or a page by its number, from 0. */
 export type SlideTurn = DeckStep | number;
@@ -279,7 +282,8 @@ export function setBrightness(
 export function setShowAwards(s: DrawState, showAwards: boolean): DrawState {
   return s.showAwards === showAwards ? s : { ...s, showAwards };
 }
-/** Switch both screens to the standby screen, or back to the draw with null. */
+/** Switch both screens to the standby screen, or back to the draw with null: on its last
+    result, or at its waiting scene when the slides were what the standby followed. */
 export function setPerformance(
   s: DrawState,
   id: typeof STANDBY_ID | null,

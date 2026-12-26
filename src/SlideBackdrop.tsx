@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import type { SceneTheme } from "./domain";
 import type { BandPlace } from "./slideDeck";
 import { PLAYERS } from "./SlideBand";
+import { ConcertSky, Listeners } from "./SlideConcert";
 import { Fir } from "./SlideFir";
 import "./slide-backdrop.css";
 
@@ -256,7 +257,9 @@ const Village = () => (
       />
       <g className="xm-houses">
         {houses.map((house) => (
-          <House key={house.x} {...house} />
+          <g key={house.x} className={house.x < 500 ? "xm-near-houses" : ""}>
+            <House {...house} />
+          </g>
         ))}
       </g>
       <g className="xm-far-houses">
@@ -271,7 +274,7 @@ const Village = () => (
         [0, 1, 2].map((puff) => (
           <i
             key={`${x}-${puff}`}
-            className="xm-smoke"
+            className={`xm-smoke ${x < 500 ? "is-near" : ""}`}
             style={
               {
                 ...place(x + 5 * s, y - 42 * s, 8, 8),
@@ -336,6 +339,7 @@ export const SlideBackdrop = memo(function SlideBackdrop({
             <circle key={i} cx={x} cy={y} r={r} opacity={o} />
           ))}
         </svg>
+        <ConcertSky />
         <Hills />
         <Village />
         <Fir style={place(-94, 566, 214, 330)} />
@@ -344,6 +348,7 @@ export const SlideBackdrop = memo(function SlideBackdrop({
         <Notes at={rowNotes} className="for-middle" s={2} />
         <Rug />
         <Band />
+        <Listeners />
         <Snow />
       </div>
       <div className="xm-snowfall">

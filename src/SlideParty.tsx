@@ -2,7 +2,7 @@ import { memo } from "react";
 import type { CSSProperties } from "react";
 import type { SceneTheme } from "./domain";
 import { Figure, Still, Worn } from "./SlideFigure";
-import type { Who } from "./SlideFigure";
+import type { Outfit, Who } from "./SlideFigure";
 import { CAP, WINE, WOOL } from "./SlideFriends";
 import { GOLD, TEAL } from "./SlidePresent";
 import { dice, n1, Part, place, SlideScene, SnowField } from "./SlideScene";
@@ -71,9 +71,10 @@ const Stage = () => (
       <g key={x}>
         <path d={`M${x - 6} ${FLOOR}V598H${x + 6}V${FLOOR}Z`} fill="#6d4a36" />
         <path
-          d={`M${x - 6} 846 ${x + 6} 822M${x - 6} 798 ${x + 6} 774M${x - 6} 750 ${x + 6} 726M${x - 6} 702 ${x + 6} 678M${x - 6} 654 ${x + 6} 630`}
-          stroke={WOOL}
-          strokeWidth="7"
+          d={[846, 798, 750, 702, 654]
+            .map((y) => `M${x - 6} ${y}l12-14v-11l-12 14Z`)
+            .join("")}
+          fill={WOOL}
         />
         <circle cx={x} cy="590" r="13" fill={GOLD} />
         <circle cx={x - 4} cy="586" r="4" fill="#fff" opacity=".4" />
@@ -278,22 +279,46 @@ const Hat = ({
   </g>
 );
 const HATS: Partial<Record<Who, Parameters<typeof Hat>[0]>> = {
-  bear: { y: -368, s: 1.5, turn: -4, paint: TEAL, trim: WOOL },
+  cub: { y: -368, s: 1.6, turn: -4, paint: TEAL, trim: WOOL },
   fox: { y: -192, turn: 6, paint: CAP, trim: WOOL },
   fawn: { y: -222, s: 0.82, turn: -6, paint: WINE, trim: WOOL },
 };
-/** Who hops where, and how: in turn, so that a wave goes round the cake. */
+/** Who hops where, all of them boys: in turn, so that a wave goes round the cake. */
 const GUESTS: readonly {
   who: Who;
   x: number;
   joy?: boolean;
+  outfit?: Outfit;
 }[] = [
-  { who: "penguin", x: 398, joy: true },
-  { who: "fox", x: 506 },
-  { who: "bear", x: 626, joy: true },
-  { who: "fawn", x: 972, joy: true },
-  { who: "rabbit", x: 1086 },
-  { who: "hedgehog", x: 1200, joy: true },
+  {
+    who: "penguin",
+    x: 392,
+    joy: true,
+    outfit: { kind: "waistcoat", paint: "#3f6470", trim: GOLD },
+  },
+  {
+    who: "fox",
+    x: 508,
+    outfit: { kind: "dungarees", paint: "#3f6470", trim: GOLD },
+  },
+  {
+    who: "cub",
+    x: 632,
+    joy: true,
+    outfit: { kind: "waistcoat", paint: WINE, trim: GOLD },
+  },
+  {
+    who: "fawn",
+    x: 972,
+    joy: true,
+    outfit: { kind: "dungarees", paint: "#2f5f4c", trim: GOLD },
+  },
+  {
+    who: "rabbit",
+    x: 1090,
+    outfit: { kind: "dungarees", paint: "#6d4a36", trim: GOLD },
+  },
+  { who: "hedgehog", x: 1204, joy: true },
 ];
 
 /* ----- the poppers ----- */
@@ -360,13 +385,20 @@ const Scene = () => (
     <Stage />
     <Bunting />
     <Cake />
-    {GUESTS.map(({ who, x, joy }, i) => {
+    {GUESTS.map(({ who, x, joy, outfit }, i) => {
       const hat = HATS[who];
-      const move = `cr-hop pt-turn-${i % 3} ${who === "bear" ? "" : "is-high"}`;
-      const at = { who, x, y: FLOOR - 3, size: 1.04, move };
+      const move = `cr-hop pt-turn-${i % 3} ${who === "cub" ? "" : "is-high"}`;
+      const at = {
+        who,
+        x,
+        y: FLOOR - 3,
+        size: 1.04,
+        move,
+        age: "child",
+      } as const;
       return (
         <div key={x} className="pt-guest">
-          <Figure {...at} arms="up" joy={joy} />
+          <Figure {...at} arms="up" joy={joy} outfit={outfit} />
           {hat && (
             <Worn {...at}>
               <Hat {...hat} />

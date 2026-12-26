@@ -1,0 +1,49 @@
+/* The page that announces I'm a C (SlideLetters.tsx): each hops with its letter when its
+   turn comes, --beat after the one before, once in every --round. */
+.slide-letters {
+  --bar: 1.6s;
+  --beat: 0.42s;
+  --round: 6s;
+}
+.sc-picture > .lt-turn {
+  inset: 0;
+  animation: lt-turn var(--round) ease-in-out
+    calc(var(--turn) * var(--beat) - var(--round)) infinite;
+}
+.lt-turn > * {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+@keyframes lt-turn {
+  0%,
+  12%,
+  100% {
+    transform: none;
+  }
+  5% {
+    transform: translateY(calc(-26 * var(--u)));
+  }
+}
+/* The arm with the letter rocks a little, higher in its turn. */
+.lt-turn .cr-ring {
+  animation: lt-arm var(--round) ease-in-out
+    calc(var(--turn) * var(--beat) - var(--round)) infinite;
+}
+@keyframes lt-arm {
+  0%,
+  100% {
+    transform: rotate(3deg);
+  }
+  5% {
+    transform: rotate(-9deg);
+  }
+  14%,
+  60% {
+    transform: rotate(3deg);
+  }
+  38%,
+  80% {
+    transform: rotate(-2deg);
+  }
+}
