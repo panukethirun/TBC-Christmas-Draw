@@ -31,7 +31,7 @@ import {
   WELCOME_PAGE,
 } from "./slideDeck";
 import type { Deck, DeckChange, DeckPage } from "./slideDeck";
-import { SlideEditor, SureButton } from "./SlideEditor";
+import { newPageId, SlideEditor, SureButton } from "./SlideEditor";
 import { openPictures, pageKey, SlideShow } from "./slideShow";
 import { performances, PerformanceStage } from "./Performance";
 import type { SlideLook, SlidePictures, SlidesId } from "./slideShow";
@@ -39,6 +39,7 @@ import { SlideBackdrop } from "./SlideBackdrop";
 import { SlideCarol } from "./SlideCarol";
 import { SlideChoir } from "./SlideChoir";
 import { SlideFarewell } from "./SlideFarewell";
+import { SlideMenu } from "./SlideMenu";
 import { SlideGift } from "./SlideGift";
 import { SlideHymn } from "./SlideHymn";
 import { SlidePrayer } from "./SlidePrayer";
@@ -77,6 +78,33 @@ function useSlideKeys(active: boolean, onTurn: (to: SlideTurn) => void) {
       if (!to) return;
       e.preventDefault();
       turn.current(to);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active]);
+}
+
+const PASTE_KEYS = /Mac/.test(navigator.platform) ? "⌘V" : "Ctrl+V";
+/** Copy and paste pages with Ctrl or ⌘ and C or V, while the slides are being edited. In a
+    text box, and over words that are selected, the keys keep their own meaning. */
+function useCopyKeys(active: boolean, onCopy: () => void, onPaste: () => void) {
+  const act = useRef({ onCopy, onPaste });
+  act.current = { onCopy, onPaste };
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.repeat)
+        return;
+      const target = e.target as Element | null;
+      if (target?.closest?.("input, select, textarea, dialog")) return;
+      // By the key's place: on a Thai keyboard it does not type a Latin letter.
+      if (e.code === "KeyC") {
+        const words = !!window.getSelection()?.toString();
+        if (words && !target?.closest?.(".slide-thumb")) return;
+        act.current.onCopy();
+      } else if (e.code === "KeyV") act.current.onPaste();
+      else return;
+      e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -390,6 +418,7 @@ function SlideThumbs({
   editing,
   onPick,
   onMove,
+  onMenu,
 }: {
   deck: Deck;
   page: number;
@@ -399,6 +428,8 @@ function SlideThumbs({
   onPick: (at: number) => void;
   editing: boolean;
   onMove: (id: string, to: number) => void;
+  /** A right click on a page, and where in the window. */
+  onMenu: (id: string, x: number, y: number) => void;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState<ReadonlySet<string>>(new Set());
@@ -498,6 +529,12 @@ function SlideThumbs({
         onMove(id, to > from ? to - 1 : to);
       }}
       onDragEnd={endDrag}
+      onContextMenu={(e) => {
+        const thumb = (e.target as Element).closest<HTMLElement>("[data-id]");
+        if (!thumb) return;
+        e.preventDefault();
+        onMenu(thumb.dataset.id!, e.clientX, e.clientY);
+      }}
     >
       {deck.map((p, at) => (
         <Thumb
@@ -607,6 +644,35 @@ export function SlidesPage({
     setDraft(null);
     setEditing(id);
   };
+  // The page as it was when it was copied. Those of another file would not match.
+  const [copied, setCopied] = useState<{
+    page: DeckPage;
+    at: number;
+    file: SlidesId;
+  } | null>(null);
+  /** A copy of a page after another, picked if the slides are being edited. */
+  const addCopy = async (after: string, copy: true | DeckPage) => {
+    const id = newPageId();
+    await onEdit({ type: "add", id, after, copy });
+    if (editing !== null) work(id);
+  };
+  const remove = (id: string) => {
+    if (editing !== null && saved[at].id === id)
+      work((saved[at - 1] ?? saved[at + 1]).id);
+    void onEdit({ type: "remove", id });
+  };
+  const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(
+    null,
+  );
+  const menuAt = saved.findIndex(({ id }) => id === menu?.id);
+  const toPaste = copied?.file === file ? copied : null;
+  useCopyKeys(
+    editing !== null,
+    () => setCopied({ page: deck[at], at, file }),
+    () => {
+      if (toPaste) void addCopy(saved[at].id, toPaste.page);
+    },
+  );
   return (
     <section
       className={`slides-page card ${editing === null ? "" : "is-editing"}`}
@@ -634,7 +700,27 @@ export function SlidesPage({
           onPick={(to) => (editing === null ? onTurn(to) : work(saved[to].id))}
           editing={editing !== null}
           onMove={(id, to) => void onEdit({ type: "move", id, to })}
+          onMenu={(id, x, y) => setMenu({ id, x, y })}
         />
+        {menu && menuAt >= 0 && (
+          <SlideMenu
+            key={menu.id}
+            page={saved[menuAt]}
+            at={menuAt}
+            x={menu.x}
+            y={menu.y}
+            onCopy={() => void addCopy(menu.id, true)}
+            onHide={() =>
+              void onEdit({
+                type: "hide",
+                id: menu.id,
+                hidden: !saved[menuAt].hidden,
+              })
+            }
+            onRemove={() => remove(menu.id)}
+            onClose={() => setMenu(null)}
+          />
+        )}
         <div className="slides-view">
           <div className={`slides-screen ${full ? "is-full" : ""}`}>
             <SlideStage
@@ -694,11 +780,7 @@ export function SlidesPage({
             onDraft={(text) => setDraft({ id: saved[at].id, text })}
             onPick={work}
             onEdit={onEdit}
-            onRemove={() => {
-              const { id } = saved[at];
-              work((saved[at - 1] ?? saved[at + 1]).id);
-              void onEdit({ type: "remove", id });
-            }}
+            onRemove={() => remove(saved[at].id)}
             onBundled={
               slides.upload
                 ? () => {
@@ -794,8 +876,11 @@ export function SlidesPage({
           </>
         ) : (
           <>
-            <p className="slides-hint">
-              ลากภาพย่อเพื่อสลับลำดับ · จอ Presentation ยังอยู่หน้า {slides.page + 1}
+            <p className="slides-hint" role="status">
+              {toPaste
+                ? `คัดลอกหน้า ${toPaste.at + 1} แล้ว เลือกหน้าแล้วกด ${PASTE_KEYS} เพื่อวางต่อจากหน้านั้น`
+                : "ลากภาพย่อเพื่อสลับลำดับ"}{" "}
+              · จอ Presentation ยังอยู่หน้า {slides.page + 1}
             </p>
             <button
               className="button button-green"

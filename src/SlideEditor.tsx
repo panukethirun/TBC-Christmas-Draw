@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import type { DeckChange, DeckPage } from "./slideDeck";
 
+export const newPageId = () => `added-${Date.now().toString(36)}`;
+
 /** Asks once more before it does what cannot be taken back. */
 export function SureButton({
   icon,
@@ -106,14 +108,15 @@ export function SlideEditor({
   leave.current = () => save(text);
   useEffect(() => () => leave.current(), []);
   const first = useRef<HTMLTextAreaElement>(null);
-  const blank = !!page.added && !page.text?.some(Boolean);
+  // Not a copy whose words are the file's: the keys go on copying and pasting pages.
+  const blank = !!page.added && !!page.text && !page.text.some(Boolean);
   useEffect(() => {
     if (blank) first.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const add = async (copy: boolean) => {
     save(text);
-    const id = `added-${Date.now().toString(36)}`;
+    const id = newPageId();
     await onEdit({ type: "add", id, after: page.id, copy });
     onPick(id);
   };

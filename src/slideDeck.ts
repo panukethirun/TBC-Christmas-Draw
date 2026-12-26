@@ -161,8 +161,8 @@ export type DeckChange =
   | { type: "hide"; id: string; hidden: boolean }
   /** null: as in the file again. */
   | { type: "write"; id: string; text: string[] | null }
-  /** A blank page, or a copy of the one it comes after. */
-  | { type: "add"; id: string; after: string; copy: boolean }
+  /** A blank page, a copy of the one it comes after, or a copy of the page given. */
+  | { type: "add"; id: string; after: string; copy: boolean | DeckPage }
   | { type: "remove"; id: string };
 
 /** The deck with the page at that place replaced by these. */
@@ -181,7 +181,8 @@ export function changeDeck(
   if (change.type === "add") {
     const at = deck.findIndex((page) => page.id === change.after);
     if (at < 0 || deck.some((page) => page.id === change.id)) return deck;
-    const { hidden: _, ...copied } = deck[at];
+    const { hidden: _, ...copied } =
+      typeof change.copy === "object" ? change.copy : deck[at];
     if (!change.copy && blank === null) return deck;
     const made = change.copy ? copied : { from: blank!, text: [""] };
     return putAt(deck, at, deck[at], { ...made, id: change.id, added: true });

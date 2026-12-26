@@ -1106,6 +1106,73 @@ test("slides are rearranged, hidden, added and rewritten without turning the Pre
   await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("4 / 47");
 });
 
+test("a slide is copied and pasted with the keys while the slides are edited", async ({
+  page,
+}) => {
+  await page.goto("/#powerpoint");
+  await page.getByRole("button", { name: "แก้ไขสไลด์" }).click();
+  const thumbs = page.getByRole("button", { name: /^เลือกหน้า / });
+  const thumb = (n: number) =>
+    page.getByRole("button", { name: `เลือกหน้า ${n}`, exact: true });
+  const words = page.getByRole("textbox", { name: "ข้อความ" }).first();
+  await expect(thumbs).toHaveCount(46);
+  // Nothing was copied yet.
+  await page.keyboard.press("ControlOrMeta+v");
+  await thumb(3).click();
+  const copied = await words.inputValue();
+  await page.keyboard.press("ControlOrMeta+c");
+  await expect(page.getByText(/^คัดลอกหน้า 3 แล้ว/)).toBeVisible();
+  await thumb(8).click();
+  // Twice over: a pasted page does not take the keys into its text box.
+  for (const [n, count] of [
+    [9, 47],
+    [10, 48],
+  ]) {
+    await page.keyboard.press("ControlOrMeta+v");
+    await expect(
+      page.getByRole("heading", { name: `หน้า ${n}` }),
+    ).toBeVisible();
+    await expect(thumbs).toHaveCount(count);
+    await expect(words).toHaveValue(copied);
+  }
+  // In a text box the keys are the text's.
+  await words.fill("ขอบคุณ");
+  await words.selectText();
+  await page.keyboard.press("ControlOrMeta+c");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ControlOrMeta+v");
+  await expect(words).toHaveValue("ขอบคุณขอบคุณ");
+  await expect(thumbs).toHaveCount(48);
+});
+
+test("a right click on a small picture copies, hides and deletes its page", async ({
+  page,
+}) => {
+  await page.goto("/#powerpoint");
+  const count = page.getByLabel("หน้าที่แสดง");
+  const thumb = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const item = (name: string) => page.getByRole("menuitem", { name });
+  await thumb("ไปหน้า 3").click({ button: "right" });
+  // A page of the file cannot be deleted, and the arrow keys stay in the menu.
+  await expect(item("ลบหน้านี้")).toBeDisabled();
+  await page.keyboard.press("ArrowDown");
+  await expect(item("ซ่อนหน้านี้")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await thumb("ไปหน้า 3").click({ button: "right" });
+  await item("ทำสำเนา").click();
+  await expect(count).toHaveText("1 / 47");
+  await thumb("ไปหน้า 4").click({ button: "right" });
+  await item("ซ่อนหน้านี้").click();
+  await thumb("ไปหน้า 4 (ซ่อนอยู่)").click({ button: "right" });
+  await expect(item("แสดงหน้านี้")).toBeVisible();
+  await item("ลบหน้านี้").click();
+  await expect(count).toHaveText("1 / 47");
+  await item("กดอีกครั้งเพื่อลบ").click();
+  await expect(count).toHaveText("1 / 46");
+});
+
 test("the Presentation fades between the draw and the slides in the same window", async ({
   page,
 }) => {

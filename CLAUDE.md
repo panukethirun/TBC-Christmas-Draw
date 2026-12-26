@@ -52,6 +52,7 @@ src/
 
   Slides.tsx               แท็บ Powerpoint: หน้าควบคุม, SlideThumbs (แถบภาพย่อทุกหน้าทางซ้าย กดเพื่อกระโดดหน้า ลากเพื่อสลับลำดับได้ทุกเมื่อ วาดเฉพาะภาพที่ใกล้จะเห็น), SlideStage (สไลด์บน Admin และ Presentation), ปุ่มลูกศร, useSlidesLayer (เฟดระหว่างการจับรางวัลกับสไลด์บน Presentation) + slides.css
   SlideEditor.tsx          แผงแก้ไขสไลด์: ข้อความ เพิ่ม ทำสำเนา เลื่อน ซ่อน ลบ และคืนค่าเดิม
+  SlideMenu.tsx            เมนูคลิกขวาที่ภาพย่อ: ทำสำเนา ซ่อน/แสดง ลบ (ลบได้เฉพาะหน้าที่เพิ่มในแอป)
   slideDeck.ts             ลำดับหน้าและสิ่งที่แก้ในแอป (`DeckPage`, `changeDeck`, `stepFrom`, `SLIDE_COUNT`, `SLIDES_VERSION`) ฟังก์ชันล้วน
   slideText.ts             อ่านและเขียนข้อความใน XML ของสไลด์ บรรทัดที่ไม่ได้แก้คง XML เดิม
   slideShow.ts             วาดไฟล์ที่ฝังในแอป `assets/christmas-slides.pptx` หรือไฟล์ที่อัปโหลดแทน (`uploadSlides`) ด้วย @aiden0z/pptx-renderer

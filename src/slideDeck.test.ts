@@ -73,6 +73,19 @@ describe("arranging the slides", () => {
     );
     expect(ids(editSlides(t, { type: "remove", id: "b" }))).not.toContain("b");
   });
+  it("pastes a page as it was when it was copied, after another", () => {
+    let t = editSlides(s, { type: "write", id: "file-9", text: ["ใหม่"] });
+    t = editSlides(t, { type: "hide", id: "file-9", hidden: true });
+    const copy = deckOf(t.slides)[8];
+    t = editSlides(t, { type: "write", id: "file-9", text: null });
+    t = editSlides(t, { type: "add", id: "a", after: "file-2", copy });
+    expect(deckOf(t.slides)[2]).toEqual({
+      id: "a",
+      from: 8,
+      text: ["ใหม่"],
+      added: true,
+    });
+  });
   it("changes the words of a page and takes them back", () => {
     const t = editSlides(s, { type: "write", id: "file-9", text: ["ใหม่"] });
     expect(deckOf(t.slides)[8].text).toEqual(["ใหม่"]);
