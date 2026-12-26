@@ -373,6 +373,41 @@ function Reindeer() {
   );
 }
 
+/* A box with a lid wider than itself, standing at (x, y), the middle of its foot. */
+type PresentBox = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  turn?: number;
+  bow?: boolean;
+};
+function Present({ x, y, w, h, turn = 0, bow }: PresentBox) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${turn})`}>
+      <rect x={-w / 2} y={8 - h} width={w} height={h - 8} rx="1.2" />
+      <rect x={-w / 2 - 2.4} y={-h} width={w + 4.8} height="8.6" rx="1.6" />
+      {bow && (
+        <path
+          transform={`translate(0 ${-h})`}
+          d="M0 1C-4-1-12-1-12-6C-12-12-3-10 0-2C3-10 12-12 12-6C12-1 4-1 0 1Z"
+        />
+      )}
+    </g>
+  );
+}
+// The gaps between the boxes are what tells them apart, as they are all one gold.
+const presents: PresentBox[] = [
+  { x: 55, y: 49, w: 18, h: 21, turn: -14 },
+  { x: 78, y: 50, w: 17, h: 25, turn: 8, bow: true },
+  { x: 111, y: 108, w: 31, h: 38 },
+  { x: 146, y: 108, w: 25, h: 29 },
+  { x: 175, y: 107, w: 19, h: 23, turn: 5, bow: true },
+  { x: 110, y: 67, w: 23, h: 26, turn: -4 },
+  { x: 143, y: 76, w: 21, h: 24, turn: 5, bow: true },
+  { x: 112, y: 38, w: 18, h: 19, turn: 5, bow: true },
+];
+
 /* A sleigh of presents and two reindeer: plain silhouettes, nothing drawn inside. */
 function SleighShapes() {
   return (
@@ -383,24 +418,11 @@ function SleighShapes() {
       <g transform="translate(262 24) scale(0.84)">
         <Reindeer />
       </g>
-      {/* The sack and two presents. */}
-      <path d="M54 100C44 84 44 60 58 48H76C90 58 92 82 84 100Z" />
-      <rect
-        x="45"
-        y="32"
-        width="19"
-        height="20"
-        rx="2"
-        transform="rotate(-18 54 42)"
-      />
-      <rect
-        x="66"
-        y="28"
-        width="20"
-        height="24"
-        rx="2"
-        transform="rotate(10 76 40)"
-      />
+      {/* The sack, and a pile of presents that fills the seat in front of it. */}
+      <path d="M50 100C42 84 42 62 54 50H74C88 60 92 82 86 100Z" />
+      {presents.map((box, i) => (
+        <Present key={i} {...box} />
+      ))}
       {/* The reins, from the front of the sleigh through both reindeer. */}
       <Line w={1.8} d="M214 76C256 98 310 108 366 88C420 104 470 92 518 76" />
       {/* The runners and the body. */}
@@ -431,6 +453,16 @@ function Bell() {
       <path className="perf-line" d="M30 0v18" />
       <path d="M30 16c-13 0-17 12-17 24 0 10-4 16-9 22h52c-5-6-9-12-9-22 0-12-4-24-17-24Z" />
       <circle cx="30" cy="66" r="6" />
+      {/* Snow on its shoulders, under the bow; in the snow theme more of it, and on the rim. */}
+      <path
+        className="perf-snow"
+        d="M15.4 27C15.6 19 22 13.6 30 13.6S44.4 19 44.6 27C43.6 30.4 40.6 30 39.6 27.4C38.4 24.8 35.6 25 34.8 28C33.8 32 29.6 32 28.8 28.4C28 25.4 25 25 23.8 27.6C22.2 31.4 16.6 31.6 15.4 27Z"
+      />
+      <g className="perf-snow is-heap">
+        <path d="M13.6 33C13 20 20 11.6 30 11.6S47 20 46.4 33C45.4 37 41.8 36.6 40.8 33C39.8 29.6 36.6 29.8 35.8 33.6C34.8 39.4 29.2 39.4 28.2 34C27.4 30 24 29.6 22.8 33C21.4 37.6 14.8 38 13.6 33Z" />
+        <path d="M2.6 62.4C2.4 58.6 6 57.4 7.6 54.4C9 51.6 12.4 52 12.8 55C13.2 57.4 17 57 18.4 59.4C19.4 61.2 18.4 62.6 16.8 62.6H4C3.2 62.6 2.6 62.6 2.6 62.4Z" />
+        <path d="M57.4 62.4C57.6 58.6 54 57.4 52.4 54.4C51 51.6 47.6 52 47.2 55C46.8 57.4 42 57.4 40.4 59.6C39.4 61.2 40.4 62.6 42 62.6H56C56.8 62.6 57.4 62.6 57.4 62.4Z" />
+      </g>
       <path
         className="perf-bow"
         d="M30 20 16 11c-3 5-1 10 5 10Zm0 0 14-9c3 5 1 10-5 10Z"
