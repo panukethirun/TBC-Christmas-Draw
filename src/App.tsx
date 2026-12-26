@@ -87,6 +87,7 @@ import {
   isDrawDuration,
   latestAward,
   latestRound,
+  likeRoundOf,
   pendingAwards,
   MAX_DRAW_SECONDS,
   MAX_GROUP_SIZE,
@@ -1430,6 +1431,10 @@ function ConfirmDialog({
     ref.current?.showModal();
   }, []);
   const reset = confirmation.type === "reset";
+  // A redraw is from the group its round was drawn from, not the one picked by now.
+  const sameGroup = reset
+    ? ""
+    : `จาก ${{ all: "All", members: "Members", guests: "Guests" }[confirmation.award.special ? "guests" : confirmation.award.mode]} เหมือนรอบเดิม`;
   return (
     <dialog
       ref={ref}
@@ -1487,8 +1492,8 @@ function ConfirmDialog({
             จะได้รับสิทธิ์กลับเข้าสู่การสุ่ม และผลเดิมจะเก็บไว้ในประวัติพร้อมสถานะยกเลิก
             {confirmation.redraw
               ? confirmation.round
-                ? ` จากนั้นสุ่มใหม่ ${confirmation.round.length} เบอร์ด้วยโหมดที่เลือกอยู่`
-                : ` จากนั้นสุ่มรอบใหม่${confirmation.award.special ? "จาก Guests" : "ด้วยโหมดที่เลือกอยู่"} ซึ่งอาจได้หมายเลขเดิมอีกครั้ง`
+                ? ` จากนั้นสุ่มใหม่ ${confirmation.round.length} เบอร์${sameGroup}`
+                : ` จากนั้นสุ่มรอบใหม่${sameGroup} ซึ่งอาจได้หมายเลขเดิมอีกครั้ง`
               : ""}
           </>
         )}
@@ -2004,14 +2009,22 @@ export default function App() {
   const slidesPage = !presentation && page === "powerpoint";
   const slidesUp =
     presentation && !inPreviewFrame && slides.open && !state.pending;
+  // Only coming to that page or leaving it does so. A window left on it must not put the
+  // slides over a result that was drawn from another one.
+  const slidesFollowed = useRef<boolean | null>(null);
   useEffect(() => {
-    if (presentation || storageError) return;
+    if (presentation || storageError || slidesFollowed.current === slidesPage)
+      return;
+    // The slides wait for a draw under way.
+    if (slidesPage && state.pending) return;
+    slidesFollowed.current = slidesPage;
     if (slides.open !== slidesPage)
       void run(() => transact((s) => openSlides(s, slidesPage)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presentation, storageError, slidesPage, !!state.pending]);
   const turnSlides = (to: SlideTurn) =>
-    void run(() => transact((s) => turnSlide(s, to)));
+    // Turned from a window whose slides a draw has taken off: they are wanted again.
+    void run(() => transact((s) => turnSlide(openSlides(s, true), to)));
   const changeSlides = (change: DeckChange | "restore") =>
     run(() => transact((s) => editSlides(s, change)));
   const changeSlidesFile = (picked: File | null) =>
@@ -2299,9 +2312,7 @@ export default function App() {
           const next = cancelled.reduce((t, a) => cancelAward(t, a.id), s);
           if (!action.redraw) return next;
           // The same kind of round again, from the group that kind is drawn from.
-          const again = action.award.special
-            ? setSpecial(next, action.award.special)
-            : setGroupSize(next, cancelled.length);
+          const again = likeRoundOf(next, action.award, cancelled.length);
           const drawn = withAnimation(
             beginDraw(
               {

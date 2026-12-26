@@ -13,6 +13,7 @@ import {
   identity,
   initialState,
   latestRound,
+  likeRoundOf,
   parseState,
   randomIndex,
   remaining,
@@ -459,6 +460,38 @@ describe("redraw after cancelling", () => {
     const next = beginDraw(cancelAward(s, winner.id), 0, () => 0, winner);
     expect(next.pending!.award.number).toBe(winner.number);
   });
+  it("is the same kind of round again, whatever has been picked since", () => {
+    const members = setGroupSize({ ...populated(20, 80), mode: "members" }, 2);
+    const round = drawn(beginDraw(members, 1000));
+    const [award] = latestRound(round);
+    // A special prize picked since is for guests; a number after it goes back to all.
+    for (const s of [
+      setSpecial(round, 1),
+      setGroupSize(setSpecial(round, 1), 1),
+      setMode(round, "guests"),
+    ]) {
+      const again = likeRoundOf(s, award, 2);
+      expect([again.mode, again.groupSize, again.special]).toEqual([
+        "members",
+        2,
+        0,
+      ]);
+      for (const a of beginDraw(again, 1000).pending!.group!)
+        expect(a.color).toBe("red");
+    }
+    const special = drawn(beginDraw(setSpecial(round, 3), 1000));
+    const last = latestRound(special)[0];
+    const again = likeRoundOf(
+      setMode(setGroupSize(special, 4), "members"),
+      last,
+      1,
+    );
+    expect([again.mode, again.groupSize, again.special]).toEqual([
+      "guests",
+      1,
+      3,
+    ]);
+  });
   it("in All mode, draws from the other group when the cancelled winner was the last of theirs", () => {
     let s: DrawState = {
       ...setCounts(initialState(), { red: 2, blue: 1 }),
@@ -873,6 +906,14 @@ describe("PowerPoint slides", () => {
     const pending = beginDraw({ ...s, counts: { red: 5, blue: 5 } });
     expect(openSlides(pending, true).slides.open).toBe(false);
     expect(openSlides(s, true).slides.open).toBe(true);
+  });
+  it("come off as a draw begins, so they are not over its result", () => {
+    const shown = openSlides({ ...s, counts: { red: 5, blue: 5 } }, true);
+    const pending = beginDraw(shown);
+    expect(pending.slides).toEqual({ ...shown.slides, open: false });
+    const done = finishDraw(pending, pending.pending!.revealAt);
+    expect(done.slides.open).toBe(false);
+    expect(done.performance).toBeNull();
   });
   it("leaves the standby screen behind, whatever was up before", () => {
     for (const before of [s, setPerformance(s, STANDBY_ID), openGate(s)]) {

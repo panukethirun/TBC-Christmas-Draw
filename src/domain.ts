@@ -365,6 +365,18 @@ export function setSpecial(s: DrawState, special: number): DrawState {
     ? s
     : { ...s, groupSize: 1, special, mode: "guests" };
 }
+/** Set for the same kind of round as the one this award was drawn in, with that many
+    winners: the special prize it was, or the group it was drawn from, whatever has been
+    picked since. */
+export function likeRoundOf(
+  s: DrawState,
+  { special, mode }: Pick<Award, "special" | "mode">,
+  size: number,
+): DrawState {
+  return special
+    ? setSpecial(s, special)
+    : { ...setGroupSize(s, size), mode };
+}
 // Saves from when there was only one say true.
 const savedSpecial = (value: unknown): number =>
   value === true
@@ -599,6 +611,8 @@ export function beginDraw(
   }));
   return {
     ...s,
+    // Slides left open by another Admin window would cover the result.
+    slides: s.slides.open ? { ...s.slides, open: false } : s.slides,
     pending: {
       award: awards[0],
       revealAt: now + drawDurationFor(s, size),

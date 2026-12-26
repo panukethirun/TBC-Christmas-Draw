@@ -476,6 +476,35 @@ test("cancel and redraw restores eligibility and retains audit", async ({
   await expect(page.locator("tbody tr")).toHaveCount(2);
   await expect(page.locator("tbody tr.voided-row")).toHaveCount(1);
 });
+test("a redraw is from the group of its round, though a special prize is picked by then", async ({
+  page,
+}) => {
+  await participants(page, 5, 20);
+  await page.getByRole("button", { name: /^Members\s*\(/ }).click();
+  await draw(page);
+  await expect(page.locator(".draw-button")).toBeEnabled();
+  await page.getByRole("button", { name: /^จำนวนรางวัลต่อรอบ/ }).click();
+  await page.getByRole("button", { name: /^รางวัลพิเศษ 1/ }).click();
+  await page.getByRole("button", { name: "ยกเลิกผลล่าสุดและสุ่มใหม่" }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "สุ่มรอบใหม่จาก Members เหมือนรอบเดิม",
+  );
+  await page
+    .getByRole("button", { name: "ยกเลิกและสุ่มใหม่", exact: true })
+    .click();
+  const saved = () =>
+    page.evaluate(() =>
+      JSON.parse(localStorage.getItem("noel-church-lucky-draw-v1")!),
+    );
+  await expect
+    .poll(async () => (await saved()).awards.length, { timeout: 15000 })
+    .toBe(2);
+  const { awards, special, mode } = await saved();
+  expect(awards[1]).toMatchObject({ mode: "members", color: "red" });
+  // What is picked for the next round stays.
+  expect([special, mode]).toEqual([1, "guests"]);
+});
+
 test("history filters, prize labels, invalid counts and participant page", async ({
   page,
 }) => {
@@ -1206,6 +1235,29 @@ test("leaving the slides puts every screen on standby, from a result too", async
   );
   await expect(screen.locator(".slides-layer")).toHaveCount(0);
   await expect(screen.getByRole("heading", { name: /^หน้าพัก/ })).toBeAttached();
+});
+
+test("a window left on the slides does not cover a result drawn from another", async ({
+  page,
+}) => {
+  await participants(page, 5, 5);
+  const screen = await page.context().newPage();
+  await screen.goto("/presentation");
+  const layer = screen.locator(".slides-layer");
+  const other = await page.context().newPage();
+  await other.goto("/#powerpoint");
+  // Two windows draw their first slide at once, which a busy machine takes a while over.
+  await expect(layer).toHaveCSS("opacity", "1", { timeout: 20000 });
+  await draw(page);
+  await expect(screen.locator(".winning-number[data-band]")).toHaveCount(1);
+  // The slides used to come back here, once the draw was saved.
+  await screen.waitForTimeout(1500);
+  await expect(layer).toHaveCount(0);
+  await expect(screen.getByTestId("winning-number")).toBeVisible();
+  // Turning a page there asks for them again.
+  await other.getByRole("button", { name: "ถัดไป" }).click();
+  await expect(layer).toHaveCSS("opacity", "1");
+  await expect(other.getByLabel("หน้าที่แสดง")).toHaveText(/^2 /);
 });
 
 test("the gift slides have a button to the draw's waiting scene, on the Admin alone", async ({
