@@ -2,7 +2,7 @@ import { memo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { SceneTheme } from "./domain";
 import { CAROL_PAGES } from "./slideDeck";
-import { Beanie, SPINES, WINE } from "./SlideFriends";
+import { Beanie, SnowySpines, SPINES, WINE } from "./SlideFriends";
 import { CREAM_BAND, Present, WINE_BAND } from "./SlidePresent";
 import { dice, n1, Part, place, SlideScene, SnowField } from "./SlideScene";
 import type { Spot } from "./SlideScene";
@@ -71,6 +71,7 @@ const Conductor = ({ waiting }: { waiting?: boolean }) => {
         <path d={SPINES[0]} fill="#4d382e" />
         <path d={SPINES[1]} fill="#5d4537" />
         <path d={SPINES[2]} fill="#6f5443" />
+        <SnowySpines />
         <g transform="translate(0 2)">
           <Beanie />
         </g>

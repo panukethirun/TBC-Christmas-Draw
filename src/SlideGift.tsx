@@ -35,18 +35,20 @@ import { dice, n1, Part, place, SlideScene, SnowField } from "./SlideScene";
 import type { Spot } from "./SlideScene";
 import "./slide-gift.css";
 
-/* The scene of the pages that say TBC Christmas Gift: the animals bring one another
-   presents in the snow. The large one in the middle shakes, and the rabbit springs out of
-   it with the lid on its head, in a burst of small stars; everyone hops for joy.
+/* The scene of the first page that says TBC Christmas Gift: a heap of presents in the snow,
+   which rises to the large one in the middle, and the animals before it, smaller than the
+   presents, which matter most here (the user's wish). The large one shakes, and the rabbit
+   springs out of it with the lid on its head, in a burst of small presents and stars;
+   everyone hops for joy.
 
    Drawn on the ground of SlideScene.tsx, with the animals of SlideFriends.tsx. The words
-   reach down to 480. One round of the large present is --round in slide-gift.css, and what
+   reach down to 450. One round of the large present is --round in slide-gift.css, and what
    answers it runs on the same clock. Left still, the present is open. */
 
 /* ----- the friends ----- */
 
 /** The bear, with a present on its lap. */
-const BEAR: Spot = { x: 436, y: 868, s: 0.72 };
+const BEAR: Spot = { x: 418, y: 872, s: 0.6 };
 const Bear = () => (
   <>
     <Part on={BEAR} box={[-170, -250, 340, 275]} className="sc-breath gf-hop">
@@ -114,7 +116,7 @@ const Bear = () => (
 );
 
 /** The hedgehog carries three at once, on its head. */
-const HEDGEHOG: Spot = { x: 616, y: 878, s: 0.98 };
+const HEDGEHOG: Spot = { x: 584, y: 882, s: 0.84 };
 const Hedgehog = () => (
   <>
     <Part
@@ -185,7 +187,7 @@ const Hedgehog = () => (
 );
 
 /** The fawn gives the penguin one. */
-const FAWN: Spot = { x: 1010, y: 868, s: 0.96 };
+const FAWN: Spot = { x: 1034, y: 872, s: 0.8 };
 const Fawn = () => (
   <>
     <Part
@@ -217,7 +219,7 @@ const Fawn = () => (
   </>
 );
 
-const PENGUIN: Spot = { x: 1240, y: 872, s: 0.98 };
+const PENGUIN: Spot = { x: 1226, y: 876, s: 0.82 };
 const Penguin = () => (
   <>
     <Part on={PENGUIN} box={[-80, -120, 160, 140]} className="sc-breath gf-hop">
@@ -245,7 +247,7 @@ const Penguin = () => (
 );
 
 /** What passes between the two: the fawn's arms, the present and the penguin's wing. */
-const HANDS: Spot = { x: 1126, y: 868, s: 0.96 };
+const HANDS: Spot = { x: 1131, y: 872, s: 0.8 };
 const Giving = () => (
   <>
     <Part
@@ -298,13 +300,111 @@ const Giving = () => (
   </>
 );
 
+/* ----- the heap ----- */
+
+type Gift = Parameters<typeof Present>[0];
+/** Stacks behind the friends, each hopping as one, from the outer ones to the tallest. */
+const STACKS: readonly { x: number; hop?: string; gifts: readonly Gift[] }[] = [
+  {
+    x: 350,
+    hop: "is-last",
+    gifts: [{ w: 118, h: 124, paper: CAP, print: "dots", ...GOLD_BAND }],
+  },
+  {
+    x: 1262,
+    hop: "is-last",
+    gifts: [{ w: 122, h: 116, paper: GOLD, print: "checks", ...WINE_BAND }],
+  },
+  {
+    x: 498,
+    hop: "is-late",
+    gifts: [
+      { w: 136, h: 142, paper: TEAL, print: "stars", ...CREAM_BAND },
+      { x: -5, w: 98, h: 74, paper: WINE, print: "stripes", ...CREAM_BAND },
+    ],
+  },
+  {
+    x: 1106,
+    hop: "is-late",
+    gifts: [
+      { w: 138, h: 136, paper: CAP, print: "stripes", ...GOLD_BAND },
+      { x: 6, w: 96, h: 78, paper: WINE, print: "stars", ...CREAM_BAND },
+    ],
+  },
+  {
+    x: 630,
+    gifts: [
+      { w: 152, h: 158, paper: CAP, print: "dots", ...GOLD_BAND },
+      { x: -4, w: 114, h: 92, paper: GOLD, print: "checks", ...WINE_BAND },
+      { x: 3, w: 74, h: 58, paper: TEAL, print: "stripes", ...CREAM_BAND },
+    ],
+  },
+  {
+    x: 972,
+    gifts: [
+      { w: 150, h: 164, paper: TEAL, print: "stripes", ...CREAM_BAND },
+      { x: 5, w: 112, h: 88, paper: WOOL, print: "dots", ...WINE_BAND },
+      { x: -4, w: 72, h: 56, paper: CAP, print: "stars", ...GOLD_BAND },
+    ],
+  },
+];
+const Pile = () =>
+  STACKS.map(({ x, hop = "", gifts }) => {
+    let foot = 0;
+    return (
+      <Part
+        key={x}
+        on={{ x, y: 866, s: 1 }}
+        box={[-90, -350, 180, 360]}
+        className={`gf-hop ${hop}`}
+      >
+        <ellipse cy="2" rx="86" ry="8" fill="#0b1c2a" opacity=".2" />
+        {gifts.map((gift, i) => {
+          const y = foot;
+          foot -= gift.h;
+          return (
+            <Present key={i} {...gift} y={y} bow={i === gifts.length - 1} />
+          );
+        })}
+      </Part>
+    );
+  });
+
+/** Small presents that fly out with the rabbit and come down behind the heap: how far to
+    the side, how high, and how they turn. */
+const FLYING = [
+  [-390, 150, -200, WINE, "dots", CREAM_BAND],
+  [-262, 196, 160, WOOL, "stripes", WINE_BAND],
+  [-138, 214, -120, TEAL, "stars", CREAM_BAND],
+  [142, 210, 130, GOLD, "checks", WINE_BAND],
+  [270, 190, -170, CAP, "dots", GOLD_BAND],
+  [396, 156, 210, WINE, "stars", CREAM_BAND],
+] as const;
+const Flying = () =>
+  FLYING.map(([x, up, turn, paper, print, band]) => (
+    <svg
+      key={x}
+      className="gf-fly"
+      viewBox="-32 -56 64 64"
+      style={
+        {
+          ...place(768, 688, 64, 64),
+          "--x": x,
+          "--up": up,
+          "--turn": `${turn}deg`,
+        } as CSSProperties
+      }
+    >
+      <Present w={48} h={38} paper={paper} print={print} {...band} />
+    </svg>
+  ));
+
 /* ----- the large present and who is in it ----- */
 
-const BOX: Spot = { x: 800, y: 878, s: 0.94 };
+const BOX: Spot = { x: 800, y: 884, s: 1.24 };
 const BIG = { paper: WINE, ...CREAM_BAND } as const;
 const Surprise = () => (
   <>
-    <i className="gf-light" style={place(560, 520, 480, 420)} />
     <Part on={BOX} box={[-130, -270, 260, 280]} className="gf-pop">
       <path
         d="M-60-150C-60-190-44-206 0-206S60-190 60-150V-136H-60Z"
@@ -376,9 +476,9 @@ const burst = (() => {
     const far = 0.75 + roll() * 0.5;
     const size = 12 + roll() * 12;
     return {
-      ...place(800 - size / 2, 716 - size / 2, size, size),
+      ...place(800 - size / 2, 690 - size / 2, size, size),
       color: colours[i % colours.length],
-      "--x": n1(Math.cos(a) * 330 * far),
+      "--x": n1(Math.cos(a) * 400 * far),
       "--y": n1(Math.sin(a) * 160 * far),
       "--turn": `${Math.round((roll() - 0.5) * 300)}deg`,
     } as CSSProperties;
@@ -387,14 +487,17 @@ const burst = (() => {
 /** Glints on the presents. */
 const GLINTS = [
   [196, 742, 26],
-  [300, 800, 20],
-  [392, 772, 22],
-  [650, 740, 20],
-  [866, 790, 30],
-  [738, 836, 22],
-  [1152, 780, 20],
-  [1352, 800, 24],
-  [1424, 756, 22],
+  [298, 770, 24],
+  [462, 668, 26],
+  [596, 638, 30],
+  [664, 566, 24],
+  [716, 742, 32],
+  [884, 800, 36],
+  [932, 574, 24],
+  [1010, 650, 30],
+  [1146, 662, 26],
+  [1290, 772, 24],
+  [1424, 756, 26],
 ] as const;
 const Star = ({
   className,
@@ -496,10 +599,13 @@ const Scene = () => (
       <Sledge />
       <Heap />
     </Still>
+    <i className="gf-light" style={place(380, 440, 840, 560)} />
     {/* behind them all, clear of their faces */}
     {burst.map((style, i) => (
       <Star key={i} className="gf-star" style={style} />
     ))}
+    <Flying />
+    <Pile />
     <Bear />
     <Fawn />
     <Penguin />

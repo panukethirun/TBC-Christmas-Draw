@@ -1,0 +1,78 @@
+/* The page that announces Celebration (SlideParty.tsx): they hop on --bar, a third of it
+   apart, and the poppers take turns within --round. */
+.slide-party {
+  --bar: 1.5s;
+  --round: 6s;
+}
+.sc-picture > .pt-guest {
+  inset: 0;
+}
+.pt-guest > * {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+.pt-turn-1 {
+  animation-delay: calc(var(--bar) / -3);
+}
+.pt-turn-2 {
+  animation-delay: calc(var(--bar) / -1.5);
+}
+.pt-bunting {
+  transform-origin: 50% 0;
+  animation: pt-bunting 4.5s ease-in-out infinite;
+}
+@keyframes pt-bunting {
+  50% {
+    transform: scaleY(1.07);
+  }
+}
+.pt-flame {
+  animation: pt-flame 0.9s ease-in-out infinite;
+}
+.pt-flame.is-other {
+  animation-delay: -0.4s;
+}
+@keyframes pt-flame {
+  50% {
+    transform: scale(0.88, 1.12) rotate(3deg);
+  }
+}
+
+/* Up fast, then down slowly as paper falls; out of sight for the rest of the round. */
+.pt-paper {
+  border-radius: 1px;
+  opacity: 0;
+  animation: pt-paper var(--round) var(--late) infinite;
+}
+.pt-paper.is-round {
+  border-radius: 50%;
+}
+@keyframes pt-paper {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  2% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)))
+      rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.9);
+  }
+  72% {
+    opacity: 1;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc((var(--x) + var(--drift)) * var(--u)),
+        calc(70 * var(--u))
+      )
+      rotate(var(--turn));
+  }
+}

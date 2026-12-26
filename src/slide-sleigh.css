@@ -1,0 +1,108 @@
+/* The page that announces Sleigh Ride (SlideSleigh.tsx): the sleigh stays where it is, and
+   the wood goes by (tr-strip in slide-train.css). The ground passes 1600 units in --pass,
+   which is as fast as the hooves go back over it at --trot. */
+.slide-sleigh {
+  --pass: 10s;
+  --trot: 1s;
+  --bar: 2s;
+  --pine: #2b6a54;
+}
+.slide-sleigh.sc-night {
+  --pine: #245058;
+}
+.slide-sleigh.sc-snow {
+  --pine: #2b5a61;
+}
+.slide-sleigh .tr-strip.is-hills {
+  animation-duration: calc(8 * var(--pass));
+}
+.slide-sleigh .tr-strip.is-wood {
+  animation-duration: calc(2.6 * var(--pass));
+}
+
+/* A part with parts of its own, as large as the picture. */
+.sl-whole,
+.sc-picture > .sl-whole {
+  position: absolute;
+  inset: 0;
+}
+.sl-whole > * {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+
+/* ----- the reindeer ----- */
+.sl-trot {
+  animation: sl-trot calc(var(--trot) / 2) ease-in-out var(--step) infinite;
+}
+@keyframes sl-trot {
+  50% {
+    transform: translateY(calc(-7 * var(--u)));
+  }
+}
+/* Back over the snow at an even pace, then forward again. */
+.sl-thigh {
+  animation: sl-thigh var(--trot) var(--step) infinite;
+}
+@keyframes sl-thigh {
+  0%,
+  100% {
+    transform: rotate(-27deg);
+    animation-timing-function: linear;
+  }
+  50% {
+    transform: rotate(25deg);
+    animation-timing-function: ease-in-out;
+  }
+}
+.sl-shin {
+  animation: sl-shin var(--trot) ease-in-out var(--step) infinite;
+}
+@keyframes sl-shin {
+  0%,
+  40%,
+  100% {
+    transform: rotate(4deg);
+  }
+  72% {
+    transform: rotate(68deg);
+  }
+}
+
+/* ----- the sleigh ----- */
+.sl-rock {
+  animation: sl-rock 3.4s ease-in-out infinite;
+}
+@keyframes sl-rock {
+  0%,
+  100% {
+    transform: rotate(0.5deg);
+  }
+  50% {
+    transform: translateY(calc(-3 * var(--u))) rotate(-0.9deg);
+  }
+}
+.sl-spray {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #f6f9ff, #f6f9ffb0 50%, #f6f9ff00);
+  opacity: 0;
+  animation: sl-spray 1.4s ease-out var(--at) infinite;
+}
+@keyframes sl-spray {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  12% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(var(--far) * var(--u)),
+        calc(var(--up) * var(--u))
+      )
+      scale(2.4);
+  }
+}

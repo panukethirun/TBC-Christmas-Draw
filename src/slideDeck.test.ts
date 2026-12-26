@@ -9,7 +9,13 @@ import {
   turnSlide,
 } from "./domain";
 import type { DrawState } from "./domain";
-import { BUNDLED_DECK, EARLIER_VERSIONS, SLIDE_COUNT } from "./slideDeck";
+import {
+  BUNDLED_DECK,
+  EARLIER_VERSIONS,
+  QNA_PAGE,
+  SLIDE_COUNT,
+  snowyAt,
+} from "./slideDeck";
 
 const s = initialState();
 const ids = (state: DrawState) => deckOf(state.slides).map(({ id }) => id);
@@ -133,6 +139,19 @@ describe("arranging the slides", () => {
     const version = EARLIER_VERSIONS[1] as string;
     const later = { ...t, slides: { ...t.slides, version } };
     expect(saved(later).slides).toEqual(t.slides);
+  });
+  it("snows hard from the Q&A page on, wherever it stands", () => {
+    const qna = BUNDLED_DECK.findIndex(({ from }) => from === QNA_PAGE);
+    expect(snowyAt(BUNDLED_DECK, qna - 1)).toBe(false);
+    expect(snowyAt(BUNDLED_DECK, qna)).toBe(true);
+    expect(snowyAt(BUNDLED_DECK, BUNDLED_DECK.length - 1)).toBe(true);
+    const id = BUNDLED_DECK[qna].id;
+    const moved = deckOf(editSlides(s, { type: "move", id, to: 2 }).slides);
+    expect([1, 2, 3].map((at) => snowyAt(moved, at))).toEqual([
+      false,
+      true,
+      true,
+    ]);
   });
   it("leaves a draw under way alone", () => {
     const drawing = beginDraw({ ...s, counts: { red: 5, blue: 5 } });

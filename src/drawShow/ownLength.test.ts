@@ -83,7 +83,7 @@ describe("the scenes of the special prizes", () => {
 
   it("play one for each special prize, at their own length, whatever is set", () => {
     expect(SPECIALS).toHaveLength(SPECIAL_PRIZES);
-    const ids = ["lumiGrand", "starWhale", "grandFireworks"];
+    const ids = ["lumiGrand", "stageLights", "grandFireworks"];
     ids.forEach((id, i) => {
       for (const drawDurationMs of [1500, 20_000]) {
         const { animation, revealAt } = special(i + 1, {

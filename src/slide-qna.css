@@ -47,8 +47,8 @@
   --fir: #1d4a4c;
 }
 .slide-qna.qa-snow {
-  --hill-far: #384b7c;
-  --hill-near: #667cad;
+  --hill-far: #233765;
+  --hill-near: #4a5f92;
   --snow: #d3dff5;
   --drift: #e8eefb;
   --cap: #f1f5fd;
@@ -68,14 +68,8 @@
   opacity: 0;
   transition: opacity var(--change);
 }
-/* Lighter over the ground in the snow, as on the songs' own pages (performance.css). */
-.qa-sky-snow {
-  background: linear-gradient(180deg, #0c1838, #1f3264 50%, #4a6298 92%);
-  opacity: 0;
-  transition: opacity var(--change);
-}
-:is(.qa-night, .qa-snow) > .qa-sky-night,
-.qa-snow > .qa-sky-snow {
+/* The snow falls from the same dark sky as the night's (the user's wish). */
+:is(.qa-night, .qa-snow) > .qa-sky-night {
   opacity: 1;
 }
 

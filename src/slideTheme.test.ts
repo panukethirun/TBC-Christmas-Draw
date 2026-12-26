@@ -59,10 +59,10 @@ describe("a slide in the scene", () => {
     expect(centred("Cordia New")).toMatch(/off x="600000".*cx="10800000"/);
     expect(centred("JasmineUPC")).toMatch(/off x="1500000".*cx="9000000"/);
   });
-  it("keeps the handwriting of words the file sets in it", () => {
+  it("sets words the file has in handwriting in JasmineUPC too", () => {
     const script = `<a:rPr><a:latin typeface="Dancing Script"/></a:rPr>`;
     const xml = themedSlide(slide(shape("", script)))!;
-    expect(xml).toContain("Dancing Script");
-    expect(xml).not.toContain("JasmineUPC");
+    expect(xml).toContain("JasmineUPC");
+    expect(xml).not.toContain("Dancing Script");
   });
 });

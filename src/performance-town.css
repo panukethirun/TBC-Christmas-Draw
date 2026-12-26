@@ -1,0 +1,36 @@
+/* The town of "Celebration" (PerformanceTown.tsx), in the colours of the slides before and
+   after it. No snow on the roofs by day, a little at night and white in the snow. */
+.perf-town {
+  --hill-far: #1b5043;
+  --hill-near: #2a6554;
+  --tiles: #5a3a2e;
+  --trees: #113a30;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[data-scene="night"] .perf-town {
+  --hill-far: #1a2c55;
+  --hill-near: #2a4274;
+  --tiles: #7c87a8;
+  --trees: #111f42;
+}
+[data-scene="snow"] .perf-town {
+  --hill-far: #263b6b;
+  --hill-near: #4a5f92;
+  --tiles: #f1f5fd;
+  --trees: #14254b;
+}
+.perf-hill-far {
+  fill: var(--hill-far);
+}
+.perf-hill-near {
+  fill: var(--hill-near);
+}
+.perf-town .sc-wood {
+  fill: var(--trees);
+}
+.perf-town path {
+  transition: fill 1.8s ease-in-out;
+}

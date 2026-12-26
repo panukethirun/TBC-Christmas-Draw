@@ -49,7 +49,7 @@ import { scene as blocksScene } from "./scenes/blocks.js";
 import { scene as tonklaScene } from "./scenes/tonkla.js";
 import { GRAND_MS, scene as lumiGrandScene } from "./scenes/lumiGrand.js";
 import { load as loadLumi } from "./scenes/lumiSprite.js";
-import { WHALE_MS, scene as starWhaleScene } from "./scenes/starWhale.js";
+import { STAGE_MS, scene as stageLightsScene } from "./scenes/stageLights.js";
 import { GRAND_FIRE_MS, scene as grandFireworksScene } from "./scenes/grandFireworks.js";
 import { REVEALS } from "./scenes/reveals.js";
 /* Presentation draw animations: the draw animations, the zoom of the bare number, the card forming in the band colour and
@@ -824,14 +824,16 @@ def(
   true,
 );
 
-/* ===== the whale of stars =====
-   A whale made of the night sky over a village, for the special prize alone. */
+/* ===== the stage lights =====
+   The hall of the church on the day of the party, for the special prize alone. The whale of
+   stars had this place before: its scene is still in scenes/starWhale.js, and its card for the
+   prizes that were drawn with it. */
 def(
-  "starWhale",
-  "วาฬแห่งดวงดาว",
-  "ผลรอบก่อนแตกเป็นละอองดาวลอยขึ้นเหนือเนินหิมะที่เด็กสี่คนดูดาว กล้องซูมเข้ากล้องดูดาวจนเห็นวาฬดาวเต็มตัวในเลนส์ แสงวิ่งจากหัวถึงหางจนวาฬมีชีวิต แล้วภาพขยายเต็มจอโดยกล้องอยู่นิ่ง วาฬร้องเพลงเป็นวงคลื่นดาวปลุกแสงเหนือ ดาวตกลงทะเลเมฆแล้วลูกวาฬกับฝูงปลากระโดดขึ้นมา หางสะบัดเป็นคลื่นดาว แล้ววาฬพ่นละอองดาวขึ้นไปรวมเป็นหมายเลข",
-  starWhaleScene,
-  WHALE_MS,
+  "stageLights",
+  "สปอตไลต์ตามหาผู้ได้รับรางวัล",
+  "ผลรอบก่อนค่อยๆ มืดลงจนเหลือความมืดในห้องประชุม สปอตไลต์ดวงแรกส่องพิธีกรที่ยืนอยู่หน้าเวทีม่านแดงประดับเกล็ดหิมะ พิธีกรประกาศผู้ได้รับรางวัลพิเศษ ไฟบนราวติดทีละดวงแล้วหันมาทางเรา แสงพาข้ามไปอีกฝั่งให้เห็นที่ประชุมเต็มห้อง สปอตไลต์สามดวงกวาดหาตามแถวที่นั่ง คนที่โดนส่องยิ้มและโบกมือ แสงเลยไปแล้วย้อนกลับมารวมกันที่คนเดียว ผู้ได้รับรางวัลลุกขึ้นชูแขน ทุกคนเฮพร้อมกระดาษสี กล้องพุ่งเข้าหาริสแบนด์สีขาวที่ข้อมือจนเต็มจอ แสงวิ่งผ่านแล้วหมายเลขปรากฏ",
+  stageLightsScene,
+  STAGE_MS,
   true,
 );
 

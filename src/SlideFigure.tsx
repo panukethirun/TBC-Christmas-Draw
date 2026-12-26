@@ -10,12 +10,14 @@ import {
   HedgehogBody,
   INK,
   Joy,
+  Paws,
   PenguinBody,
   PenguinHead,
   RABBIT_FUR,
   RabbitBody,
   RabbitEars,
   RabbitFace,
+  Shut,
   WINE,
   WOOL,
 } from "./SlideFriends";
@@ -23,6 +25,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { GOLD_BAND, Present } from "./SlidePresent";
 import { n1, Part, place } from "./SlideScene";
 import type { Spot } from "./SlideScene";
+import { lying, Settled } from "./SlideSnow";
 import "./slide-figure.css";
 
 /* The animals of the slides' songs, standing, whatever they hold and however they move:
@@ -46,6 +49,8 @@ export interface Friend {
   chest: number;
   sleeve: string;
   paw: string;
+  /** The line between its paws when they are laid together. */
+  crease: string;
   thick: number;
 }
 
@@ -84,6 +89,11 @@ export const FoxBody = () => (
     </g>
   </>
 );
+const FOX_SNOW = lying([0, -150, 53, 50, -34, 30, 12]);
+const FOX_MORE = lying(
+  [-40, -219, 8, 11, -80, 70, 7],
+  [40, -219, 8, 11, -70, 80, 7],
+);
 export const FoxHead = ({ eyes }: { eyes: ReactNode }) => (
   <>
     <path d="M-46-168-44-226Q-42-232-36-226L-6-194Z" fill={FOX_FUR} />
@@ -99,6 +109,8 @@ export const FoxHead = ({ eyes }: { eyes: ReactNode }) => (
       fill="#6b2f17"
       opacity=".22"
     />
+    <Settled d={FOX_SNOW} />
+    <Settled d={FOX_MORE} />
     <path
       d="M-53-149C-36-158-12-154 0-139 12-154 36-158 53-149 46-126 24-112 0-112S-46-126-53-149Z"
       fill="#f6ead8"
@@ -143,6 +155,7 @@ export const FRIENDS = {
     chest: -56,
     sleeve: FEATHER_DARK,
     paw: FEATHER_DARK,
+    crease: "#6b7688",
     thick: 19,
   },
   rabbit: {
@@ -160,6 +173,7 @@ export const FRIENDS = {
     chest: -68,
     sleeve: "#3f6470",
     paw: RABBIT_FUR,
+    crease: "#b79d7e",
     thick: 19,
   },
   fox: {
@@ -177,6 +191,7 @@ export const FRIENDS = {
     chest: -66,
     sleeve: "#ac6236",
     paw: "#4a2c22",
+    crease: "#94664f",
     thick: 18,
   },
   fawn: {
@@ -193,6 +208,7 @@ export const FRIENDS = {
     chest: -80,
     sleeve: "#96643f",
     paw: "#4b3226",
+    crease: "#94705a",
     thick: 16,
   },
   bear: {
@@ -209,6 +225,7 @@ export const FRIENDS = {
     chest: -112,
     sleeve: "#e2dacd",
     paw: BEAR_FUR,
+    crease: "#c9bdae",
     thick: 44,
   },
   hedgehog: {
@@ -234,6 +251,7 @@ export const FRIENDS = {
     chest: -20,
     sleeve: "#e2c79f",
     paw: "#e2c79f",
+    crease: "#b8986c",
     thick: 12,
   },
 } satisfies Record<string, Friend>;
@@ -399,6 +417,33 @@ const Robe = ({ shoulder: [w, y] }: Friend) => {
   );
 };
 
+const FIGURE_BOX = [-190, -420, 380, 450] as const;
+/** Something one of them wears, drawn over it in its own units and moving as it does: give
+    it the same place, size and move. */
+export const Worn = ({
+  who,
+  x,
+  y = 878,
+  size = 1,
+  move = "",
+  children,
+}: {
+  who: Who;
+  x: number;
+  y?: number;
+  size?: number;
+  move?: string;
+  children: ReactNode;
+}) => (
+  <Part
+    on={{ x, y, s: FRIENDS[who].s * size }}
+    box={FIGURE_BOX}
+    className={move}
+  >
+    {children}
+  </Part>
+);
+
 /** One of them. All of it moves as one drawing; only a singing mouth and a bell's arm lie
     over it by themselves. */
 export const Figure = ({
@@ -408,7 +453,7 @@ export const Figure = ({
   size = 1,
   hold,
   arms = hold ? "hold" : "down",
-  move,
+  move = "",
   joy,
   robe,
   look = 0,
@@ -418,9 +463,10 @@ export const Figure = ({
   y?: number;
   size?: number;
   hold?: Held;
-  arms?: "hold" | "down" | "up" | "bell" | "wave";
-  /** The class that says how it moves (slide-figure.css). */
-  move: string;
+  /** `pray`: the paws laid together on the chest, the eyes shut. */
+  arms?: "hold" | "down" | "up" | "bell" | "wave" | "pray";
+  /** The class that says how it moves (slide-figure.css); it stands still without one. */
+  move?: string;
   /** Its eyes are shut with joy. */
   joy?: boolean;
   /** Wears a choir's gown. */
@@ -465,12 +511,19 @@ export const Figure = ({
       end,
     );
   });
-  const top = [-190, -420, 380, 450] as const;
-  const eyes = joy ? (
-    <Joy at={friend.eyes} w={r * 1.3} />
-  ) : (
-    <Eyes at={friend.eyes} r={r} look={look * r * 0.6} />
-  );
+  const top = FIGURE_BOX;
+  /** The size of the paws laid together. */
+  const laid = n1(thick * 0.5) / 10;
+  const eyes =
+    arms === "pray" ? (
+      friend.eyes.map(([ex, ey]) => (
+        <Shut key={ex} x={ex} y={ey} w={r * 1.35} />
+      ))
+    ) : joy ? (
+      <Joy at={friend.eyes} w={r * 1.3} />
+    ) : (
+      <Eyes at={friend.eyes} r={r} look={look * r * 0.6} />
+    );
   return (
     <>
       <Part on={on} box={top} className={move}>
@@ -481,6 +534,35 @@ export const Figure = ({
         {arms === "down" && down}
         {(arms === "bell" || arms === "wave") && down[1]}
         {friend.head(eyes)}
+        {arms === "pray" && (
+          <>
+            {[1, -1].map((way) => (
+              <path
+                key={way}
+                d={`M${way * sx} ${sy}Q${n1(way * (sx + thick * 0.7))} ${n1(chest + 24 * laid)} ${n1(way * 11 * laid)} ${n1(chest + 14 * laid)}`}
+                fill="none"
+                stroke={sleeve}
+                strokeWidth={thick}
+                strokeLinecap="round"
+              />
+            ))}
+            {/* their shade, which parts them from fur of the same colour */}
+            <g opacity=".3">
+              <Paws
+                y={n1(chest - 29.5 * laid)}
+                s={n1(laid * 11.8) / 10}
+                fill="#5b4031"
+                line="none"
+              />
+            </g>
+            <Paws
+              y={n1(chest - 26 * laid)}
+              s={laid}
+              fill={paw}
+              line={friend.crease}
+            />
+          </>
+        )}
         {Held && (
           <>
             {[1, -1].map((way) => {

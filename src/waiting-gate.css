@@ -175,23 +175,24 @@
   font-weight: 600;
   line-height: 1.15;
 }
-/* Handwritten Thai, to go with the title; the font has one weight. */
+/* The font of the slides (slides.css). Its letters are small for their size, so the size is
+   large and the lines are close. */
 .gate-line,
 .gate-hint {
-  font-family: Itim, "Noto Sans Thai", cursive;
-  font-weight: 400;
+  font-family: "JasmineUPC", "Noto Sans Thai", serif;
+  font-weight: 700;
 }
 .gate-line {
   margin-top: calc(24 * var(--u)) !important;
   color: #ecdfbd;
-  font-size: calc(42 * var(--u));
-  line-height: 1.5;
+  font-size: calc(68 * var(--u));
+  line-height: 0.93;
 }
 .gate-hint {
   color: #b9c3a4;
-  margin-top: calc(4 * var(--u)) !important;
-  font-size: calc(28 * var(--u));
-  line-height: 1.5;
+  margin-top: calc(8 * var(--u)) !important;
+  font-size: calc(42 * var(--u));
+  line-height: 0.92;
 }
 .scene-night .gate-hint {
   color: #aebbd6;

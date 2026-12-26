@@ -1,11 +1,11 @@
-/* The scene of the TBC Christmas Gift pages (SlideGift.tsx). One round: the large present
+/* The scene of the first TBC Christmas Gift page (SlideGift.tsx). One round: the large present
    springs open at 11%, shuts at 78% and shakes before it opens again. */
 .slide-gift {
   --round: 9s;
 }
 .gf-pop {
   /* How far the lid and the rabbit sink to shut it. */
-  --shut: calc(87 * var(--u));
+  --shut: calc(115 * var(--u));
   animation: gf-pop var(--round) ease-in-out infinite;
 }
 @keyframes gf-pop {
@@ -28,10 +28,10 @@
     transform: translateY(var(--shut)) rotate(1.4deg);
   }
   13% {
-    transform: translateY(calc(-14 * var(--u)));
+    transform: translateY(calc(-18 * var(--u)));
   }
   16% {
-    transform: translateY(calc(5 * var(--u)));
+    transform: translateY(calc(7 * var(--u)));
   }
   19%,
   72% {
@@ -134,6 +134,47 @@
       rotate(calc(var(--turn) * 1.4)) scale(0.5);
   }
 }
+/* A present thrown out: sideways at one speed, up and down under its own weight. */
+.gf-fly {
+  opacity: 0;
+  animation:
+    gf-fly-out var(--round) linear infinite,
+    gf-fly-up var(--round) linear infinite;
+}
+@keyframes gf-fly-out {
+  0%,
+  10.5% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  11% {
+    opacity: 1;
+  }
+  27% {
+    opacity: 1;
+  }
+  28%,
+  100% {
+    opacity: 0;
+    translate: calc(var(--x) * var(--u)) 0;
+  }
+}
+@keyframes gf-fly-up {
+  0%,
+  10.5% {
+    transform: scale(0.5);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  18.5% {
+    transform: translateY(calc(var(--up) * -1 * var(--u)))
+      rotate(calc(var(--turn) * 0.5));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  28%,
+  100% {
+    transform: translateY(calc(90 * var(--u))) rotate(var(--turn));
+  }
+}
 .gf-glint {
   color: #fff6e2;
   opacity: 0;
@@ -160,6 +201,9 @@
 }
 .gf-hop.is-late {
   --late: 0.18s;
+}
+.gf-hop.is-last {
+  --late: 0.32s;
 }
 .gf-hop.sc-breath {
   --idle: sc-breath;

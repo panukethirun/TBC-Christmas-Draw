@@ -28,13 +28,13 @@
   --sapling: #13244a;
 }
 .slide-backdrop.xm-snow {
-  --hill-far: #384b7c;
-  --hill-near: #667cad;
+  --hill-far: #233765;
+  --hill-near: #4a5f92;
   --snow: #dfe8f9;
   --dusted: 1;
   --heaped: 1;
   --tiles: #f1f5fd;
-  --sapling: #253a69;
+  --sapling: #172a53;
 }
 .xm-sky {
   position: absolute;
@@ -46,14 +46,8 @@
   opacity: 0;
   transition: opacity var(--change);
 }
-/* Lighter over the ground in the snow, as on the songs' own pages (performance.css). */
-.xm-sky-snow {
-  background: linear-gradient(180deg, #0c1838, #1f3264 50%, #4a6298 92%);
-  opacity: 0;
-  transition: opacity var(--change);
-}
-:is(.xm-night, .xm-snow) > .xm-sky-night,
-.xm-snow > .xm-sky-snow {
+/* The snow falls from the same dark sky as the night's (the user's wish). */
+:is(.xm-night, .xm-snow) > .xm-sky-night {
   opacity: 1;
 }
 
@@ -408,7 +402,7 @@ path.xm-snow {
 }
 .xm-rug {
   opacity: 0;
-  translate: calc(-427 * var(--u)) calc(-11 * var(--u));
+  translate: calc(-460 * var(--u)) calc(-11 * var(--u));
   scale: 2.42 1.7;
   transition:
     opacity 0.4s ease-in 0.1s,

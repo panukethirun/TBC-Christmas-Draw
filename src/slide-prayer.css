@@ -9,16 +9,6 @@
   --light: #a9d8ee;
 }
 
-/* ----- those who pray ----- */
-.pr-tail {
-  animation: pr-tail 6s ease-in-out infinite;
-}
-@keyframes pr-tail {
-  50% {
-    transform: rotate(7deg);
-  }
-}
-
 /* ----- the candle ----- */
 .pr-flame {
   transform-origin: 50% 100%;
@@ -90,7 +80,7 @@
     transform: translateX(5%) scaleY(1.1);
   }
 }
-/* Round those who sit there. */
+/* Round those who pray there. */
 .pr-beam {
   border-radius: 50%;
   background: radial-gradient(

@@ -9,7 +9,7 @@ import { n1, Part, place, SlideScene, SnowField } from "./SlideScene";
 import { Church, Cross, Door, Lights } from "./SlideWelcome";
 import "./slide-farewell.css";
 
-/* The last page's scene, which thanks everyone and wishes them a safe way home: the church
+/* The last page's scene, which says see you next year and God bless: the church
    of the first page with its doors still open, and the friends in front of it waving
    goodbye, while a bus, a car and a truck take the others home along a snowy road, one
    after another.
@@ -74,7 +74,7 @@ const Pane = ({ x, y, w, h, children }: Glass & { children: ReactNode }) => {
         <rect x={x} y={y} width={w} height={h} rx="6" />
       </clipPath>
       <rect x={x} y={y} width={w} height={h} rx="6" fill="#ffd98a" />
-      <g clipPath={`url(#${id})`}>
+      <g clipPath={`url(#${id})`} className="fw-inside">
         {children}
         <path
           d={`M${x} ${y + h}L${x + w * 0.4} ${y}H${x + w * 0.62}L${x + w * 0.22} ${y + h}Z`}

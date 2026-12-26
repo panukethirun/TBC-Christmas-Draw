@@ -5,13 +5,14 @@ import celebrationUrl from "./assets/performances/celebration.m4a";
 import liftUpUrl from "./assets/performances/lift-up-your-voice.m4a";
 import iAmACUrl from "./assets/performances/i-am-a-c.m4a";
 import Snowfall from "./Snowfall";
+import { MoreSnow } from "./SlideSnow";
 import { Lyrics, songTime } from "./Lyrics";
 import type { SongClock } from "./Lyrics";
 import { iAmACLyrics } from "./lyrics/iAmAC";
 import { IAmACDecor } from "./IAmACDecor";
-import { PerformanceAurora } from "./PerformanceAurora";
 import { PerformanceFireworks } from "./PerformanceFireworks";
 import { PerformanceStars } from "./PerformanceStars";
+import { PerformanceTown } from "./PerformanceTown";
 import { Standby } from "./Standby";
 import type { PerformanceId, SceneTheme } from "./domain";
 import "./performance.css";
@@ -548,11 +549,14 @@ export function PerformanceStage({
   id,
   startedAt,
   preview = false,
+  snowy = false,
   sceneTheme = "day",
 }: {
   id: PerformanceId;
   startedAt: number;
   preview?: boolean;
+  /** Among the slides on which it snows hard (snowyAt in slideDeck.ts). */
+  snowy?: boolean;
   sceneTheme?: SceneTheme;
 }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -640,6 +644,7 @@ export function PerformanceStage({
         </div>
       )}
       {preview && <Snowfall contained />}
+      {snowy && <MoreSnow theme={sceneTheme} shown />}
       {info.theme === "sleigh" && (
         <div className="perf-theme">
           <div className="perf-moon" />
@@ -661,8 +666,8 @@ export function PerformanceStage({
       )}
       {info.theme === "fireworks" && (
         <div className="perf-theme">
-          <PerformanceAurora />
           <PerformanceFireworks />
+          <PerformanceTown />
         </div>
       )}
       {info.theme === "candles" && (

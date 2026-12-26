@@ -44,16 +44,16 @@ function dice(seed: number) {
 /** Where each stands and how tall while the words are up, in the order of PLAYERS: close
     together at the right. */
 const SPOTS = [
-  { x: 1300, h: 91, sunk: -9 },
-  { x: 1062, h: 94, sunk: -1 },
+  { x: 1050, h: 91, sunk: -5 },
+  { x: 1302, h: 94, sunk: -1 },
   { x: 1141, h: 95, sunk: 2 },
   { x: 1220, h: 101, sunk: 3 },
   { x: 1394, h: 94, sunk: 2 },
 ];
 /** And in a row under the song's name, whose words reach down to 590. */
 const ROW = [
-  { x: 1264, h: 226 },
-  { x: 344, h: 222 },
+  { x: 332, h: 226 },
+  { x: 1250, h: 222 },
   { x: 566, h: 226 },
   { x: 796, h: 244 },
   { x: 1002, h: 226 },
@@ -326,7 +326,6 @@ export const SlideBackdrop = memo(function SlideBackdrop({
     >
       <div className="xm-sky" />
       <div className="xm-sky xm-sky-night" />
-      <div className="xm-sky xm-sky-snow" />
       <div className="xm-picture">
         <svg
           className="xm-stars"

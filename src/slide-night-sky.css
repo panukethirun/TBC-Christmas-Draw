@@ -24,7 +24,7 @@
 }
 .slide-hymn.is-night.sc-snow {
   --star: #f3f7ff;
-  --cloud: #8296c4;
+  --cloud: #465d96;
   --star-light: #dbe6ff;
   --milky: #c4d3f7;
 }
@@ -33,9 +33,6 @@
 }
 .slide-hymn.is-night > .sc-sky-night {
   background: linear-gradient(180deg, #04071a, #0c1540 46%, #2a3a78 90%);
-}
-.slide-hymn.is-night > .sc-sky-snow {
-  background: linear-gradient(180deg, #111d40, #243769 48%, #546ca0 91%);
 }
 
 .ns-milky {
@@ -49,9 +46,6 @@
 }
 .ns-milky.is-core {
   opacity: 0.15;
-}
-.sc-snow .ns-milky {
-  opacity: 0.1;
 }
 .ns-stars {
   fill: none;

@@ -62,21 +62,14 @@
   --sky-mid: #123b31;
   --sky-low: #1d4436;
 }
-/* By night, and in the snow, where the sky is lighter over the ground: the blues of the
-   slides before and after (slide-backdrop.css). */
-.performance-stage[data-scene="night"] {
+/* By night, and in the snow, under the same dark sky: the blues of the slides before and
+   after (slide-backdrop.css). */
+.performance-stage:is([data-scene="night"], [data-scene="snow"]) {
   --sky-top: #050a1c;
   --sky-mid: #0d1a3a;
   --sky-low: #1b2f5c;
   --sky-halo: #2f4a8066;
   --rim: #14244a;
-}
-.performance-stage[data-scene="snow"] {
-  --sky-top: #0a1430;
-  --sky-mid: #1a2c5a;
-  --sky-low: #40578f;
-  --sky-halo: #4a65a066;
-  --rim: #1a2c5a;
 }
 .perf-flakes {
   position: absolute;

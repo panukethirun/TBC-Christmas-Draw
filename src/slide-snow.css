@@ -1,0 +1,88 @@
+/* More snow from the Q&A page on, and what settles on the animals (SlideSnow.tsx). */
+.more-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  /* Gone once it has faded out: at rest it would still cost work on every frame. */
+  display: none;
+  opacity: 0;
+  transition:
+    opacity 0.7s ease-in-out,
+    display 0.7s allow-discrete;
+}
+.more-snow.is-shown {
+  display: block;
+  opacity: 1;
+}
+@starting-style {
+  .more-snow.is-shown {
+    opacity: 0;
+  }
+}
+.more-snow i {
+  position: absolute;
+  top: 0;
+  width: calc(var(--s) * 1cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f4f7ff;
+  opacity: var(--o);
+  animation: sn-fall var(--duration) linear var(--delay) infinite;
+}
+/* The rest of it, in the snow alone: it thickens and thins out with the colours. */
+.more-snow .is-heavy {
+  transition:
+    opacity 1.8s ease-in-out,
+    display 1.8s allow-discrete;
+}
+.more-snow:not([data-theme="snow"]) .is-heavy {
+  display: none;
+  opacity: 0;
+}
+@starting-style {
+  .more-snow[data-theme="snow"] .is-heavy {
+    opacity: 0;
+  }
+}
+@keyframes sn-fall {
+  from {
+    transform: translate(0, -3cqh);
+  }
+  50% {
+    transform: translate(calc(var(--x) * 1cqh), 50cqh);
+  }
+  to {
+    transform: translate(0, 103cqh);
+  }
+}
+
+/* ----- on the animals, in the snow theme alone (the user's wish) ----- */
+.sn-settled {
+  display: none;
+  opacity: 0;
+  transition: opacity 1.8s ease-in-out;
+}
+.is-snowy .sn-settled {
+  display: inline;
+}
+.is-snowy :is(.sc-snow, .qa-snow) .sn-settled {
+  opacity: 1;
+}
+/* None on those who were indoors: in the bus and the cars, and in the large present. */
+:is(.fw-inside, .gf-pop) .sn-settled {
+  display: none !important;
+}
+
+.slide-thumb .sn-settled {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .more-snow {
+    display: none !important;
+  }
+  .sn-settled {
+    transition: none !important;
+  }
+}

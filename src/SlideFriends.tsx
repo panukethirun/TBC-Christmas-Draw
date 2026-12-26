@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { n1 } from "./SlideScene";
+import { lying, Settled } from "./SlideSnow";
 
 /* The animals of the slides, seen from the front (the rabbit from behind as well): what
    is the same in every scene. The scenes give them their eyes, their arms and what they
@@ -17,6 +18,30 @@ export const RABBIT_KNIT = "#4c7480";
 export const FAWN_FUR = "#a6724d";
 export const BEAR_FUR = "#f1eade";
 export const CAP = "#3f7a5f";
+
+/* The snow on them, a little on what faces up. */
+const SNOW = {
+  bear: lying([0, -296, 98, 84, -36, 30, 17], [-72, -358, 27, 27, -58, 40, 10]),
+  bearMore: lying([72, -358, 27, 27, -40, 58, 10]),
+  rabbit: lying([0, -148, 48, 48, -40, 34, 12]),
+  rabbitBack: lying([0, -150, 48, 48, -40, 34, 12]),
+  ear: lying([-20, -249, 13, 15, -70, 60, 8]),
+  otherEar: lying([20, -249, 13, 15, -60, 70, 8]),
+  backEar: lying([-24, -254, 13, 15, -70, 60, 8]),
+  otherBackEar: lying([22, -254, 13, 15, -60, 70, 8]),
+  fawn: lying([0, -184, 42, 44, -44, 36, 11]),
+  fawnEar: lying([-60, -205, 26, 14, -52, 48, 7]),
+  penguin: lying(
+    [0, -206, 12, 12, -70, 62, 8],
+    [0, -156, 45, 44, -62, -20, 10],
+  ),
+  penguinMore: lying([0, -156, 45, 44, 16, 56, 9]),
+  cap: lying([0, -138, 11, 11, -70, 62, 8], [0, -90, 33, 41, -66, -20, 9]),
+  capMore: lying([0, -90, 33, 41, 18, 58, 8]),
+  spines: lying([0, -46, 62, 59, -82, -44, 9], [0, -46, 62, 59, 46, 80, 8]),
+};
+/** On the hedgehog's back, where its cap ends. */
+export const SnowySpines = () => <Settled d={SNOW.spines} />;
 
 export const BearBody = () => (
   <>
@@ -62,6 +87,8 @@ export const BearHead = ({ eyes }: Faced) => (
       fill="#8f9fae"
       opacity=".24"
     />
+    <Settled d={SNOW.bear} />
+    <Settled d={SNOW.bearMore} />
     <ellipse cx="3" cy="-248" rx="44" ry="31" fill="#fffcf5" />
     <path d="M-17-270Q3-280 23-270 23-252 3-250-17-252-17-270Z" fill={INK} />
     <ellipse cx="-2" cy="-268" rx="7" ry="2.500" fill="#fff" opacity=".5" />
@@ -112,6 +139,7 @@ export const RabbitFace = ({ eyes }: Faced) => (
       fill="#8d6f52"
       opacity=".2"
     />
+    <Settled d={SNOW.rabbit} />
     <ellipse cx="-3" cy="-126" rx="21" ry="14" fill="#f3e6d2" />
     <path d="M-9-137H3L-3-130Z" fill="#a8504f" />
     <path
@@ -169,6 +197,7 @@ export const FawnHead = ({ eyes }: Faced) => (
           d="M-36-197C-54-212-68-212-78-206-68-194-52-188-36-191Z"
           fill="#dba594"
         />
+        <Settled d={SNOW.fawnEar} />
       </g>
     ))}
     <path
@@ -180,6 +209,7 @@ export const FawnHead = ({ eyes }: Faced) => (
       fill="#5c3822"
       opacity=".22"
     />
+    <Settled d={SNOW.fawn} />
     <path
       d="M-27-154C-27-170-14-176-2-176S23-170 23-154C23-138 10-132-2-132S-27-138-27-154Z"
       fill="#ead3af"
@@ -229,6 +259,7 @@ export const HedgehogBody = ({ eyes }: Faced) => (
     <ellipse cy="5" rx="60" ry="8" fill="#0b1c2a" opacity=".2" />
     <path d={SPINES[0]} fill="#4d382e" />
     <path d={SPINES[1]} fill="#6b5040" />
+    <SnowySpines />
     <path
       d="M-39-44C-39-74-22-90 0-90S39-74 39-44C39-12 24 3 0 3S-39-12-39-44Z"
       fill="#ecd7b6"
@@ -365,6 +396,8 @@ export const PenguinHead = ({ eyes }: Faced) => (
       strokeLinecap="round"
     />
     <circle cy="-206" r="12" fill="#efe3cb" />
+    <Settled d={SNOW.penguin} />
+    <Settled d={SNOW.penguinMore} />
     <path
       d="M-40-104C-18-90 18-90 40-104L44-86C20-72-20-72-44-86Z"
       fill={CAP}
@@ -408,6 +441,7 @@ export const RabbitEars = () => (
         d="M-25-190C-31-222-27-250-20-252-13-250-9-222-12-190Z"
         fill="#e3aca1"
       />
+      <Settled d={SNOW.ear} />
     </g>
     <g transform="rotate(26 16-186)">
       <path
@@ -418,6 +452,7 @@ export const RabbitEars = () => (
         d="M12-190C9-222 13-250 20-252 27-250 31-222 25-190Z"
         fill="#d99f95"
       />
+      <Settled d={SNOW.otherEar} />
     </g>
   </>
 );
@@ -441,7 +476,27 @@ export const Beanie = () => (
       strokeLinecap="round"
     />
     <circle cy="-138" r="11" fill="#efe3cb" />
+    <Settled d={SNOW.cap} />
+    <Settled d={SNOW.capMore} />
   </>
+);
+/** Two paws laid together, their tips up at 0,0. */
+export const Paws = ({
+  y,
+  s = 1,
+  fill,
+  line,
+}: {
+  y: number;
+  s?: number;
+  fill: string;
+  line: string;
+}) => (
+  <g transform={`translate(0 ${y}) scale(${s})`}>
+    <path d="M-1 0C-13-2-20 14-20 32-20 44-10 48-1 46Z" fill={fill} />
+    <path d="M1 0C13-2 20 14 20 32 20 44 10 48 1 46Z" fill={fill} />
+    <path d="M0 2V45" stroke={line} strokeWidth="3" strokeLinecap="round" />
+  </g>
 );
 /** An eye shut in prayer. */
 export const Shut = ({ x, y, w = 9 }: { x: number; y: number; w?: number }) => (
@@ -480,11 +535,13 @@ export const RabbitBackHead = () => (
       d="M-32-182C-44-222-38-268-24-270-10-268-2-222-8-182Z"
       fill={RABBIT_FUR}
     />
+    <Settled d={SNOW.backEar} />
     <g transform="rotate(12 20-186)">
       <path
         d="M8-182C2-222 8-268 22-270 36-268 42-222 32-182Z"
         fill="#cbb393"
       />
+      <Settled d={SNOW.otherBackEar} />
     </g>
     <path
       d="M-48-150C-48-182-28-198 0-198S48-182 48-150C48-122 28-108 0-108S-48-122-48-150Z"
@@ -495,5 +552,6 @@ export const RabbitBackHead = () => (
       fill="#8d6f52"
       opacity=".2"
     />
+    <Settled d={SNOW.rabbitBack} />
   </>
 );

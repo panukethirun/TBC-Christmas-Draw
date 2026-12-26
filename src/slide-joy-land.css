@@ -1,0 +1,192 @@
+/* The sky and the land of "ความสุขเปรมปรีดิ์มีแก่ชาวโลก" (SlideJoyLand.tsx). The theme is a set
+   of colours here; the night and the snow have one sky. */
+/* Inside gradients, so they pass into each other only as colours of their own. */
+@property --dawn {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f0c874;
+}
+@property --ray {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f6e2a4;
+}
+.slide-hymn.is-joy {
+  --dawn: #f0c874;
+  --ray: #f6e2a4;
+  --cloud: #2f6a58;
+  --cloud-lit: #c9b878;
+  --ridge: #1d5445;
+  --ridge-lit: #3d7a5c;
+  --earth: #2f6f57;
+  --field: #5c8a55;
+  --furrow: #8fae68;
+  --stream: #8fc7bd;
+  --tree: #1c4c3c;
+}
+.slide-hymn.is-joy.sc-night {
+  --dawn: #f0a878;
+  --ray: #f4cfae;
+  --cloud: #2f3d70;
+  --cloud-lit: #a8869a;
+  --ridge: #1b2a56;
+  --ridge-lit: #3d4a80;
+  --earth: #2a4073;
+  --field: #3a5284;
+  --furrow: #5f77a8;
+  --stream: #8aa8dc;
+  --tree: #16264d;
+}
+.slide-hymn.is-joy.sc-snow {
+  --dawn: #f0a878;
+  --ray: #f4cfae;
+  --cloud: #2f3d70;
+  --cloud-lit: #a8869a;
+  --ridge: #22325f;
+  --ridge-lit: #4d5c92;
+  --earth: #6479ab;
+  --field: #8396c2;
+  --furrow: #b4c3e2;
+  --stream: #a9c4ee;
+  --tree: #1d2f5a;
+}
+.slide-hymn.is-joy > .sc-sky {
+  background: linear-gradient(180deg, #08251f, #11402f 46%, #2c6a50 86%);
+}
+.slide-hymn.is-joy > .sc-sky-night {
+  background: linear-gradient(180deg, #050a1c, #101c40 46%, #34386c 86%);
+}
+
+/* ----- the morning ----- */
+.jl-glow {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--dawn), transparent);
+  opacity: 0.46;
+  transition: --dawn var(--change);
+  animation: jl-glow 9s ease-in-out infinite;
+}
+@keyframes jl-glow {
+  50% {
+    opacity: 0.36;
+  }
+}
+/* A few broad rays over the whole sky from where the light comes up, no two alike and
+   fainter upwards: they pass behind the words. */
+.jl-rays {
+  background: conic-gradient(
+    from -90deg at 50% 100%,
+    transparent 4deg,
+    var(--ray) 11deg,
+    transparent 19deg,
+    transparent 26deg,
+    var(--ray) 31deg,
+    transparent 38deg,
+    transparent 43deg,
+    var(--ray) 52deg,
+    transparent 60deg,
+    transparent 66deg,
+    var(--ray) 71deg,
+    transparent 77deg,
+    transparent 83deg,
+    var(--ray) 91deg,
+    transparent 99deg,
+    transparent 105deg,
+    var(--ray) 111deg,
+    transparent 117deg,
+    transparent 122deg,
+    var(--ray) 130deg,
+    transparent 138deg,
+    transparent 143deg,
+    var(--ray) 149deg,
+    transparent 155deg,
+    transparent 161deg,
+    var(--ray) 169deg,
+    transparent 176deg
+  );
+  mask-image: radial-gradient(
+    ellipse 50% 100% at 50% 100%,
+    #000 10%,
+    #0008 45%,
+    transparent 95%
+  );
+  opacity: 0.15;
+  transform-origin: 50% 100%;
+  transition: --ray var(--change);
+  animation: jl-rays 24s ease-in-out infinite alternate;
+}
+@keyframes jl-rays {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+.jl-cloud {
+  opacity: 0.62;
+  animation: jl-drift var(--time) ease-in-out infinite alternate;
+}
+.jl-cloud-body {
+  fill: var(--cloud);
+}
+.jl-cloud-lit {
+  fill: var(--cloud-lit);
+}
+@keyframes jl-drift {
+  from {
+    transform: translateX(-8%);
+  }
+  to {
+    transform: translateX(10%);
+  }
+}
+.jl-bird {
+  fill: #f6e9c6;
+  opacity: 0.75;
+  animation: jl-bird 14s ease-in-out var(--late) infinite;
+}
+@keyframes jl-bird {
+  25% {
+    transform: translate(calc(12 * var(--u)), calc(-9 * var(--u))) scaleY(0.7);
+  }
+  50% {
+    transform: translate(calc(24 * var(--u)), calc(-2 * var(--u)));
+  }
+  75% {
+    transform: translate(calc(10 * var(--u)), calc(7 * var(--u))) scaleY(0.7);
+  }
+}
+
+/* ----- the land ----- */
+.jl-ridge {
+  fill: var(--ridge);
+}
+.jl-ridge-lit {
+  fill: var(--ridge-lit);
+}
+.jl-earth {
+  fill: var(--earth);
+}
+.jl-field {
+  fill: var(--field);
+}
+.jl-furrows {
+  fill: none;
+  stroke: var(--furrow);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.jl-stream {
+  fill: var(--stream);
+}
+.jl-tree {
+  fill: var(--tree);
+}
+.jl-sails {
+  animation: jl-sails 16s linear infinite;
+}
+@keyframes jl-sails {
+  to {
+    transform: rotate(1turn);
+  }
+}

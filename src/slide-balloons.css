@@ -1,0 +1,48 @@
+/* The page that announces Lift Up Your Voice (SlideBalloons.tsx). They sing on --bar. */
+.slide-balloons {
+  --bar: 1.8s;
+}
+.sc-picture > .bl-float {
+  inset: 0;
+  animation: bl-float 11s ease-in-out var(--late) infinite;
+}
+.bl-float > * {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+.sc-picture > .bl-float.is-far {
+  opacity: 0.8;
+  animation-duration: 17s;
+}
+@keyframes bl-float {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translate(calc(6 * var(--u)), calc(-13 * var(--u)));
+  }
+  65% {
+    transform: translate(calc(-5 * var(--u)), calc(-20 * var(--u)));
+  }
+}
+.bl-fire {
+  animation: bl-fire 0.7s ease-in-out infinite;
+}
+@keyframes bl-fire {
+  50% {
+    transform: scale(0.86, 1.14);
+  }
+}
+
+/* ----- their song ----- */
+.bl-note {
+  color: #f3dfae;
+  animation: bl-note calc(2 * var(--bar)) ease-in-out var(--late) infinite;
+}
+@keyframes bl-note {
+  50% {
+    transform: translateY(calc(-11 * var(--u))) rotate(5deg);
+  }
+}

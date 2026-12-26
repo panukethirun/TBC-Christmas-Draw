@@ -192,6 +192,14 @@ const bandStyle = (band: BandColor) =>
     "--band-color": bandPalette[band].hex,
     "--band-ink": bandPalette[band].ink,
   }) as CSSProperties;
+/** The picked group in the Admin is filled with its wristband colour: the two bright
+    ones need dark words to stay readable. */
+const pickedStyle = (band: BandColor) =>
+  ({
+    "--picked": bandPalette[band].hex,
+    "--picked-ink":
+      band === "orange" || band === "yellow" ? "#14231c" : "#ffffff",
+  }) as CSSProperties;
 
 function ChristmasStar({ className = "" }: { className?: string }) {
   return (
@@ -2769,7 +2777,7 @@ export default function App() {
                           เลือกกลุ่มผู้ได้รับรางวัล
                         </p>
                         <div
-                          className="mode-selector"
+                          className="mode-selector winner-group"
                           role="group"
                           aria-labelledby="mode-label"
                         >
@@ -2777,6 +2785,15 @@ export default function App() {
                             <button
                               key={m.id}
                               className={state.mode === m.id ? "selected" : ""}
+                              style={
+                                m.id === "all"
+                                  ? undefined
+                                  : pickedStyle(
+                                      state.bandColors[
+                                        m.id === "members" ? "red" : "blue"
+                                      ],
+                                    )
+                              }
                               onClick={() => changeMode(m.id)}
                               aria-pressed={state.mode === m.id}
                               disabled={!!state.special && m.id !== "guests"}
@@ -2786,7 +2803,9 @@ export default function App() {
                                   : undefined
                               }
                             >
-                              {m.id === "all" ? (
+                              {state.mode === m.id ? (
+                                <CheckCircle2 size={18} aria-hidden="true" />
+                              ) : m.id === "all" ? (
                                 <Users size={15} />
                               ) : (
                                 <i

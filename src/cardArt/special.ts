@@ -2,6 +2,7 @@
    ring in the band colour, a friend beside it and things of its scene round it. Members see
    it as it is drawn, Guests from the other side. */
 import { bearCub } from "./specialBear";
+import { hostBunny } from "./specialBunny";
 import { penguinChick } from "./specialPenguin";
 import { whale } from "./specialWhale";
 import type { BandColor } from "../domain";
@@ -9,8 +10,10 @@ import type { Frame, Ink, SpecialArt } from "./specialKit";
 
 export const SPECIAL_CARDS: Record<string, SpecialArt> = {
   lumiGrand: penguinChick,
-  starWhale: whale,
+  stageLights: hostBunny,
   grandFireworks: bearCub,
+  // No longer drawn: for the prizes that were drawn with it.
+  starWhale: whale,
 };
 
 /** Every wristband colour (bandPalette in domain.ts) as light on the dark plate. */

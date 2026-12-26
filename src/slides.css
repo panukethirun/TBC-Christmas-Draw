@@ -288,7 +288,7 @@
 }
 /* Between the words and the animals with their presents. */
 .slides-link.to-draw {
-  top: 56%;
+  top: 47.5%;
 }
 /* A song's page: the performance fills the slide, with its player under it. */
 .slide-stage > .performance-stage.is-preview {
@@ -340,11 +340,8 @@
   color: #e8cd8e;
   font-size: 11px;
 }
-.slide-thumb-song[data-scene="night"] {
+.slide-thumb-song:is([data-scene="night"], [data-scene="snow"]) {
   background: linear-gradient(#0a1430, #1b2f5c);
-}
-.slide-thumb-song[data-scene="snow"] {
-  background: linear-gradient(#1a2c5a, #40578f);
 }
 .slide-thumb-song b {
   color: #f5e6c7;

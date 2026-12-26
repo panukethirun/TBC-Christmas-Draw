@@ -1,27 +1,23 @@
 import { memo, useId } from "react";
 import type { CSSProperties } from "react";
 import type { SceneTheme } from "./domain";
+import { Figure } from "./SlideFigure";
+import type { Who } from "./SlideFigure";
 import { Fir } from "./SlideFir";
 import {
   Beanie,
   BEAR_FUR,
   BearBody,
   BearHead,
-  DEEP_WINE,
-  FAWN_FUR,
   FawnBody,
   FawnHead,
   HedgehogBody,
+  Paws,
   RABBIT_FUR,
-  RabbitBackBody,
-  RabbitBackHead,
   RabbitBody,
   RabbitEars,
   RabbitFace,
   Shut,
-  SPINES,
-  WINE,
-  WOOL,
 } from "./SlideFriends";
 import {
   dice,
@@ -38,31 +34,12 @@ import "./slide-prayer.css";
 /* The two prayer pages' own scenes, with the animals of the Q&A page and the band.
 
    Opening: they pray in the snow round a Bible and a lit candle on a stump, and small
-   lights rise from the flame. Closing, the prayer for a blessing: they sit close together
-   with their backs to us, over the village, while a soft light comes down on them.
+   lights rise from the flame. Closing, the prayer for a blessing: they pray side by
+   side before the village, while a soft light comes down on them.
 
    Drawn on the ground of SlideScene.tsx, with the animals of SlideFriends.tsx. The words
    reach from 266 to 1334 and down to 582 on the opening page, and to 449 on the closing
    one. They move slowly and calmly. */
-
-/** Two paws laid together, their tips up at 0,0. */
-const Paws = ({
-  y,
-  s = 1,
-  fill,
-  line,
-}: {
-  y: number;
-  s?: number;
-  fill: string;
-  line: string;
-}) => (
-  <g transform={`translate(0 ${y}) scale(${s})`}>
-    <path d="M-1 0C-13-2-20 14-20 32-20 44-10 48-1 46Z" fill={fill} />
-    <path d="M1 0C13-2 20 14 20 32 20 44 10 48 1 46Z" fill={fill} />
-    <path d="M0 2V45" stroke={line} strokeWidth="3" strokeLinecap="round" />
-  </g>
-);
 
 /* ----- the opening prayer, from the front ----- */
 
@@ -316,296 +293,17 @@ const Opening = () => (
   </>
 );
 
-/* ----- the prayer for a blessing, from behind ----- */
+/* ----- the prayer for a blessing ----- */
 
-const BearBack = ({ on }: { on: Spot }) => (
-  <>
-    <Part on={on} box={[-150, -250, 300, 275]} className="sc-breath">
-      <path
-        d="M-126-4C-150-104-134-196-78-228-40-246 40-246 78-228 134-196 150-104 126-4Q0 18-126-4Z"
-        fill={BEAR_FUR}
-      />
-      <path
-        d="M40-236C134-212 150-104 126-4 100 3 74 6 48 8 104-60 104-170 40-236Z"
-        fill="#8f9fae"
-        opacity=".3"
-      />
-      <circle cy="-26" r="25" fill="#fffcf5" />
-      <path
-        d="M-16-8Q0 6 18-10 6 2-16-8Z"
-        stroke="#d9d0c2"
-        strokeWidth="4"
-        fill="none"
-      />
-    </Part>
-    <Part
-      on={on}
-      box={[-130, -400, 260, 280]}
-      pin={[0, -226]}
-      className="sc-head"
-    >
-      <circle cx="-72" cy="-352" r="27" fill="#e9e1d4" />
-      <circle cx="72" cy="-352" r="27" fill="#d9d2c9" />
-      <path
-        d="M-98-288C-98-342-54-376 0-376S98-342 98-288C98-236 54-210 0-210S-98-236-98-288Z"
-        fill={BEAR_FUR}
-      />
-      <path
-        d="M38-370C78-356 98-330 98-288 98-236 54-210 0-210 56-236 78-306 38-370Z"
-        fill="#8f9fae"
-        opacity=".24"
-      />
-      <path
-        d="M-92-230C-54-202 54-202 92-230 102-216 102-198 92-188 46-164-46-164-92-188-102-198-102-216-92-230Z"
-        fill={WINE}
-      />
-      <path d="M22-182 56-190 74-104 40-96Z" fill={DEEP_WINE} />
-      <path
-        d="M-68-216-72-184M-40-208-43-174M-10-206-10-171M20-207 21-173M50-212 54-179M76-221 82-190M30-138 62-146"
-        stroke={WOOL}
-        strokeWidth="5"
-      />
-      <path
-        d="M44-96 46-87M55-98 57-90M66-101 69-93"
-        stroke={WOOL}
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-    </Part>
-  </>
-);
-/** The bear's arms, round those beside it. */
-const BearArms = ({ on }: { on: Spot }) => (
-  <Part on={on} box={[-240, -220, 480, 160]} className="sc-breath">
-    <path
-      d="M-96-168C-126-164-150-150-176-126"
-      fill="none"
-      stroke="#ece4d7"
-      strokeWidth="44"
-      strokeLinecap="round"
-    />
-    <path
-      d="M96-168C126-164 150-150 176-126"
-      fill="none"
-      stroke="#dcd5cb"
-      strokeWidth="44"
-      strokeLinecap="round"
-    />
-    <path
-      d="M-190-118l-6 9M-180-111l-4 10M190-118l6 9M180-111l4 10"
-      stroke="#b9ab9d"
-      strokeWidth="4"
-      strokeLinecap="round"
-    />
-  </Part>
-);
-
-const RabbitBack = ({ on }: { on: Spot }) => (
-  <>
-    <Part on={on} box={[-60, -130, 120, 150]} className="sc-breath">
-      <RabbitBackBody />
-    </Part>
-    <Part
-      on={on}
-      box={[-80, -285, 160, 190]}
-      pin={[0, -112]}
-      className="sc-head"
-    >
-      <RabbitBackHead />
-    </Part>
-  </>
-);
-const FawnBack = ({ on }: { on: Spot }) => (
-  <>
-    <Part on={on} box={[-70, -160, 140, 180]} className="sc-breath">
-      <path
-        d="M-48-2C-62-66-42-140 0-146 42-140 62-66 48-2Q0 12-48-2Z"
-        fill={FAWN_FUR}
-      />
-      <path
-        d="M14-145C46-132 62-66 48-2 36 2 26 4 14 5 36-40 38-100 14-145Z"
-        fill="#5c3822"
-        opacity=".24"
-      />
-      <g fill="#ead3af">
-        <circle cx="-26" cy="-98" r="4.500" />
-        <circle cx="-34" cy="-78" r="4" />
-        <circle cx="-20" cy="-76" r="4" />
-        <circle cx="-34" cy="-56" r="4" />
-        <circle cx="24" cy="-98" r="4.500" />
-        <circle cx="34" cy="-78" r="4" />
-        <circle cx="20" cy="-76" r="4" />
-        <circle cx="34" cy="-56" r="4" />
-      </g>
-      <path d="M0-46C14-36 17-18 0 0-17-18-14-36 0-46Z" fill="#f6ecdc" />
-      <path d="M0-46C8-38 10-28 0-22-10-28-8-38 0-46Z" fill="#8a5a3a" />
-    </Part>
-    <Part
-      on={on}
-      box={[-100, -280, 200, 190]}
-      pin={[0, -136]}
-      className="sc-head"
-    >
-      <g stroke="#6d4a33" strokeWidth="7" strokeLinecap="round" fill="none">
-        <path d="M-17-222Q-30-240-27-262M-28-244Q-39-250-41-258" />
-        <path d="M17-222Q30-240 27-262M28-244Q39-250 41-258" />
-      </g>
-      <path
-        d="M-30-206C-50-228-76-226-88-214-80-194-52-184-30-192Z"
-        fill={FAWN_FUR}
-      />
-      <path
-        d="M30-206C50-228 76-226 88-214 80-194 52-184 30-192Z"
-        fill="#96643f"
-      />
-      <path
-        d="M-42-188C-42-218-24-232 0-232S42-218 42-188C42-160 26-136 0-136S-42-160-42-188Z"
-        fill={FAWN_FUR}
-      />
-      <path
-        d="M16-229C32-224 42-210 42-188 42-160 26-136 0-136 28-158 34-200 16-229Z"
-        fill="#5c3822"
-        opacity=".22"
-      />
-      <path
-        d="M-38-146C-16-130 16-130 38-146L42-124C20-108-20-108-42-124Z"
-        fill={WINE}
-      />
-      <path d="M-36-122-46-82-24-78-14-114Z" fill={DEEP_WINE} />
-      <path
-        d="M-28-139-31-117M-12-134-13-112M6-134 7-112M24-138 27-116M-42-97-21-92"
-        stroke={WOOL}
-        strokeWidth="3.500"
-      />
-    </Part>
-  </>
-);
-
-const HedgehogBack = ({ on }: { on: Spot }) => (
-  <Part on={on} box={[-80, -155, 160, 175]} className="sc-breath">
-    <path d={SPINES[0]} fill="#4d382e" />
-    <path d={SPINES[1]} fill="#5d4537" />
-    <path d={SPINES[2]} fill="#6f5443" />
-    <path
-      d="M-26-52-20-62-14-52M-2-40 4-50 10-40M18-58 24-68 30-58M-30-24-24-34-18-24M16-20 22-30 28-20M-8-14-2-24 4-14"
-      fill="none"
-      stroke="#8c6d58"
-      strokeWidth="3.500"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <g transform="translate(0 2)">
-      <Beanie />
-    </g>
-  </Part>
-);
-
-const FoxBack = ({ on }: { on: Spot }) => (
-  <>
-    <Part on={on} box={[10, -110, 130, 130]} pin={[24, -8]} className="pr-tail">
-      <path
-        d="M18-20C60-2 88-22 84-54 82-78 98-96 116-92 132-60 126-8 84 6 58 14 32 10 16 2Z"
-        fill="#b9683a"
-      />
-      <path
-        d="M85-62C84-80 98-96 116-92 122-80 124-64 122-50 112-60 106-50 100-58 94-50 90-54 85-62Z"
-        fill="#f3e6d2"
-      />
-    </Part>
-    <Part on={on} box={[-60, -140, 120, 160]} className="sc-breath">
-      <path
-        d="M-42-2C-54-66-38-122 0-126 38-122 54-66 42-2Q0 10-42-2Z"
-        fill="#c4733f"
-      />
-      <path
-        d="M12-125C40-114 54-62 42-2 32 2 22 4 12 4 32-36 34-86 12-125Z"
-        fill="#6b2f17"
-        opacity=".24"
-      />
-    </Part>
-    <Part
-      on={on}
-      box={[-80, -240, 160, 160]}
-      pin={[0, -116]}
-      className="sc-head"
-    >
-      <path d="M-44-168-42-222Q-40-228-34-222L-6-194Z" fill="#c4733f" />
-      <path d="M44-168 42-222Q40-228 34-222L6-194Z" fill="#ac6236" />
-      <path d="M-43-198-42-222Q-40-228-34-222L-22-210Z" fill="#4a2c22" />
-      <path d="M43-198 42-222Q40-228 34-222L22-210Z" fill="#4a2c22" />
-      <path
-        d="M-52-156C-50-186-28-200 0-200S50-186 52-156C48-128 26-114 0-114S-48-128-52-156Z"
-        fill="#c4733f"
-      />
-      <path
-        d="M20-197C40-190 51-176 52-156 48-128 26-114 0-114 30-130 38-166 20-197Z"
-        fill="#6b2f17"
-        opacity=".22"
-      />
-      <path
-        d="M-36-126C-16-112 16-112 36-126L40-106C20-90-20-90-40-106Z"
-        fill="#c9a45c"
-      />
-      <path d="M-8-98 12-98 14-62-8-62Z" fill="#b48f4a" />
-      <path
-        d="M-27-120-30-100M-12-115-13-95M4-115 4-95M20-118 22-98"
-        stroke="#8f2f3a"
-        strokeWidth="3.500"
-      />
-    </Part>
-  </>
-);
-
-const PenguinBack = ({ on }: { on: Spot }) => (
-  <>
-    <Part on={on} box={[-80, -150, 160, 170]} className="sc-breath">
-      <path
-        d="M-42-90C-62-74-70-46-66-26-54-30-44-44-40-58ZM42-90C62-74 70-46 66-26 54-30 44-44 40-58Z"
-        fill="#262c38"
-      />
-      <path
-        d="M-50-4C-60-76-40-142 0-142S60-76 50-4Q0 12-50-4Z"
-        fill="#39414f"
-      />
-      <path
-        d="M14-140C46-128 60-70 50-4 40 0 28 3 16 4 38-40 40-100 14-140Z"
-        fill="#141924"
-        opacity=".35"
-      />
-      <path d="M-14 0 0-20 14 0 0 10Z" fill="#262c38" />
-      <path
-        d="M-44-86C-20-72 20-72 44-86L48-68C22-54-22-54-48-68Z"
-        fill="#4c7480"
-      />
-      <path d="M12-62 30-66 34-30 16-26Z" fill="#3f6470" />
-      <path
-        d="M-28-79-30-60M-10-75-11-56M8-75 9-56M26-79 28-60M14-44 32-48"
-        stroke={WOOL}
-        strokeWidth="3.500"
-      />
-      <path
-        d="M-38-112C-40-146-18-160 0-160S40-146 38-112C18-122-18-122-38-112Z"
-        fill={WINE}
-      />
-      <path
-        d="M-30-132l6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6"
-        fill="none"
-        stroke={WOOL}
-        strokeWidth="3"
-      />
-      <path
-        d="M-40-110Q0-126 40-110"
-        fill="none"
-        stroke="#efe3cb"
-        strokeWidth="13"
-        strokeLinecap="round"
-      />
-    </Part>
-    <Part on={on} box={[-16, -184, 32, 32]}>
-      <circle cy="-167" r="12" fill="#efe3cb" />
-    </Part>
-  </>
-);
+/** They pray side by side, the bear in the middle and before the others (the user's wish). */
+const TOGETHER: readonly (readonly [Who, number, number])[] = [
+  ["penguin", 440, 1.41],
+  ["hedgehog", 552, 1.2],
+  ["rabbit", 656, 1.5],
+  ["fox", 1074, 1.48],
+  ["fawn", 950, 1.53],
+  ["bear", 800, 1.8],
+];
 
 /** The village down in the valley. */
 const houses = [
@@ -697,7 +395,6 @@ const flecks = (() => {
   });
 })();
 
-const BEAR: Spot = { x: 800, y: 868, s: 0.72 };
 const Closing = () => (
   <>
     <svg
@@ -734,6 +431,9 @@ const Closing = () => (
         trees={[
           [252, 762, 54],
           [462, 770, 48],
+          // Behind the hedgehog, whose cap is as green as the hill by day.
+          [518, 818, 128],
+          [562, 832, 184],
           [1158, 768, 40],
           [1346, 768, 60],
         ]}
@@ -746,13 +446,17 @@ const Closing = () => (
     <i className="pr-beam" style={place(260, 420, 1080, 760)} />
     <Fir style={place(-94, 566, 214, 330)} />
     <Fir style={place(1480, 566, 214, 330)} flip />
-    <PenguinBack on={{ x: 456, y: 868, s: 0.96 }} />
-    <HedgehogBack on={{ x: 566, y: 872, s: 0.94 }} />
-    <RabbitBack on={{ x: 668, y: 870, s: 0.9 }} />
-    <FoxBack on={{ x: 1058, y: 870, s: 0.98 }} />
-    <FawnBack on={{ x: 938, y: 870, s: 0.92 }} />
-    <BearBack on={BEAR} />
-    <BearArms on={BEAR} />
+    {TOGETHER.map(([who, x, size]) => (
+      <Figure
+        key={who}
+        who={who}
+        x={x}
+        y={870}
+        size={size}
+        arms="pray"
+        move="sc-breath"
+      />
+    ))}
     <svg
       className="sc-still"
       viewBox="0 840 1600 60"

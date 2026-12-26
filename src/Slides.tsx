@@ -17,6 +17,7 @@ import type { SceneTheme, SlidesOnShow, SlideTurn } from "./domain";
 import {
   bandOn,
   CAROL_PAGES,
+  CHILDREN_PAGES,
   CHOIR_PAGE,
   FAREWELL_PAGE,
   GIFT_PAGES,
@@ -27,6 +28,7 @@ import {
   PRAYERS,
   QNA_PAGE,
   SHARING_PAGE,
+  snowyAt,
   stepFrom,
   WELCOME_PAGE,
 } from "./slideDeck";
@@ -36,15 +38,20 @@ import { openPictures, pageKey, SlideShow } from "./slideShow";
 import { performances, PerformanceStage } from "./Performance";
 import type { SlideLook, SlidePictures, SlidesId } from "./slideShow";
 import { SlideBackdrop } from "./SlideBackdrop";
+import { SlideBalloons } from "./SlideBalloons";
 import { SlideCarol } from "./SlideCarol";
 import { SlideChoir } from "./SlideChoir";
 import { SlideFarewell } from "./SlideFarewell";
 import { SlideMenu } from "./SlideMenu";
 import { SlideGift } from "./SlideGift";
 import { SlideHymn } from "./SlideHymn";
+import { SlideParty } from "./SlideParty";
 import { SlidePrayer } from "./SlidePrayer";
 import { SlideQna } from "./SlideQna";
 import { SlideSharing } from "./SlideSharing";
+import { SlideSleigh } from "./SlideSleigh";
+import { MoreSnow } from "./SlideSnow";
+import { SlideTrain } from "./SlideTrain";
 import { SlideWelcome } from "./SlideWelcome";
 import "./slides.css";
 
@@ -167,9 +174,10 @@ export function SlideStage({
   useEffect(() => {
     void show?.show(deck, page);
   }, [show, deck, page]);
+  const snowy = !file && snowyAt(deck, page);
   return (
     <div
-      className="slide-stage"
+      className={`slide-stage ${snowy ? "is-snowy" : ""}`}
       role="img"
       aria-label={`สไลด์ ${page + 1} จาก ${deck.length}`}
       onClick={() => onTurn?.("next")}
@@ -185,10 +193,10 @@ export function SlideStage({
         <SlideQna theme={theme} shown={deck[page]?.from === QNA_PAGE} />
       )}
       {inScene && !file && (
-        <SlideGift
-          theme={theme}
-          shown={GIFT_PAGES.includes(deck[page]?.from)}
-        />
+        <SlideGift theme={theme} shown={deck[page]?.from === GIFT_PAGES[0]} />
+      )}
+      {inScene && !file && (
+        <SlideTrain theme={theme} shown={deck[page]?.from === GIFT_PAGES[1]} />
       )}
       {inScene && !file && (
         <SlideCarol theme={theme} from={deck[page]?.from ?? -1} />
@@ -198,6 +206,24 @@ export function SlideStage({
       )}
       {inScene && !file && (
         <SlideSharing theme={theme} shown={deck[page]?.from === SHARING_PAGE} />
+      )}
+      {inScene && !file && (
+        <SlideBalloons
+          theme={theme}
+          shown={deck[page]?.from === CHILDREN_PAGES.lift}
+        />
+      )}
+      {inScene && !file && (
+        <SlideSleigh
+          theme={theme}
+          shown={deck[page]?.from === CHILDREN_PAGES.sleigh}
+        />
+      )}
+      {inScene && !file && (
+        <SlideParty
+          theme={theme}
+          shown={deck[page]?.from === CHILDREN_PAGES.celebration}
+        />
       )}
       {inScene && !file && (
         <SlideFarewell
@@ -225,6 +251,7 @@ export function SlideStage({
             shown={deck[page]?.from === PRAYER_PAGES[prayer]}
           />
         ))}
+      {inScene && !file && <MoreSnow theme={theme} shown={snowy && !song} />}
       <div ref={host} className="slide-pages" />
       {song && (
         <PerformanceStage
@@ -233,6 +260,7 @@ export function SlideStage({
           startedAt={0}
           sceneTheme={theme}
           preview
+          snowy={snowy}
         />
       )}
     </div>
@@ -315,6 +343,7 @@ const Thumb = memo(function Thumb({
   mark,
   pictures,
   theme,
+  snowy,
   onPick,
 }: {
   page: DeckPage;
@@ -330,6 +359,8 @@ const Thumb = memo(function Thumb({
   mark: "before" | "after" | "";
   pictures: SlidePictures | null;
   theme: SceneTheme;
+  /** The animals on it have snow on them. */
+  snowy: boolean;
   onPick: (at: number) => void;
 }) {
   const host = useRef<HTMLSpanElement>(null);
@@ -342,7 +373,7 @@ const Thumb = memo(function Thumb({
   );
   return (
     <button
-      className={`slide-thumb ${page.hidden ? "is-hidden" : ""} ${mark && `drop-${mark}`}`}
+      className={`slide-thumb ${page.hidden ? "is-hidden" : ""} ${snowy ? "is-snowy" : ""} ${mark && `drop-${mark}`}`}
       type="button"
       data-id={page.id}
       draggable
@@ -361,8 +392,11 @@ const Thumb = memo(function Thumb({
         {drawn && !drawn.id && page.from === QNA_PAGE && (
           <SlideQna theme={theme} shown />
         )}
-        {drawn && !drawn.id && GIFT_PAGES.includes(page.from) && (
+        {drawn && !drawn.id && page.from === GIFT_PAGES[0] && (
           <SlideGift theme={theme} shown />
+        )}
+        {drawn && !drawn.id && page.from === GIFT_PAGES[1] && (
+          <SlideTrain theme={theme} shown />
         )}
         {drawn && !drawn.id && CAROL_PAGES.includes(page.from) && (
           <SlideCarol theme={theme} from={page.from} alone />
@@ -372,6 +406,15 @@ const Thumb = memo(function Thumb({
         )}
         {drawn && !drawn.id && page.from === SHARING_PAGE && (
           <SlideSharing theme={theme} shown />
+        )}
+        {drawn && !drawn.id && page.from === CHILDREN_PAGES.lift && (
+          <SlideBalloons theme={theme} shown />
+        )}
+        {drawn && !drawn.id && page.from === CHILDREN_PAGES.sleigh && (
+          <SlideSleigh theme={theme} shown />
+        )}
+        {drawn && !drawn.id && page.from === CHILDREN_PAGES.celebration && (
+          <SlideParty theme={theme} shown />
         )}
         {drawn && !drawn.id && page.from === FAREWELL_PAGE && (
           <SlideFarewell theme={theme} shown />
@@ -554,6 +597,7 @@ function SlideThumbs({
           }
           pictures={pictures}
           theme={theme}
+          snowy={snowyAt(deck, at)}
           onPick={pick}
         />
       ))}

@@ -145,9 +145,9 @@ function applyLook(number: HTMLElement, look: NumberLook | null | undefined) {
 
 // The ring of sparks darkens it with the stage (lastLight.js); in the grand scene of Lumi
 // it turns to snow as the land comes up (lumiGrand.js), and before the
-// grand fireworks the lights go down on it (grandFireworks.js). For the whale of stars it
-// breaks up into the dust the whale is made of (starWhale.js).
-const ON_LAST_ROUND = ["spellring", "lumiGrand", "grandFireworks", "starWhale"];
+// grand fireworks the lights go down on it (grandFireworks.js). In the hall of
+// the stage lights it grows dark before the first spotlight (stageLights.js).
+const ON_LAST_ROUND = ["spellring", "lumiGrand", "grandFireworks", "stageLights"];
 /** Whether the draw now under way opens on the last round's result and takes it away
     itself, where every other scene clears the stage first. */
 export function opensOnLastRound({ pending }: DrawState): boolean {

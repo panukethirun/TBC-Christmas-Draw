@@ -1,0 +1,159 @@
+/* The second TBC Christmas Gift page (SlideTrain.tsx): the train stays where it is, and the
+   country goes by. The ground passes 1600 units in --pass; the wheels turn as fast. */
+.slide-train {
+  --pass: 16s;
+  --bar: 2s;
+  --peak: #174a3e;
+  --peak-shade: #103a31;
+  --cap: #6f9c8c;
+  --pine: #2b6a54;
+}
+.slide-train.sc-night {
+  --peak: #1a2a55;
+  --peak-shade: #132046;
+  --cap: #6d82b4;
+  --pine: #245058;
+}
+.slide-train.sc-snow {
+  --peak: #22356a;
+  --peak-shade: #1a2a57;
+  --cap: #a9bbe0;
+  --pine: #2b5a61;
+}
+.tr-peak {
+  fill: var(--peak);
+}
+.tr-peak-shade {
+  fill: var(--peak-shade);
+}
+.tr-cap {
+  fill: var(--cap);
+}
+.tr-pine {
+  fill: var(--pine);
+}
+
+/* ----- the country ----- */
+.tr-strip {
+  animation: tr-pass var(--pass) linear infinite;
+}
+.tr-strip.is-far {
+  animation-duration: calc(14 * var(--pass));
+}
+.tr-strip.is-hills {
+  animation-duration: calc(4 * var(--pass));
+}
+.tr-strip.is-front {
+  animation-duration: calc(0.8 * var(--pass));
+}
+@keyframes tr-pass {
+  to {
+    transform: translateX(calc(-1600 * var(--u)));
+  }
+}
+
+/* ----- the train ----- */
+.tr-train,
+.tr-car {
+  inset: 0;
+}
+:is(.tr-train, .tr-car) > * {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+.tr-car {
+  animation: tr-rock 1.6s ease-in-out var(--late) infinite;
+}
+@keyframes tr-rock {
+  0%,
+  46%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translateY(calc(-2.6 * var(--u)));
+  }
+  24% {
+    transform: translateY(calc(0.8 * var(--u)));
+  }
+  34% {
+    transform: translateY(calc(-1.4 * var(--u)));
+  }
+}
+/* 2πr of the way: 19 units across the small ones, 32 the large. */
+.tr-wheel {
+  animation: tr-turn calc(var(--pass) * 0.0746) linear infinite;
+}
+.tr-wheel.is-big {
+  animation-duration: calc(var(--pass) * 0.1257);
+}
+@keyframes tr-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.tr-rod {
+  animation: tr-rod calc(var(--pass) * 0.1257) linear infinite;
+}
+@keyframes tr-rod {
+  from {
+    transform: rotate(0deg) translateX(calc(15 * var(--u))) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(calc(15 * var(--u))) rotate(-360deg);
+  }
+}
+.tr-jump {
+  animation: tr-jump 4.8s ease-in-out infinite;
+}
+@keyframes tr-jump {
+  0%,
+  60%,
+  76%,
+  84%,
+  100% {
+    transform: none;
+  }
+  68% {
+    transform: translateY(calc(-26 * var(--u))) rotate(9deg);
+  }
+  80% {
+    transform: translateY(calc(-6 * var(--u))) rotate(-3deg);
+  }
+}
+.tr-puff {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #f3f0ea, #f3f0eacc 55%, #f3f0ea00);
+  opacity: 0;
+  animation: tr-puff 7s linear var(--at) infinite;
+}
+@keyframes tr-puff {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  3% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-760 * var(--u)), calc(var(--up) * var(--u)))
+      scale(3.2);
+  }
+}
+/* The light of its lamp on the way ahead. */
+.tr-beam {
+  background: linear-gradient(90deg, #ffe7ae66, #ffe7ae00);
+  clip-path: polygon(0 40%, 100% 8%, 100% 100%, 0 58%);
+  animation: tr-beam 3.2s ease-in-out infinite;
+}
+@keyframes tr-beam {
+  50% {
+    opacity: 0.8;
+  }
+}
+/* No snow on the driver, who is indoors (SlideSnow.tsx). */
+.tr-inside .sn-settled {
+  display: none !important;
+}

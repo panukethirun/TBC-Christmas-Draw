@@ -44,15 +44,15 @@
   --wood: #122244;
 }
 .slide-scene.sc-snow {
-  --hill-far: #394d7e;
-  --hill-near: #5d73a4;
+  --hill-far: #213461;
+  --hill-near: #455a8c;
   --snow: #cbd8f1;
   --drift: #e8eefb;
   --roof: #f1f5fd;
   --dusted: 1;
   --heaped: 1;
   --tiles: #f1f5fd;
-  --wood: #233761;
+  --wood: #15274d;
 }
 .sc-sky {
   position: absolute;
@@ -64,14 +64,8 @@
   opacity: 0;
   transition: opacity var(--change);
 }
-/* Lighter over the ground in the snow, as on the songs' own pages (performance.css). */
-.sc-sky-snow {
-  background: linear-gradient(180deg, #0c1838, #1f3264 50%, #4a6298 92%);
-  opacity: 0;
-  transition: opacity var(--change);
-}
-:is(.sc-night, .sc-snow) > .sc-sky-night,
-.sc-snow > .sc-sky-snow {
+/* The snow falls from the same dark sky as the night's (the user's wish). */
+:is(.sc-night, .sc-snow) > .sc-sky-night {
   opacity: 1;
 }
 

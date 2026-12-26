@@ -4,10 +4,10 @@ import { Figure, Lamp, Notes, Still } from "./SlideFigure";
 import type { Who } from "./SlideFigure";
 import { RABBIT_FUR, RabbitBackBody, RabbitBackHead } from "./SlideFriends";
 import { n1, Part, place, SlideScene, SnowField } from "./SlideScene";
-import "./slide-choir.css";
 
 /* The page that announces the church's own choir: the friends in gowns, in two rows on
-   wooden steps before the arches of a choir stall, singing round a grand piano that a rabbit plays.
+   wooden steps before the arches of a choir stall, round a grand piano with a rabbit at it.
+   They all stand still (the user's wish): only the notes and the snow move.
 
    Drawn on the ground of SlideScene.tsx. The words reach down to 528, so all of it stays
    below 560. */
@@ -206,8 +206,8 @@ const Piano = () => {
   );
 };
 
-/** The rabbit on the stool, its back to us, whose paws press the keys in turn. Its ears stay
-    below the mouth of the bear behind. */
+/** The rabbit on the stool, its back to us, its paws on the keys. Its ears stay below
+    the mouth of the bear behind. */
 const PIANIST = { x: 800, y: 853, s: 0.55 };
 const Pianist = () => (
   <>
@@ -217,7 +217,6 @@ const Pianist = () => (
         on={PIANIST}
         box={[-125, -110, 250, 80]}
         pin={[way * 36, -84]}
-        className={`ch-arm ${way < 0 ? "is-left" : ""}`}
       >
         <path
           d={`M${way * 34}-84Q${way * 74}-88 ${way * 88}-62`}
@@ -235,15 +234,10 @@ const Pianist = () => (
         <ellipse cx={way * 91} cy="-56" rx="13" ry="11" fill={RABBIT_FUR} />
       </Part>
     ))}
-    <Part on={PIANIST} box={[-60, -130, 120, 150]} className="sc-breath">
+    <Part on={PIANIST} box={[-60, -130, 120, 150]}>
       <RabbitBackBody />
     </Part>
-    <Part
-      on={PIANIST}
-      box={[-80, -285, 160, 190]}
-      pin={[0, -112]}
-      className="ch-nod"
-    >
+    <Part on={PIANIST} box={[-80, -285, 160, 190]} pin={[0, -112]}>
       <RabbitBackHead />
     </Part>
   </>
@@ -273,20 +267,10 @@ export const SlideChoir = memo(function SlideChoir({
           size={1.08}
           robe
           hold="book"
-          move={`cr-sway is-singing ${i % 2 ? "is-other" : ""}`}
         />
       ))}
-      {FRONT.map(([who, x], i) => (
-        <Figure
-          key={x}
-          who={who}
-          x={x}
-          y={858}
-          size={1.16}
-          robe
-          hold="book"
-          move={`cr-sway is-singing ${i % 2 ? "" : "is-other"}`}
-        />
+      {FRONT.map(([who, x]) => (
+        <Figure key={x} who={who} x={x} y={858} size={1.16} robe hold="book" />
       ))}
       <Piano />
       <Pianist />

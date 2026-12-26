@@ -10,10 +10,8 @@ const P = "http://schemas.openxmlformats.org/presentationml/2006/main";
 const CREAM = "FBF3DC";
 const GOLD = "F3D690";
 
-/** Every word is set in the one font, whichever each part of the file names, but for words
-    the file sets in the app's own handwriting. */
+/** Every word is set in the one font, whichever each part of the file names. */
 const FONT = "JasmineUPC";
-const SCRIPT = "Dancing Script";
 
 const child = (el: Element | null | undefined, name: string) =>
   [...(el?.children ?? [])].find((c) => c.localName === name);
@@ -40,7 +38,6 @@ const fillOf = (el: Element | undefined) =>
   [...(el?.children ?? [])].find((c) => FILLS.test(c.localName));
 
 function setFont(props: Element) {
-  const script = child(props, "latin")?.getAttribute("typeface") === SCRIPT;
   for (const name of ["latin", "ea", "cs", "sym"]) child(props, name)?.remove();
   // After the fill, the effects and the underline; before the links.
   const next = [...props.children].find((c) =>
@@ -48,7 +45,7 @@ function setFont(props: Element) {
   );
   for (const name of ["latin", "ea", "cs"]) {
     const font = props.ownerDocument.createElementNS(A, `a:${name}`);
-    font.setAttribute("typeface", script ? SCRIPT : FONT);
+    font.setAttribute("typeface", FONT);
     props.insertBefore(font, next ?? null);
   }
 }
@@ -171,12 +168,11 @@ export function themeSlides(files: PptxFiles): Set<string> {
 /** Waits for the fonts of the slides (slides.css, main.tsx), so their words are laid out
     in them. */
 export const loadSlideFonts = () =>
-  Promise.all([
-    ...["400", "700"].map((weight) =>
+  Promise.all(
+    ["400", "700"].map((weight) =>
       document.fonts.load(`${weight} 66px ${FONT}`, "กA"),
     ),
-    document.fonts.load(`700 66px "${SCRIPT}"`, "A"),
-  ]).catch(() => undefined);
+  ).catch(() => undefined);
 
 /* Words as large, and lines as tall, as PowerPoint makes them. It wrote the height of
    every text box into the file, and each one comes to this much of the font size a line;

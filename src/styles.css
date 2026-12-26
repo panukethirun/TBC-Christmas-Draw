@@ -2158,6 +2158,38 @@ p {
 .draw-mode-settings {
   margin-bottom: 12px;
 }
+/* Who the next draw is for. The picked group is filled with its wristband colour (All with
+   cream), so a wrong one is noticed before the draw. */
+[data-theme="dark"] .winner-group button {
+  min-height: 44px;
+  font-size: 13px;
+}
+[data-theme="dark"] .winner-group button.selected {
+  background: var(--picked, #f0eedd);
+  color: var(--picked-ink, #14231c);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px #fff8e6d9;
+}
+.winner-group button.selected .mode-count {
+  font-weight: 600;
+  opacity: 1;
+}
+.mode-selector.winner-group .color-dot {
+  width: 9px;
+  height: 9px;
+}
+@media (max-width: 700px) {
+  /* A third of a phone is narrow: smaller words, so the name fits over its count. */
+  [data-theme="dark"] .winner-group button,
+  [data-theme="dark"] .winner-group button.selected {
+    font-size: 11px;
+  }
+  .winner-group button svg {
+    width: 14px;
+    height: 14px;
+  }
+}
 /* How many winners one draw picks: 1, or a group of up to 5. */
 .mode-selector.group-size-selector {
   grid-template-columns: repeat(5, 1fr);

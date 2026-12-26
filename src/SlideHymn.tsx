@@ -5,6 +5,7 @@ import type { Hymn } from "./slideDeck";
 import { Figure, Notes, Still } from "./SlideFigure";
 import type { Who } from "./SlideFigure";
 import { INK, Joy } from "./SlideFriends";
+import { JoyLand, JoySky } from "./SlideJoyLand";
 import { GuidingStar, NightSky } from "./SlideNightSky";
 import { dice, n1, Part, place, SlideScene, SnowField } from "./SlideScene";
 import "./slide-hymn.css";
@@ -12,8 +13,9 @@ import "./slide-hymn.css";
 /* The two songs everyone sings together: one scene for each, which stays from the page with
    its name to its last verse, so that only the words change (the user's wish).
 
-   "ความสุขเปรมปรีดิ์มีแก่ชาวโลก": everyone sings from their books between glad firs. Its
-   verses reach down to 770 and out to 178 and 1422, so all are at most 105 tall.
+   "ความสุขเปรมปรีดิ์มีแก่ชาวโลก": everyone sings from their books between glad firs, on
+   a morning and a land of its own (SlideJoyLand.tsx). Its verses reach nearly to both sides,
+   so all are at most 105 tall.
 
    "ยามราตรีศรีหรรษา": they sing by candlelight, with lambs, round a manger in a small stable,
    under a sky of its own (SlideNightSky.tsx).
@@ -437,9 +439,9 @@ export const SlideHymn = memo(function SlideHymn({
       className={`slide-hymn is-${hymn}`}
       theme={theme}
       shown={shown}
-      top={hymn === "night" && <NightSky />}
+      top={hymn === "night" ? <NightSky /> : <JoySky />}
     >
-      <SnowField />
+      {hymn === "night" ? <SnowField /> : <JoyLand />}
       <Song />
     </SlideScene>
   );

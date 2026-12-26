@@ -46,7 +46,11 @@ describe("card scenes", () => {
       ...GROUP_ANIMATIONS.map((a) => artOfScene(a.id)),
     ]);
     expect([...ORDINARY_IDS].sort()).toEqual([...used].sort());
-    expect(SPECIAL_IDS).toEqual(SPECIALS.map((i) => ANIMATIONS[i].id));
+    // The whale is no longer drawn: its card is kept for the results it is on.
+    expect(SPECIAL_IDS).toEqual([
+      ...SPECIALS.map((i) => ANIMATIONS[i].id),
+      "starWhale",
+    ]);
   });
 
   it("shows the picture of the scene the round is drawn with", () => {
@@ -69,17 +73,18 @@ describe("card scenes", () => {
     expect(cardSceneOf({ ...a, scene: "grandFireworks" })).toBe(
       "grandFireworks",
     );
-    expect(cardSceneOf(a)).toBe("starWhale");
+    expect(cardSceneOf({ ...a, scene: "starWhale" })).toBe("starWhale");
+    expect(cardSceneOf(a)).toBe("stageLights");
   });
 
   it("plays the scene a round names, though its index is from another order", () => {
-    const [whale, fireworks] = ["starWhale", "grandFireworks"].map((id) =>
+    const [lights, fireworks] = ["stageLights", "grandFireworks"].map((id) =>
       ANIMATIONS.findIndex((a) => a.id === id),
     );
-    const single = draw({ ...ready(), special: 2 }, whale).pending!;
-    expect(animationOf(single)).toBe(whale);
-    expect(animationOf({ ...single, animation: fireworks })).toBe(whale);
-    expect(animationOf({ ...single, animation: 999 })).toBe(whale);
+    const single = draw({ ...ready(), special: 2 }, lights).pending!;
+    expect(animationOf(single)).toBe(lights);
+    expect(animationOf({ ...single, animation: fireworks })).toBe(lights);
+    expect(animationOf({ ...single, animation: 999 })).toBe(lights);
     GROUP_ANIMATIONS.forEach((_, i) => {
       const group = draw(ready(3), i).pending!;
       expect(animationOf(group)).toBe(i);
@@ -88,10 +93,10 @@ describe("card scenes", () => {
     });
     // Without a name, or with one this window does not know, the index is all there is.
     const award = { ...single.award, scene: undefined };
-    expect(animationOf({ ...single, award })).toBe(whale);
+    expect(animationOf({ ...single, award })).toBe(lights);
     expect(
       animationOf({ ...single, award: { ...award, scene: "unknown" } }),
-    ).toBe(whale);
+    ).toBe(lights);
     expect(
       animationOf({ ...single, award, animation: undefined }),
     ).toBeUndefined();

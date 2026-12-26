@@ -134,7 +134,7 @@ it("picks one of the special prizes, each at the length of its scene", async () 
   const clock = screen.getByRole("button", { name: "ตั้งเวลาแอนิเมชัน" });
   for (const [prize, id] of [
     [1, "lumiGrand"],
-    [2, "starWhale"],
+    [2, "stageLights"],
     [3, "grandFireworks"],
   ] as const) {
     fireEvent.click(screen.getByRole("button", { name: /^จำนวนรางวัลต่อรอบ/ }));

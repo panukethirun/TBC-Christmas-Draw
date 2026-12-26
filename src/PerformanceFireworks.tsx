@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 /* The fireworks of "Celebration": plain sparks, a dash with a dot at its end, in gold and
    cream. A light climbs, opens into a full flower and sinks as it fades. They open round
    the song's name, never over it, and come faster and wider when the music is loud. Small
-   ones open far away behind them, so the sky is not empty in between. */
+   ones open far away behind them, and fans of comets rise from the town at both sides
+   (PerformanceTown.tsx), so the sky is not empty in between. */
 
 type Kind = "flower" | "crown" | "willow";
 // x across the stage; y and r in stage heights. Taken in turn, so the two sides alternate.
@@ -11,10 +12,8 @@ const places = [
   { x: 0.18, y: 0.3, r: 0.21 },
   { x: 0.82, y: 0.27, r: 0.22 },
   { x: 0.5, y: 0.19, r: 0.15 },
-  { x: 0.1, y: 0.62, r: 0.13 },
   { x: 0.7, y: 0.2, r: 0.15 },
   { x: 0.31, y: 0.19, r: 0.15 },
-  { x: 0.9, y: 0.6, r: 0.13 },
 ];
 const kinds: Kind[] = ["flower", "crown", "flower", "willow", "crown"];
 const hues = ["#f3d690", "#fbf3dc", "#e9bd6a"];
@@ -56,7 +55,8 @@ type Shell = {
 
 function makeShell(n: number, level: number): Shell {
   const place = places[n % places.length];
-  const kind = kinds[n % kinds.length];
+  // One further each round, so that a place does not always get the same kind.
+  const kind = kinds[(n + Math.floor(n / places.length)) % kinds.length];
   const sparks = rings[kind].flatMap(([reach, count], ring) => {
     const turn = Math.random() * 0.3 + ring * 0.2;
     return Array.from({ length: count }, (_, i) => {
@@ -204,6 +204,61 @@ function drawShell(
   g.fill();
 }
 
+/** A fan of comets, let off one after another from behind the hills. */
+type Fan = { side: -1 | 1; hue: string; t: number };
+const COMETS = 7;
+const RISE = 1.5; // seconds a comet flies
+const LATE = 0.07; // seconds between one and the next
+
+function drawFan(
+  g: CanvasRenderingContext2D,
+  { side, hue, t }: Fan,
+  W: number,
+  H: number,
+  glow: HTMLCanvasElement,
+) {
+  const far = H * 0.4 * Math.min(1, W / H / 1.7) ** 1.3;
+  const x0 = W * (0.5 + side * 0.33);
+  const y0 = H * 0.85;
+  g.strokeStyle = g.fillStyle = hue;
+  g.lineCap = "butt"; // the pieces of a tail must not overlap
+  g.lineWidth = H * 0.0036;
+  for (let i = 0; i < COMETS; i++) {
+    const own = t - i * LATE;
+    if (own <= 0 || own >= RISE) continue;
+    // From the outer one to the inner one; the middle ones fly the furthest.
+    const lean = (i / (COMETS - 1)) * 2 - 1;
+    const a = -side * lean * 0.55;
+    const reach = far * (1 - 0.14 * lean * lean);
+    const at = (when: number): [number, number] => {
+      const k = Math.max(0, when) / RISE;
+      const out = reach * (1 - (1 - k) ** 2.4);
+      return [
+        x0 + Math.sin(a) * out * (1 + 0.12 * k),
+        y0 - Math.cos(a) * out + H * 0.03 * k * k,
+      ];
+    };
+    const fade = Math.min(1, (RISE - own) / (RISE * 0.45));
+    const parts = 7;
+    const tail = 0.34;
+    for (let p = 0; p < parts; p++) {
+      g.globalAlpha = fade * ((p + 1) / parts) ** 1.7;
+      g.beginPath();
+      g.moveTo(...at(own - tail * (1 - p / parts)));
+      g.lineTo(...at(own - tail * (1 - (p + 1) / parts)));
+      g.stroke();
+    }
+    const [x, y] = at(own);
+    const dot = H * 0.0047;
+    g.globalAlpha = fade * 0.55;
+    g.drawImage(glow, x - dot * 3, y - dot * 3, dot * 6, dot * 6);
+    g.globalAlpha = fade;
+    g.beginPath();
+    g.arc(x, y, dot, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
 export function PerformanceFireworks() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -216,8 +271,10 @@ export function PerformanceFireworks() {
     let W = 0;
     let H = 0;
     let shells: Shell[] = [];
+    let fans: Fan[] = [];
     const draw = () => {
       g.clearRect(0, 0, W, H);
+      for (const f of fans) drawFan(g, f, W, H, glows.get(f.hue)!);
       for (const s of shells) drawShell(g, s, W, H, glows.get(s.hue)!);
       g.globalAlpha = 1;
     };
@@ -227,12 +284,14 @@ export function PerformanceFireworks() {
       H = canvas.height = Math.round(canvas.clientHeight * k);
       draw();
     };
-    // Without motion: three of them, open.
-    if (still)
+    // Without motion: three of them, open, and a fan at each side.
+    if (still) {
+      fans = ([-1, 1] as const).map((side) => ({ side, hue: hues[0], t: 1 }));
       shells = [0, 1, 2].map((n) => ({
         ...makeShell(n, 0.35),
         t: CLIMB + 0.8,
       }));
+    }
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(canvas);
@@ -244,6 +303,8 @@ export function PerformanceFireworks() {
     let wait = 0;
     let farCount = 0;
     let farWait = 0.4;
+    let fanCount = 0;
+    let fanWait = 1.2;
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -260,6 +321,18 @@ export function PerformanceFireworks() {
         shells.unshift(makeFar(farCount++));
         farWait = 0.35 + Math.random() * 0.4;
       }
+      fanWait -= dt;
+      if (fanWait <= 0) {
+        // One side and then the other; both at once when the music is loud.
+        const side = fanCount % 2 ? 1 : -1;
+        const hue = hues[fanCount % hues.length];
+        fans.push({ side, hue, t: 0 });
+        if (level > 0.55) fans.push({ side: side === 1 ? -1 : 1, hue, t: 0 });
+        fanCount++;
+        fanWait = 2.3 - level;
+      }
+      for (const f of fans) f.t += dt;
+      fans = fans.filter((f) => f.t < RISE + COMETS * LATE);
       for (const s of shells) s.t += dt;
       shells = shells.filter((s) => s.t < CLIMB + LIFE[s.kind]);
       draw();

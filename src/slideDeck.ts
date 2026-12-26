@@ -7,17 +7,18 @@ import type { PerformanceId } from "./domain";
     of its sha256. slideShow.test.ts checks both. Changes made to another file's slides are
     dropped, as they would land on the wrong pages. */
 export const SLIDE_COUNT = 42;
-export const SLIDES_VERSION = "37e370ed";
+export const SLIDES_VERSION = "f0511433";
 /** The files before it whose pages all have the same places in it: the first had no
     farewell, the second one line less on it, the third no name for the choir's song, the
-    fourth and fifth other words over the songs with everyone. Changes made to their slides
-    are kept. */
+    fourth and fifth other words over the songs with everyone, the sixth another farewell.
+    Changes made to their slides are kept. */
 export const EARLIER_VERSIONS: readonly unknown[] = [
   "0f05f84a",
   "bc3eccb5",
   "60118e21",
   "9bab7060",
   "5b83bead",
+  "37e370ed",
 ];
 /** A page added blank borrows page 5: one box in the middle of the slide. */
 export const BLANK_FROM = 4;
@@ -45,10 +46,17 @@ export const BAND_PAGES = [
 export const WELCOME_PAGE = 0;
 /** The page for questions, which has a scene of its own (SlideQna.tsx). */
 export const QNA_PAGE = 29;
+/** Whether it snows hard on the page at that place of the bundled file's deck: from the
+    Q&A page on, wherever that one stands (the user's wish; SlideSnow.tsx). */
+export const snowyAt = (deck: Deck, at: number) => {
+  const from = deck.findIndex((page) => page.from === QNA_PAGE);
+  return from >= 0 && at >= from;
+};
 /** The two prayers, which have scenes of their own too (SlidePrayer.tsx). */
 export const PRAYER_PAGES = { opening: 1, closing: 34 } as const;
 export const PRAYERS = ["opening", "closing"] as const;
-/** The pages before a draw, which share a scene of their own (SlideGift.tsx). */
+/** The pages before a draw, each with a scene of its own: the large present (SlideGift.tsx),
+    then the train (SlideTrain.tsx). */
 export const GIFT_PAGES: readonly number[] = [14, 33];
 /** The two songs everyone sings together, from the page with its name to its last verse: a
     scene for each, the same on all its pages (SlideHymn.tsx). */
@@ -62,10 +70,18 @@ export const HYMNS = ["joy", "night"] as const;
     shares God's word (SlideSharing.tsx): a scene for each. */
 export const CHOIR_PAGE = 20;
 export const SHARING_PAGE = 21;
+/** The pages that announce the children's songs but the first, with a scene for each: the
+    balloons (SlideBalloons.tsx), the sleigh (SlideSleigh.tsx) and the cake
+    (SlideParty.tsx). */
+export const CHILDREN_PAGES = {
+  lift: 30,
+  sleigh: 31,
+  celebration: 32,
+} as const;
 /** We Wish You a Merry Christmas, from its name to its last words: a picture for each
     (SlideCarol.tsx). */
 export const CAROL_PAGES: readonly number[] = [35, 36, 37, 38, 39, 40];
-/** The last page: thanks, and a safe way home (SlideFarewell.tsx). */
+/** The last page: see you next year, and God bless (SlideFarewell.tsx). */
 export const FAREWELL_PAGE = 41;
 
 /** How far the words of a page of the bundled file stand above their place in it, in percent

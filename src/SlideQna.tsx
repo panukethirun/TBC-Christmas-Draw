@@ -1,6 +1,7 @@
 import { memo } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { SceneTheme } from "./domain";
+import { lying, Settled } from "./SlideSnow";
 import "./slide-qna.css";
 
 /* The Q&A page's own scene: a rabbit, a fawn and a hedgehog on a log ask, and a polar bear
@@ -72,6 +73,31 @@ const Eye = ({ x, y, r = 5 }: { x: number; y: number; r?: number }) => (
 );
 
 /* ----- those who ask ----- */
+
+/** The snow on them. */
+const SNOW = {
+  rabbit: lying([2, -150, 47, 48, -40, 34, 12]),
+  ear: lying([-20, -259, 13, 15, -70, 60, 8]),
+  otherEar: lying([20, -259, 13, 15, -60, 70, 8]),
+  fawn: lying([12, -188, 41, 44, -44, 34, 11]),
+  fawnMore: lying(
+    [-55, -210, 25, 14, -52, 48, 7],
+    [70, -212, 25, 16, -40, 50, 7],
+  ),
+  hedgehog: lying(
+    [14, -132, 11, 11, -70, 62, 8],
+    [12, -88, 34, 40, -66, -22, 9],
+  ),
+  hedgehogMore: lying(
+    [12, -88, 34, 40, 22, 60, 8],
+    [-6, -46, 60, 58, -80, -40, 9],
+  ),
+  bear: lying(
+    [-14, -300, 98, 84, -36, 30, 17],
+    [-82, -362, 27, 27, -58, 40, 10],
+  ),
+  bearMore: lying([58, -364, 27, 27, -40, 58, 10]),
+};
 
 const RABBIT: Spot = { x: 414, y: 846, s: 1.02 };
 const Rabbit = () => (
@@ -146,6 +172,7 @@ const Rabbit = () => (
           d="M-26-192C-32-226-27-258-20-260-13-258-10-226-14-192Z"
           fill="#d99f95"
         />
+        <Settled d={SNOW.ear} />
       </g>
       <g transform="rotate(12 20-190)">
         <path
@@ -156,6 +183,7 @@ const Rabbit = () => (
           d="M14-192C10-226 13-258 20-260 27-258 32-226 26-192Z"
           fill="#e3aca1"
         />
+        <Settled d={SNOW.otherEar} />
       </g>
       <path
         d="M-46-150C-46-182-26-198 2-198 30-198 48-180 48-150 48-122 28-108 2-108-26-108-46-122-46-150Z"
@@ -166,6 +194,7 @@ const Rabbit = () => (
         fill="#8d6f52"
         opacity=".2"
       />
+      <Settled d={SNOW.rabbit} />
       <ellipse cx="16" cy="-132" rx="21" ry="15" fill="#f3e6d2" />
       <path d="M10-143h13l-6.500 7Z" fill="#a8504f" />
       <path
@@ -252,6 +281,8 @@ const Fawn = () => (
         fill="#5c3822"
         opacity=".22"
       />
+      <Settled d={SNOW.fawn} />
+      <Settled d={SNOW.fawnMore} />
       <path
         d="M-6-164C-4-180 10-186 24-186 42-186 52-176 52-163 50-146 36-140 22-140 6-140-6-148-6-164Z"
         fill="#ead3af"
@@ -347,6 +378,8 @@ const Hedgehog = () => (
         strokeLinecap="round"
       />
       <circle cx="14" cy="-132" r="11" fill="#efe3cb" />
+      <Settled d={SNOW.hedgehog} />
+      <Settled d={SNOW.hedgehogMore} />
       <g fill="#c9a985">
         <ellipse cx="0" cy="4" rx="15" ry="8" />
         <ellipse cx="34" cy="4" rx="15" ry="8" />
@@ -516,6 +549,8 @@ const Bear = () => (
         fill="#8f9fae"
         opacity=".24"
       />
+      <Settled d={SNOW.bear} />
+      <Settled d={SNOW.bearMore} />
       <ellipse cx="-34" cy="-266" rx="45" ry="33" fill="#fffcf5" />
       <path
         d="M-58-290Q-38-300-18-290-18-272-38-270-58-272-58-290Z"
@@ -1026,7 +1061,6 @@ export const SlideQna = memo(function SlideQna({
     >
       <div className="qa-sky" />
       <div className="qa-sky qa-sky-night" />
-      <div className="qa-sky qa-sky-snow" />
       <div className="qa-picture">
         <svg
           className="qa-stars"
