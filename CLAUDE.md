@@ -45,7 +45,7 @@ src/
   RoundLabel.tsx           ป้ายรอบ (Round 1 / Drawing…) มุมซ้ายล่างของเวที อยู่เหนือทุกชั้น  + round-label.css
   DrawScene.tsx            คลาสธีมของหน้าจับรางวัล                         + draw-scene.css
   CardSnow.tsx             หิมะ/น้ำแข็งบนการ์ดผลในธีมหิมะ 6 แบบ เวียนตามลำดับผู้ได้รับรางวัล ไม่ซ้ำกันในรอบเดียว ห้ามล้ำเข้ามาใกล้เลข + card-snow.css
-  BrightnessControl.tsx    ปรับความสว่างจอ Presentation                   + brightness.css
+  BrightnessControl.tsx    ปรับความสว่างจอ เลือกได้ว่าจะปรับ Admin (`adminBrightness`) หรือ Presentation (`brightness`) แยกค่ากัน   + brightness.css
   ThemeControl.tsx         ปุ่มเลือกธีมรวม กลางวัน / ยามค่ำ / หิมะ           + theme-control.css
   Music.tsx                เพลงพื้นหลัง Jingle Bell Rock
   Snowfall.tsx             หิมะตกในพื้นหลัง

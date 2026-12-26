@@ -581,21 +581,42 @@ describe("announced winners on the Presentation", () => {
   });
 });
 
-describe("presentation brightness", () => {
+describe("screen brightness", () => {
   it("starts at full brightness and keeps a dimmed level", () => {
     expect(populated().brightness).toBe(100);
-    const dim = setBrightness(populated(), 60);
+    const dim = setBrightness(populated(), "presentation", 60);
     expect(dim.brightness).toBe(60);
     expect(parseState(JSON.stringify(dim)).brightness).toBe(60);
-    expect(setBrightness(dim, 60)).toBe(dim);
+    expect(setBrightness(dim, "presentation", 60)).toBe(dim);
+  });
+  it("dims the Admin and the Presentation apart from each other", () => {
+    const admin = setBrightness(populated(), "admin", 40);
+    expect(admin).toMatchObject({ adminBrightness: 40, brightness: 100 });
+    const both = setBrightness(admin, "presentation", 70);
+    expect(parseState(JSON.stringify(both))).toMatchObject({
+      adminBrightness: 40,
+      brightness: 70,
+    });
+  });
+  it("keeps the Admin as dim as it was when both were dimmed together", () => {
+    const { adminBrightness: _omit, ...old } = setBrightness(
+      populated(),
+      "presentation",
+      60,
+    );
+    void _omit;
+    expect(parseState(JSON.stringify(old)).adminBrightness).toBe(60);
   });
   it("stays between the lowest level and full, in steps", () => {
-    expect(setBrightness(populated(), 5).brightness).toBe(30);
-    expect(setBrightness(populated(), 140).brightness).toBe(100);
-    expect(setBrightness(populated(), 63).brightness).toBe(65);
+    expect(setBrightness(populated(), "admin", 5).adminBrightness).toBe(30);
+    expect(setBrightness(populated(), "presentation", 5).brightness).toBe(30);
+    expect(setBrightness(populated(), "presentation", 140).brightness).toBe(
+      100,
+    );
+    expect(setBrightness(populated(), "presentation", 63).brightness).toBe(65);
   });
   it("falls back to full brightness for a broken or missing value", () => {
-    const dim = setBrightness(populated(), 50);
+    const dim = setBrightness(populated(), "presentation", 50);
     for (const brightness of [10, 101, 62, "50", null])
       expect(
         parseState(JSON.stringify({ ...dim, brightness })).brightness,

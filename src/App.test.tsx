@@ -184,13 +184,20 @@ it("ticks scenes off for real draws, always keeping one", async () => {
   expect(screen.queryAllByRole("checkbox", { name: /^ใช้ / })).toHaveLength(0);
 });
 
-it("dims the Admin along with the Presentation", async () => {
+it("dims the Presentation or the Admin, whichever is picked", async () => {
   await transact(() => ({ ...initialState(), counts: { red: 5, blue: 5 } }));
   const { container } = render(<App />);
   expect(container.querySelector(".screen-dim")).toBeNull();
-  fireEvent.click(
-    screen.getByRole("button", { name: "ความสว่าง Presentation 100%" }),
-  );
+  fireEvent.click(screen.getByRole("button", { name: /^ความสว่าง Admin 100%/ }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "60%" }));
+  });
+  expect(parseState(localStorage.getItem(STORAGE_KEY)!)).toMatchObject({
+    brightness: 60,
+    adminBrightness: 100,
+  });
+  expect(container.querySelector(".screen-dim")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Admin" }));
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "60%" }));
   });

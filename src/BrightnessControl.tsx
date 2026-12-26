@@ -2,20 +2,30 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Sun, SunDim } from "lucide-react";
 import { BRIGHTNESS_STEP, MIN_BRIGHTNESS } from "./domain";
+import type { DimmedScreen } from "./domain";
 import "./brightness.css";
 
 const presets = [100, 80, 60, 40];
+const screens: Record<DimmedScreen, { label: string; hint: string }> = {
+  admin: { label: "Admin", hint: "หรี่เฉพาะหน้า Admin นี้ จอ Presentation ไม่เปลี่ยน" },
+  presentation: {
+    label: "Presentation",
+    hint: "หรี่ทั้งจอ Presentation รวมถึงการจับรางวัลและสไลด์ หน้า Admin ไม่เปลี่ยน",
+  },
+};
 
-/* The Live Draw header's brightness button: dims the Presentation and this
-   Admin page together for a dark room. Both follow each change as it is made. */
+/* The Live Draw header's brightness button: dims the Presentation or this Admin
+   page for a dark room, whichever is picked in its panel. The screen follows each
+   change as it is made. */
 export function BrightnessControl({
-  value,
+  values,
   onChange,
 }: {
-  value: number;
-  onChange: (brightness: number) => void;
+  values: Record<DimmedScreen, number>;
+  onChange: (screen: DimmedScreen, brightness: number) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [screen, setScreen] = useState<DimmedScreen>("presentation");
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
@@ -37,7 +47,9 @@ export function BrightnessControl({
     };
   }, [open]);
 
-  const dimmed = value < 100;
+  const value = values[screen];
+  const dimmed = values.admin < 100 || values.presentation < 100;
+  const name = `ความสว่าง Admin ${values.admin}% · Presentation ${values.presentation}%`;
   const Icon = dimmed ? SunDim : Sun;
   return (
     <div className="brightness-control" ref={root}>
@@ -45,25 +57,42 @@ export function BrightnessControl({
         ref={toggle}
         type="button"
         className={`button live-brightness-toggle ${dimmed ? "is-dimmed" : ""}`}
-        aria-label={`ความสว่าง Presentation ${value}%`}
+        aria-label={name}
         aria-expanded={open}
-        aria-controls="presentation-brightness"
-        title={`ความสว่าง Presentation ${value}%`}
+        aria-controls="screen-brightness"
+        title={name}
         onClick={() => setOpen((o) => !o)}
       >
         <Icon size={16} aria-hidden="true" />
-        {dimmed && <span>{value}%</span>}
+        {/* The operator sees the Admin's own level; the projector's is told here. */}
+        {values.presentation < 100 && <span>{values.presentation}%</span>}
       </button>
       {open && (
-        <div className="brightness-panel" id="presentation-brightness">
+        <div className="brightness-panel" id="screen-brightness">
+          <div
+            className="brightness-screens"
+            role="group"
+            aria-label="จอที่จะปรับความสว่าง"
+          >
+            {(["admin", "presentation"] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={s === screen}
+                onClick={() => setScreen(s)}
+              >
+                {screens[s].label}
+              </button>
+            ))}
+          </div>
           <div className="brightness-head">
-            <label htmlFor="presentation-brightness-range">
-              ความสว่างจอ Presentation
+            <label htmlFor="screen-brightness-range">
+              ความสว่างจอ {screens[screen].label}
             </label>
-            <output htmlFor="presentation-brightness-range">{value}%</output>
+            <output htmlFor="screen-brightness-range">{value}%</output>
           </div>
           <input
-            id="presentation-brightness-range"
+            id="screen-brightness-range"
             className="brightness-range"
             type="range"
             min={MIN_BRIGHTNESS}
@@ -75,7 +104,7 @@ export function BrightnessControl({
                 "--pct": `${((value - MIN_BRIGHTNESS) / (100 - MIN_BRIGHTNESS)) * 100}%`,
               } as CSSProperties
             }
-            onChange={(e) => onChange(Number(e.target.value))}
+            onChange={(e) => onChange(screen, Number(e.target.value))}
           />
           <div className="brightness-presets">
             {presets.map((p) => (
@@ -84,15 +113,13 @@ export function BrightnessControl({
                 type="button"
                 aria-pressed={value === p}
                 className={value === p ? "selected" : ""}
-                onClick={() => onChange(p)}
+                onClick={() => onChange(screen, p)}
               >
                 {p === 100 ? "ปกติ" : `${p}%`}
               </button>
             ))}
           </div>
-          <p className="brightness-hint">
-            หรี่ทั้งจอ รวมถึงการจับรางวัลและการแสดง · หน้านี้หรี่ตามด้วย
-          </p>
+          <p className="brightness-hint">{screens[screen].hint}</p>
         </div>
       )}
     </div>

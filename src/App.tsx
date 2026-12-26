@@ -122,6 +122,7 @@ import type {
   Award,
   BandColor,
   Color,
+  DimmedScreen,
   DrawState,
   Mode,
   PerformanceId,
@@ -1974,13 +1975,14 @@ export default function App() {
     );
     setBusy(false);
   };
-  const changeBrightness = (brightness: number) =>
-    void run(() => transact((s) => setBrightness(s, brightness)));
-  // Presentation and Admin dim together, to the same level.
-  const dimElement = state.brightness < 100 && (
+  const changeBrightness = (screen: DimmedScreen, brightness: number) =>
+    void run(() => transact((s) => setBrightness(s, screen, brightness)));
+  // Each screen is dimmed to a level of its own.
+  const brightness = presentation ? state.brightness : state.adminBrightness;
+  const dimElement = brightness < 100 && (
     <div
       className="screen-dim"
-      style={{ opacity: 1 - state.brightness / 100 }}
+      style={{ opacity: 1 - brightness / 100 }}
       aria-hidden="true"
     />
   );
@@ -2506,7 +2508,13 @@ export default function App() {
           <VolumeX size={16} aria-hidden="true" />
         )}
       </button>
-      <BrightnessControl value={state.brightness} onChange={changeBrightness} />
+      <BrightnessControl
+        values={{
+          admin: state.adminBrightness,
+          presentation: state.brightness,
+        }}
+        onChange={changeBrightness}
+      />
     </>
   );
   const participantsCard = (
@@ -3278,7 +3286,7 @@ export default function App() {
             void confirm();
           }}
           busy={busy}
-          brightness={state.brightness}
+          brightness={brightness}
         />
       )}
       {toastElement}

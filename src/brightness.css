@@ -1,4 +1,4 @@
-/* Dimming Presentation and Admin for a dark room: a black veil over the whole
+/* Dimming the Presentation or the Admin for a dark room: a black veil over the whole
    screen, which is cheaper than a filter on slower Windows machines. Toasts stay
    above it on the Presentation. */
 .screen-dim {
@@ -57,6 +57,38 @@
     opacity: 0;
     translate: 0 -4px;
   }
+}
+/* Which screen the panel dims. */
+.brightness-screens {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border, #e5e8e0);
+  border-radius: 8px;
+  background: var(--admin-inset, #f6f8f0);
+}
+.brightness-screens button {
+  min-height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--admin-muted, #6f7d6c);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.brightness-screens button:hover {
+  background: var(--admin-hover, #eef3e8);
+}
+.brightness-screens button[aria-pressed="true"] {
+  background: var(--admin-selected, #f3ead4);
+  color: var(--admin-gold, #6f531c);
+  font-weight: 600;
+}
+.brightness-screens button:focus-visible {
+  outline: 2px solid var(--admin-gold, #a07a2c);
+  outline-offset: 1px;
 }
 .brightness-head {
   display: flex;

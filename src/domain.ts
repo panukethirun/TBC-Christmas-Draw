@@ -110,6 +110,8 @@ export interface DrawState {
   theme: SceneTheme;
   // How bright the Presentation screen is, in percent: lowered for a dark room.
   brightness: number;
+  // The same for the Admin, which is dimmed on its own.
+  adminBrightness: number;
   // Whether the Presentation shows the ribbon of announced winners under the stage.
   showAwards: boolean;
 }
@@ -248,7 +250,9 @@ const savedTheme = (theme: unknown, standby: unknown): SceneTheme => {
 export function setTheme(s: DrawState, theme: SceneTheme): DrawState {
   return s.theme === theme ? s : { ...s, theme };
 }
-// The Presentation can be dimmed down to MIN_BRIGHTNESS, in BRIGHTNESS_STEP steps.
+// The Presentation and the Admin are dimmed apart from each other, down to
+// MIN_BRIGHTNESS, in BRIGHTNESS_STEP steps.
+export type DimmedScreen = "admin" | "presentation";
 export const MIN_BRIGHTNESS = 30;
 export const BRIGHTNESS_STEP = 5;
 export const isBrightness = (value: unknown): value is number =>
@@ -256,7 +260,12 @@ export const isBrightness = (value: unknown): value is number =>
   (value as number) >= MIN_BRIGHTNESS &&
   (value as number) <= 100 &&
   (value as number) % BRIGHTNESS_STEP === 0;
-export function setBrightness(s: DrawState, brightness: number): DrawState {
+export function setBrightness(
+  s: DrawState,
+  screen: DimmedScreen,
+  brightness: number,
+): DrawState {
+  const field = screen === "admin" ? "adminBrightness" : "brightness";
   const value = Math.min(
     100,
     Math.max(
@@ -264,7 +273,7 @@ export function setBrightness(s: DrawState, brightness: number): DrawState {
       Math.round(brightness / BRIGHTNESS_STEP) * BRIGHTNESS_STEP,
     ),
   );
-  return s.brightness === value ? s : { ...s, brightness: value };
+  return s[field] === value ? s : { ...s, [field]: value };
 }
 /** Show or hide the ribbon of announced winners on the Presentation. */
 export function setShowAwards(s: DrawState, showAwards: boolean): DrawState {
@@ -409,6 +418,7 @@ export const initialState = (): DrawState => ({
   atGate: false,
   theme: "day",
   brightness: 100,
+  adminBrightness: 100,
   showAwards: false,
 });
 export const identity = (p: Pick<Award, "color" | "number">) =>
@@ -736,6 +746,9 @@ export function parseState(raw: string): DrawState {
     slides: savedSlides(s.slides),
     theme: savedTheme(s.theme, (s as { standby?: unknown }).standby),
     brightness: isBrightness(s.brightness) ? s.brightness : 100,
+    // Saved when both screens were dimmed together: the Admin stays as it was.
+    adminBrightness:
+      [s.adminBrightness, s.brightness].find(isBrightness) ?? 100,
     showAwards: s.showAwards === true,
     groupSize: isGroupSize(s.groupSize) ? s.groupSize : 1,
     special,
