@@ -7,10 +7,18 @@ import type { PerformanceId } from "./domain";
     of its sha256. slideShow.test.ts checks both. Changes made to another file's slides are
     dropped, as they would land on the wrong pages. */
 export const SLIDE_COUNT = 42;
-export const SLIDES_VERSION = "60118e21";
+export const SLIDES_VERSION = "37e370ed";
 /** The files before it whose pages all have the same places in it: the first had no
-    farewell, the second one line less on it. Changes made to their slides are kept. */
-export const EARLIER_VERSIONS: readonly unknown[] = ["0f05f84a", "bc3eccb5"];
+    farewell, the second one line less on it, the third no name for the choir's song, the
+    fourth and fifth other words over the songs with everyone. Changes made to their slides
+    are kept. */
+export const EARLIER_VERSIONS: readonly unknown[] = [
+  "0f05f84a",
+  "bc3eccb5",
+  "60118e21",
+  "9bab7060",
+  "5b83bead",
+];
 /** A page added blank borrows page 5: one box in the middle of the slide. */
 export const BLANK_FROM = 4;
 /** The pages that announce the draw or a song, by their place in the bundled file, from 0.
@@ -69,6 +77,8 @@ export function liftOf(from: number) {
   // Four lines low on the page, over the tallest friends. Any higher and the last verse
   // meets the fireworks.
   if (CAROL_PAGES.includes(from) && from !== CAROL_PAGES[0]) return 6;
+  // Three lines, the last of which would meet the arches behind the choir.
+  if (from === CHOIR_PAGE) return 12;
   // Full pages with less room above them.
   if (from === 12 || from === 23) return 3;
   return 5;

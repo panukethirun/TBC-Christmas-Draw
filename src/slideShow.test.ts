@@ -45,7 +45,7 @@ it("knows the bundled file and how many slides it shows, all of them in the scen
     );
   expect(saying(/TBC Christmas Gift/)).toEqual(GIFT_PAGES);
   expect(saying(/We Wish you|Good tidings/i)).toEqual(CAROL_PAGES);
-  expect(saying(/คณะนักร้อง/)).toEqual([CHOIR_PAGE]);
+  expect(saying(/คณะนักร้อง.*“REPEAT THE SOUNDING JOY”$/s)).toEqual([CHOIR_PAGE]);
   expect(saying(/แบ่งปันโดย/)).toEqual([SHARING_PAGE]);
   expect(saying(/ขอบคุณ.*เดินทางกลับ.*Merry Christmas & Happy New Year/s)).toEqual(
     [FAREWELL_PAGE],
@@ -53,8 +53,8 @@ it("knows the bundled file and how many slides it shows, all of them in the scen
   expect(FAREWELL_PAGE).toBe(SLIDE_COUNT - 1);
   // A song with everyone: its name, then its four verses.
   for (const [pages, name] of [
-    [HYMN_PAGES.joy, /เพลงกับที่ประชุม.*ความสุขเปรมปรีดิ์มีแก่ชาวโลก/s],
-    [HYMN_PAGES.night, /เพลงกับที่ประชุม.*ยามราตรีศรีหรรษา/s],
+    [HYMN_PAGES.joy, /ร่วมร้องเพลงกับที่ประชุม.*ความสุขเปรมปรีดิ์มีแก่ชาวโลก/s],
+    [HYMN_PAGES.night, /ร่วมร้องเพลงกับที่ประชุม.*ยามราตรีศรีหรรษา/s],
   ] as const) {
     const said = pages.map((at) =>
       readText(files.slides.get(slides[at].slidePath)!).join("\n"),
