@@ -77,10 +77,11 @@ it("knows the bundled file and how many slides it shows, all of them in the scen
   expect(readText(files.slides.get(welcome)!).join()).toMatch(/ยินดีต้อนรับ/);
   const questions = slides[QNA_PAGE].slidePath;
   expect(readText(files.slides.get(questions)!).join()).toMatch(/Q&A/);
-  // The two pages whose words stay where the file has them.
-  expect(slides.flatMap((_, at) => (liftOf(at) ? [] : at))).toEqual([28, 29]);
+  // The one page whose words stay where the file has them.
+  expect(slides.flatMap((_, at) => (liftOf(at) ? [] : at))).toEqual([QNA_PAGE]);
+  // The band goes from the bridge straight into the last chorus.
   expect(readText(files.slides.get(slides[28].slidePath)!).join()).toMatch(
-    /^\s*2\.\s*พระเยซูไถ่เรา/,
+    /^\s*###\s*ที่ปรึกษามหัศจรรย์.*ความรักมั่นคง/s,
   );
   for (const [prayer, says] of [
     ["opening", /อธิษฐานเปิด/],

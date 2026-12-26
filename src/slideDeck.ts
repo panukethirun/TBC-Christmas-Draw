@@ -7,11 +7,12 @@ import type { PerformanceId } from "./domain";
     of its sha256. slideShow.test.ts checks both. Changes made to another file's slides are
     dropped, as they would land on the wrong pages. */
 export const SLIDE_COUNT = 42;
-export const SLIDES_VERSION = "f0511433";
+export const SLIDES_VERSION = "4a905eef";
 /** The files before it whose pages all have the same places in it: the first had no
     farewell, the second one line less on it, the third no name for the choir's song, the
-    fourth and fifth other words over the songs with everyone, the sixth another farewell.
-    Changes made to their slides are kept. */
+    fourth and fifth other words over the songs with everyone, the sixth another farewell,
+    the seventh one line more on the last page of the band's second song. Changes made to
+    their slides are kept. */
 export const EARLIER_VERSIONS: readonly unknown[] = [
   "0f05f84a",
   "bc3eccb5",
@@ -19,6 +20,7 @@ export const EARLIER_VERSIONS: readonly unknown[] = [
   "9bab7060",
   "5b83bead",
   "37e370ed",
+  "f0511433",
 ];
 /** A page added blank borrows page 5: one box in the middle of the slide. */
 export const BLANK_FROM = 4;
@@ -91,8 +93,8 @@ export const FAREWELL_PAGE = 41;
     of the slide's height, so that the scene at the foot does not compete with them (the
     user's wish). The verses of one song move alike. */
 export function liftOf(from: number) {
-  // Its word is inside the wreath; the other fills the slide to the top.
-  if (from === QNA_PAGE || from === 28) return 0;
+  // Its word is inside the wreath.
+  if (from === QNA_PAGE) return 0;
   // Four lines low on the page, over the tallest friends. Any higher and the last verse
   // meets the fireworks.
   if (CAROL_PAGES.includes(from) && from !== CAROL_PAGES[0]) return 6;
