@@ -6,8 +6,11 @@ import type { PerformanceId } from "./domain";
 /** How many slides src/assets/christmas-slides.pptx shows, and which file it is: the start
     of its sha256. slideShow.test.ts checks both. Changes made to another file's slides are
     dropped, as they would land on the wrong pages. */
-export const SLIDE_COUNT = 41;
-export const SLIDES_VERSION = "0f05f84a";
+export const SLIDE_COUNT = 42;
+export const SLIDES_VERSION = "60118e21";
+/** The files before it whose pages all have the same places in it: the first had no
+    farewell, the second one line less on it. Changes made to their slides are kept. */
+export const EARLIER_VERSIONS: readonly unknown[] = ["0f05f84a", "bc3eccb5"];
 /** A page added blank borrows page 5: one box in the middle of the slide. */
 export const BLANK_FROM = 4;
 /** The pages that announce the draw or a song, by their place in the bundled file, from 0.
@@ -54,6 +57,8 @@ export const SHARING_PAGE = 21;
 /** We Wish You a Merry Christmas, from its name to its last words: a picture for each
     (SlideCarol.tsx). */
 export const CAROL_PAGES: readonly number[] = [35, 36, 37, 38, 39, 40];
+/** The last page: thanks, and a safe way home (SlideFarewell.tsx). */
+export const FAREWELL_PAGE = 41;
 
 /** How far the words of a page of the bundled file stand above their place in it, in percent
     of the slide's height, so that the scene at the foot does not compete with them (the
@@ -120,6 +125,11 @@ export const withSongs = (deck: Deck): Deck =>
       ? [page, { id, from: page.from, song }]
       : page;
   });
+/** A deck arranged before the file had its last page, with that page at its end. */
+export const withFarewell = (deck: Deck): Deck => {
+  const last = fileDeck(SLIDE_COUNT)[FAREWELL_PAGE];
+  return deck.some(({ id }) => id === last.id) ? deck : [...deck, last];
+};
 /** The bundled file's deck as it comes. */
 export const BUNDLED_DECK = withSongs(fileDeck(SLIDE_COUNT));
 

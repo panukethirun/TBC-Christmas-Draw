@@ -1,11 +1,13 @@
 import {
   BUNDLED_DECK,
   changeDeck,
+  EARLIER_VERSIONS,
   fileDeck,
   savedDeck,
   savedUpload,
   SLIDE_COUNT,
   SLIDES_VERSION,
+  withFarewell,
   stepFrom,
   withSongs,
 } from "./slideDeck";
@@ -157,10 +159,14 @@ const savedSlides = (value: unknown): SlidesOnShow => {
   // An uploaded file never changes under its id, but the bundled one may with the app.
   let deck: Deck | null = null;
   if (upload) deck = savedDeck(saved.deck, upload.count);
-  else if (saved.version === SLIDES_VERSION) {
+  else if (
+    saved.version === SLIDES_VERSION ||
+    EARLIER_VERSIONS.includes(saved.version)
+  ) {
     deck = savedDeck(saved.deck, SLIDE_COUNT);
     // Arranged before the songs had pages of their own.
     if (deck) deck = withSongs(deck);
+    if (deck && saved.version !== SLIDES_VERSION) deck = withFarewell(deck);
   }
   const { length } = deckOf({ deck, upload });
   return {

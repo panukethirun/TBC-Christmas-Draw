@@ -7,6 +7,7 @@ import {
   bandOn,
   CAROL_PAGES,
   CHOIR_PAGE,
+  FAREWELL_PAGE,
   GIFT_PAGES,
   HYMN_PAGES,
   PAGE_LINKS,
@@ -46,6 +47,10 @@ it("knows the bundled file and how many slides it shows, all of them in the scen
   expect(saying(/We Wish you|Good tidings/i)).toEqual(CAROL_PAGES);
   expect(saying(/คณะนักร้อง/)).toEqual([CHOIR_PAGE]);
   expect(saying(/แบ่งปันโดย/)).toEqual([SHARING_PAGE]);
+  expect(saying(/ขอบคุณ.*เดินทางกลับ.*Merry Christmas & Happy New Year/s)).toEqual(
+    [FAREWELL_PAGE],
+  );
+  expect(FAREWELL_PAGE).toBe(SLIDE_COUNT - 1);
   // A song with everyone: its name, then its four verses.
   for (const [pages, name] of [
     [HYMN_PAGES.joy, /เพลงกับที่ประชุม.*ความสุขเปรมปรีดิ์มีแก่ชาวโลก/s],

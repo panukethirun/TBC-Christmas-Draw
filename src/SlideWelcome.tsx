@@ -64,7 +64,7 @@ const Window = ({ x }: { x: number }) => (
 
 /** The cross on the gable, alight: its glow swells and sinks slowly. */
 const CROSS = "M795 640V604H782V595H795V580H805V595H818V604H805V640Z";
-const Cross = () => (
+export const Cross = () => (
   <>
     <i className="wl-halo" style={place(705, 505, 190, 190)} />
     <svg
@@ -93,7 +93,7 @@ const Cross = () => (
   </>
 );
 
-const Church = () => (
+export const Church = () => (
   <svg
     className="sc-still"
     viewBox="440 600 720 270"
@@ -206,7 +206,7 @@ const Church = () => (
   </svg>
 );
 /** The bulbs' light, half of them at a time. */
-const Lights = () =>
+export const Lights = () =>
   [0, 1].map((group) => (
     <svg
       key={group}
@@ -231,7 +231,7 @@ const Lights = () =>
   ));
 
 /** One leaf of the doors, 48 × 106, hung at its outer side. */
-const Door = ({ side }: { side: "left" | "right" }) => (
+export const Door = ({ side }: { side: "left" | "right" }) => (
   <svg
     className={`wl-door is-${side}`}
     viewBox="0 0 48 106"

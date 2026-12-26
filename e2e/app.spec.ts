@@ -1037,7 +1037,7 @@ test("the PowerPoint page jumps to a slide picked from the list, on every screen
   const screen = await page.context().newPage();
   await screen.goto("/presentation");
   const list = page.getByRole("group", { name: "ภาพย่อทุกหน้า" });
-  await expect(list.getByRole("button")).toHaveCount(45);
+  await expect(list.getByRole("button")).toHaveCount(46);
   await list.getByRole("button", { name: "ไปหน้า 27", exact: true }).click();
   for (const shown of [page, screen])
     await expect(shown.getByRole("img", { name: /^สไลด์ 27 / })).toBeVisible();
@@ -1066,7 +1066,7 @@ test("nothing pressed on the Presentation turns its slides: only the Admin does"
   // A turn would reach the Admin within this time.
   await screen.waitForTimeout(500);
   await expect(third).toBeVisible();
-  await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("3 / 45");
+  await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("3 / 46");
   await page.bringToFront();
   await page.keyboard.press("ArrowRight");
   await expect(screen.getByRole("img", { name: /^สไลด์ 4 / })).toBeVisible();
@@ -1079,13 +1079,13 @@ test("slides are rearranged, hidden, added and rewritten without turning the Pre
   const screen = await page.context().newPage();
   await screen.goto("/presentation");
   const onScreen = (name: RegExp) => screen.getByRole("img", { name });
-  await expect(onScreen(/^สไลด์ 1 จาก 45$/)).toBeVisible();
+  await expect(onScreen(/^สไลด์ 1 จาก 46$/)).toBeVisible();
   await page.getByRole("button", { name: "แก้ไขสไลด์" }).click();
   const thumb = (n: number) =>
     page.getByRole("button", { name: `เลือกหน้า ${n}`, exact: true });
   await thumb(3).click();
   await page.getByRole("button", { name: "เพิ่มหน้าใหม่" }).click();
-  await expect(onScreen(/^สไลด์ 1 จาก 46$/)).toBeVisible();
+  await expect(onScreen(/^สไลด์ 1 จาก 47$/)).toBeVisible();
   const words = page.getByRole("textbox", { name: "ข้อความ" });
   await expect(words).toBeFocused();
   // The arrow keys belong to the text here.
@@ -1096,14 +1096,14 @@ test("slides are rearranged, hidden, added and rewritten without turning the Pre
   await thumb(3).click();
   await page.getByRole("button", { name: "ซ่อนหน้านี้" }).click();
   await page.getByRole("button", { name: "แก้ไขเสร็จแล้ว" }).click();
-  await expect(onScreen(/^สไลด์ 1 จาก 46$/)).toBeVisible();
+  await expect(onScreen(/^สไลด์ 1 จาก 47$/)).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(onScreen(/^สไลด์ 2 /)).toBeVisible();
   await expect(screen.locator(".slide-layer.is-shown")).toContainText("ขอบคุณ");
   await page.keyboard.press("ArrowRight");
   await expect(onScreen(/^สไลด์ 4 /)).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("4 / 46");
+  await expect(page.getByLabel("หน้าที่แสดง")).toHaveText("4 / 47");
 });
 
 test("the Presentation fades between the draw and the slides in the same window", async ({
@@ -1197,7 +1197,7 @@ test("each song has the page after its slide, played from the Admin", async ({
       .click();
     await expect(stage(page)).toHaveCount(0);
     await page.getByRole("button", { name: "ไปหน้าการแสดง" }).click();
-    await expect(count).toHaveText(`${slide + 1} / 45`);
+    await expect(count).toHaveText(`${slide + 1} / 46`);
     for (const on of [page, screen])
       await expect(stage(on)).toHaveAttribute("aria-label", new RegExp(name, "i"));
     // Nothing is heard until Play, and the Presentation has no controls.
@@ -1218,10 +1218,10 @@ test("each song has the page after its slide, played from the Admin", async ({
   await expect(screen.locator(".performance-play")).toHaveCount(0);
   // A press on the rest of the picture does not end the song; turning the page does.
   await page.locator(".slides-screen").click({ position: { x: 30, y: 30 } });
-  await expect(count).toHaveText("37 / 45");
+  await expect(count).toHaveText("37 / 46");
   await expect(song).toHaveJSProperty("paused", false);
   await page.keyboard.press("ArrowRight");
-  await expect(count).toHaveText("38 / 45");
+  await expect(count).toHaveText("38 / 46");
   await expect(song).toHaveJSProperty("paused", true);
   await expect(stage(screen)).toHaveCount(0);
   await expect(screen.locator(".slide-layer.is-shown")).toHaveCount(1);
@@ -1241,7 +1241,7 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
   await screen.goto("/presentation");
   const count = page.getByLabel("หน้าที่แสดง");
   await page.keyboard.press("ArrowRight");
-  await expect(count).toHaveText("2 / 45");
+  await expect(count).toHaveText("2 / 46");
   const chooser = page.getByLabel("ไฟล์ PowerPoint", { exact: true });
   await chooser.setInputFiles({
     name: "ผิด.pptx",
@@ -1249,7 +1249,7 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
     buffer: Buffer.from("not a slide show"),
   });
   await expect(page.getByRole("alert")).toContainText("เปิดไฟล์นี้ไม่ได้");
-  await expect(count).toHaveText("2 / 45");
+  await expect(count).toHaveText("2 / 46");
   await chooser.setInputFiles({
     name: "งานใหม่.pptx",
     mimeType: "application/octet-stream",
@@ -1257,7 +1257,7 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
   });
   await expect(page.getByTitle("งานใหม่.pptx")).toBeVisible();
   // The songs' own pages come with the bundled deck only.
-  await expect(count).toHaveText("1 / 41");
+  await expect(count).toHaveText("1 / 42");
   await screen.reload();
   await expect(screen.locator(".slide-layer.is-shown")).toContainText(
     "คริสตจักรธนบุรี",
@@ -1267,7 +1267,7 @@ test("an uploaded PowerPoint file takes the place of the bundled one on every sc
   await page.getByRole("button", { name: "เอาไฟล์ที่อัปโหลดออก" }).click();
   await page.getByRole("button", { name: /^กดอีกครั้ง/ }).click();
   await expect(page.getByTitle("งานใหม่.pptx")).toHaveCount(0);
-  await expect(count).toHaveText("1 / 45");
+  await expect(count).toHaveText("1 / 46");
 });
 
 test("a slide is dragged to another place while the show goes on", async ({
@@ -1283,7 +1283,7 @@ test("a slide is dragged to another place while the show goes on", async ({
   await thumb(1).dragTo(thumb(3), { targetPosition: { x: 80, y: 80 } });
   // The page on the screen stays, wherever it goes.
   await expect(
-    screen.getByRole("img", { name: /^สไลด์ 3 จาก 45$/ }),
+    screen.getByRole("img", { name: /^สไลด์ 3 จาก 46$/ }),
   ).toBeVisible();
   await expect(shown).toContainText("คริสตจักรธนบุรี");
   await page.keyboard.press("Home");

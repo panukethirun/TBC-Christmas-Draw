@@ -9,7 +9,7 @@ import {
   turnSlide,
 } from "./domain";
 import type { DrawState } from "./domain";
-import { BUNDLED_DECK, SLIDE_COUNT } from "./slideDeck";
+import { BUNDLED_DECK, EARLIER_VERSIONS, SLIDE_COUNT } from "./slideDeck";
 
 const s = initialState();
 const ids = (state: DrawState) => deckOf(state.slides).map(({ id }) => id);
@@ -101,6 +101,25 @@ describe("arranging the slides", () => {
       ...s.slides,
       page: BUNDLED_DECK.length - 1,
     });
+  });
+  it("keeps what was changed before the farewell was added, with it at the end", () => {
+    const t = editSlides(
+      editSlides(s, { type: "write", id: "file-9", text: ["ใหม่"] }),
+      { type: "move", id: "file-1", to: 3 },
+    );
+    const older = {
+      ...t,
+      slides: {
+        ...t.slides,
+        deck: deckOf(t.slides).slice(0, -1),
+        version: EARLIER_VERSIONS[0] as string,
+      },
+    };
+    expect(saved(older).slides).toEqual(t.slides);
+    // The next file had it already.
+    const version = EARLIER_VERSIONS[1] as string;
+    const later = { ...t, slides: { ...t.slides, version } };
+    expect(saved(later).slides).toEqual(t.slides);
   });
   it("leaves a draw under way alone", () => {
     const drawing = beginDraw({ ...s, counts: { red: 5, blue: 5 } });

@@ -418,7 +418,7 @@ export const Figure = ({
   y?: number;
   size?: number;
   hold?: Held;
-  arms?: "hold" | "down" | "up" | "bell";
+  arms?: "hold" | "down" | "up" | "bell" | "wave";
   /** The class that says how it moves (slide-figure.css). */
   move: string;
   /** Its eyes are shut with joy. */
@@ -479,7 +479,7 @@ export const Figure = ({
         {friend.body}
         {robe && <Robe {...friend} />}
         {arms === "down" && down}
-        {arms === "bell" && down[1]}
+        {(arms === "bell" || arms === "wave") && down[1]}
         {friend.head(eyes)}
         {Held && (
           <>
@@ -513,6 +513,11 @@ export const Figure = ({
             ry={n1(mouth[2] * 0.42)}
             fill="#cf7b77"
           />
+        </Part>
+      )}
+      {arms === "wave" && (
+        <Part on={on} box={top} pin={[sx, sy]} className={`${move} cr-ring`}>
+          {up[0]}
         </Part>
       )}
       {arms === "bell" && (

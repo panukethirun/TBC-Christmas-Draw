@@ -221,7 +221,7 @@ const sapling = (x: number, y: number, h: number) =>
       return `M${n1(x - w)} ${n1(foot)}L${n1(x)} ${n1(foot - h * 0.48)} ${n1(x + w)} ${n1(foot)}Q${x} ${n1(foot + h * 0.07)} ${n1(x - w)} ${n1(foot)}Z`;
     })
     .join("");
-const House = ({
+export const House = ({
   x,
   y,
   s,

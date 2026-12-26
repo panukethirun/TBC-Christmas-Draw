@@ -18,6 +18,7 @@ import {
   bandOn,
   CAROL_PAGES,
   CHOIR_PAGE,
+  FAREWELL_PAGE,
   GIFT_PAGES,
   HYMN_PAGES,
   HYMNS,
@@ -37,6 +38,7 @@ import type { SlideLook, SlidePictures, SlidesId } from "./slideShow";
 import { SlideBackdrop } from "./SlideBackdrop";
 import { SlideCarol } from "./SlideCarol";
 import { SlideChoir } from "./SlideChoir";
+import { SlideFarewell } from "./SlideFarewell";
 import { SlideGift } from "./SlideGift";
 import { SlideHymn } from "./SlideHymn";
 import { SlidePrayer } from "./SlidePrayer";
@@ -168,6 +170,12 @@ export function SlideStage({
       )}
       {inScene && !file && (
         <SlideSharing theme={theme} shown={deck[page]?.from === SHARING_PAGE} />
+      )}
+      {inScene && !file && (
+        <SlideFarewell
+          theme={theme}
+          shown={deck[page]?.from === FAREWELL_PAGE}
+        />
       )}
       {inScene &&
         !file &&
@@ -336,6 +344,9 @@ const Thumb = memo(function Thumb({
         )}
         {drawn && !drawn.id && page.from === SHARING_PAGE && (
           <SlideSharing theme={theme} shown />
+        )}
+        {drawn && !drawn.id && page.from === FAREWELL_PAGE && (
+          <SlideFarewell theme={theme} shown />
         )}
         {drawn &&
           !drawn.id &&
