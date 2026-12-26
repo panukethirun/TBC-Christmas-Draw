@@ -322,8 +322,9 @@ export async function scene(c) {
       lamps,
       host: {
         ...HOST_AT,
-        // The arm opens to the hall, then goes up to the lamps: there they are.
-        hand: [lerp(lerp(42, 80, open), 62, wave), lerp(lerp(-104, -158, open), -236, wave)],
+        // The arm leaves the reindeer and opens to the hall, then goes up to the lamps: there they are.
+        hand: [lerp(lerp(72, 82, open), 62, wave), lerp(lerp(-140, -166, open), -236, wave)],
+        nod: Math.sin(sec * 3.4) * 0.045,
         look: [lerp(-0.2, 0.55, open), lerp(0, -0.7, wave)],
         say: talk,
         voice: talk ? [0, 1, 2].map((i) => (sec * 1.5 + i / 3) % 1) : [],

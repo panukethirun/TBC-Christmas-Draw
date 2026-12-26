@@ -194,7 +194,7 @@ function cheer(o) {
     colours = [...PAPER, ...hexes, ...hexes, ...hexes, ...hexes.map((c) => tone(c, 0.4))],
     x1 = Math.max(...cards.map((c) => c.x + plateOf(c).w / 2)),
     foot = Math.max(...cards.map((c) => c.y + plateOf(c).h / 2)),
-    // The host stands before the stage, the hat just below the card.
+    // The host stands before the stage, the hair just below the card.
     host = { x: 800, y: Math.max(show.seen[3] + 28, show.from(0, foot)[1] + 330), s: 1.05 },
     // The winner is on the stage, beside the card.
     guestX = Math.min(show.seen[2] - 95, show.from(x1, 0)[0] + 175);
@@ -250,6 +250,7 @@ function cheer(o) {
         glad: true,
         bob: -Math.abs(Math.sin(t * 4.2)) * 4 * loud,
         lean: Math.sin(t * 2.1) * 0.015,
+        nod: Math.sin(t * 4.2) * lerp(0.03, 0.08, loud),
       },
       guest: {
         x: guestX,

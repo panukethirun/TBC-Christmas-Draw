@@ -4,6 +4,7 @@
 // Someone in a pew is drawn round 0, 0 at the foot of the neck, the head about 60 high.
 import { rgba, TAU } from "../paintKit.js";
 import { disc, lerp, lin, pic, putAt } from "./kit.js";
+import { newDeer } from "./stageLightsDeer.js";
 
 const SKIN = [
     ["#f3cda8", "#d9a479", "#e88f7d"],
@@ -66,8 +67,9 @@ export const WINNER = {
   ph: 1,
   keen: 1,
 };
-/** The host: a black moustache and beard, glasses with an angular black frame, hat and coat of Santa Claus. */
-const HOST = { skin: SKIN[1], hair: HAIR[2], cut: "swept", hat: "santa", beard: "#17131a", frame: "#121016" };
+/** The host: short black hair that stands up, a black moustache and beard, glasses with an angular
+    black frame, and the shirt of the team, black, white and red. */
+const HOST = { skin: SKIN[1], hair: HAIR[2], cut: "spiky", beard: "#17131a", frame: "#121016" };
 
 const mix = (hex, to, q) => {
   const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)),
@@ -137,6 +139,7 @@ function hairBefore(g, p) {
   const top = {
     short: "M-31 -44C-37 -66 -32 -79 -19 -83C-16 -88 -9 -89 -4 -86C2 -91 12 -90 16 -85C30 -82 37 -66 31 -44C28 -53 27 -58 23 -61Q0 -54 -23 -61C-27 -58 -28 -53 -31 -44Z",
     swept: "M-31 -44C-38 -64 -34 -80 -20 -83C-20 -90 -8 -93 0 -89C12 -95 25 -89 24 -81C36 -76 37 -60 31 -44C28 -52 27 -57 24 -60C10 -56 -8 -60 -17 -67C-19 -60 -28 -56 -31 -45Z",
+    spiky: "M-31 -44C-34 -56 -35 -64 -34 -71C-37 -76 -36 -80 -34 -84Q-31 -82 -29 -82Q-30 -88 -27 -93Q-23 -90 -20 -89Q-20 -95 -16 -100Q-12 -95 -9 -93Q-7 -99 -2 -103Q1 -97 4 -94Q8 -99 14 -101Q15 -94 17 -90Q22 -93 28 -93Q28 -87 28 -83Q32 -84 36 -82Q36 -76 34 -71C35 -64 34 -56 31 -44C29 -52 28.500 -58 26 -64C18 -69 9 -66 0 -69C-9 -66 -18 -69 -26 -64C-28.500 -58 -29 -52 -31 -44Z",
     bob: "M-33 -28C-40 -90 40 -90 33 -28C28 -40 28 -50 25 -55Q0 -49 -25 -55C-28 -50 -28 -40 -32 -32Z",
     long: "M-32 -30C-39 -90 39 -90 32 -30C30 -46 22 -60 2 -68C-20 -60 -29 -46 -32 -34Z",
     pony: "M-31 -44C-38 -89 38 -89 31 -44C27 -56 14 -64 -4 -66C-18 -62 -28 -54 -31 -44Z",
@@ -150,9 +153,20 @@ function hairBefore(g, p) {
     g.rect(-60, -64, 120, 90);
     g.clip();
   }
+  if (p.cut === "spiky") {
+    // The light along its edge keeps it apart from the dark hall.
+    g.strokeStyle = "#e9c3b4a0";
+    line(g, top, 2);
+    g.fillStyle = lin(g, 0, -100, 0, -50, [
+      [0, "#35343f"],
+      [0.5, "#201f28"],
+      [1, "#14131a"],
+    ]);
+  }
   path(g, top);
   g.strokeStyle = rgba(lighter(p.hair, 0.45).slice(0, 7), 0.4);
-  line(g, "M-19 -72Q-7 -80 8 -79", 2.4);
+  if (p.cut === "spiky") line(g, "M-23 -74Q-26 -79 -27 -86M-13 -76Q-16 -84 -16 -92M-3 -77Q-4 -87 -2 -95M8 -76Q11 -85 13 -93M20 -74Q24 -80 26 -87", 1.5);
+  else line(g, "M-19 -72Q-7 -80 8 -79", 2.4);
   g.restore();
 }
 function hatOn(g, p) {
@@ -164,16 +178,6 @@ function hatOn(g, p) {
     ]);
     g.fillStyle = c;
     const crown = "M-30 -62C-28 -92 -4 -112 20 -104C36 -98 45 -84 46 -70Q38 -80 28 -82C32 -76 32 -70 31 -62Z";
-    if (p === HOST) {
-      // Before the red curtain it is brighter, with the light along its edge.
-      g.fillStyle = lin(g, -30, 0, 34, 0, [
-        [0, "#ea4b52"],
-        [0.5, "#cf2f3c"],
-        [1, "#9a1d2c"],
-      ]);
-      g.strokeStyle = "#ffd9c8";
-      line(g, crown, 2.6);
-    }
     path(g, crown);
     g.strokeStyle = "#4b121b66";
     line(g, "M28 -82Q18 -86 10 -80", 2);
@@ -464,6 +468,7 @@ function bent(a, b, c, r) {
 function sleeveOf(g, pts, w0, w1, lit = 0) {
   const left = [],
     right = [],
+    round = [],
     n = pts.length - 1;
   pts.forEach(([x, y], i) => {
     const [x0, y0] = pts[Math.max(0, i - 1)],
@@ -474,6 +479,7 @@ function sleeveOf(g, pts, w0, w1, lit = 0) {
       h = (lerp(w0, w1, t) / 2) * (1 - 0.2 * f),
       X = x - w0 * 0.075 * f,
       Y = y - w0 * 0.04 * f;
+    if (i > 3 && i < n - 3) round.push([X, Y, h]);
     left.push([X - ((y1 - y0) / l) * h, Y + ((x1 - x0) / l) * h]);
     right.unshift([X + ((y1 - y0) / l) * h, Y - ((x1 - x0) / l) * h]);
   });
@@ -481,6 +487,12 @@ function sleeveOf(g, pts, w0, w1, lit = 0) {
   for (const q of [...left, ...right]) g.lineTo(...q);
   g.closePath();
   g.fill();
+  // However tight it is bent, the elbow is round.
+  for (const [x, y, r] of round) {
+    g.beginPath();
+    g.arc(x, y, r, 0, TAU);
+    g.fill();
+  }
   // The round shoulder.
   g.beginPath();
   g.arc(pts[0][0], pts[0][1], w0 / 2, 0, TAU);
@@ -695,24 +707,6 @@ export function elbow(a, c, l1, l2, m) {
     n = Math.hypot(dx, dy) || 1;
   return [a[0] + (dx / n) * q - (dy / n) * h * m, a[1] + (dy / n) * q + (dx / n) * h * m];
 }
-/** White fur along a line, w wide: soft tufts over a band of it. */
-function fur(g, d, w) {
-  const p = new Path2D(d);
-  g.save();
-  g.lineCap = g.lineJoin = "round";
-  for (const [c, wide, dy] of [["#cfc3cc", w * 0.94, 1.1], ["#fbf5ec", w * 0.86, 0]]) {
-    g.save();
-    g.translate(0, dy);
-    g.strokeStyle = c;
-    g.lineWidth = wide * 0.9;
-    g.stroke(p);
-    g.lineWidth = wide * 1.08;
-    g.setLineDash([0.01, wide * 0.62]);
-    g.stroke(p);
-    g.restore();
-  }
-  g.restore();
-}
 /** A point so far before the end of the line from b to c. */
 const before = (b, c, d) => {
   const n = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1;
@@ -739,13 +733,6 @@ function sleeve(g, p, colour, a, b, c, w, cuff) {
   sleeveOf(g, pts, w, w * 0.8);
   g.fillStyle = colour;
   sleeveOf(g, pts, w, w * 0.8, 1);
-  if (cuff === "fur") {
-    const [x, y] = before(b, c, 11.5),
-      n = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1,
-      [ux, uy] = [((c[1] - b[1]) / n) * w * 0.3, ((c[0] - b[0]) / n) * w * 0.3];
-    fur(g, `M${x - ux} ${y + uy}L${x + ux} ${y - uy}`, 9.5);
-    return;
-  }
   g.strokeStyle = cuff;
   g.lineCap = "butt";
   g.lineWidth = w * 0.74;
@@ -753,6 +740,41 @@ function sleeve(g, p, colour, a, b, c, w, cuff) {
   g.moveTo(...before(b, c, 13));
   g.lineTo(...out);
   g.stroke();
+}
+/**
+ * An arm in the short sleeve of the team's shirt: bare from the elbow to the hand. over: it is bent
+ * so far that the forearm lies before the sleeve.
+ */
+function shortSleeve(g, p, a, b, c, over = false) {
+  const pts = bent(a, b, c, 15),
+    cut = pts.slice(0, over ? 8 : 9),
+    [[x0, y0], [x, y]] = cut.slice(-2),
+    n = Math.hypot(x - x0, y - y0) || 1,
+    [ux, uy] = [((y - y0) / n) * 10.6, ((x - x0) / n) * 10.6];
+  const bare = () => {
+    const all = over ? pts.slice(6) : pts,
+      w = over ? 13.5 : 15.5;
+    g.fillStyle = darker(p.skin[1], over ? 0.12 : 0);
+    sleeveOf(g, all, w, 9);
+    g.fillStyle = p.skin[0];
+    sleeveOf(g, all, w, 9, 1);
+  };
+  if (!over) bare();
+  // The light along its edge.
+  g.fillStyle = "#8d7a7c";
+  sleeveOf(g, cut, 22.6, 23);
+  g.fillStyle = "#17151d";
+  sleeveOf(g, cut, 21, 21.4);
+  g.fillStyle = "#2a2832";
+  sleeveOf(g, cut, 21, 21.4, 1);
+  g.lineCap = "round";
+  g.strokeStyle = "#cf3440";
+  g.lineWidth = 4;
+  g.beginPath();
+  g.moveTo(x - ux, y + uy);
+  g.lineTo(x + ux, y - uy);
+  g.stroke();
+  if (over) bare();
 }
 /** An open hand at x, y, its fingers to where the arm from b points. */
 function palm(g, p, b, [x, y]) {
@@ -770,62 +792,67 @@ function palm(g, p, b, [x, y]) {
   g.restore();
 }
 
+/** The host, who rides on a reindeer: a costume that hides the legs. */
 export function newHost(k) {
-  const head = paintHead(HOST, k),
+  const deer = newDeer(k),
+    head = paintHead(HOST, k),
     body = pic(120, 256, 60, 240, k, (g) => {
-      // Trousers and shoes.
-      g.fillStyle = "#15131d";
-      disc(g, -17, -3, 15, 6);
-      g.fill();
-      disc(g, 17, -3, 15, 6);
-      g.fill();
-      g.fillStyle = lin(g, -26, 0, 28, 0, [
-        [0, "#3a3a52"],
-        [0.5, "#27273a"],
-        [1, "#181824"],
-      ]);
-      path(g, "M-27 -112H27L25 -5H7L1 -84L-1 -84L-7 -5H-25Z");
-      // The neck goes up behind the chin, in its shadow, and down into the coat.
+      // The neck goes up behind the chin, in its shadow, and down into the shirt.
       g.fillStyle = lin(g, 0, -226, 0, -196, [
         [0, darker(HOST.skin[1], 0.22)],
         [0.45, HOST.skin[1]],
         [1, HOST.skin[0]],
       ]);
       path(g, "M-9 -236H9C8.500 -214 9 -208 12.500 -201Q0 -188 -12.500 -201C-9 -208 -8.500 -214 -9 -236Z");
-      // The coat of Santa Claus: red, edged with white fur, with a black belt. A light along its
-      // edge keeps it apart from the red curtain.
-      const coat = "M-10 -202C-20 -194 -34 -194 -37 -176C-36 -152 -31 -138 -33 -122C-36 -106 -41 -94 -43 -80Q0 -70 43 -80C41 -94 36 -106 33 -122C31 -138 36 -152 37 -176C34 -194 20 -194 10 -202Q0 -190 -10 -202Z";
-      g.strokeStyle = "#ffcdb8";
-      line(g, coat, 2.4);
-      g.fillStyle = lin(g, -38, -190, 42, -100, [
-        [0, "#ec4a50"],
-        [0.45, "#cf2e3b"],
-        [1, "#96192a"],
+      path(g, "M-13 -204H13L0 -182Z");
+      // The shirt of the team; the reindeer hides the rest. A light along its edge keeps it apart
+      // from the dark hall.
+      const shirt = "M-12 -203C-20 -195 -34 -194 -37 -176C-36 -152 -31 -138 -31 -122L-28 -104H28L31 -122C31 -138 36 -152 37 -176C34 -194 20 -195 12 -203L0 -184Z";
+      g.strokeStyle = "#e9c3b4";
+      line(g, shirt, 2.2);
+      g.fillStyle = lin(g, -38, 0, 40, 0, [
+        [0, "#34323c"],
+        [0.5, "#201e27"],
+        [1, "#131119"],
       ]);
-      path(g, coat);
-      // Folds below the belt.
-      g.strokeStyle = "#7d142366";
-      line(g, "M-19 -116Q-22 -100 -23 -86M20 -116Q23 -100 24 -86M-27 -160Q-22 -148 -23 -138M27 -160Q22 -148 23 -138", 1.8);
-      fur(g, "M0 -190V-82", 11);
-      g.fillStyle = "#17151c";
-      path(g, "M-33.500 -131Q0 -126 33.500 -131L34 -118Q0 -113 -34 -118Z");
-      g.strokeStyle = "#ffffff2e";
-      line(g, "M-32.500 -129.500Q0 -124.500 32.500 -129.500", 1);
-      g.strokeStyle = "#d8c08a";
-      g.lineWidth = 3;
+      path(g, shirt);
+      g.save();
+      g.clip(new Path2D(shirt));
+      g.fillStyle = "#c22f3b";
+      path(g, "M-40 -160L-26 -164L-22 -100H-40ZM40 -160L26 -164L22 -100H40Z");
+      g.fillStyle = lin(g, -30, 0, 30, 0, [
+        [0, "#fffaf0"],
+        [1, "#d9d0cb"],
+      ]);
+      path(g, "M-31 -181.500H31L25 -100H-25Z");
+      // What is on it: a fish, a cross in a crown, and the name.
+      g.strokeStyle = "#f4ece2";
+      line(g, "M-29 -187.500Q-24 -192.500 -17 -186M-29 -187.500Q-24 -183 -17 -189.500", 1.3);
+      line(g, "M22 -192V-184.500M19.500 -189.500H24.500", 1.2);
+      g.lineWidth = 1;
+      g.setLineDash([1.6, 1]);
       g.beginPath();
-      g.roundRect(-9, -129.5, 18, 14.5, 3);
+      g.arc(22, -188.4, 5.6, 0, TAU);
       g.stroke();
-      line(g, "M0 -122.500H7", 2.4);
-      fur(g, "M-42 -80Q0 -70 42 -80", 13);
-      fur(g, "M-17 -199Q-9 -190 0 -189Q9 -190 17 -199", 13);
+      g.setLineDash([]);
+      g.fillStyle = "#1b1922";
+      g.textAlign = "center";
+      g.font = "800 8.6px Manrope, sans-serif";
+      g.fillText("TEAM", 0, -172);
+      g.fillText("JESUS", 0, -163.5);
+      g.restore();
+      // The collar runs to a point.
+      g.strokeStyle = "#cf3440";
+      line(g, "M-12.500 -202.500L0 -184L12.500 -202.500", 4.2);
+      g.strokeStyle = "#ff8a86";
+      line(g, "M-14 -202L-1 -182.500", 0.8);
     });
   /**
    * The host at x, y (the feet), s the size. hand: where the free hand is, seen from the feet;
    * mic: the same for the hand with the microphone; say: how far the mouth is open; voice: how far
-   * each wave of it has come, 0 to 1.
+   * each wave of it has come, 0 to 1; nod: how far the head of the reindeer turns.
    */
-  return (g, x, y, s, { hand = [44, -110], mic = [-14, -190], look = [0, 0], say = 0, voice = [], glad = false, lean = 0, blink = 0, bob = 0 } = {}) => {
+  return (g, x, y, s, { hand = [44, -110], mic = [-14, -190], look = [0, 0], say = 0, voice = [], glad = false, lean = 0, blink = 0, bob = 0, nod = 0 } = {}) => {
     g.save();
     g.translate(x, y);
     g.scale(s, s);
@@ -839,8 +866,11 @@ export function newHost(k) {
       g.stroke();
     }
     g.rotate(lean);
-    g.translate(0, bob);
+    // The feet of the reindeer stay on the floor.
+    g.scale(1, 1 - bob / 200);
+    deer.behind(g);
     putAt(g, body, 0, 0);
+    deer.before(g, nod);
     g.save();
     g.translate(0, -199);
     g.scale(0.8, 0.8);
@@ -851,12 +881,12 @@ export function newHost(k) {
     // The free arm: the elbow is outside while it hangs, and below when it is up.
     const a = [28, -180],
       b = elbow(a, hand, 36, 40, Math.max(-1, Math.min(1, (-hand[1] - 130) / 18)));
-    sleeve(g, HOST, "#d3323f", a, b, hand, 20, "fur");
+    shortSleeve(g, HOST, a, b, hand);
     palm(g, HOST, b, hand);
     // The other upper arm hangs down, and the forearm brings the microphone up to the mouth.
     const [mx, my] = mic,
       A = [-28, -180],
-      B = [-42, -148];
+      B = [-46, -146];
     g.save();
     g.translate(mx, my);
     g.rotate(0.36);
@@ -876,7 +906,7 @@ export function newHost(k) {
     disc(g, 0, -16, 6.6, 7.2);
     g.fill();
     g.restore();
-    sleeve(g, HOST, "#dc3c47", A, B, mic, 20, "fur");
+    shortSleeve(g, HOST, A, B, mic, true);
     // The hand is closed round it.
     g.translate(mx, my);
     g.rotate(0.36);
