@@ -1,12 +1,13 @@
 // The whole picture of the whale of stars: the night sky
 // (starWhaleLand.js) above a sea of clouds (starWhaleClouds.js), and in it the whale with its calves, the fish and the star dust (starWhaleArt.js). Everything
 // is in the space of the picture, 1672 x 941, and is looked at through a camera: { x, y, zoom },
-// the spot in the middle of the stage and how near we are. The clouds lie in layers that move
-// less the further away they are.
+// the spot in the middle of the stage and how near we are. It stands still: all that moves is in
+// the sky (starWhaleSong.js), so that the whole whale is always to be seen.
 import { clamp, sheet, TAU } from "../paintKit.js";
 import { lerp, rad, smooth, span } from "./kit.js";
 import { BLOW, dice, makeFish, makeWhale, OUTLINES, spark, stream } from "./starWhaleArt.js";
 import { dustPainter } from "./starWhaleDust.js";
+import { leap, northernLights, paintFalls, paintLeapers, paintSong } from "./starWhaleSong.js";
 import { LAP, paintBank, paintHaze, paintSoft } from "./starWhaleClouds.js";
 import { paintSky, SKY_TOP } from "./starWhaleLand.js";
 
@@ -15,8 +16,16 @@ export const MID = [836, 470.5];
 export const NUMBER_AT = [836, 124];
 /** Where the whale waits behind the card: its eye beside it, its spout above. */
 export const ASIDE = [-62, -34];
-/** The largest zoom that is still sharp. */
-const NEAR = 1.5;
+/** How much sharper than the stage the whale is painted: it is bent as it is drawn. */
+const SHARP = 1.15;
+/** The middle of the whale, and where its snout is, with some room before it. */
+const WHOLE = [842, 372],
+  SNOUT = 80;
+
+/** Room for a calf turned in its leap. */
+const TILT = [520, 260];
+/** A fish in its place. */
+const HOME = { home: 1, turn: 0, more: 1 };
 
 const SPOUT = [
   [[628, 304, 5], [616, 250, 12], [584, 204, 18], [530, 170, 22], [474, 138, 24], [430, 110, 24], [398, 66, 20], [340, 58, 20], [292, 16, 24], [250, -40, 24]],
@@ -51,6 +60,8 @@ function makeShow(W, H, k) {
     x1 = 836 + half + 60,
     top = -40,
     low = 960,
+    // On a stage less wide than the picture the whale is smaller, so that all of it is there.
+    fit = Math.min(1, (BLOW[0] - 836 + half) / (BLOW[0] - SNOUT)),
     cv = document.createElement("canvas"),
     g = cv.getContext("2d");
   let K = k;
@@ -70,7 +81,7 @@ function makeShow(W, H, k) {
   };
   const layers = {},
     painter = dustPainter();
-  let whale, calf, fish, spout, trail, fishTint, spoutTint;
+  let whale, calf, fish, spout, trail, lights, tilt, fishTint, spoutTint;
   const r = dice(9),
     flakes = Array.from({ length: 170 }, () => [r(x0, x1), r(0, 941), r(0.7, 2.6), r(10, 26), r(0, TAU)]);
   /** Puts the space of the picture on the canvas, for something at that depth. */
@@ -103,6 +114,7 @@ function makeShow(W, H, k) {
     H,
     k,
     s,
+    fit,
     cv,
     g,
     size,
@@ -126,10 +138,12 @@ function makeShow(W, H, k) {
     async paint() {
       layers.sky = land(0.18, 1, (g) => paintSky(g, x0, x1), SKY_TOP);
       await breath();
-      whale = makeWhale(s * k * NEAR);
+      whale = makeWhale(s * k * SHARP);
       await breath();
       calf = makeWhale(s * k * 0.3, 19, 2.6);
       fish = makeFish(s * k * 1.5);
+      tilt = sheet(TILT[0], TILT[1], s * k * 1.1);
+      lights = northernLights(x0, x1);
       spout = SPOUT.map((p, i) => stream(p, [1500, 900, 1300, 1700][i], 31 + i, { speed: 0.07 }));
       trail = stream(TRAIL, 2600, 44, { speed: 0.03 });
       for (const [name, depth, sharp, from, speed] of [["far", 0.3, 1.1, 580, 5], ["mid", 0.56, 1.2, 560, 13], ["near", 1.1, 1.3, 660, 34]]) {
@@ -155,6 +169,11 @@ function makeShow(W, H, k) {
      *   body    how far the light has come in the whale, from its head to its tail
      *   spray, trail  how far the dust has come; shoal: the fish and the calves
      *   at      where the whale is from its place, [x, y]; size, flap: how much it moves
+     *   near    how large it is; middle: 1 has it in the middle, for the glass of the telescope
+     *   dip     how far the whale alone has gone down; pulses: light running through it, [x, how strong]
+     *   aurora  the northern lights, [how strong, how far they have come]
+     *   song    ms since the whale began to sing, and when each ring begins: [ms, [at, ...]]
+     *   fall    ms since the first star fell; without it calves and fish are in their places
      *   quiet   how dark it is behind the number, at quietAt (px)
      *   ring    fish round the card { x, y, w, h, q } (px); wild: the calves leap; colour: of the spout
      */
@@ -162,16 +181,27 @@ function makeShow(W, H, k) {
       show.t = t;
       const dust = painter?.works() ? painter : null,
         thin = dust ? show.thin : show.thin * 0.4;
-      const { stars = 0, lines = 0, body = 1, spray = 1, shoal = 1, at = [0, 0], size: sway = 1, flap = 1, quiet = 0, colour = 0, wild = 0 } = o;
+      const { stars = 0, lines = 0, body = 1, spray = 1, shoal = 1, at = [0, 0], size: sway = 1, flap = 1, quiet = 0, colour = 0, wild = 0, near = 1, middle = 0, dip = 0, pulses = [], fall } = o;
       g.globalAlpha = 1;
       if (!show.ready) return;
       // We are high up: more of the dark above, and the horizon lower.
       still(layers.sky, v, 210);
       still(layers.haze, v);
+      if (o.aurora) {
+        look(v, 0.18);
+        lights(g, t, ...o.aurora);
+      }
       drift(layers.far, v, t);
       drift(layers.mid, v, t);
       const home = () => {
         look(v, 1);
+        // In the glass its middle is in ours; at its place the spout keeps where it is.
+        const m = middle,
+          z = near * fit,
+          X = lerp(BLOW[0] * (1 - fit), MID[0] - WHOLE[0] * z, m),
+          Y = lerp(BLOW[1] * (1 - fit), MID[1] - WHOLE[1] * z, m);
+        g.translate(X, Y);
+        g.scale(z, z);
         g.translate(...at);
       };
       {
@@ -186,17 +216,30 @@ function makeShow(W, H, k) {
           g.fillRect(-760, -760, 1520, 1520);
           g.restore();
         }
+        if (o.song) {
+          paintSong(g, ...o.song, dust, thin);
+          dust?.paint(g);
+        }
+        if (fall !== undefined) {
+          paintFalls(g, fall, dust, thin);
+          dust?.paint(g);
+          paintLeapers(g, fall, fish);
+        }
         if (o.trail ?? 1) {
           trail.draw(g, t, 0, (o.trail ?? 1) * 1.12, 1, thin, dust);
           dust?.paint(g);
         }
         if (shoal > 0) {
           const small = (x, y, z, T, i) => {
-            const come = 1 - smooth(span(shoal, 0.12 * i, 0.7 + 0.15 * i));
+            const l = fall === undefined ? null : leap(fall, x, y, i, true);
+            if (fall !== undefined && !l) return;
+            const X0 = l ? l.x : x,
+              Y0 = l ? l.y : y;
+            if (l && (l.turn || l.more !== 1)) return leaping(X0, Y0, z * l.more, T, l);
             // Leaping: along an arch, from the right to the left, and round again.
             const u = (t * 0.13 + i * 0.5) % 1,
-              X = lerp(x + come * 760, 1720 - u * 1780, wild),
-              Y = lerp(y - come * 60, 850 - Math.abs(Math.sin(u * Math.PI * 3)) * (i ? 330 : 290), wild); // out of the clouds and back
+              X = lerp(X0, 1720 - u * 1780, wild),
+              Y = lerp(Y0, 850 - Math.abs(Math.sin(u * Math.PI * 3)) * (i ? 330 : 290), wild); // out of the clouds and back
             g.save();
             g.translate(X + Math.sin(T * 0.5) * 5, Y + Math.sin(T * 0.8) * 4);
             g.scale(z, z);
@@ -207,11 +250,13 @@ function makeShow(W, H, k) {
           small(936, 536, 0.142, t * 1.25 + 1.9, 0);
           small(1180, 443, 0.19, t * 1.15 + 0.8, 1);
           for (const [i, [x, y, z, a]] of FISH.entries()) {
-            const come = 1 - smooth(span(shoal, (i % 9) * 0.05, 0.55 + (i % 9) * 0.05));
-            fish(g, x + come * 700 + Math.sin(t * 0.6 + i) * 6, y - come * 90 + Math.sin(t * 1.3 + i) * 3, z, a, Math.sin(t * 7 + i * 1.7));
+            const l = fall === undefined ? HOME : leap(fall, x, y, i);
+            if (!l) continue;
+            fish(g, (l.x ?? x) + Math.sin(t * 0.6 + i) * 6 * l.home, (l.y ?? y) + Math.sin(t * 1.3 + i) * 3 * l.home, z * l.more, l.turn + a * l.home, Math.sin(t * (7 + 5 * (1 - l.home)) + i * 1.7));
           }
-          home();
         }
+        home();
+        g.translate(0, dip);
         const lift = whale.wave(BLOW[0], t, sway);
         if (spray > 0) {
           g.save();
@@ -225,24 +270,14 @@ function makeShow(W, H, k) {
           }
           g.restore();
         }
-        if (lines > 0) outline(t, stars, lines, sway);
+        if (lines > 0) outline(t, stars, lines, sway, near ** -0.7);
         if (body > 0) {
           // The light comes in a wave, bright at its front.
           const front = lerp(60, 1720, body),
             soft = 190;
           whale.draw(g, t, { size: sway, flap, shown: body < 1 ? (x) => smooth(span(front - x, 0, soft)) : undefined });
-          if (body < 1) {
-            g.save();
-            g.globalCompositeOperation = "lighter";
-            const X = front - 60,
-              Y = 270 + 170 * Math.sin((X / 1600) * 3) + whale.wave(X, t, sway),
-              e = Math.sin(Math.PI * body);
-            g.translate(X, Y);
-            g.scale(0.55, 1.15);
-            g.fillStyle = rad(g, 0, 0, 0, 0, 0, 230, [[0, `rgba(170,226,255,${0.5 * e})`], [0.3, `rgba(120,190,255,${0.2 * e})`], [0.65, `rgba(90,160,255,${0.05 * e})`], [1, "rgba(80,150,255,0)"]]);
-            g.fillRect(-230, -230, 460, 460);
-            g.restore();
-          }
+          if (body < 1) beam(t, front - 60, 0.5 * Math.sin(Math.PI * body), sway);
+          for (const [x, e] of pulses) beam(t, x, e, sway);
         }
         if (spray > 0) gush(t, lift, Math.min(1, spray * 5));
       }
@@ -271,8 +306,34 @@ function makeShow(W, H, k) {
       }
     },
   };
+  /** A wave of light in the whale at x. */
+  function beam(t, X, e, sway) {
+    if (e <= 0) return;
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    g.translate(X, 270 + 170 * Math.sin((X / 1600) * 3) + whale.wave(X, t, sway));
+    g.scale(0.55, 1.15);
+    g.fillStyle = rad(g, 0, 0, 0, 0, 0, 230, [[0, `rgba(170,226,255,${e})`], [0.3, `rgba(120,190,255,${0.4 * e})`], [0.65, `rgba(90,160,255,${0.1 * e})`], [1, "rgba(80,150,255,0)"]]);
+    g.fillRect(-230, -230, 460, 460);
+    g.restore();
+  }
+  /** A calf in its leap: only a picture of it can be turned, for it is drawn in upright slices. */
+  function leaping(x, y, z, T, { turn }) {
+    const q = tilt.g,
+      kk = tilt.cv.width / tilt.w;
+    q.setTransform(1, 0, 0, 1, 0, 0);
+    q.clearRect(0, 0, tilt.cv.width, tilt.cv.height);
+    q.setTransform(kk * z, 0, 0, kk * z, (TILT[0] / 2 - 840 * z) * kk, (TILT[1] / 2 - 372 * z) * kk);
+    calf.draw(q, T, { size: 1.4, flap: 1.6 });
+    g.save();
+    // Its middle, from where its snout would be.
+    g.translate(x + (840 - 102) * z, y + (372 - 262) * z);
+    g.rotate(turn);
+    g.drawImage(tilt.cv, -TILT[0] / 2, -TILT[1] / 2, TILT[0], TILT[1]);
+    g.restore();
+  }
   /** The whale as a constellation. */
-  function outline(t, stars, o, sway) {
+  function outline(t, stars, o, sway, bold = 1) {
     g.save();
     g.globalCompositeOperation = "lighter";
     g.lineCap = "round";
@@ -281,7 +342,7 @@ function makeShow(W, H, k) {
       for (const [w, c] of [[7, "rgba(70,130,255,.22)"], [1.7, "rgba(206,232,255,.85)"]]) {
         g.globalAlpha = o;
         g.strokeStyle = c;
-        g.lineWidth = w;
+        g.lineWidth = w * bold;
         g.beginPath();
         for (let i = 1; i < line.length; i++) {
           const [a, b, l] = line[i - 1],
@@ -298,7 +359,7 @@ function makeShow(W, H, k) {
         const q = span(all, l - 60, l + 40);
         if (!q) return;
         g.globalAlpha = o * q;
-        spark(g, x, y + whale.wave(x, t, sway), (i % 3 ? 2.7 : 4) * (1 + 0.7 * Math.sin(Math.PI * q)) * (0.9 + 0.1 * Math.sin(t * 6 + i)), "255,255,255", true);
+        spark(g, x, y + whale.wave(x, t, sway), (i % 3 ? 2.7 : 4) * bold * (1 + 0.7 * Math.sin(Math.PI * q)) * (0.9 + 0.1 * Math.sin(t * 6 + i)), "255,255,255", true);
       });
     }
     g.restore();

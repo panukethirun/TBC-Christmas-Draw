@@ -1,63 +1,40 @@
 // The whale of stars, for a special prize: the last result breaks up into star dust that rises
 // over a snowy hill, where a telescope stands and four children look up. We go up to the
-// telescope and into its glass, and in the round view through it stars join up, line by line; it
-// grows until we are in that sky ourselves, high above a sea of clouds, and stay there. The stars
-// are those of a whale. Light runs through it from its head to its tail, and it swims. We come up close, along its eye and its side to its tail, which throws a wave of
-// stars across the sky; its calves and a shoal of fish follow it. Then it blows, and out of the
-// star dust above it the number gathers. The night stays behind the number and its colour, and
-// the celebration (starWhaleReveal.js) goes on in it.
+// telescope and into its glass, and in the round view through it is a whole whale, drawn in stars;
+// light runs through it from its head to its tail, and we go through the glass into that sky, high
+// above a sea of clouds. From there on our view stands still, with all of the whale in it, and the
+// sky comes to life round it: it sings, and the rings of its song make the stars flare up and wake
+// the northern lights; stars fall into the clouds, and its calves and a shoal of fish leap out of
+// the splashes; its tail throws up a wave of stars. Then it goes down a little, light gathers in
+// it, and it blows, and out of the star dust above it the number gathers. The night stays behind
+// the number and its colour, and the celebration (starWhaleReveal.js) goes on in it.
 // The telescope is in starWhaleScope.js, the picture of the sky in starWhaleShow.js, the whale in
-// starWhaleArt.js, the hill and the stars in starWhaleLand.js, the clouds in starWhaleClouds.js.
+// starWhaleArt.js, the hill and the stars in starWhaleLand.js, the clouds in starWhaleClouds.js, the
+// song and the falling stars in starWhaleSong.js.
 import { clamp, pick, rnd, TAU } from "../paintKit.js";
 import { layer, lerp, number, pic, play, putAt, smooth, span } from "./kit.js";
 import { paintFigures } from "./jarReveal.js";
 import { frostDust } from "./lumiIce.js";
 import { BLOW, spark } from "./starWhaleArt.js";
 import { newScope } from "./starWhaleScope.js";
+import { FALL_MS } from "./starWhaleSong.js";
 import { ASIDE, lastShow, MID, newShow, NUMBER_AT } from "./starWhaleShow.js";
 
 /** How long it takes, and in that time (ms): */
 export const WHALE_MS = 10000;
 const DUST = [150, 700], // the last result breaks up into dust, which rises
-  SCOPE = [900, 1880, 2060, 2720], // we go to the telescope, look through it, and into that sky
-  STARS = [1850, 3030], // the outline of the whale is drawn
-  LIGHT = [2950, 3750], // light runs through it
+  SCOPE = [900, 1850, 2450, 3150], // we go to the telescope, look through it, and into that sky
+  STARS = [1250, 1800], // the outline of the whale is drawn, so that it is whole in the glass
+  LIGHT = [1850, 2650], // light runs through it
+  SONG = 3150, // it sings
+  RINGS = [0, 380, 760], // in rings, each so much after the first
+  LIGHTS = [3350, 4700], // the northern lights wake
+  FALL = 4050, // the first star falls, and calves and fish leap out of the clouds
   TRAIL = [5650, 6850], // its tail throws up a wave of stars
-  SHOAL = [5700, 7550], // calves and fish follow
+  DIP = [6050, 6750, 7150], // it goes down, and up again as
   BLOWS = 7000, // it blows
   GATHER = [7300, 8400], // dust goes to the figures
   FIGURES = [8000, 8700]; // which stand
-
-/** Where we look: [ms, x, y, zoom]. */
-const WAY = [
-  [0, 836, 470, 1],
-  [3300, 836, 470, 1],
-  [4250, 430, 350, 1.5],
-  [5150, 760, 400, 1.46],
-  [6050, 1240, 300, 1.4],
-  [7000, 836, 450, 1],
-  [WHALE_MS, ...MID, 1],
-];
-function camera(t) {
-  let i = 1;
-  while (i < WAY.length - 1 && t > WAY[i][0]) i++;
-  // A line through all of them without a stop: the speed at each is that of its neighbours.
-  const p = (j) => WAY[clamp(j, 0, WAY.length - 1)],
-    [a, b, c, d] = [p(i - 2), p(i - 1), p(i), p(i + 1)],
-    T = c[0] - b[0],
-    q = clamp((t - b[0]) / T, 0, 1),
-    v = (n) => {
-      // No faster than both sides allow, so that it never swings past a place.
-      const tame = (u, w) => (u * w <= 0 ? 0 : (2 * u * w) / (u + w)),
-        s0 = b[0] > a[0] ? (b[n] - a[n]) / (b[0] - a[0]) : 0,
-        s1 = (c[n] - b[n]) / T,
-        s2 = d[0] > c[0] ? (d[n] - c[n]) / (d[0] - c[0]) : 0,
-        m0 = tame(s0, s1) * T,
-        m1 = tame(s1, s2) * T;
-      return b[n] * (1 + 2 * q) * (1 - q) ** 2 + m0 * q * (1 - q) ** 2 + c[n] * q * q * (3 - 2 * q) + m1 * q * q * (q - 1);
-    };
-  return { x: v(1), y: v(2), zoom: v(3) };
-}
 
 /** How dark it is behind the number once it has come to the middle. */
 export const QUIET = 0.72;
@@ -239,7 +216,7 @@ export async function scene(c) {
     });
   };
   const drawFlying = (g, t, lift) => {
-    const [bx, by] = show.spot(BLOW[0], BLOW[1] + lift, wide);
+    const [bx, by] = show.spot(BLOW[0], BLOW[1] + lift * show.fit, wide);
     g.save();
     g.globalCompositeOperation = "lighter";
     for (const p of flying) {
@@ -327,19 +304,30 @@ export async function scene(c) {
         }
         // While all is still dark, so that nothing halts later on.
         if (!figures) gather();
-        const v = camera(t),
-          aside = smooth(span(gone, 0, 900)),
+        const aside = smooth(span(gone, 0, 900)),
           body = span(t, LIGHT[0], LIGHT[1]),
-          kick = Math.exp(-(((t - TRAIL[0] - 300) / 420) ** 2));
-        show.draw(sec, v, {
+          kick = Math.exp(-(((t - TRAIL[0] - 300) / 420) ** 2)),
+          charge = span(t, DIP[0] + 50, BLOWS),
+          rings = RINGS.map((at) => span(t, SONG + at - 100, SONG + at + 900));
+        show.draw(sec, wide, {
+          near: scope ? scope.whole(scoped, 745 * s * show.fit) : 1,
+          middle: scope ? scope.middle(scoped) : 0,
           stars: smooth(span(t, STARS[0], STARS[1])),
-          lines: span(t, STARS[0], STARS[0] + 300) * (1 - smooth(span(t, LIGHT[0] + 150, LIGHT[1] - 50))),
-          body: body * body * (3 - 2 * body),
+          lines: span(t, STARS[0], STARS[0] + 200) * (1 - smooth(span(t, LIGHT[0] + 250, LIGHT[1]))),
+          body: smooth(body),
+          aurora: [smooth(1 - span(t, BLOWS - 100, FIGURES[0])), span(t, ...LIGHTS)],
+          song: t > SONG && t < SONG + 2800 ? [t - SONG, RINGS] : null,
+          fall: t < FALL + FALL_MS ? t - FALL : undefined,
+          // The song runs through its body; before it blows, light comes together under the spout.
+          pulses: [
+            ...rings.map((q) => [lerp(150, 1650, q), 0.4 * Math.sin(Math.PI * q)]),
+            ...[130, 1520].map((x) => [lerp(x, BLOW[0], smooth(charge)), 0.55 * Math.sin(Math.PI * Math.min(1, charge * 1.02)) ** 0.7]),
+          ],
+          dip: 40 * (smooth(span(t, DIP[0], DIP[1])) - smooth(span(t, DIP[1], DIP[2]))),
           trail: smooth(span(t, ...TRAIL)),
-          shoal: span(t, ...SHOAL),
           spray: 1 - (1 - span(t, BLOWS, BLOWS + 1100)) ** 2,
-          at: [lerp(90, 0, smooth(span(t, 2600, 7250))) + ASIDE[0] * aside, ASIDE[1] * aside],
-          size: 0.35 + 0.65 * smooth(span(t, 3000, 3900)) + 0.25 * kick,
+          at: [lerp(24, 0, smooth(span(t, SCOPE[3], 7250))) + ASIDE[0] * aside, ASIDE[1] * aside],
+          size: 0.35 + 0.65 * smooth(span(t, 2500, 3500)) + 0.25 * kick,
           quiet: QUIET * aside,
         });
       }

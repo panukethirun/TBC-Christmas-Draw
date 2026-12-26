@@ -1,6 +1,6 @@
 // How the whale of stars begins: a telescope on a snowy hill at night, four children beside it
-// looking up. We go up to its eyepiece and into it: the round view of the sky, black all round,
-// which grows until we are in that sky ourselves. The sky in the glass is the real one of the
+// looking up. We go up to its eyepiece and into it: the round view of the sky, black all round, with
+// the whole whale in it, which grows until we are in that sky ourselves. The sky in the glass is the real one of the
 // scene (starWhaleShow.js). In the space of the picture, 1672 x 941.
 import { clamp, sheet, TAU } from "../paintKit.js";
 import { lerp, lin, poly, rad, smooth, span } from "./kit.js";
@@ -163,13 +163,27 @@ export function newScope(W, H, k) {
   paintYard(yard.g, x0, x1);
   paintTelescope(yard.g);
   /** How large the glass is, on the stage: at the telescope, as we look through, and at the end. */
-  const R = [GLASS * s, H * 0.4, Math.hypot(W, H) * 0.56];
+  const R = [GLASS * s, H * 0.45, Math.hypot(W, H) * 0.56],
+    ease = (b) => b * b * (3 - 2 * b),
+    radius = (q) => (q < 1 ? R[0] * (R[1] / R[0]) ** (smooth(q) ** 1.25) : R[1] * (R[2] / R[1]) ** ease(clamp(q - 1, 0, 1))),
+    /** How large the picture of the sky is in it: it fills the glass from top to bottom. */
+    small = (r) => clamp((r * 2.04) / H, 0.1, 1);
   return {
     cv: out.cv,
+    /**
+     * How large the whale has to be in that picture for all of it, half as wide as `half` (px), to
+     * be in the glass: 1 at the end.
+     */
+    whole(q, half) {
+      const first = Math.min(1, (0.86 * R[1]) / half),
+        e = ease(clamp(q - 1, 0, 1));
+      return Math.min(1, first ** (1 - e) / small(q < 1 ? R[1] : radius(q)));
+    },
+    /** How much of its middle is in ours: all of it at first, none at the end. */
+    middle: (q) => 1 - ease(clamp(q - 1, 0, 1)),
     draw(q, sky, t) {
-      const a = smooth(Math.min(1, q)),
-        b = clamp(q - 1, 0, 1),
-        r = q < 1 ? R[0] * (R[1] / R[0]) ** (a ** 1.25) : R[1] * (R[2] / R[1]) ** (b * b * (3 - 2 * b)),
+      const b = clamp(q - 1, 0, 1),
+        r = radius(q),
         z = r / GLASS, // px for a unit of the picture
         near = smooth(span(q, 0.1, 0.85)),
         // The eyepiece comes to the middle, and turns its face to us.
@@ -208,10 +222,8 @@ export function newScope(W, H, k) {
       g.fillStyle = "#07154f";
       g.fillRect(X - r, Y - r, r * 2, r * 2);
       if (sky) {
-        const c = Math.max(Math.min(1, (r * 2.04) / H), 0.1),
-          // The head of the whale first: that is where the stars begin to join up.
-          side = Math.max(0, (W * c) / 2 - Math.min(r, W / 2) - 2);
-        g.drawImage(sky, X + side - (W * c) / 2, Y - (H * c) / 2, W * c, H * c);
+        const c = small(r);
+        g.drawImage(sky, X - (W * c) / 2, Y - (H * c) / 2, W * c, H * c);
       }
       // Darker to its edge, as in any telescope.
       const edge = 1 - smooth(span(b, 0.3, 1));
