@@ -1,4 +1,4 @@
-/* The round's plaque (RoundLabel.tsx), in the bottom left corner of the stage.
+/* The plaque with the count of prizes drawn (RoundLabel.tsx), in the bottom left corner of the stage.
    It lies over the draw animation (3), the cards (4) and the confetti (5), so
    nothing on the stage covers it. */
 .round-corner {
@@ -56,6 +56,21 @@
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.01em;
+}
+/* The count, in the Thai hand of the waiting scene and the slides. JasmineUPC is small for
+   its size. */
+.round-given {
+  color: #fbf3dc;
+  font-family: "JasmineUPC", "Noto Sans Thai", serif;
+  font-size: 1.9em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.round-given b {
+  color: #f0d492;
+  font-size: 1.15em;
+  font-weight: 700;
 }
 .round-sprig {
   position: absolute;

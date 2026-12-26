@@ -6,15 +6,16 @@ const sprig = [
   needles("s2", [34, 30, 24, 16, 10, 9], 9),
 ];
 
-/* The plaque in the stage's bottom left corner, over everything on the stage: which round it is, that a draw is
-   running, or that this one is only a trial. A sprig of the corner's fir is
+/* The plaque in the stage's bottom left corner, over everything on the stage: how many prizes have been drawn,
+   that a draw is running, or that this one is only a trial. A sprig of the corner's fir is
    tucked behind it, and snow settles on it under the snow theme. */
 export function RoundLabel({
-  round,
+  given,
   drawing,
   trialName,
 }: {
-  round: number;
+  /** Prizes drawn so far, voided ones left out. */
+  given: number;
   drawing: boolean;
   trialName?: string;
 }) {
@@ -51,9 +52,15 @@ export function RoundLabel({
         >
           <path d="M2 7C5 3.500 11 4.500 16 2.500S27 .5 33 2 45 3 50 4.500 57 5 58.500 7C56 8.600 53 7.400 50 8S46 9.600 43 8.200 36 7 32 8.200 26 10 22 8.400 15 7.600 11 8.300 5 8.500 2 7Z" />
         </svg>
-        <span className="round-words" lang="en">
-          {drawing ? "Drawing…" : `Round ${round}`}
-        </span>
+        {drawing ? (
+          <span className="round-words" lang="en">
+            Drawing…
+          </span>
+        ) : (
+          <span className="round-given">
+            จับไปแล้ว <b>{given.toLocaleString()}</b> รางวัล
+          </span>
+        )}
       </span>
     </div>
   );

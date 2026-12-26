@@ -55,3 +55,27 @@ it("shows the Admin's trial in the frame, saving nothing", async () => {
   expect(screen.queryByTestId("winning-number")).toBeNull();
   expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
 });
+
+it("counts the prizes drawn on the stage's plaque, not the rounds", async () => {
+  const drawn = beginDraw({
+    ...initialState(),
+    counts: { red: 5, blue: 5 },
+    groupSize: 3,
+  });
+  const done = finishDraw(drawn, drawn.pending!.revealAt);
+  const [first, ...others] = done.awards;
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      ...done,
+      awards: [{ ...first, voidedAt: new Date().toISOString() }, ...others],
+    }),
+  );
+  window.history.replaceState(null, "", "/presentation");
+  vi.resetModules();
+  const { default: App } = await import("./App");
+  render(<App />);
+  expect(document.querySelector(".round-label")).toHaveTextContent(
+    "จับไปแล้ว 2 รางวัล",
+  );
+});

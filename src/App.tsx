@@ -680,6 +680,11 @@ function DrawDisplay({
     !revealed &&
     !groupAnimating &&
     !groupRevealed;
+  // Prizes drawn so far. A round counts from the moment its numbers are out, which can be
+  // just before it is saved.
+  const given =
+    activeAwards(state).length +
+    (revealed || groupRevealed ? pendingAwards(state).length : 0);
   const centre = `display-center ${lastRound ? "last-round" : ""}`;
   if (groupMode) {
     return (
@@ -697,7 +702,7 @@ function DrawDisplay({
         />
         <WaitingGate waiting={waiting} again={roundCount(state) > 0} />
         <RoundLabel
-          round={roundCount(state)}
+          given={given}
           drawing={groupDrawing}
           trialName={trialName}
         />
@@ -779,7 +784,7 @@ function DrawDisplay({
       />
       <WaitingGate waiting={waiting} again={roundCount(state) > 0} />
       <RoundLabel
-        round={roundCount(state) + (winner ? 0 : 1)}
+        given={given}
         drawing={drawing}
         trialName={trialName}
       />
