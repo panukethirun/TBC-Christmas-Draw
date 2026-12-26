@@ -187,7 +187,7 @@ function Ornaments() {
   return ornaments.map(({ kind: Kind, ...o }) => (
     <div
       key={o.x}
-      className="sb-ornament"
+      className={`sb-ornament ${Kind === LanternOrnament ? "is-lantern" : ""}`}
       style={
         {
           left: `${o.x}%`,

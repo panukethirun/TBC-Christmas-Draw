@@ -345,7 +345,7 @@
   }
 }
 /* The land comes nearer on the way in, and is back in its place behind the light. */
-.presentation-display:has(.is-leaving) .stage-backdrop {
+.presentation-display[data-gate~="leaving"] .stage-backdrop {
   transform-origin: 50% 77%;
   animation: stage-near var(--walk);
 }
@@ -358,7 +358,7 @@
     transform: scale(1.16);
   }
 }
-.presentation-display:has(.is-leaving) .stage-star {
+.presentation-display[data-gate~="leaving"] .stage-star {
   transition:
     left 0s var(--walk),
     top 0s var(--walk);

@@ -1048,7 +1048,7 @@ p {
   min-width: 200px;
   font-weight: 500;
 }
-:root:has(.presentation-shell) {
+:root.is-presentation {
   background-color: var(--presentation-bg);
 }
 .presentation-shell {
@@ -1917,7 +1917,7 @@ p {
   --snow-distance: max(610px, calc(66vh + 90px));
   opacity: 0.65;
 }
-.presentation-shell > .snow-layer {
+.standby-screen > .snow-layer {
   color: #e0eadd;
   opacity: 0.65;
 }
@@ -2444,11 +2444,13 @@ p {
   }
 }
 
-/* Draw page: the Live Draw on the left, setup and winners stacked beside it. */
-.main-content:has(> .workspace-body > .live-draw-layout) {
+/* Looking for what is on a page with :has(), from as far out as this, takes longer than
+   drawing a frame: the slides are 50,000 elements, and any change to them looks again. */
+.main-content:is(.on-draw, .on-powerpoint) {
   /* Close to the top of the window, so more of the controls stay on screen. */
   padding-top: 14px;
 }
+/* Draw page: the Live Draw on the left, setup and winners stacked beside it. */
 .live-draw-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(300px, 27%, 360px);

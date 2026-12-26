@@ -37,6 +37,7 @@ src/
   store.ts                 LocalStorage + ซิงก์ระหว่างแท็บ + Web Locks (transact / useDrawState)
   styles.css               ธีมและ layout หลัก
   history.css              หน้าประวัติผู้ได้รับรางวัล (AwardHistory ใน App.tsx)
+  behind.ts                เวทีจับรางวัลกับหน้าพักที่ไม่ได้แสดงบน Presentation รออยู่หลังสิ่งที่แสดง (`is-behind`) จัดหน้าเสร็จแล้วหยุดวาด การสลับจึงไม่กระตุก และ `useLinger` ที่รื้อหน้า Powerpoint ของ Admin หลังสลับเสร็จ + behind.css
   PreviewFrame.tsx         Preview หน้าจับรางวัลของ Admin: หน้า Presentation จริงใน iframe ที่ย่อลง + preview-frame.css
   AnimationTrial.tsx       ปุ่ม "แอนิเมชัน": ติ๊กเลือกฉากที่ใช้จับจริง และกดชื่อเพื่อทดลองเล่นโดยไม่บันทึกผล
   StageBackdrop.tsx        ฉากหลังเวทีจับรางวัล: คืนดาว ดาวนำทาง เนินเขากับป่าสน กิ่งสนมุมขวา ต้นสนใหญ่สองมุมล่าง + stage-backdrop.css
@@ -231,5 +232,6 @@ dist/ dist-desktop/ release/ test-results*/   ไฟล์ที่สร้า�
 ## ข้อควรระวัง
 
 - อาจมีหลายแชตแก้โฟลเดอร์นี้พร้อมกัน แก้เฉพาะส่วนของงาน และดู `git status` ก่อนย้อนหรือลบสิ่งที่ไม่ได้ทำเอง
+- ห้ามใช้ `:has()` ที่ไล่หาจากชั้นนอกของหน้า (หน้าสไลด์มีกว่า 50,000 ชิ้น ทุกการเปลี่ยนแปลงจะไล่หาใหม่) ให้ใส่คลาสจากโค้ดแทน และห้ามสลับ `inert` หรือ `pointer-events` บนเวทีหรือสไลด์ทั้งชั้นตอนเริ่มเฟด
 - ถ้าปิด "Animation effects" ใน Windows แอปจะเห็นเป็น reduced motion และไม่เล่นฉากจับรางวัล
 - ฟอนต์ เพลง และภาพต้องรวมอยู่ในแอป ห้ามโหลดจากอินเทอร์เน็ตตอนใช้งาน

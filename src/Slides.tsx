@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
   Check,
@@ -119,6 +119,110 @@ function useCopyKeys(active: boolean, onCopy: () => void, onPaste: () => void) {
   }, [active]);
 }
 
+/** Of the things wanted, the ones to draw so far: one more at a time, in their order,
+    whenever the window has nothing else to do. A scene is 1,000 to 3,000 elements, and all
+    that a page wants at once held the window up for the better part of a second.
+    ready: false adds no more for now. */
+function useOneByOne(wanted: string[], ready: boolean): ReadonlySet<string> {
+  const [taken, setTaken] = useState<ReadonlySet<string>>(new Set());
+  const list = wanted.join();
+  useEffect(() => {
+    if (!ready) return;
+    const ids = list ? list.split(",") : [];
+    const next = ids.find((id) => !taken.has(id));
+    const kept = ids.filter((id) => taken.has(id));
+    if (next === undefined && kept.length === taken.size) return;
+    const take = () => setTaken(new Set(kept.concat(next ?? [])));
+    if (typeof requestIdleCallback === "undefined") {
+      const timer = window.setTimeout(take, 16);
+      return () => window.clearTimeout(timer);
+    }
+    const idle = requestIdleCallback(take, { timeout: 200 });
+    return () => cancelIdleCallback(idle);
+  }, [list, taken, ready]);
+  return taken;
+}
+
+/** The scenes that stand on pages of their own, over the backdrop, and whether they are on
+    this one. */
+const scenesOn = (
+  from: number | undefined,
+  theme: SceneTheme,
+): [name: string, shown: boolean, scene: ReactNode][] => {
+  const on = (page: number) => from === page;
+  const carol = from !== undefined && CAROL_PAGES.includes(from);
+  return [
+    [
+      "welcome",
+      on(WELCOME_PAGE),
+      <SlideWelcome theme={theme} shown={on(WELCOME_PAGE)} />,
+    ],
+    ["qna", on(QNA_PAGE), <SlideQna theme={theme} shown={on(QNA_PAGE)} />],
+    [
+      "gift",
+      on(GIFT_PAGES[0]),
+      <SlideGift theme={theme} shown={on(GIFT_PAGES[0])} />,
+    ],
+    [
+      "train",
+      on(GIFT_PAGES[1]),
+      <SlideTrain theme={theme} shown={on(GIFT_PAGES[1])} />,
+    ],
+    ["carol", carol, <SlideCarol theme={theme} from={from ?? -1} />],
+    [
+      "choir",
+      on(CHOIR_PAGE),
+      <SlideChoir theme={theme} shown={on(CHOIR_PAGE)} />,
+    ],
+    [
+      "sharing",
+      on(SHARING_PAGE),
+      <SlideSharing theme={theme} shown={on(SHARING_PAGE)} />,
+    ],
+    [
+      "letters",
+      on(CHILDREN_PAGES.letters),
+      <SlideLetters theme={theme} shown={on(CHILDREN_PAGES.letters)} />,
+    ],
+    [
+      "balloons",
+      on(CHILDREN_PAGES.lift),
+      <SlideBalloons theme={theme} shown={on(CHILDREN_PAGES.lift)} />,
+    ],
+    [
+      "sleigh",
+      on(CHILDREN_PAGES.sleigh),
+      <SlideSleigh theme={theme} shown={on(CHILDREN_PAGES.sleigh)} />,
+    ],
+    [
+      "party",
+      on(CHILDREN_PAGES.celebration),
+      <SlideParty theme={theme} shown={on(CHILDREN_PAGES.celebration)} />,
+    ],
+    [
+      "farewell",
+      on(FAREWELL_PAGE),
+      <SlideFarewell theme={theme} shown={on(FAREWELL_PAGE)} />,
+    ],
+    ...HYMNS.map((hymn): [string, boolean, ReactNode] => {
+      const shown = from !== undefined && HYMN_PAGES[hymn].includes(from);
+      return [
+        hymn,
+        shown,
+        <SlideHymn theme={theme} hymn={hymn} shown={shown} />,
+      ];
+    }),
+    ...PRAYERS.map((prayer): [string, boolean, ReactNode] => {
+      const shown = on(PRAYER_PAGES[prayer]);
+      return [
+        prayer,
+        shown,
+        <SlidePrayer theme={theme} prayer={prayer} shown={shown} />,
+      ];
+    }),
+  ];
+};
+
 /** The current slide, as large as its box allows. */
 export function SlideStage({
   file,
@@ -126,6 +230,7 @@ export function SlideStage({
   page,
   theme,
   sound = false,
+  leaving = false,
   onTurn,
   onLook,
 }: {
@@ -137,6 +242,8 @@ export function SlideStage({
   theme: SceneTheme;
   /** Videos are heard from one window only: the Admin's, like the songs. */
   sound?: boolean;
+  /** Out of sight, about to be taken down. */
+  leaving?: boolean;
   /** Without it, pressing the slide does nothing. */
   onTurn?: (to: SlideTurn) => void;
   /** Told of each page once it is up. */
@@ -175,7 +282,19 @@ export function SlideStage({
   useEffect(() => {
     void show?.show(deck, page);
   }, [show, deck, page]);
+  useEffect(() => {
+    if (!leaving) return;
+    show?.rest(true);
+    return () => show?.rest(false);
+  }, [show, leaving]);
   const snowy = !file && snowyAt(deck, page);
+  // The page's own scene at once; those of the other pages follow, to be there when the
+  // page is turned.
+  const scenes = inScene && !file ? scenesOn(deck[page]?.from, theme) : [];
+  const made = useOneByOne(
+    scenes.map(([name]) => name),
+    !!inScene && !leaving,
+  );
   return (
     <div
       className={`slide-stage ${snowy ? "is-snowy" : ""}`}
@@ -187,77 +306,10 @@ export function SlideStage({
       {inScene && (
         <SlideBackdrop theme={theme} band={file ? null : bandOn(deck[page])} />
       )}
-      {inScene && !file && (
-        <SlideWelcome theme={theme} shown={deck[page]?.from === WELCOME_PAGE} />
+      {scenes.map(
+        ([name, shown, scene]) =>
+          (shown || made.has(name)) && <Fragment key={name}>{scene}</Fragment>,
       )}
-      {inScene && !file && (
-        <SlideQna theme={theme} shown={deck[page]?.from === QNA_PAGE} />
-      )}
-      {inScene && !file && (
-        <SlideGift theme={theme} shown={deck[page]?.from === GIFT_PAGES[0]} />
-      )}
-      {inScene && !file && (
-        <SlideTrain theme={theme} shown={deck[page]?.from === GIFT_PAGES[1]} />
-      )}
-      {inScene && !file && (
-        <SlideCarol theme={theme} from={deck[page]?.from ?? -1} />
-      )}
-      {inScene && !file && (
-        <SlideChoir theme={theme} shown={deck[page]?.from === CHOIR_PAGE} />
-      )}
-      {inScene && !file && (
-        <SlideSharing theme={theme} shown={deck[page]?.from === SHARING_PAGE} />
-      )}
-      {inScene && !file && (
-        <SlideLetters
-          theme={theme}
-          shown={deck[page]?.from === CHILDREN_PAGES.letters}
-        />
-      )}
-      {inScene && !file && (
-        <SlideBalloons
-          theme={theme}
-          shown={deck[page]?.from === CHILDREN_PAGES.lift}
-        />
-      )}
-      {inScene && !file && (
-        <SlideSleigh
-          theme={theme}
-          shown={deck[page]?.from === CHILDREN_PAGES.sleigh}
-        />
-      )}
-      {inScene && !file && (
-        <SlideParty
-          theme={theme}
-          shown={deck[page]?.from === CHILDREN_PAGES.celebration}
-        />
-      )}
-      {inScene && !file && (
-        <SlideFarewell
-          theme={theme}
-          shown={deck[page]?.from === FAREWELL_PAGE}
-        />
-      )}
-      {inScene &&
-        !file &&
-        HYMNS.map((hymn) => (
-          <SlideHymn
-            key={hymn}
-            theme={theme}
-            hymn={hymn}
-            shown={HYMN_PAGES[hymn].includes(deck[page]?.from)}
-          />
-        ))}
-      {inScene &&
-        !file &&
-        PRAYERS.map((prayer) => (
-          <SlidePrayer
-            key={prayer}
-            theme={theme}
-            prayer={prayer}
-            shown={deck[page]?.from === PRAYER_PAGES[prayer]}
-          />
-        ))}
       {inScene && !file && <MoreSnow theme={theme} shown={snowy && !song} />}
       <div ref={host} className="slide-pages" />
       {song && (
@@ -322,7 +374,9 @@ export function useSlidesLayer({
       <div
         key="slides"
         className={`slides-layer ${now === "on" || now === "fading in" ? "is-up" : ""}`}
-        inert={!up}
+        // Not inert, which every element of the slides would have to be told of just as
+        // the fade begins. Nothing on them can be pressed (slides.css).
+        aria-hidden={!up || undefined}
       >
         <SlideStage
           file={slides.upload?.id}
@@ -466,6 +520,7 @@ function SlideThumbs({
   deck,
   page,
   live,
+  leaving,
   theme,
   pictures,
   editing,
@@ -476,6 +531,8 @@ function SlideThumbs({
   deck: Deck;
   page: number;
   live: number | null;
+  /** The page is on its way out, and nothing more is drawn. */
+  leaving: boolean;
   theme: SceneTheme;
   pictures: SlidePictures | null;
   onPick: (at: number) => void;
@@ -486,13 +543,22 @@ function SlideThumbs({
 }) {
   const list = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState<ReadonlySet<string>>(new Set());
+  // From the current page outwards.
+  const drawn = useOneByOne(
+    deck
+      .map(({ id }, at) => ({ id, away: Math.abs(at - page) }))
+      .filter(({ id }) => near.has(id))
+      .sort((a, b) => a.away - b.away)
+      .map(({ id }) => id),
+    !!pictures && !leaving,
+  );
   const pickNow = useRef(onPick);
   pickNow.current = onPick;
   const [pick] = useState(() => (at: number) => pickNow.current(at));
   const order = deck.map(({ id }) => id).join();
   useEffect(() => {
     const seen = new IntersectionObserver(
-      (entries) =>
+      (entries) => {
         setNear((last) => {
           const next = new Set(last);
           for (const { target, isIntersecting } of entries) {
@@ -501,7 +567,8 @@ function SlideThumbs({
             else next.delete(id);
           }
           return next;
-        }),
+        });
+      },
       { root: list.current, rootMargin: "60% 0px" },
     );
     for (const thumb of list.current!.children) seen.observe(thumb);
@@ -596,7 +663,7 @@ function SlideThumbs({
           at={at}
           current={at === page}
           live={at === live}
-          near={near.has(p.id)}
+          near={drawn.has(p.id)}
           editing={editing}
           mark={
             drop === at
@@ -620,6 +687,7 @@ export function SlidesPage({
   slides,
   theme,
   full,
+  leaving,
   actions,
   onTurn,
   onFull,
@@ -633,6 +701,8 @@ export function SlidesPage({
   slides: SlidesOnShow;
   theme: SceneTheme;
   full: boolean;
+  /** Another page is up: this one stays out of sight until it is taken down. */
+  leaving: boolean;
   /** Buttons shared with the Live Draw header. */
   actions: ReactNode;
   onTurn: (to: SlideTurn) => void;
@@ -679,7 +749,7 @@ export function SlidesPage({
     await onFile(picked);
     setLoading(false);
   };
-  useSlideKeys(editing === null, onTurn);
+  useSlideKeys(editing === null && !leaving, onTurn);
   const found = saved.findIndex(({ id }) => id === editing);
   const at = found < 0 ? slides.page : found;
   // Shows what is being typed before it is saved.
@@ -721,7 +791,7 @@ export function SlidesPage({
   const menuAt = saved.findIndex(({ id }) => id === menu?.id);
   const toPaste = copied?.file === file ? copied : null;
   useCopyKeys(
-    editing !== null,
+    editing !== null && !leaving,
     () => setCopied({ page: deck[at], at, file }),
     () => {
       if (toPaste) void addCopy(saved[at].id, toPaste.page);
@@ -729,7 +799,8 @@ export function SlidesPage({
   );
   return (
     <section
-      className={`slides-page card ${editing === null ? "" : "is-editing"}`}
+      className={`slides-page card ${editing === null ? "" : "is-editing"} ${songControls ? "has-song" : ""} ${leaving ? "is-leaving" : ""}`}
+      aria-hidden={leaving || undefined}
       aria-labelledby="slides-title"
     >
       <div className="draw-card-header">
@@ -749,6 +820,7 @@ export function SlidesPage({
           deck={deck}
           page={at}
           live={editing === null ? null : slides.page}
+          leaving={leaving}
           theme={theme}
           pictures={pictures}
           onPick={(to) => (editing === null ? onTurn(to) : work(saved[to].id))}
@@ -775,7 +847,7 @@ export function SlidesPage({
             onClose={() => setMenu(null)}
           />
         )}
-        <div className="slides-view">
+        <div className={`slides-view ${full ? "has-full" : ""}`}>
           <div className={`slides-screen ${full ? "is-full" : ""}`}>
             <SlideStage
               file={file}
@@ -783,6 +855,7 @@ export function SlidesPage({
               page={at}
               theme={theme}
               sound
+              leaving={leaving}
               // A stray press must not end a song.
               onTurn={editing === null && !song ? onTurn : undefined}
               onLook={(look) => setSpills(look.spills)}

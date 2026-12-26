@@ -25,14 +25,54 @@ const LINES = {
   9: ["M-20 49C10 38 30 12 30-18C30-38 17-50 0-50C-18-50-30-37-30-19C-30-1-18 11-1 11C14 11 27 2 30-13"],
 };
 const traced = new Map();
+// A line walked by its length, off a table of short steps. A figure asks for thousands of points,
+// and SVG's own getPointAtLength walks the line from its start for each: a round of five held the
+// screen still for seconds as the scene began. Reads the M, L and C of LINES, all absolute.
+export function measured(d) {
+  const steps = [];
+  let x = 0,
+    y = 0,
+    length = 0;
+  const to = (X, Y) => {
+    length += Math.hypot(X - x, Y - y);
+    steps.push({ v: length, x: (x = X), y: (y = Y) });
+  };
+  for (const [, kind, numbers] of d.matchAll(/([MLC])([^MLC]*)/g)) {
+    const n = numbers.match(/-?[\d.]+/g).map(Number);
+    if (kind === "M") steps.push({ v: length, x: (x = n[0]), y: (y = n[1]) });
+    else if (kind === "L") to(n[0], n[1]);
+    else {
+      const [x0, y0] = [x, y];
+      for (let i = 1; i <= 80; i++) {
+        const t = i / 80,
+          u = 1 - t,
+          on = (a, b, c, e) => u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * e;
+        to(on(x0, n[0], n[2], n[4]), on(y0, n[1], n[3], n[5]));
+      }
+    }
+  }
+  return {
+    length,
+    at(v) {
+      let lo = 0,
+        hi = steps.length - 1;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (steps[mid].v <= v) lo = mid;
+        else hi = mid;
+      }
+      const a = steps[lo],
+        b = steps[hi],
+        k = clamp((v - a.v) / (b.v - a.v || 1), 0, 1);
+      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+    },
+  };
+}
 // The lines of a figure as even steps: { x, y, nx, ny } with the way across the line.
 function trace(d) {
   if (traced.has(d)) return traced.get(d);
   const lines = LINES[d].map((s) => {
-    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    p.setAttribute("d", s);
-    const L = p.getTotalLength(),
-      at = (v) => p.getPointAtLength(clamp(v, 0, L));
+    const { length: L, at } = measured(s);
     return {
       len: L / 100,
       at(u) {

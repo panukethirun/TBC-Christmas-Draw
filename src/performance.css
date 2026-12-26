@@ -113,7 +113,7 @@
   border: 1px solid #8d9f7033;
   border-radius: 7px;
 }
-.presentation-shell.is-performance > .snow-layer {
+.standby-screen > .snow-layer {
   z-index: 1;
 }
 .presentation-shell:not(.is-performance) > main {

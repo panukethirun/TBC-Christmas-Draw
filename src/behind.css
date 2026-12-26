@@ -1,0 +1,26 @@
+/* A stage of the Presentation that waits behind another one (behind.ts). Nothing here may
+   reach the elements inside as it comes and goes, by inheritance or by a selector, nor may
+   `inert`: the whole stage would have its styles worked out again in the one frame that
+   has to be quick. There is nothing to press on a stage anyway. */
+.is-behind {
+  opacity: 0 !important;
+  /* It comes in anew when it is up. */
+  animation: none !important;
+}
+.is-behind.is-resting {
+  content-visibility: hidden;
+}
+/* The new theme's colours, with nothing left of the change to be seen later. */
+.is-recolouring * {
+  transition: none !important;
+}
+/* The standby with its snow. */
+.standby-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  animation: perf-enter 0.9s ease both;
+}
+.standby-screen > .performance-stage {
+  animation: none;
+}

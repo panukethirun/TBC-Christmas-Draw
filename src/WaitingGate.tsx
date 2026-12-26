@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { randomFrom } from "./DrawScene";
 import { OPENING_MS } from "./drawShow/useDrawShow";
 import { needles } from "./StageBackdrop";
@@ -338,10 +338,23 @@ export function WaitingGate({
     const timer = window.setTimeout(() => setShown(false), OPENING_MS);
     return () => window.clearTimeout(timer);
   }, [waiting]);
+  // The stage is told which scene stands on it, for its star and its land (data-gate in
+  // the CSS). Looking for the gate from there, with :has(), would be done again at every
+  // change to the stage, all through a draw.
+  const gate = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const stage = gate.current?.parentElement;
+    if (!shown || !stage) return;
+    stage.dataset.gate = `${inside ? "again" : "first"}${waiting ? "" : " leaving"}`;
+    return () => {
+      delete stage.dataset.gate;
+    };
+  }, [shown, inside, waiting]);
   if (!shown) return null;
   const words = inside ? WORDS.again : WORDS.first;
   return (
     <div
+      ref={gate}
       className={`waiting-gate ${inside ? "is-again" : ""} ${waiting ? "" : "is-leaving"}`}
       aria-hidden={!waiting || undefined}
     >

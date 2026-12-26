@@ -367,6 +367,13 @@ export class SlideShow {
     this.prepare();
   }
 
+  /** Whoever watches has left, or come back: the videos stop meanwhile. */
+  rest(resting: boolean) {
+    for (const video of this.pages.get(this.shown)?.videos ?? [])
+      if (resting) video.pause();
+      else void video.play().catch(() => undefined);
+  }
+
   private hide(page: DrawnPage | undefined) {
     page?.layer.classList.remove("is-shown");
     page?.videos.forEach((video) => video.pause());

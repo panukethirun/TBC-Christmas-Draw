@@ -247,7 +247,7 @@
   width: 6.4cqh;
 }
 /* The full-screen button keeps to the edge here, clear of the presents. */
-.presentation-shell:has(.sb-scene) .presentation-footer {
+.presentation-shell.is-performance .presentation-footer {
   padding-right: 0.3vw;
 }
 .sb-light {
@@ -408,7 +408,7 @@
 .sb-ornament .sb-dark svg {
   filter: var(--sb-rim) drop-shadow(0 1.2cqh 1.4cqh #000a);
 }
-.sb-ornament:has(.sb-lantern-flame) .sb-dark svg {
+.sb-ornament.is-lantern .sb-dark svg {
   filter: var(--sb-rim) drop-shadow(0 0 1.8cqh #f6c46a99)
     drop-shadow(0 1.2cqh 1.4cqh #000a);
 }

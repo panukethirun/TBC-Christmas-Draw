@@ -1,7 +1,7 @@
 /* The waiting scene from the second round on: the great tree in the clearing
    (WaitingTree.tsx). It stands on the gate's picture and shares its lanterns, bulbs,
    motes and light (waiting-gate.css). */
-.presentation-display:has(.is-again) {
+.presentation-display[data-gate~="again"] {
   /* The gate's unit, from outside its container: the gate is as wide and tall as the
      screen. */
   --screen-u: min(0.1vw, 0.1111vh);
@@ -9,7 +9,7 @@
   --star: calc(100vh - 454 * var(--screen-u));
 }
 /* The star comes down onto the tree, and the words take the sky it leaves. */
-.is-waiting:has(.is-again) .stage-star {
+.is-waiting[data-gate~="again"] .stage-star {
   top: var(--star);
 }
 .is-again .gate-words {
@@ -155,6 +155,6 @@
     scale: 8;
   }
 }
-.presentation-display:has(.is-again.is-leaving) .stage-backdrop {
+.presentation-display[data-gate="again leaving"] .stage-backdrop {
   transform-origin: 50% var(--star);
 }

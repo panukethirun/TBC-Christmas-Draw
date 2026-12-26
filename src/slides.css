@@ -71,7 +71,7 @@
 .slides-layer.is-up {
   opacity: 1;
 }
-.presentation-shell:has(> .slides-layer) > .presentation-footer {
+.presentation-shell.has-slides > .presentation-footer {
   z-index: 101;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -80,11 +80,16 @@
   }
 }
 
-.main-content:has(> .workspace-body > .slides-page) {
-  padding-top: 14px;
-}
 .slides-page {
   overflow: clip;
+}
+/* The Admin has gone on to another page. Taking this one down is long work, so it waits
+   out of sight until the change is over (useLinger in behind.ts). */
+.slides-page.is-leaving {
+  position: absolute;
+  inset: 0 0 auto;
+  opacity: 0;
+  content-visibility: hidden;
 }
 /* Every page in small on the left, the slide on the right. */
 .slides-desk {
@@ -271,11 +276,11 @@
   aspect-ratio: auto;
 }
 /* A container would hold the full-screen slide inside itself. */
-.slides-view:has(> .is-full) {
+.slides-view.has-full {
   container-type: normal;
 }
 /* The sidebar sits above the main column; a full-screen slide goes above both. */
-.main-shell:has(.slides-screen.is-full) {
+.main-shell.has-full-slide {
   z-index: 60;
 }
 /* On the pages that announce the draw or a song, on the Admin alone: between their words
@@ -308,7 +313,7 @@
   height: 52px;
   border-bottom: 1px solid #fff1;
 }
-.slides-page:has(> .slides-song) .slides-desk {
+.slides-page.has-song .slides-desk {
   height: calc(100vh - 224px);
 }
 .slides-song .performance-controls {
@@ -478,7 +483,7 @@
     min-height: 0;
     aspect-ratio: 2.1;
   }
-  .slides-page:has(> .slides-song) .slides-desk {
+  .slides-page.has-song .slides-desk {
     height: auto;
   }
   .slides-song {

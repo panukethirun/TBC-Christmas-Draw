@@ -1,5 +1,6 @@
 import {
   Fragment,
+  memo,
   useEffect,
   useId,
   useLayoutEffect,
@@ -60,6 +61,7 @@ import {
 import { AnimationTrialPanel, useAnimationTrial } from "./AnimationTrial";
 import { useAdminMusic } from "./Music";
 import { SlidesPage, useSlidesLayer } from "./Slides";
+import { useBehind, useLinger, useStageBehind } from "./behind";
 import {
   hasTrack,
   performanceClock,
@@ -458,6 +460,19 @@ const STAGE_DECOR = (
     <FestiveArt />
   </>
 );
+/** Drawn again only when its own theme changes, not at every step of a draw. */
+const StandbyScreen = memo(function StandbyScreen({
+  theme,
+}: {
+  theme: SceneTheme;
+}) {
+  return (
+    <>
+      <Snowfall />
+      <PerformanceStage id={STANDBY_ID} startedAt={0} sceneTheme={theme} />
+    </>
+  );
+});
 /** The row of a group's cards: up to 3 stand on one line; 4 and 5 take two (2 + 2,
     3 + 2), set larger. */
 function groupRowLayout(numbers: number[]) {
@@ -1697,10 +1712,12 @@ export default function App() {
   const presentation =
     window.location.pathname.replace(/\/$/, "") === "/presentation";
   const performer = usePerformancePlayer(!presentation);
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("is-presentation", presentation);
+  }, [presentation]);
   useShareScreenSize(presentation && !inPreviewFrame);
   const frameTrial = useFrameTrial();
   usePreviewAhead(!presentation);
-  const onStage = state.performance;
   const setupRequired =
     state.counts.red === 0 &&
     state.counts.blue === 0 &&
@@ -1709,6 +1726,16 @@ export default function App() {
   // Slides can be shown before anyone is registered.
   const page =
     setupRequired && requestedPage !== "powerpoint" ? "draw" : requestedPage;
+  const slidesPage = !presentation && page === "powerpoint";
+  const slidesKept = useLinger(slidesPage);
+  // Leaving the slides puts every screen on standby (openSlides). That takes a moment to be
+  // saved, and until it is this window is on standby already: it would bring the draw's
+  // preview out only to put it away again.
+  const closingSlides =
+    slidesKept && !slidesPage && state.slides.open && !state.pending;
+  const onStage =
+    state.performance ??
+    (closingSlides ? { id: STANDBY_ID, startedAt: 0 } : null);
   // The PowerPoint page is on a song's own page.
   const slideSong =
     !presentation && page === "powerpoint" && !state.pending
@@ -2019,7 +2046,6 @@ export default function App() {
   // The PowerPoint page works like PowerPoint itself: while it is open, its slides are
   // what the Presentation shows, and leaving it puts every screen on standby.
   const slides = state.slides;
-  const slidesPage = !presentation && page === "powerpoint";
   const slidesUp =
     presentation && !inPreviewFrame && slides.open && !state.pending;
   // Only coming to that page or leaving it does so. A window left on it must not put the
@@ -2068,6 +2094,25 @@ export default function App() {
     slides,
     theme: state.theme,
   });
+  // What is not up on the Presentation waits behind what is, so that going from one to
+  // the other drops no frames. The Admin draws the standby itself: its frame shows only
+  // the draw.
+  const standbyUp = presentation && !!onStage && !inPreviewFrame;
+  const stageCovered = standbyUp || slidesLayer.covering;
+  const stageBehind = useBehind(stageCovered, state.theme);
+  const standbyBehind = useBehind(
+    !standbyUp || slidesLayer.covering,
+    state.theme,
+  );
+  const { pose, turn } = useStageBehind({
+    covered: stageCovered,
+    slides: slidesLayer.covering,
+    result: !!winner,
+    atGate: state.atGate,
+  });
+  // Made when it is first up, or while the slides are: not in the middle of a draw.
+  const [standbyMade, setStandbyMade] = useState(false);
+  if (stageCovered && !standbyMade) setStandbyMade(true);
   // The slide over the whole Admin window, for running the slides from this screen.
   const [slidesFull, setSlidesFull] = useState(false);
   useEffect(() => {
@@ -2412,34 +2457,6 @@ export default function App() {
       {isFullscreen ? <Minimize2 size={21} /> : <Maximize2 size={21} />}
     </button>
   );
-  if (slidesLayer.covering)
-    return (
-      <div className="presentation-shell is-slides">
-        <h1 className="sr-only">สไลด์</h1>
-        {slidesLayer.layer}
-        <footer className="presentation-footer">{fullscreenButton}</footer>
-        {dimElement}
-        {toastElement}
-      </div>
-    );
-  // The Admin draws the standby itself; its frame has the draw's stage ready behind it.
-  if (presentation && onStage && !inPreviewFrame)
-    return (
-      <div className="presentation-shell is-performance">
-        {errorBanner}
-        <h1 className="sr-only">หน้าพัก · {performances[onStage.id].song}</h1>
-        <Snowfall />
-        <PerformanceStage
-          id={onStage.id}
-          startedAt={onStage.startedAt}
-          sceneTheme={state.theme}
-        />
-        {slidesLayer.layer}
-        <footer className="presentation-footer">{fullscreenButton}</footer>
-        {dimElement}
-        {toastElement}
-      </div>
-    );
   if (presentation) {
     // A trial brings its own round and winners; the look stays the show's.
     const shown = frameTrial.trial
@@ -2451,11 +2468,30 @@ export default function App() {
       : frameTrial.parked && state.pending
         ? // Out of sight no show starts: back in sight it is joined where it has got to.
           { ...state, pending: null }
-        : state;
+        : pose
+          ? { ...state, atGate: true }
+          : state;
+    const look = slidesLayer.covering
+      ? "is-slides"
+      : standbyUp
+        ? "is-performance"
+        : sceneClass(state);
     return (
-      <div className={`presentation-shell ${sceneClass(state)}`}>
-        {!inPreviewFrame && errorBanner}
-        <main>
+      <div
+        className={`presentation-shell ${look} ${slidesLayer.layer ? "has-slides" : ""}`}
+      >
+        {!inPreviewFrame && !slidesLayer.covering && errorBanner}
+        {(slidesLayer.covering || standbyUp) && (
+          <h1 className="sr-only">
+            {slidesLayer.covering
+              ? "สไลด์"
+              : `หน้าพัก · ${performances[STANDBY_ID].song}`}
+          </h1>
+        )}
+        <main
+          className={`${sceneClass(state)} ${stageBehind}`}
+          aria-hidden={stageCovered || undefined}
+        >
           {/* The stage fills the screen; the page's name is for screen readers. */}
           <h1 className="sr-only" lang="en">
             Happy Christmas
@@ -2464,7 +2500,7 @@ export default function App() {
             className={`presentation-layout ${state.showAwards ? "" : "no-ribbon"}`}
           >
             <DrawDisplay
-              key={frameTrial.stageKey}
+              key={`${frameTrial.stageKey} ${turn}`}
               state={shown}
               trialName={frameTrial.trial?.name}
               onShow={
@@ -2474,6 +2510,14 @@ export default function App() {
             {state.showAwards && <RecentAwards state={shown} strip />}
           </div>
         </main>
+        {standbyMade && (
+          <div
+            className={`standby-screen ${standbyBehind}`}
+            aria-hidden={!!standbyBehind || undefined}
+          >
+            <StandbyScreen theme={state.theme} />
+          </div>
+        )}
         {/* The Admin has its own controls and messages, and dims the frame itself. */}
         {!inPreviewFrame && (
           <>
@@ -2624,8 +2668,10 @@ export default function App() {
           </div>
         </div>
       </aside>
-      <div className="main-shell">
-        <main className="main-content">
+      <div
+        className={`main-shell ${slidesPage && slidesFull ? "has-full-slide" : ""}`}
+      >
+        <main className={`main-content on-${page}`}>
           {errorBanner}
           <h1 className="sr-only">{titles[page]}</h1>
           {adminMusic.audio}
@@ -2639,8 +2685,9 @@ export default function App() {
             <div className="event-setup card">{participantsCard}</div>
           )}
           <div className="workspace-body">
-            {slidesPage && (
+            {slidesKept && (
               <SlidesPage
+                leaving={!slidesPage}
                 slides={slides}
                 theme={state.theme}
                 full={slidesFull}
