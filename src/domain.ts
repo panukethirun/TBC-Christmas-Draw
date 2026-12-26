@@ -9,6 +9,7 @@ import {
   SLIDES_VERSION,
   withFarewell,
   stepFrom,
+  themeOn,
   withSongs,
 } from "./slideDeck";
 import type { Deck, DeckChange, DeckStep, SlidesUpload } from "./slideDeck";
@@ -203,7 +204,8 @@ export function openSlides(s: DrawState, open: boolean): DrawState {
 }
 /** Where to turn: a step past the hidden pages, or a page by its number, from 0. */
 export type SlideTurn = DeckStep | number;
-/** Turn the page, stopping at either end. */
+/** Turn the page, stopping at either end. Some pages of the bundled file bring a theme with
+    them, for the whole show. */
 export function turnSlide(s: DrawState, to: SlideTurn): DrawState {
   const { page } = s.slides;
   const deck = deckOf(s.slides);
@@ -211,7 +213,10 @@ export function turnSlide(s: DrawState, to: SlideTurn): DrawState {
     typeof to === "number"
       ? Math.min(Math.max(to, 0), deck.length - 1)
       : stepFrom(deck, page, to);
-  return next === page ? s : { ...s, slides: { ...s.slides, page: next } };
+  if (next === page) return s;
+  const turned = { ...s, slides: { ...s.slides, page: next } };
+  const theme = s.slides.upload ? undefined : themeOn(deck[next]);
+  return theme ? setTheme(turned, theme) : turned;
 }
 /** Arrange the pages, or change their words. The page on show stays on, wherever it goes. */
 export function editSlides(

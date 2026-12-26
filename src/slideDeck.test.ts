@@ -5,6 +5,7 @@ import {
   editSlides,
   initialState,
   parseState,
+  setTheme,
   swapSlidesFile,
   turnSlide,
 } from "./domain";
@@ -13,6 +14,7 @@ import {
   BUNDLED_DECK,
   EARLIER_VERSIONS,
   QNA_PAGE,
+  PAGE_THEMES,
   SLIDE_COUNT,
   snowyAt,
 } from "./slideDeck";
@@ -176,5 +178,43 @@ describe("arranging the slides", () => {
     const add = { type: "add", id: "a", after: "file-1", copy: false } as const;
     expect(editSlides(plain, add)).toBe(plain);
     expect(ids(swapSlidesFile(t, null))).toHaveLength(BUNDLED_DECK.length);
+  });
+});
+
+describe("the theme a page brings", () => {
+  const at = (id: string, state = s) => ids(state).indexOf(id);
+  const gift = at("file-15");
+  const child = at("file-23");
+
+  it("turns to night at the first gift page, and to snow at the band's second song", () => {
+    let t = turnSlide(s, gift - 1);
+    expect(t.theme).toBe("day");
+    t = turnSlide(t, "next");
+    expect(t).toMatchObject({ theme: "night", slides: { page: gift } });
+    // It stays on the pages after it.
+    t = turnSlide(t, child - 1);
+    expect(t.theme).toBe("night");
+    t = turnSlide(t, "next");
+    expect(t.theme).toBe("snow");
+    // The second gift page brings none.
+    expect(turnSlide(t, at("file-34")).theme).toBe("snow");
+  });
+  it("leaves a theme picked by hand until another such page", () => {
+    const picked = setTheme(turnSlide(s, gift), "day");
+    // At the page already, nothing is turned.
+    expect(turnSlide(picked, gift)).toBe(picked);
+    expect(turnSlide(picked, "next").theme).toBe("day");
+    expect(turnSlide(picked, child).theme).toBe("snow");
+  });
+  it("goes with the page when it is moved, and not with a copy or an uploaded file", () => {
+    const moved = editSlides(s, { type: "move", id: "file-15", to: 3 });
+    expect(turnSlide(moved, 3).theme).toBe("night");
+    expect(turnSlide(moved, gift).theme).toBe("day");
+    const after = "file-15";
+    const copied = editSlides(s, { type: "add", id: "a", after, copy: true });
+    expect(turnSlide(copied, at("a", copied)).theme).toBe("day");
+    const upload = { id: "u", name: "x.pptx", count: 40, blank: null };
+    for (const page of Object.keys(PAGE_THEMES))
+      expect(turnSlide(swapSlidesFile(s, upload), +page).theme).toBe("day");
   });
 });

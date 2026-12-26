@@ -1,7 +1,7 @@
 /* The order of the slides, and what was changed about them in the app. The PowerPoint file
    itself is never written: DrawState keeps this list beside it. Pure functions, no UI. */
 
-import type { PerformanceId } from "./domain";
+import type { PerformanceId, SceneTheme } from "./domain";
 
 /** How many slides src/assets/christmas-slides.pptx shows, and which file it is: the start
     of its sha256. slideShow.test.ts checks both. Changes made to another file's slides are
@@ -88,6 +88,20 @@ export const CHILDREN_PAGES = {
 export const CAROL_PAGES: readonly number[] = [35, 36, 37, 38, 39, 40];
 /** The last page: see you next year, and God bless (SlideFarewell.tsx). */
 export const FAREWELL_PAGE = 41;
+
+/** The pages that bring a theme with them when the slides are turned to them, by their place
+    in the bundled file, from 0 (the user's wish): night from the first Christmas Gift page,
+    snow from the page that announces the band's second song. The theme then stays until
+    another such page, or until it is picked by hand. slideShow.test.ts checks what they
+    say. */
+export const PAGE_THEMES: Readonly<Record<number, SceneTheme>> = {
+  [GIFT_PAGES[0]]: "night",
+  [BAND_PAGES[1][0]]: "snow",
+};
+/** The theme a page of the bundled file's deck brings. Copies of it, and the song's own page
+    after it, bring none. */
+export const themeOn = ({ id, from }: DeckPage): SceneTheme | undefined =>
+  id === `file-${from + 1}` ? PAGE_THEMES[from] : undefined;
 
 /** How far the words of a page of the bundled file stand above their place in it, in percent
     of the slide's height, so that the scene at the foot does not compete with them (the

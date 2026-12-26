@@ -12,6 +12,7 @@ import {
   GIFT_PAGES,
   HYMN_PAGES,
   PAGE_LINKS,
+  PAGE_THEMES,
   PRAYER_PAGES,
   QNA_PAGE,
   SHARING_PAGE,
@@ -107,4 +108,9 @@ it("knows the bundled file and how many slides it shows, all of them in the scen
   }
   expect(words[BAND_PAGES[0][1] + 1]).toMatch(/การแสดงของเด็กรวี/);
   expect(words[BAND_PAGES[1][1] + 1]).toMatch(/Q&A/);
+  // The pages that bring a theme.
+  expect(Object.values(PAGE_THEMES)).toEqual(["night", "snow"]);
+  const [night, snow] = Object.keys(PAGE_THEMES).map((at) => words[+at]);
+  expect(night).toMatch(/TBC Christmas Gift/);
+  expect(snow).toMatch(/Blessing\s+Chord.*เด็กน้อยคนหนึ่ง/s);
 });
