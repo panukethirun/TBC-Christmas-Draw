@@ -6,7 +6,14 @@
   --snow: #b9d3c8;
   --drift: #cfe2da;
   --cap: #dbe9e1;
-  --fir: #1f5a43;
+  /* Snow on trees and roofs: none by day, a little at night (--capped on the
+     wreath), and the rest of it, --heaped,
+     in the snow theme alone (the user's wish). */
+  --capped: 0;
+  --dusted: 0;
+  --heaped: 0;
+  --tiles: #5a3a2e;
+  --fir: #2f7358;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -34,14 +41,21 @@
   --snow: #a3b6dc;
   --drift: #b9c9e8;
   --cap: #cdd9f1;
+  --capped: 0.42;
+  --dusted: 0.8;
+  --tiles: #7c87a8;
   --fir: #1d4a4c;
 }
 .slide-qna.qa-snow {
-  --hill-far: #3f5487;
+  --hill-far: #384b7c;
   --hill-near: #667cad;
   --snow: #d3dff5;
   --drift: #e8eefb;
   --cap: #f1f5fd;
+  --capped: 1;
+  --dusted: 1;
+  --heaped: 1;
+  --tiles: #f1f5fd;
   --fir: #2b5a5c;
 }
 .qa-sky {
@@ -54,7 +68,14 @@
   opacity: 0;
   transition: opacity var(--change);
 }
-:is(.qa-night, .qa-snow) > .qa-sky-night {
+/* Lighter over the ground in the snow, as on the songs' own pages (performance.css). */
+.qa-sky-snow {
+  background: linear-gradient(180deg, #0c1838, #1f3264 50%, #4a6298 92%);
+  opacity: 0;
+  transition: opacity var(--change);
+}
+:is(.qa-night, .qa-snow) > .qa-sky-night,
+.qa-snow > .qa-sky-snow {
   opacity: 1;
 }
 
@@ -81,8 +102,11 @@
   fill: #f6e9c6;
   opacity: 0.7;
 }
-.slide-qna path {
-  transition: fill var(--change);
+.slide-qna :is(path, rect, circle) {
+  transition:
+    fill var(--change),
+    stroke var(--change),
+    opacity var(--change);
 }
 .qa-hill-far {
   fill: var(--hill-far);
@@ -90,7 +114,8 @@
 .qa-hill-near {
   fill: var(--hill-near);
 }
-.qa-snow {
+/* The scene itself has this name too, in the snow. */
+path.qa-snow {
   fill: var(--snow);
 }
 .qa-drift {
@@ -98,6 +123,17 @@
 }
 .qa-cap {
   fill: var(--cap);
+  opacity: var(--capped);
+  transition: opacity var(--change);
+}
+.qa-cap.is-bough {
+  opacity: var(--dusted);
+}
+.qa-cap.is-more {
+  opacity: var(--heaped);
+}
+.qa-tiles {
+  fill: var(--tiles);
 }
 .qa-fir {
   fill: var(--fir);
@@ -304,8 +340,20 @@
   opacity: var(--o);
   animation: qa-fall var(--duration) linear var(--delay) infinite;
 }
+/* The rest of it, in the snow alone: it thickens and thins out with the colours. */
+.slide-qna .is-heavy {
+  transition:
+    opacity var(--change),
+    display var(--change) allow-discrete;
+}
 .slide-qna:not(.qa-snow) .is-heavy {
   display: none;
+  opacity: 0;
+}
+@starting-style {
+  .slide-qna.qa-snow .is-heavy {
+    opacity: 0;
+  }
 }
 @keyframes qa-fall {
   from {

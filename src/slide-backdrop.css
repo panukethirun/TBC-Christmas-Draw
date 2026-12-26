@@ -5,7 +5,11 @@
   --hill-far: #1d5647;
   --hill-near: #2f6f5d;
   --snow: #b9d3c8;
-  --roof: #dbe9e1;
+  /* Snow on trees and roofs: none by day, a little at night, and the rest of it, --heaped,
+     in the snow theme alone (the user's wish). */
+  --dusted: 0;
+  --heaped: 0;
+  --tiles: #5a3a2e;
   --sapling: #16443a;
   /* Half a beat: one frame of the band. */
   --half: 0.3s;
@@ -19,14 +23,17 @@
   --hill-far: #1a2c55;
   --hill-near: #2a4274;
   --snow: #a3b6dc;
-  --roof: #cdd9f1;
+  --dusted: 0.8;
+  --tiles: #7c87a8;
   --sapling: #13244a;
 }
 .slide-backdrop.xm-snow {
-  --hill-far: #3f5487;
+  --hill-far: #384b7c;
   --hill-near: #667cad;
   --snow: #dfe8f9;
-  --roof: #f1f5fd;
+  --dusted: 1;
+  --heaped: 1;
+  --tiles: #f1f5fd;
   --sapling: #253a69;
 }
 .xm-sky {
@@ -39,7 +46,14 @@
   opacity: 0;
   transition: opacity var(--change);
 }
-:is(.xm-night, .xm-snow) > .xm-sky-night {
+/* Lighter over the ground in the snow, as on the songs' own pages (performance.css). */
+.xm-sky-snow {
+  background: linear-gradient(180deg, #0c1838, #1f3264 50%, #4a6298 92%);
+  opacity: 0;
+  transition: opacity var(--change);
+}
+:is(.xm-night, .xm-snow) > .xm-sky-night,
+.xm-snow > .xm-sky-snow {
   opacity: 1;
 }
 
@@ -78,14 +92,15 @@
 .xm-hill-near {
   fill: var(--hill-near);
 }
-.xm-snow {
+/* The scene itself has this name too, in the snow. */
+path.xm-snow {
   fill: var(--snow);
 }
 .xm-sapling {
   fill: var(--sapling);
 }
 .xm-roof {
-  fill: var(--roof);
+  fill: var(--tiles);
 }
 .xm-far-houses {
   transition: opacity 0.6s ease-in-out;
@@ -114,6 +129,13 @@
 }
 
 /* ----- the firs ----- */
+.xm-fir-snow {
+  opacity: var(--dusted);
+  transition: opacity var(--change);
+}
+.xm-fir-snow.is-more {
+  opacity: var(--heaped);
+}
 .xm-fir > svg {
   display: block;
   width: 100%;
@@ -461,8 +483,20 @@
   opacity: var(--o);
   animation: xm-fall var(--duration) linear var(--delay) infinite;
 }
+/* The rest of it, in the snow alone: it thickens and thins out with the colours. */
+.slide-backdrop .is-heavy {
+  transition:
+    opacity var(--change),
+    display var(--change) allow-discrete;
+}
 .slide-backdrop:not(.xm-snow) .is-heavy {
   display: none;
+  opacity: 0;
+}
+@starting-style {
+  .slide-backdrop.xm-snow .is-heavy {
+    opacity: 0;
+  }
 }
 @keyframes xm-fall {
   from {

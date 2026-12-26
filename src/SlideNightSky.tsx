@@ -2,13 +2,14 @@ import type { CSSProperties } from "react";
 import { dice, n1, place } from "./SlideScene";
 import "./slide-night-sky.css";
 
-/* The sky over "ยามราตรีศรีหรรษา" (SlideHymn.tsx): a crescent moon at the left, the Milky Way
-   at the right, stars that twinkle, thin clouds that drift, and now and then a shooting star.
+/* The sky over "ยามราตรีศรีหรรษา" (SlideHymn.tsx): the Milky Way at the right, stars that
+   twinkle, thin clouds that drift, and now and then a shooting star. No moon: it was too
+   bright beside the words (the user's wish).
 
    It keeps to the top of the screen. The verses stand between 330 and 1270, so whatever is
    bright stays outside that, and only small stars and faint haze pass behind the words. Its
    colours follow the theme: deep green by day, clear blue at night, and in the snow a paler,
-   hazier sky with a ring round the moon. */
+   hazier sky. */
 
 /** Stars as dots of one line, so that a whole group is a single shape. */
 type Dots = { d: string; w: number };
@@ -76,7 +77,6 @@ const CLOUDS = [
 
 export const NightSky = () => (
   <>
-    <div className="ns-haze" />
     <i className="ns-milky" style={place(790, 120, 1040, 230)} />
     <i className="ns-milky is-core" style={place(960, 185, 700, 100)} />
     <svg
@@ -116,29 +116,6 @@ export const NightSky = () => (
         <path d={RAYS} />
       </svg>
     ))}
-    {/* the moon */}
-    <i className="ns-moonlight" style={place(-100, -90, 540, 540)} />
-    <i className="ns-ring" style={place(28, 38, 284, 284)} />
-    <svg viewBox="-80 -80 160 160" style={place(80, 90, 180, 180)}>
-      <circle r="69" className="ns-moon-dark" />
-      <path
-        d="M5.800-69.800A70 70 0 1 0 59.200 37.200A60 60 0 1 1 5.800-69.800Z"
-        className="ns-moon"
-      />
-      <g className="ns-crater">
-        <ellipse
-          cx="-46"
-          cy="-14"
-          rx="7"
-          ry="9"
-          transform="rotate(12 -46 -14)"
-        />
-        <ellipse cx="-37" cy="24" rx="9" ry="7" transform="rotate(48 -37 24)" />
-        <circle cx="-51" cy="9" r="3.500" />
-        <circle cx="-4" cy="54" r="5" />
-        <circle cx="-31" cy="-44" r="4" />
-      </g>
-    </svg>
     {CLOUDS.map(([x, y, w, time], i) => (
       <svg
         key={i}

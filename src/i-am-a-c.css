@@ -18,6 +18,31 @@
   opacity: 0;
 }
 
+@property --lacquer-dark {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071510;
+}
+@property --lacquer {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #122a23;
+}
+@property --lacquer-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1d3a31;
+}
+@property --lacquer-edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #355146;
+}
+@property --key-back {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1d3028;
+}
 /* ---- The keyboard along the bottom: ivory in low light and dark green lacquer,
    lying in the same tilt as the lanes the notes come down in. The middle catches
    the stage's light and the ends go off into the dark. Each key goes down and
@@ -186,7 +211,12 @@
 .iac-keys {
   transition:
     opacity 0.8s ease,
-    translate 0.8s ease;
+    translate 0.8s ease,
+    --lacquer-dark 1.8s ease-in-out,
+    --lacquer 1.8s ease-in-out,
+    --lacquer-light 1.8s ease-in-out,
+    --lacquer-edge 1.8s ease-in-out,
+    --key-back 1.8s ease-in-out;
 }
 .theme-lyrics .perf-eq {
   transition: opacity 0.8s ease 0.3s;

@@ -326,6 +326,7 @@ export const SlideBackdrop = memo(function SlideBackdrop({
     >
       <div className="xm-sky" />
       <div className="xm-sky xm-sky-night" />
+      <div className="xm-sky xm-sky-snow" />
       <div className="xm-picture">
         <svg
           className="xm-stars"

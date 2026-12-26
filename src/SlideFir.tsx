@@ -133,8 +133,16 @@ export const Fir = ({
               strokeLinecap="round"
             />
             {TIERS[i + 1] && <path d={under(TIERS[i + 1])} fill="#234f40" />}
-            <path d={snow(tier, -1)} fill="#d5e1ee" />
-            <path d={snow(tier, 1)} fill="#f4f6f8" />
+            <path
+              className={`xm-fir-snow ${i % 2 ? "is-more" : ""}`}
+              d={snow(tier, -1)}
+              fill="#d5e1ee"
+            />
+            <path
+              className={`xm-fir-snow ${i % 2 ? "" : "is-more"}`}
+              d={snow(tier, 1)}
+              fill="#f4f6f8"
+            />
             <path
               d={strings[i].d}
               fill="none"

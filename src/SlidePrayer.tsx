@@ -624,7 +624,7 @@ const House = ({ x, y, s, wall }: (typeof houses)[number]) => (
     <path d="M-3 0v-10h7V0Z" fill="#3b2a24" />
     <path
       d="M-19-16-1.500-33Q0-34.500 1.500-33L19-16Q17-13 13.500-15L0-27.500-13.500-15Q-17-13-19-16ZM5-36h8v3H5Z"
-      className="sc-roof"
+      className="sc-tiles"
     />
     <path d="M-12-13h6v7h-6ZM7.500-13h5v7h-5ZM-2-21h4v4h-4Z" fill="#ffd98a" />
   </g>

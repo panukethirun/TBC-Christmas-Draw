@@ -54,7 +54,7 @@ const Arch = ({ x, top }: { x: number; top: number }) => (
     />
     <path
       d={`M${x - 66} ${top + 76}C${x - 66} ${top + 36} ${x - 34} ${top + 2} ${x} ${top - 12}C${x + 34} ${top + 2} ${x + 66} ${top + 36} ${x + 66} ${top + 76}Q${x + 60} ${top + 82} ${x + 55} ${top + 70}C${x + 46} ${top + 36} ${x + 26} ${top + 18} ${x} ${top + 9}C${x - 26} ${top + 18} ${x - 46} ${top + 36} ${x - 55} ${top + 70}Q${x - 60} ${top + 82} ${x - 66} ${top + 76}Z`}
-      className="sc-roof"
+      className="sc-roof is-heap"
     />
   </>
 );

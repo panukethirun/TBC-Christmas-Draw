@@ -23,6 +23,11 @@
   inherits: true;
   initial-value: #355a3b55;
 }
+@property --rim {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #12352c;
+}
 .performance-stage {
   --level: 0.3;
   --beat: 0;
@@ -40,7 +45,8 @@
     --sky-top 1.8s ease-in-out,
     --sky-mid 1.8s ease-in-out,
     --sky-low 1.8s ease-in-out,
-    --sky-halo 1.8s ease-in-out;
+    --sky-halo 1.8s ease-in-out,
+    --rim 1.8s ease-in-out;
 }
 .performance-stage.theme-lyrics {
   --sky-top: #0b2823;
@@ -243,9 +249,9 @@
   stroke-width: calc(var(--w) * 1px);
 }
 .perf-rim {
-  color: var(--rim, #12352c);
-  fill: var(--rim, #12352c);
-  stroke: var(--rim, #12352c);
+  color: var(--rim);
+  fill: var(--rim);
+  stroke: var(--rim);
   stroke-width: 3;
   stroke-linejoin: round;
   opacity: 0;

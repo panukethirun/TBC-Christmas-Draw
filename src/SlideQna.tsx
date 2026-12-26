@@ -911,9 +911,17 @@ const Fir = ({ x, y, h }: { x: number; y: number; h: number }) => (
             fill="#04140f"
             opacity=".16"
           />
+          {/* the shade of the tier above, which parts them when no snow does */}
+          {i < 3 && (
+            <path
+              d={`M0 ${top}L${w * 0.7} ${foot - 11}Q${w * 0.45} ${foot - 5} ${w * 0.2} ${foot - 8} 0 ${foot - 6} ${-w * 0.25} ${foot - 8} ${-w * 0.45} ${foot - 5} ${-w * 0.7} ${foot - 11}Z`}
+              fill="#04140f"
+              opacity=".3"
+            />
+          )}
           <path
             d={`M0 ${top - 1}L${w * 0.72} ${foot - 9}Q${w * 0.55} ${foot - 7} ${w * 0.44} ${foot - 12} ${w * 0.26} ${foot - 7} ${w * 0.1} ${foot - 14} ${-w * 0.12} ${foot - 9} ${-w * 0.3} ${foot - 14} ${-w * 0.5} ${foot - 8} ${-w * 0.72} ${foot - 9}Z`}
-            className="qa-cap"
+            className={`qa-cap ${i % 2 ? "is-bough" : "is-more"}`}
           />
         </g>
       );
@@ -957,7 +965,7 @@ const Ground = () => (
           <path d="M-3 0v-10h7V0Z" fill="#3b2a24" />
           <path
             d="M-19-16-1.500-33Q0-34.500 1.500-33L19-16Q17-13 13.500-15L0-27.500-13.500-15Q-17-13-19-16ZM5-36h8v3H5Z"
-            className="qa-cap"
+            className="qa-tiles"
           />
           <path
             d="M-12-13h6v7h-6ZM7.500-13h5v7h-5ZM-2-21h4v4h-4Z"
@@ -1018,6 +1026,7 @@ export const SlideQna = memo(function SlideQna({
     >
       <div className="qa-sky" />
       <div className="qa-sky qa-sky-night" />
+      <div className="qa-sky qa-sky-snow" />
       <div className="qa-picture">
         <svg
           className="qa-stars"

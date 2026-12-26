@@ -110,7 +110,7 @@ const Log = ({ x, w }: { x: number; w: number }) => (
     />
     <path
       d={`M${x - 4} 846Q${x} 832 ${x + 14} 834H${x + w - 12}Q${x + w + 2} 832 ${x + w + 5} 846 ${x + w - 18} 850 ${x + w - 40} 842 ${x + w - 70} 852 ${x + w - 100} 842H${x + 90}Q${x + 64} 852 ${x + 40} 842 ${x + 16} 850 ${x - 4} 846Z`}
-      className="sc-roof"
+      className="sc-roof is-heap"
     />
   </>
 );

@@ -6,6 +6,11 @@
   --snow: #b3cfc3;
   --drift: #cfe2da;
   --roof: #dbe9e1;
+  /* Snow on trees and roofs: none by day, a little at night, and the rest of it, --heaped,
+     in the snow theme alone (the user's wish). */
+  --dusted: 0;
+  --heaped: 0;
+  --tiles: #5a3a2e;
   --wood: #143e34;
   position: absolute;
   inset: 0;
@@ -34,6 +39,8 @@
   --snow: #9bafd6;
   --drift: #b9c9e8;
   --roof: #cdd9f1;
+  --dusted: 0.8;
+  --tiles: #7c87a8;
   --wood: #122244;
 }
 .slide-scene.sc-snow {
@@ -42,6 +49,9 @@
   --snow: #cbd8f1;
   --drift: #e8eefb;
   --roof: #f1f5fd;
+  --dusted: 1;
+  --heaped: 1;
+  --tiles: #f1f5fd;
   --wood: #233761;
 }
 .sc-sky {
@@ -54,7 +64,14 @@
   opacity: 0;
   transition: opacity var(--change);
 }
-:is(.sc-night, .sc-snow) > .sc-sky-night {
+/* Lighter over the ground in the snow, as on the songs' own pages (performance.css). */
+.sc-sky-snow {
+  background: linear-gradient(180deg, #0c1838, #1f3264 50%, #4a6298 92%);
+  opacity: 0;
+  transition: opacity var(--change);
+}
+:is(.sc-night, .sc-snow) > .sc-sky-night,
+.sc-snow > .sc-sky-snow {
   opacity: 1;
 }
 
@@ -81,8 +98,11 @@
   fill: #f6e9c6;
   opacity: 0.7;
 }
-.slide-scene path {
-  transition: fill var(--change);
+.slide-scene :is(path, rect, circle) {
+  transition:
+    fill var(--change),
+    stroke var(--change),
+    opacity var(--change);
 }
 .sc-hill-far {
   fill: var(--hill-far);
@@ -90,14 +110,27 @@
 .sc-hill-near {
   fill: var(--hill-near);
 }
-.sc-snow {
+/* The scene itself has this name too, in the snow. */
+path.sc-snow {
   fill: var(--snow);
 }
 .sc-drift {
   fill: var(--drift);
 }
+/* Snow lying on something, which has its own colour under it. */
 .sc-roof {
   fill: var(--roof);
+  opacity: var(--dusted);
+}
+.sc-roof.is-heap {
+  opacity: var(--heaped);
+}
+.sc-roof-shade {
+  opacity: calc(0.14 * var(--heaped));
+}
+/* The roofs of the small houses far off, which are all snow when it lies there. */
+.sc-tiles {
+  fill: var(--tiles);
 }
 .sc-wood {
   fill: var(--wood);
@@ -151,8 +184,20 @@
   opacity: var(--o);
   animation: sc-fall var(--duration) linear var(--delay) infinite;
 }
+/* The rest of it, in the snow alone: it thickens and thins out with the colours. */
+.slide-scene .is-heavy {
+  transition:
+    opacity var(--change),
+    display var(--change) allow-discrete;
+}
 .slide-scene:not(.sc-snow) .is-heavy {
   display: none;
+  opacity: 0;
+}
+@starting-style {
+  .slide-scene.sc-snow .is-heavy {
+    opacity: 0;
+  }
 }
 @keyframes sc-fall {
   from {

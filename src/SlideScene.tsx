@@ -178,6 +178,7 @@ export const SlideScene = ({
   >
     <div className="sc-sky" />
     <div className="sc-sky sc-sky-night" />
+    <div className="sc-sky sc-sky-snow" />
     <div className="sc-picture">
       <svg
         className="sc-stars"

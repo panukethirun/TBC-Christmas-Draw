@@ -70,6 +70,7 @@
 /* ----- the blessing ----- */
 .pr-light {
   stop-color: var(--light);
+  transition: stop-color var(--change);
 }
 .pr-aurora {
   opacity: 0.42;

@@ -164,7 +164,7 @@ const Bells = () => (
 const House = () => (
   <Still>
     <path d="M1130 884 1296 860H1366L1400 884Z" fill="#ffd98a" opacity=".5" />
-    <path d="M1392 640V596H1424V668Z" fill="#6d4a40" />
+    <path d="M1392 690V596H1424V720Z" fill="#6d4a40" />
     <path
       d="M1387 600Q1386 590 1396 590H1420Q1430 590 1429 600Z"
       className="sc-roof"
@@ -192,8 +192,17 @@ const House = () => (
     <rect x="1245" y="781" width="24" height="32" fill="#ffd98a" />
     <path d="M1257 781V813M1245 797H1269" stroke="#e9d9bb" strokeWidth="4" />
     <rect x="1236" y="816" width="42" height="7" rx="3" className="sc-roof" />
+    {/* the roof, and the snow on it */}
+    <path
+      d="M1208 728 1330 608Q1336 604 1342 608L1464 728 1450 736 1336 638 1222 736Z"
+      fill="#4b3026"
+    />
     <path
       d="M1202 734Q1196 722 1208 712L1326 606Q1336 598 1346 606L1464 712Q1476 722 1470 734 1456 744 1444 732 1434 740 1424 722L1336 642 1250 722Q1240 740 1230 732 1216 744 1202 734Z"
+      className="sc-roof is-heap"
+    />
+    <path
+      d="M1240 683.300 1326 606Q1336 598 1346 606L1432 683.300Q1422 688 1412 677L1343 616Q1336 611 1329 616L1260 677Q1250 688 1240 683.300Z"
       className="sc-roof"
     />
     <path
@@ -268,7 +277,7 @@ const Places = () => (
       />
       <path
         d="M-56-38-4-116 14-91C6-84 0-96-6-88-12-78-18-84-22-74-28-62-34-68-38-56-44-44-50-46-56-38Z"
-        className="sc-roof"
+        className="sc-roof is-heap"
       />
     </g>
     <g transform="translate(1322 872)">
@@ -289,8 +298,13 @@ const Places = () => (
       />
       <path d="M44-146H70V-96H44Z" fill="#6d5a50" />
       <rect x="40" y="-153" width="34" height="10" rx="5" className="sc-roof" />
+      <path d="M-108-77-98-96-70-134H70L98-96 108-77Z" fill="#4b3026" />
       <path
         d="M-112-76Q-116-88-104-96L-76-132Q-70-140-58-140H58Q70-140 76-132L104-96Q116-88 112-76 100-66 90-76 78-64 66-76 52-66 38-76 24-64 8-76-8-64-24-76-40-66-52-76-66-64-78-76-98-64-112-76Z"
+        className="sc-roof is-heap"
+      />
+      <path
+        d="M-84-121-76-132Q-70-140-58-140H58Q70-140 76-132L84-121Q72-118 58-125 36-132 16-125-8-118-30-126-50-131-66-123-76-118-84-121Z"
         className="sc-roof"
       />
       <path d="M-18 0V-54H18V0Z" fill="#ffd98a" />
